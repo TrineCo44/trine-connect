@@ -1,0 +1,107 @@
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useMutation } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { createJob } from "@/lib/marketplace.functions";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card } from "@/components/ui/card";
+import { toast } from "sonner";
+
+const CATEGORIES = ["Design", "Development", "Writing", "Marketing", "Video", "Data", "Consulting", "Other"];
+const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"] as const;
+
+export const Route = createFileRoute("/_authenticated/jobs/new")({
+  component: PostJob,
+});
+
+function PostJob() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const fn = useServerFn(createJob);
+  const [form, setForm] = useState({
+    title: "", description: "", category: "Development",
+    skills_required: "", budget_type: "fixed" as "fixed" | "hourly",
+    budget_min: 0, budget_max: 0, currency: "EGP" as (typeof CURRENCIES)[number], deadline: "",
+  });
+
+  const mut = useMutation({
+    mutationFn: async () => fn({ data: {
+      title: form.title, description: form.description, category: form.category,
+      skills_required: form.skills_required.split(",").map((s) => s.trim()).filter(Boolean),
+      budget_type: form.budget_type, budget_min: Number(form.budget_min), budget_max: Number(form.budget_max),
+      currency: form.currency, deadline: form.deadline || null,
+    } }),
+    onSuccess: (r) => { toast.success(t("proposal.success")); navigate({ to: "/jobs/$jobId", params: { jobId: r.id } }); },
+    onError: (e: any) => toast.error(e?.message ?? t("common.error")),
+  });
+
+  return (
+    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+      <h1 className="font-display text-3xl font-bold">{t("jobs.postJobTitle")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("jobs.postJobSubtitle")}</p>
+
+      <Card className="mt-6 space-y-5 p-6">
+        <div>
+          <Label htmlFor="title">{t("jobs.fieldTitle")}</Label>
+          <Input id="title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={t("jobs.fieldTitlePh")} className="mt-1.5" />
+        </div>
+        <div>
+          <Label htmlFor="desc">{t("jobs.fieldDescription")}</Label>
+          <Textarea id="desc" rows={6} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder={t("jobs.fieldDescriptionPh")} className="mt-1.5" />
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <Label>{t("jobs.fieldCategory")}</Label>
+            <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
+              <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+              <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>{t("jobs.fieldBudgetType")}</Label>
+            <Select value={form.budget_type} onValueChange={(v: any) => setForm({ ...form, budget_type: v })}>
+              <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="fixed">{t("jobs.fieldBudgetTypeFixed")}</SelectItem>
+                <SelectItem value="hourly">{t("jobs.fieldBudgetTypeHourly")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="skills">{t("jobs.fieldSkills")}</Label>
+          <Input id="skills" value={form.skills_required} onChange={(e) => setForm({ ...form, skills_required: e.target.value })} placeholder={t("jobs.fieldSkillsPh")} className="mt-1.5" />
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <Label htmlFor="min">{t("jobs.fieldBudgetMin")}</Label>
+            <Input id="min" type="number" min={0} value={form.budget_min || ""} onChange={(e) => setForm({ ...form, budget_min: Number(e.target.value) })} className="mt-1.5" />
+          </div>
+          <div>
+            <Label htmlFor="max">{t("jobs.fieldBudgetMax")}</Label>
+            <Input id="max" type="number" min={0} value={form.budget_max || ""} onChange={(e) => setForm({ ...form, budget_max: Number(e.target.value) })} className="mt-1.5" />
+          </div>
+          <div>
+            <Label>{t("jobs.fieldCurrency")}</Label>
+            <Select value={form.currency} onValueChange={(v: any) => setForm({ ...form, currency: v })}>
+              <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+              <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div>
+          <Label htmlFor="deadline">{t("jobs.fieldDeadline")}</Label>
+          <Input id="deadline" type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="mt-1.5" />
+        </div>
+        <Button className="w-full shadow-soft" disabled={mut.isPending || !form.title || !form.description} onClick={() => mut.mutate()}>
+          {mut.isPending ? t("jobs.publishing") : t("jobs.publish")}
+        </Button>
+      </Card>
+    </div>
+  );
+}

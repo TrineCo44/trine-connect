@@ -1,0 +1,66 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { listFreelancers } from "@/lib/marketplace.functions";
+import { Input } from "@/components/ui/input";
+import { Card } from "@/components/ui/card";
+import { Search, Star, BadgeCheck } from "lucide-react";
+
+export const Route = createFileRoute("/freelancers")({
+  component: FreelancersPage,
+});
+
+function FreelancersPage() {
+  const { t } = useTranslation();
+  const [q, setQ] = useState("");
+  const fn = useServerFn(listFreelancers);
+  const { data } = useQuery({ queryKey: ["freelancers", q], queryFn: () => fn({ data: { q } }) });
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <h1 className="font-display text-3xl font-bold sm:text-4xl">{t("freelancers.title")}</h1>
+      <p className="mt-2 text-muted-foreground">{t("freelancers.subtitle")}</p>
+
+      <div className="relative mt-6 max-w-md">
+        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input placeholder={t("freelancers.search")} value={q} onChange={(e) => setQ(e.target.value)} className="ps-9" />
+      </div>
+
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {(data ?? []).map((f) => (
+          <Card key={f.user_id} className="p-5">
+            <div className="flex items-start gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+                {f.profile?.display_name?.[0] ?? "?"}
+              </div>
+              <div className="flex-1">
+                <div className="flex items-center gap-1.5 font-semibold">
+                  {f.profile?.display_name}
+                  {f.profile?.verification === "verified" && <BadgeCheck className="h-4 w-4 text-primary" />}
+                </div>
+                <div className="text-xs text-muted-foreground">{f.profile?.headline || "—"}</div>
+              </div>
+            </div>
+            <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{f.bio || "—"}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {(f.skills ?? []).slice(0, 4).map((s) => (
+                <span key={s} className="rounded-full bg-accent px-2 py-0.5 text-[11px] text-accent-foreground">{s}</span>
+              ))}
+            </div>
+            <div className="mt-4 flex items-center justify-between text-xs">
+              <span className="inline-flex items-center gap-1 text-warning">
+                <Star className="h-3.5 w-3.5 fill-current" /> {Number(f.rating_avg).toFixed(1)} · {t("freelancers.reviews", { count: f.rating_count })}
+              </span>
+              {f.hourly_rate && (
+                <span className="font-semibold">{f.hourly_rate_currency} {f.hourly_rate}/hr</span>
+              )}
+            </div>
+          </Card>
+        ))}
+        {!data?.length && <Card className="p-10 text-center text-muted-foreground sm:col-span-2 lg:col-span-3">{t("freelancers.empty")}</Card>}
+      </div>
+    </div>
+  );
+}
