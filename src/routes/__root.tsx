@@ -85,7 +85,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/__l5e/assets-v1/c88ec0fc-0e63-403d-b1d4-e94d7fc0bf60/trine-logo.jpg", type: "image/jpeg" },
     ],
   }),
   shellComponent: RootShell,
