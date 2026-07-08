@@ -26,7 +26,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-8">
           <Link to="/" className="flex items-center font-display text-xl font-bold tracking-tight text-foreground" aria-label={t("brand.name")}>
-            <img src={trineLogo.url} alt={t("brand.name")} className="h-10 w-auto" />
+            <img src={trineLogo.url} alt={t("brand.name")} className="h-10 w-auto rounded-full" />
           </Link>
           <nav className="hidden items-center gap-6 md:flex">
             {nav.map((n) => (
