@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Menu, User as UserIcon, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
