@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
+import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 
 export function SiteFooter() {
   const { t } = useTranslation();
@@ -7,9 +8,8 @@ export function SiteFooter() {
     <footer className="mt-24 border-t border-border/60 bg-sand/60">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2 font-display text-xl font-bold">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">△</span>
-            {t("brand.name")}
+          <div className="flex items-center">
+            <img src={trineLogo.url} alt={t("brand.name")} className="h-10 w-auto" />
           </div>
           <p className="mt-3 text-sm text-muted-foreground">{t("footer.tagline")}</p>
         </div>

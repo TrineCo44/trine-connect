@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { Menu, User as UserIcon, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,9 +25,8 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-8">
-          <Link to="/" className="flex items-center gap-2 font-display text-xl font-bold tracking-tight text-foreground">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-soft">△</span>
-            <span>{t("brand.name")}</span>
+          <Link to="/" className="flex items-center font-display text-xl font-bold tracking-tight text-foreground" aria-label={t("brand.name")}>
+            <img src={trineLogo.url} alt={t("brand.name")} className="h-10 w-auto" />
           </Link>
           <nav className="hidden items-center gap-6 md:flex">
             {nav.map((n) => (
