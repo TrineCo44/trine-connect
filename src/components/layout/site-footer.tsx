@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
+import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 
 export function SiteFooter() {
   const { t } = useTranslation();
