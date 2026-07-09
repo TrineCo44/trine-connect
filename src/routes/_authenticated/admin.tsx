@@ -1,18 +1,44 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
 import { getAdminOverview } from "@/lib/admin.functions";
+import { adminListWithdrawals, adminUpdateWithdrawal } from "@/lib/payouts.functions";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "react-i18next";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
+const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
+type Status = (typeof STATUSES)[number];
+const STATUS_VARIANT: Record<Status, "default" | "secondary" | "outline" | "destructive"> = {
+  pending: "secondary", processing: "default", completed: "outline", rejected: "destructive",
+};
+
 function AdminPage() {
   const { t } = useTranslation();
+  const qc = useQueryClient();
   const fn = useServerFn(getAdminOverview);
+  const listFn = useServerFn(adminListWithdrawals);
+  const updateFn = useServerFn(adminUpdateWithdrawal);
+  const [filter, setFilter] = useState<Status | "all">("all");
+
   const { data, error, isLoading } = useQuery({ queryKey: ["admin-overview"], queryFn: () => fn(), retry: false });
+  const { data: withdrawals } = useQuery({
+    queryKey: ["admin-withdrawals", filter],
+    queryFn: () => listFn({ data: filter === "all" ? {} : { status: filter } }),
+    retry: false,
+    enabled: !error,
+  });
 
   if (isLoading) return <div className="p-10 text-muted-foreground">{t("common.loading")}</div>;
   if (error) return <div className="p-10 text-destructive">Forbidden — admin only.</div>;
@@ -29,6 +55,23 @@ function AdminPage() {
         <Card className="p-5"><div className="text-xs text-muted-foreground">{t("admin.commission")}</div><div className="mt-2 space-y-0.5 text-sm">{Object.entries(data?.commission ?? {}).map(([cur, v]) => <div key={cur}><span className="font-semibold">{cur}</span> {Number(v).toFixed(2)}</div>)}</div></Card>
       </div>
 
+      <div className="mt-10 flex items-center justify-between gap-3">
+        <h2 className="font-display text-xl font-semibold">{t("admin.withdrawals")}</h2>
+        <Select value={filter} onValueChange={(v) => setFilter(v as any)}>
+          <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{t("admin.allStatuses")}</SelectItem>
+            {STATUSES.map((s) => <SelectItem key={s} value={s}>{t(`withdraw.status.${s}`)}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div>
+      <div className="mt-3 space-y-2">
+        {(withdrawals ?? []).map((w: any) => (
+          <WithdrawalRow key={w.id} w={w} onDone={() => qc.invalidateQueries({ queryKey: ["admin-withdrawals"] })} updateFn={updateFn} />
+        ))}
+        {!withdrawals?.length && <Card className="p-6 text-muted-foreground">{t("withdraw.noHistory")}</Card>}
+      </div>
+
       <h2 className="mt-10 mb-4 font-display text-xl font-semibold">{t("admin.recentTx")}</h2>
       <Card className="divide-y divide-border">
         {(data?.recentTransactions ?? []).map((tx: any) => (
@@ -42,5 +85,60 @@ function AdminPage() {
         ))}
       </Card>
     </div>
+  );
+}
+
+function WithdrawalRow({ w, onDone, updateFn }: { w: any; onDone: () => void; updateFn: any }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<Status>(w.status);
+  const [note, setNote] = useState(w.admin_note ?? "");
+  const mut = useMutation({
+    mutationFn: async () => updateFn({ data: { id: w.id, status, admin_note: note || undefined } }),
+    onSuccess: () => { toast.success("Updated"); setOpen(false); onDone(); },
+    onError: (e: any) => toast.error(e?.message ?? "Error"),
+  });
+  return (
+    <Card className="flex items-center justify-between gap-3 p-4">
+      <div className="min-w-0">
+        <div className="flex items-center gap-2 text-sm font-semibold">
+          {w.currency} {Number(w.amount).toFixed(2)}
+          <Badge variant={STATUS_VARIANT[w.status as Status] ?? "secondary"}>{t(`withdraw.status.${w.status}`)}</Badge>
+        </div>
+        <div className="truncate text-xs text-muted-foreground">
+          {w.user?.display_name ?? w.user_id.slice(0, 8)} · {t(`withdraw.methods.${w.method_type}`)} · {w.account_identifier}
+        </div>
+        <div className="text-xs text-muted-foreground">{new Date(w.requested_at).toLocaleString()}</div>
+        {w.admin_note && <div className="mt-1 text-xs">{w.admin_note}</div>}
+      </div>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild><Button size="sm" variant="outline">{t("admin.manage")}</Button></DialogTrigger>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{t("admin.manageWithdrawal")}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>{t("admin.status")}</Label>
+              <Select value={status} onValueChange={(v) => setStatus(v as Status)}>
+                <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {STATUSES.map((s) => <SelectItem key={s} value={s}>{t(`withdraw.status.${s}`)}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label>{t("admin.noteRef")}</Label>
+              <Textarea rows={3} className="mt-1.5" value={note} onChange={(e) => setNote(e.target.value)}
+                placeholder="Transaction reference or reason..." />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>{t("common.cancel")}</Button>
+            <Button disabled={mut.isPending} onClick={() => mut.mutate()}>
+              {mut.isPending ? t("common.loading") : t("admin.saveUpdate")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
   );
 }
