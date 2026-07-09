@@ -218,6 +218,40 @@
       "deposit": "Deposit"
     }
   },
+  "withdraw": {
+    "cta": "Withdraw",
+    "title": "Request a withdrawal",
+    "amount": "Amount",
+    "method": "Payout method",
+    "confirm": "Confirm withdrawal",
+    "submitted": "Withdrawal requested — we'll process it shortly.",
+    "processingTime": "Withdrawals are typically processed within 1–3 business days.",
+    "payoutMethods": "Payout methods",
+    "addMethod": "Add payout method",
+    "noMethods": "You haven't added a payout method yet.",
+    "setDefault": "Set as default",
+    "makeDefault": "Make default",
+    "default": "Default",
+    "remove": "Remove",
+    "save": "Save method",
+    "methodAdded": "Payout method added",
+    "phoneNumber": "Phone number",
+    "ipaOrPhone": "InstaPay address or phone",
+    "history": "Withdrawal history",
+    "noHistory": "No withdrawals yet.",
+    "methods": {
+      "vodafone_cash": "Vodafone Cash",
+      "instapay": "InstaPay",
+      "we_pay": "WE Pay",
+      "fawry": "Fawry"
+    },
+    "status": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "completed": "Completed",
+      "rejected": "Rejected"
+    }
+  },
   "admin": {
     "title": "Admin",
     "kpis": "Platform overview",
@@ -226,7 +260,14 @@
     "activeContracts": "Active contracts",
     "openDisputes": "Open disputes",
     "users": "Users",
-    "recentTx": "Recent transactions"
+    "recentTx": "Recent transactions",
+    "withdrawals": "Withdrawal requests",
+    "allStatuses": "All statuses",
+    "manage": "Manage",
+    "manageWithdrawal": "Manage withdrawal",
+    "status": "Status",
+    "noteRef": "Note / transaction reference",
+    "saveUpdate": "Save update"
   },
   "common": {
     "back": "Back",

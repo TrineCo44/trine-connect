@@ -226,6 +226,40 @@
       "deposit": "إيداع"
     }
   },
+  "withdraw": {
+    "cta": "سحب",
+    "title": "طلب سحب",
+    "amount": "المبلغ",
+    "method": "طريقة السحب",
+    "confirm": "تأكيد السحب",
+    "submitted": "تم تقديم طلب السحب — سنعالجه قريباً.",
+    "processingTime": "تتم معالجة السحوبات عادةً خلال ١–٣ أيام عمل.",
+    "payoutMethods": "طرق السحب",
+    "addMethod": "إضافة طريقة سحب",
+    "noMethods": "لم تُضف أي طريقة سحب بعد.",
+    "setDefault": "تعيين كافتراضية",
+    "makeDefault": "اجعلها افتراضية",
+    "default": "افتراضية",
+    "remove": "حذف",
+    "save": "حفظ الطريقة",
+    "methodAdded": "تمت إضافة الطريقة",
+    "phoneNumber": "رقم الهاتف",
+    "ipaOrPhone": "عنوان إنستا باي أو رقم الهاتف",
+    "history": "سجل السحوبات",
+    "noHistory": "لا سحوبات بعد.",
+    "methods": {
+      "vodafone_cash": "فودافون كاش",
+      "instapay": "إنستا باي",
+      "we_pay": "وي باي",
+      "fawry": "فوري"
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "processing": "قيد المعالجة",
+      "completed": "مكتمل",
+      "rejected": "مرفوض"
+    }
+  },
   "admin": {
     "title": "الإدارة",
     "kpis": "نظرة عامة",
@@ -234,7 +268,14 @@
     "activeContracts": "العقود النشطة",
     "openDisputes": "النزاعات المفتوحة",
     "users": "المستخدمون",
-    "recentTx": "أحدث المعاملات"
+    "recentTx": "أحدث المعاملات",
+    "withdrawals": "طلبات السحب",
+    "allStatuses": "كل الحالات",
+    "manage": "إدارة",
+    "manageWithdrawal": "إدارة طلب السحب",
+    "status": "الحالة",
+    "noteRef": "ملاحظة / مرجع المعاملة",
+    "saveUpdate": "حفظ التحديث"
   },
   "common": {
     "back": "رجوع",

@@ -98,20 +98,21 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       .from("payout_methods").select("*")
       .eq("id", data.payout_method_id).eq("user_id", context.userId).maybeSingle();
     if (!method) throw new Error("Payout method not found");
+    const db = context.supabase as any;
 
-    const { data: wallet } = await context.supabase
+    const { data: wallet } = await db
       .from("wallets").select("available")
       .eq("user_id", context.userId).eq("currency", data.currency).maybeSingle();
     const available = Number(wallet?.available ?? 0);
     if (available < data.amount) throw new Error("Insufficient balance");
 
     // Hold funds: subtract from available immediately.
-    const { error: wErr } = await context.supabase
+    const { error: wErr } = await db
       .from("wallets").update({ available: available - data.amount })
       .eq("user_id", context.userId).eq("currency", data.currency);
     if (wErr) throw new Error(wErr.message);
 
-    const { data: inserted, error } = await context.supabase
+    const { data: inserted, error } = await db
       .from("withdrawal_requests").insert({
         user_id: context.userId,
         amount: data.amount,
@@ -121,7 +122,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       }).select().single();
     if (error) throw new Error(error.message);
 
-    await context.supabase.from("transactions").insert({
+    await db.from("transactions").insert({
       user_id: context.userId,
       kind: "payout",
       amount: data.amount,
@@ -162,19 +163,20 @@ export const adminUpdateWithdrawal = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { data: current } = await context.supabase
+    const db = context.supabase as any;
+    const { data: current } = await db
       .from("withdrawal_requests").select("*").eq("id", data.id).single();
     if (!current) throw new Error("Not found");
 
     // If rejected from a non-completed state, refund held balance back to available.
     if (data.status === "rejected" && current.status !== "rejected" && current.status !== "completed") {
-      const { data: wallet } = await context.supabase
+      const { data: wallet } = await db
         .from("wallets").select("available")
         .eq("user_id", current.user_id).eq("currency", current.currency).maybeSingle();
-      await context.supabase.from("wallets").update({
+      await db.from("wallets").update({
         available: Number(wallet?.available ?? 0) + Number(current.amount),
       }).eq("user_id", current.user_id).eq("currency", current.currency);
-      await context.supabase.from("transactions").insert({
+      await db.from("transactions").insert({
         user_id: current.user_id, kind: "deposit",
         amount: Number(current.amount), currency: current.currency,
         note: `Withdrawal #${current.id.slice(0, 8)} rejected — refunded`,
