@@ -362,6 +362,36 @@ export type Database = {
           },
         ]
       }
+      payout_methods: {
+        Row: {
+          account_identifier: string
+          created_at: string
+          id: string
+          is_default: boolean
+          method_type: Database["public"]["Enums"]["payout_method_type"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_identifier: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          method_type: Database["public"]["Enums"]["payout_method_type"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_identifier?: string
+          created_at?: string
+          id?: string
+          is_default?: boolean
+          method_type?: Database["public"]["Enums"]["payout_method_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -579,6 +609,54 @@ export type Database = {
         }
         Relationships: []
       }
+      withdrawal_requests: {
+        Row: {
+          account_identifier: string
+          admin_note: string | null
+          amount: number
+          created_at: string
+          currency: string
+          id: string
+          method_type: Database["public"]["Enums"]["payout_method_type"]
+          processed_at: string | null
+          processed_by: string | null
+          requested_at: string
+          status: Database["public"]["Enums"]["withdrawal_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          account_identifier: string
+          admin_note?: string | null
+          amount: number
+          created_at?: string
+          currency?: string
+          id?: string
+          method_type: Database["public"]["Enums"]["payout_method_type"]
+          processed_at?: string | null
+          processed_by?: string | null
+          requested_at?: string
+          status?: Database["public"]["Enums"]["withdrawal_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_identifier?: string
+          admin_note?: string | null
+          amount?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          method_type?: Database["public"]["Enums"]["payout_method_type"]
+          processed_at?: string | null
+          processed_by?: string | null
+          requested_at?: string
+          status?: Database["public"]["Enums"]["withdrawal_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -611,6 +689,7 @@ export type Database = {
         | "released"
         | "disputed"
         | "refunded"
+      payout_method_type: "vodafone_cash" | "instapay" | "we_pay" | "fawry"
       proposal_status:
         | "pending"
         | "shortlisted"
@@ -626,6 +705,7 @@ export type Database = {
         | "payout"
         | "deposit"
       verification_status: "unverified" | "pending" | "verified" | "rejected"
+      withdrawal_status: "pending" | "processing" | "completed" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -773,6 +853,7 @@ export const Constants = {
         "disputed",
         "refunded",
       ],
+      payout_method_type: ["vodafone_cash", "instapay", "we_pay", "fawry"],
       proposal_status: [
         "pending",
         "shortlisted",
@@ -790,6 +871,7 @@ export const Constants = {
         "deposit",
       ],
       verification_status: ["unverified", "pending", "verified", "rejected"],
+      withdrawal_status: ["pending", "processing", "completed", "rejected"],
     },
   },
 } as const
