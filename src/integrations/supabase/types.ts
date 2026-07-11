@@ -362,6 +362,154 @@ export type Database = {
           },
         ]
       }
+      payment_jobs: {
+        Row: {
+          client_id: string
+          created_at: string
+          currency: string
+          description: string | null
+          freelancer_id: string | null
+          id: string
+          status: Database["public"]["Enums"]["pjob_status"]
+          title: string
+          total_amount: number
+          updated_at: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          freelancer_id?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["pjob_status"]
+          title: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          freelancer_id?: string | null
+          id?: string
+          status?: Database["public"]["Enums"]["pjob_status"]
+          title?: string
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      payment_milestones: {
+        Row: {
+          amount: number
+          approved_at: string | null
+          created_at: string
+          delivered_at: string | null
+          dispute_flag: boolean
+          dispute_reason: string | null
+          due_date: string | null
+          funded_at: string | null
+          id: string
+          job_id: string
+          position: number
+          released_at: string | null
+          stage: Database["public"]["Enums"]["pmilestone_stage"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          approved_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          dispute_flag?: boolean
+          dispute_reason?: string | null
+          due_date?: string | null
+          funded_at?: string | null
+          id?: string
+          job_id: string
+          position?: number
+          released_at?: string | null
+          stage?: Database["public"]["Enums"]["pmilestone_stage"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          approved_at?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          dispute_flag?: boolean
+          dispute_reason?: string | null
+          due_date?: string | null
+          funded_at?: string | null
+          id?: string
+          job_id?: string
+          position?: number
+          released_at?: string | null
+          stage?: Database["public"]["Enums"]["pmilestone_stage"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_milestones_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "payment_jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_transactions: {
+        Row: {
+          amount: number
+          confirmed_at: string
+          confirmed_by: string | null
+          created_at: string
+          currency: string
+          direction: Database["public"]["Enums"]["ptx_direction"]
+          id: string
+          kind: string
+          milestone_id: string
+          wallet_reference: string | null
+        }
+        Insert: {
+          amount: number
+          confirmed_at?: string
+          confirmed_by?: string | null
+          created_at?: string
+          currency?: string
+          direction: Database["public"]["Enums"]["ptx_direction"]
+          id?: string
+          kind?: string
+          milestone_id: string
+          wallet_reference?: string | null
+        }
+        Update: {
+          amount?: number
+          confirmed_at?: string
+          confirmed_by?: string | null
+          created_at?: string
+          currency?: string
+          direction?: Database["public"]["Enums"]["ptx_direction"]
+          id?: string
+          kind?: string
+          milestone_id?: string
+          wallet_reference?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_transactions_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "payment_milestones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payout_methods: {
         Row: {
           account_identifier: string
@@ -400,9 +548,12 @@ export type Database = {
           display_name: string
           headline: string | null
           id: string
+          id_verified: boolean
           language: string
+          trust_score: number
           updated_at: string
           verification: Database["public"]["Enums"]["verification_status"]
+          wallet_number: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -411,9 +562,12 @@ export type Database = {
           display_name: string
           headline?: string | null
           id: string
+          id_verified?: boolean
           language?: string
+          trust_score?: number
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
+          wallet_number?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -422,9 +576,12 @@ export type Database = {
           display_name?: string
           headline?: string | null
           id?: string
+          id_verified?: boolean
           language?: string
+          trust_score?: number
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
+          wallet_number?: string | null
         }
         Relationships: []
       }
@@ -662,6 +819,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      adjust_trust_score: {
+        Args: { _delta: number; _user_id: string }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -690,12 +851,25 @@ export type Database = {
         | "disputed"
         | "refunded"
       payout_method_type: "vodafone_cash" | "instapay" | "we_pay" | "fawry"
+      pjob_status:
+        | "open"
+        | "in_progress"
+        | "completed"
+        | "disputed"
+        | "cancelled"
+      pmilestone_stage:
+        | "pending"
+        | "funded"
+        | "delivered"
+        | "approved"
+        | "released"
       proposal_status:
         | "pending"
         | "shortlisted"
         | "accepted"
         | "declined"
         | "withdrawn"
+      ptx_direction: "deposit" | "payout"
       transaction_kind:
         | "escrow_fund"
         | "escrow_release"
@@ -854,6 +1028,20 @@ export const Constants = {
         "refunded",
       ],
       payout_method_type: ["vodafone_cash", "instapay", "we_pay", "fawry"],
+      pjob_status: [
+        "open",
+        "in_progress",
+        "completed",
+        "disputed",
+        "cancelled",
+      ],
+      pmilestone_stage: [
+        "pending",
+        "funded",
+        "delivered",
+        "approved",
+        "released",
+      ],
       proposal_status: [
         "pending",
         "shortlisted",
@@ -861,6 +1049,7 @@ export const Constants = {
         "declined",
         "withdrawn",
       ],
+      ptx_direction: ["deposit", "payout"],
       transaction_kind: [
         "escrow_fund",
         "escrow_release",

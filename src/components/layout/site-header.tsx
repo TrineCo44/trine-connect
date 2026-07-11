@@ -51,6 +51,7 @@ export function SiteHeader() {
                 <DropdownMenuItem asChild><Link to="/dashboard">{t("nav.dashboard")}</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/messages">{t("nav.messages")}</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/contracts">{t("nav.contracts")}</Link></DropdownMenuItem>
+                <DropdownMenuItem asChild><Link to="/tracker">{t("nav.tracker")}</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/wallet">{t("nav.wallet")}</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link to="/profile">{t("nav.profile")}</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
