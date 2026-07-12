@@ -9,7 +9,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import {
+  User, Mail, Crown, KeyRound, Wallet, ShieldCheck, BadgeCheck, Settings2, Lock,
+} from "lucide-react";
 import { toast } from "sonner";
 
 const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"];
@@ -17,6 +23,21 @@ const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"];
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
 });
+
+type TabKey =
+  | "profile" | "notifications" | "membership" | "password"
+  | "payment" | "security" | "trust" | "account";
+
+const TABS: { key: TabKey; label: string; icon: any }[] = [
+  { key: "profile", label: "Profile", icon: User },
+  { key: "notifications", label: "Email & Notifications", icon: Mail },
+  { key: "membership", label: "Membership", icon: Crown },
+  { key: "password", label: "Password", icon: KeyRound },
+  { key: "payment", label: "Payment & Financials", icon: Wallet },
+  { key: "security", label: "Account Security", icon: ShieldCheck },
+  { key: "trust", label: "Trust & Verification", icon: BadgeCheck },
+  { key: "account", label: "Account", icon: Settings2 },
+];
 
 function ProfilePage() {
   const { t } = useTranslation();
@@ -26,13 +47,19 @@ function ProfilePage() {
   const roleFn = useServerFn(addRole);
   const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => meFn() });
 
+  const [tab, setTab] = useState<TabKey>("profile");
   const [form, setForm] = useState<any>(null);
+
   useEffect(() => {
     if (me && !form) {
+      const [first = "", ...rest] = (me.profile?.display_name ?? "").split(" ");
       setForm({
-        display_name: me.profile?.display_name ?? "",
+        first_name: first,
+        last_name: rest.join(" "),
         headline: me.profile?.headline ?? "",
+        address: "", city: "", zip: "", state: "",
         country: me.profile?.country ?? "",
+        company: "", timezone: "Africa/Cairo",
         language: me.profile?.language ?? "en",
         bio: me.freelancer?.bio ?? "",
         skills: (me.freelancer?.skills ?? []).join(", "),
@@ -47,10 +74,15 @@ function ProfilePage() {
 
   const isFreelancer = me?.roles?.includes("freelancer");
   const isClient = me?.roles?.includes("client");
+  const idVerified = !!(me?.profile as any)?.id_verified;
+  const trust = (me?.profile as any)?.trust_score ?? 50;
 
   const mut = useMutation({
     mutationFn: async () => saveFn({ data: {
-      display_name: form.display_name, headline: form.headline || null, country: form.country || null, language: form.language,
+      display_name: [form.first_name, form.last_name].filter(Boolean).join(" ") || form.first_name || "User",
+      headline: form.headline || null,
+      country: idVerified ? (form.country || null) : (me?.profile?.country ?? null),
+      language: form.language,
       bio: form.bio || null,
       skills: form.skills ? form.skills.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
       hourly_rate: form.hourly_rate ? Number(form.hourly_rate) : null,
@@ -59,59 +91,288 @@ function ProfilePage() {
       years_experience: form.years_experience ? Number(form.years_experience) : null,
       languages: form.languages ? form.languages.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
     } }),
-    onSuccess: () => { toast.success(t("profile.saved")); qc.invalidateQueries({ queryKey: ["me"] }); },
-    onError: (e: any) => toast.error(e?.message ?? t("common.error")),
+    onSuccess: () => { toast.success(t("profile.saved") ?? "Saved"); qc.invalidateQueries({ queryKey: ["me"] }); },
+    onError: (e: any) => toast.error(e?.message ?? "Error"),
   });
 
-  if (!form) return <div className="p-10 text-muted-foreground">{t("common.loading")}</div>;
+  if (!form) return <div className="p-10 text-muted-foreground">Loading…</div>;
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">{t("profile.title")}</h1>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        {!isFreelancer && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "freelancer" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeFreelancer")}</Button>}
-        {!isClient && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "client" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeClient")}</Button>}
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div className="mb-6">
+        <h1 className="font-display text-2xl font-bold sm:text-3xl">Account settings</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Manage your profile, security, and financial preferences.</p>
       </div>
 
-      <Card className="mt-6 space-y-4 p-6">
-        <div><Label>{t("profile.displayName")}</Label><Input className="mt-1.5" value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} /></div>
-        <div><Label>{t("profile.headline")}</Label><Input className="mt-1.5" value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} /></div>
-        <div className="grid grid-cols-2 gap-3">
-          <div><Label>{t("profile.country")}</Label><Input className="mt-1.5" value={form.country} onChange={(e) => setForm({ ...form, country: e.target.value })} /></div>
-          <div>
-            <Label>{t("profile.language")}</Label>
-            <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
-              <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-              <SelectContent><SelectItem value="en">English</SelectItem><SelectItem value="ar">العربية</SelectItem></SelectContent>
-            </Select>
-          </div>
-        </div>
+      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+        {/* Vertical tab menu */}
+        <nav className="md:sticky md:top-20 md:self-start">
+          <Card className="p-2">
+            <ul className="flex flex-row gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+              {TABS.map((tt) => {
+                const active = tab === tt.key;
+                return (
+                  <li key={tt.key}>
+                    <button
+                      onClick={() => setTab(tt.key)}
+                      className={`flex w-full items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition
+                        ${active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+                    >
+                      <tt.icon className="h-4 w-4" />
+                      {tt.label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Card>
 
-        {isFreelancer && (
-          <>
-            <div><Label>{t("profile.bio")}</Label><Textarea rows={4} className="mt-1.5" value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></div>
-            <div><Label>{t("profile.skills")}</Label><Input className="mt-1.5" value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} /></div>
-            <div className="grid grid-cols-3 gap-3">
-              <div className="col-span-2"><Label>{t("profile.hourlyRate")}</Label><Input type="number" className="mt-1.5" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })} /></div>
-              <div>
-                <Label>{t("jobs.fieldCurrency")}</Label>
-                <Select value={form.hourly_rate_currency} onValueChange={(v) => setForm({ ...form, hourly_rate_currency: v })}>
-                  <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-                  <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                </Select>
-              </div>
+          <div className="mt-4 hidden md:block">
+            <div className="flex flex-wrap gap-2">
+              {!isFreelancer && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "freelancer" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeFreelancer")}</Button>}
+              {!isClient && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "client" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeClient")}</Button>}
             </div>
-            <div><Label>{t("profile.yearsExperience")}</Label><Input type="number" className="mt-1.5" value={form.years_experience} onChange={(e) => setForm({ ...form, years_experience: e.target.value })} /></div>
-            <div><Label>{t("profile.languages")}</Label><Input className="mt-1.5" value={form.languages} onChange={(e) => setForm({ ...form, languages: e.target.value })} /></div>
-            <div><Label>{t("profile.portfolioUrls")}</Label><Textarea rows={3} className="mt-1.5" value={form.portfolio_urls} onChange={(e) => setForm({ ...form, portfolio_urls: e.target.value })} /></div>
-          </>
-        )}
+          </div>
+        </nav>
 
-        <Button className="w-full shadow-soft" disabled={mut.isPending} onClick={() => mut.mutate()}>
-          {mut.isPending ? t("profile.saving") : t("profile.save")}
-        </Button>
-      </Card>
+        {/* Right panel */}
+        <div>
+          {tab === "profile" && (
+            <Card className="space-y-5 p-6">
+              <div>
+                <h2 className="font-display text-xl font-semibold">Profile</h2>
+                <p className="text-sm text-muted-foreground">Your public identity on Trine.</p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label="First name"><Input value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} /></Field>
+                <Field label="Last name"><Input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} /></Field>
+              </div>
+              <Field label="Headline"><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder="e.g. Senior brand designer" /></Field>
+
+              <div className="pt-2">
+                <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Address</h3>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Field label="Street address"><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
+                  <Field label="City"><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
+                  <Field label="ZIP / Postal code"><Input value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} /></Field>
+                  <Field label="State / Governorate"><Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} /></Field>
+                  <div className="sm:col-span-2">
+                    <div className="flex items-center justify-between">
+                      <Label>Country</Label>
+                      {!idVerified && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                          <Lock className="h-3 w-3" /> Verify ID to unlock
+                        </span>
+                      )}
+                    </div>
+                    <Input
+                      className="mt-1.5"
+                      value={form.country}
+                      disabled={!idVerified}
+                      onChange={(e) => setForm({ ...form, country: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <Field label="Company"><Input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></Field>
+                <Field label="Time zone">
+                  <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {["Africa/Cairo","Africa/Nairobi","Asia/Dubai","Asia/Riyadh","Europe/London","Europe/Berlin","America/New_York"].map((z) =>
+                        <SelectItem key={z} value={z}>{z}</SelectItem>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field label="Language">
+                  <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
+                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectContent><SelectItem value="en">English</SelectItem><SelectItem value="ar">العربية</SelectItem></SelectContent>
+                  </Select>
+                </Field>
+              </div>
+
+              {isFreelancer && (
+                <div className="border-t border-border/60 pt-5">
+                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Freelancer profile</h3>
+                  <div className="space-y-3">
+                    <Field label="Bio"><Textarea rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Field>
+                    <Field label="Skills (comma separated)"><Input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} /></Field>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="col-span-2"><Field label="Hourly rate"><Input type="number" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })} /></Field></div>
+                      <Field label="Currency">
+                        <Select value={form.hourly_rate_currency} onValueChange={(v) => setForm({ ...form, hourly_rate_currency: v })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+                        </Select>
+                      </Field>
+                    </div>
+                    <Field label="Portfolio URLs (one per line)"><Textarea rows={3} value={form.portfolio_urls} onChange={(e) => setForm({ ...form, portfolio_urls: e.target.value })} /></Field>
+                  </div>
+                </div>
+              )}
+
+              <Button className="w-full shadow-soft sm:w-auto" disabled={mut.isPending} onClick={() => mut.mutate()}>
+                {mut.isPending ? "Saving…" : "Save changes"}
+              </Button>
+            </Card>
+          )}
+
+          {tab === "notifications" && (
+            <SectionCard title="Email & Notifications" desc="Choose what Trine emails you about.">
+              {[
+                "New messages from clients or freelancers",
+                "Proposal status updates",
+                "Contract milestone events",
+                "Withdrawal & wallet activity",
+                "Product updates and tips",
+              ].map((l) => (
+                <div key={l} className="flex items-center justify-between border-t border-border/60 py-3 first:border-t-0 first:pt-0">
+                  <span className="text-sm">{l}</span>
+                  <Switch defaultChecked />
+                </div>
+              ))}
+              <Button className="mt-4" disabled>Save preferences</Button>
+            </SectionCard>
+          )}
+
+          {tab === "membership" && (
+            <SectionCard title="Membership" desc="Your Trine plan and benefits.">
+              <div className="rounded-lg border border-primary/30 bg-primary/5 p-5">
+                <div className="flex items-center gap-2">
+                  <Crown className="h-4 w-4 text-primary" />
+                  <span className="font-display text-lg font-semibold">Free plan</span>
+                  <Badge variant="secondary">Current</Badge>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  Post unlimited jobs, submit unlimited proposals. Platform takes 10% commission on released milestones.
+                </p>
+                <Button className="mt-4" disabled>Upgrade coming soon</Button>
+              </div>
+            </SectionCard>
+          )}
+
+          {tab === "password" && (
+            <SectionCard title="Password" desc="Update the password used to sign in.">
+              <Field label="Current password"><Input type="password" /></Field>
+              <Field label="New password"><Input type="password" /></Field>
+              <Field label="Confirm new password"><Input type="password" /></Field>
+              <Button className="mt-2" disabled>Change password</Button>
+            </SectionCard>
+          )}
+
+          {tab === "payment" && (
+            <SectionCard title="Payment & Financials" desc="Add funds, withdraw earnings, and review your history.">
+              <div className="grid gap-3 sm:grid-cols-3">
+                <PayoutTile label="Add funds" desc="Deposit to your Trine wallet" href="/wallet" />
+                <PayoutTile label="Withdraw funds" desc="Send your balance to a payout method" href="/wallet" />
+                <PayoutTile label="Transaction history" desc="Every credit and debit" href="/wallet" />
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Payments are currently processed manually via mobile wallet. Automated payouts are coming soon.
+              </p>
+            </SectionCard>
+          )}
+
+          {tab === "security" && (
+            <SectionCard title="Account Security" desc="Extra layers to protect your account.">
+              <Row label="Two-factor authentication" hint="Require a code when signing in" action={<Switch disabled />} />
+              <Row label="Active sessions" hint="Sign out of other devices" action={<Button variant="outline" size="sm" disabled>Sign out others</Button>} />
+              <Row label="Login alerts" hint="Email me on new device login" action={<Switch defaultChecked />} />
+            </SectionCard>
+          )}
+
+          {tab === "trust" && (
+            <SectionCard title="Trust & Verification" desc="Your Trine trust score and identity status.">
+              <div className="rounded-lg border border-border/60 bg-sand/40 p-5">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Trust score</div>
+                    <div className="mt-1 font-display text-4xl font-bold text-primary tabular-nums">{trust}<span className="text-lg text-muted-foreground">/100</span></div>
+                  </div>
+                  <BadgeCheck className={`h-10 w-10 ${idVerified ? "text-primary" : "text-muted-foreground/60"}`} />
+                </div>
+                <Progress value={trust} className="mt-4 h-2" />
+                <div className="mt-4 grid gap-2 text-sm">
+                  <TrustRow ok={!!me?.profile?.display_name} label="Display name set" />
+                  <TrustRow ok={idVerified} label="Government ID verified (+10 trust, unlocks country editing)" />
+                  <TrustRow ok={(me?.freelancer?.skills?.length ?? 0) > 0} label="Skills listed" />
+                  <TrustRow ok={trust >= 70} label="Reached trust 70+ (reduced deposit terms)" />
+                </div>
+                <Button className="mt-5" disabled>
+                  {idVerified ? "ID verified" : "Start ID verification"}
+                </Button>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  Trust score rises with completed milestones (+5), ID verification (+10). It drops when disputes go against you.
+                </p>
+              </div>
+            </SectionCard>
+          )}
+
+          {tab === "account" && (
+            <SectionCard title="Account" desc="Manage your Trine account.">
+              <Row label="Download my data" hint="Export a copy of your account data" action={<Button variant="outline" size="sm" disabled>Request export</Button>} />
+              <Row label="Pause account" hint="Temporarily hide your profile from searches" action={<Switch disabled />} />
+              <Row label="Delete account" hint="Permanently remove your account and data" action={<Button variant="destructive" size="sm" disabled>Delete</Button>} />
+            </SectionCard>
+          )}
+        </div>
+      </div>
     </div>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div>
+      <Label>{label}</Label>
+      <div className="mt-1.5">{children}</div>
+    </div>
+  );
+}
+
+function SectionCard({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
+  return (
+    <Card className="space-y-4 p-6">
+      <div>
+        <h2 className="font-display text-xl font-semibold">{title}</h2>
+        {desc && <p className="text-sm text-muted-foreground">{desc}</p>}
+      </div>
+      <div className="space-y-3">{children}</div>
+    </Card>
+  );
+}
+
+function Row({ label, hint, action }: { label: string; hint?: string; action: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-3 border-t border-border/60 py-3 first:border-t-0 first:pt-0">
+      <div className="min-w-0">
+        <div className="text-sm font-medium">{label}</div>
+        {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
+      </div>
+      <div className="shrink-0">{action}</div>
+    </div>
+  );
+}
+
+function TrustRow({ ok, label }: { ok: boolean; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <BadgeCheck className={`h-4 w-4 ${ok ? "text-primary" : "text-muted-foreground/50"}`} />
+      <span className={ok ? "text-foreground" : "text-muted-foreground"}>{label}</span>
+    </div>
+  );
+}
+
+function PayoutTile({ label, desc, href }: { label: string; desc: string; href: string }) {
+  return (
+    <a href={href} className="block rounded-lg border border-border/60 bg-sand/40 p-4 transition hover:border-primary/60 hover:bg-sand">
+      <div className="font-semibold text-foreground">{label}</div>
+      <div className="mt-1 text-xs text-muted-foreground">{desc}</div>
+    </a>
   );
 }
