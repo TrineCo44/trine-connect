@@ -135,9 +135,20 @@ function RootComponent() {
         <main className="flex-1">
           <Outlet />
         </main>
-        <SiteFooter />
+        <AuthAwareFooter />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );
+}
+
+function AuthAwareFooter() {
+  const { user, loading } = useAuthLite();
+  if (loading || user) return null;
+  return <SiteFooter />;
+}
+
+function useAuthLite() {
+  const { user, loading } = require("@/hooks/use-auth").useAuth() as { user: unknown; loading: boolean };
+  return { user, loading };
 }
