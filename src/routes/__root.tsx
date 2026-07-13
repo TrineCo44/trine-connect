@@ -24,6 +24,7 @@ import { useTranslation } from "react-i18next";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/hooks/use-auth";
 import { Toaster } from "@/components/ui/sonner";
 
 initI18n();
@@ -135,9 +136,15 @@ function RootComponent() {
         <main className="flex-1">
           <Outlet />
         </main>
-        <SiteFooter />
+        <AuthAwareFooter />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );
+}
+
+function AuthAwareFooter() {
+  const { user, loading } = useAuth();
+  if (loading || user) return null;
+  return <SiteFooter />;
 }

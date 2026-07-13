@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Menu, Bell, Wallet as WalletIcon, Star, LogOut, Plus, ChevronDown } from "lucide-react";
+import { Menu, Bell, Wallet as WalletIcon, Star, LogOut, Plus, ChevronDown, Search, Settings, User as UserIcon, MessageSquare, LayoutDashboard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
@@ -38,6 +38,15 @@ export function SiteHeader() {
   const trust = (me?.profile as any)?.trust_score ?? 50;
   const rating = Math.max(1, Math.min(5, Math.round((trust / 100) * 5 * 10) / 10));
 
+  const roles: string[] = (me?.roles as string[] | undefined) ?? [];
+  const isClient = roles.includes("client");
+  const isFreelancer = roles.includes("freelancer");
+  // Role-based primary CTA. Client-only → Post a Job. Freelancer-only → Find work.
+  // Both / neither → Post a Job (default).
+  const primaryCta = isFreelancer && !isClient
+    ? { to: "/jobs", label: t("nav.browseJobs"), icon: Search }
+    : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
+
   const nav = user
     ? [
         { to: "/jobs", label: t("nav.browseJobs") },
@@ -49,6 +58,11 @@ export function SiteHeader() {
         { to: "/freelancers", label: t("nav.findFreelancers") },
         { to: "/how-it-works", label: t("nav.howItWorks") },
       ];
+
+  const handleSignOut = async () => {
+    setOpen(false);
+    await supabase.auth.signOut();
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl">
@@ -75,7 +89,7 @@ export function SiteHeader() {
                 <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary" />
               </Button>
               <Button asChild size="sm" className="hidden shadow-soft sm:inline-flex">
-                <Link to="/jobs/new"><Plus className="me-1 h-4 w-4" />{t("dashboard.postAJob")}</Link>
+                <Link to={primaryCta.to as any}><primaryCta.icon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
               </Button>
 
               <DropdownMenu>
@@ -108,11 +122,6 @@ export function SiteHeader() {
                   <DropdownMenuItem asChild><Link to="/wallet">Withdraw funds</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/wallet">Transaction history</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/tracker">Financial dashboard</Link></DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild><Link to="/profile">Settings</Link></DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => supabase.auth.signOut()}>
-                    <LogOut className="mr-2 h-4 w-4" /> {t("nav.signOut")}
-                  </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </>
@@ -129,31 +138,87 @@ export function SiteHeader() {
 
           <Sheet open={open} onOpenChange={setOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="md:hidden">
+              <Button variant="ghost" size="icon" aria-label="Menu">
                 <Menu className="h-5 w-5" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-72">
-              <div className="mt-8 flex flex-col gap-4">
+            <SheetContent side="right" className="flex w-72 flex-col">
+              {user && (
+                <div className="mt-6 border-b border-border/60 pb-4">
+                  <div className="font-display font-semibold text-foreground">{handle}</div>
+                  <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                    <Star className="h-3 w-3 fill-primary text-primary" />
+                    <span className="font-medium text-foreground">{rating.toFixed(1)}</span>
+                    <span>· Trust {trust}/100</span>
+                  </div>
+                </div>
+              )}
+
+              <nav className="mt-4 flex flex-1 flex-col gap-1">
                 {nav.map((n) => (
-                  <Link key={n.to} to={n.to as any} onClick={() => setOpen(false)} className="text-base font-medium">
+                  <Link
+                    key={n.to}
+                    to={n.to as any}
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                  >
+                    {n.to === "/dashboard" && <LayoutDashboard className="h-4 w-4 text-primary" />}
+                    {n.to === "/jobs" && <Search className="h-4 w-4 text-primary" />}
+                    {n.to === "/messages" && <MessageSquare className="h-4 w-4 text-primary" />}
+                    {n.to !== "/dashboard" && n.to !== "/jobs" && n.to !== "/messages" && <span className="h-4 w-4" />}
                     {n.label}
                   </Link>
                 ))}
-                {user && (
-                  <Button asChild onClick={() => setOpen(false)}>
-                    <Link to="/jobs/new"><Plus className="me-1 h-4 w-4" />{t("dashboard.postAJob")}</Link>
-                  </Button>
-                )}
-                {!user && (
+
+                {user ? (
                   <>
-                    <Link to="/auth" onClick={() => setOpen(false)} className="text-base font-medium">{t("nav.signIn")}</Link>
+                    <Link
+                      to={primaryCta.to as any}
+                      onClick={() => setOpen(false)}
+                      className="mt-2 flex items-center gap-2 rounded-md bg-primary/10 px-2 py-2 text-sm font-semibold text-primary hover:bg-primary/15"
+                    >
+                      <primaryCta.icon className="h-4 w-4" />
+                      {primaryCta.label}
+                    </Link>
+
+                    <div className="my-2 border-t border-border/60" />
+
+                    <Link
+                      to="/profile"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                      <UserIcon className="h-4 w-4 text-primary" />
+                      Profile
+                    </Link>
+                    <Link
+                      to="/profile"
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                    >
+                      <Settings className="h-4 w-4 text-primary" />
+                      Settings
+                    </Link>
+
+                    <div className="mt-auto pt-4">
+                      <button
+                        onClick={handleSignOut}
+                        className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
+                      >
+                        <LogOut className="h-4 w-4 text-primary" />
+                        {t("nav.signOut")}
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted">{t("nav.signIn")}</Link>
                     <Button asChild onClick={() => setOpen(false)}>
                       <Link to="/auth">{t("nav.signUp")}</Link>
                     </Button>
                   </>
                 )}
-              </div>
+              </nav>
             </SheetContent>
           </Sheet>
         </div>
