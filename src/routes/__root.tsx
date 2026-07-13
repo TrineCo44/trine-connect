@@ -143,12 +143,7 @@ function RootComponent() {
 }
 
 function AuthAwareFooter() {
-  const { user, loading } = useAuthLite();
+  const { user, loading } = useAuth();
   if (loading || user) return null;
   return <SiteFooter />;
-}
-
-function useAuthLite() {
-  const { user, loading } = require("@/hooks/use-auth").useAuth() as { user: unknown; loading: boolean };
-  return { user, loading };
 }
