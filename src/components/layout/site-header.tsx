@@ -14,12 +14,19 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { getMyProfile } from "@/lib/marketplace.functions";
-import { cn } from "@/lib/utils";
+
+const SECONDARY_TABS: { to: string; label: string }[] = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/tracker", label: "My Jobs" },
+  { to: "/jobs", label: "Proposals" },
+  { to: "/contracts", label: "Contracts" },
+  { to: "/messages", label: "Messages" },
+  { to: "/dashboard", label: "Bookmarks" },
+];
 
 export function SiteHeader() {
   const { t } = useTranslation();
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
 
   const walletFn = useServerFn(getMyWallet);
   const profileFn = useServerFn(getMyProfile);
@@ -34,14 +41,13 @@ export function SiteHeader() {
   const balance = Number(primary?.available ?? 0).toFixed(2);
   const currency = primary?.currency ?? "EGP";
   const handle = me?.profile?.display_name ?? user?.email?.split("@")[0] ?? "";
+  const initials = (handle || "?").slice(0, 2).toUpperCase();
   const trust = (me?.profile as any)?.trust_score ?? 50;
   const rating = Math.max(1, Math.min(5, Math.round((trust / 100) * 5 * 10) / 10));
 
   const roles: string[] = (me?.roles as string[] | undefined) ?? [];
   const isClient = roles.includes("client");
   const isFreelancer = roles.includes("freelancer");
-  // Role-based primary CTA. Client-only → Post a Job. Freelancer-only → Find work.
-  // Both / neither → Post a Job (default).
   const primaryCta = isFreelancer && !isClient
     ? { to: "/jobs", label: t("nav.browseJobs"), icon: Search }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
@@ -49,7 +55,7 @@ export function SiteHeader() {
   const nav = user
     ? [
         { to: "/jobs", label: t("nav.browseJobs") },
-        { to: "/dashboard", label: t("dashboard.myJobs") },
+        { to: "/tracker", label: t("dashboard.myJobs") },
         { to: "/messages", label: t("nav.messages") },
       ]
     : [
@@ -59,7 +65,6 @@ export function SiteHeader() {
       ];
 
   const handleSignOut = async () => {
-    setOpen(false);
     await supabase.auth.signOut();
   };
 
@@ -123,6 +128,34 @@ export function SiteHeader() {
                   <DropdownMenuItem asChild><Link to="/tracker">Financial dashboard</Link></DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+
+              {/* Separate avatar menu for Settings / Sign out */}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    aria-label="Account menu"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-sand/60 text-xs font-bold text-foreground shadow-soft transition hover:border-primary/60 hover:bg-sand"
+                  >
+                    {initials}
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile" className="flex items-center gap-2">
+                      <UserIcon className="h-4 w-4 text-primary" /> Profile
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/profile" className="flex items-center gap-2">
+                      <Settings className="h-4 w-4 text-primary" /> {t("nav.settings", { defaultValue: "Settings" })}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2 text-destructive focus:text-destructive">
+                    <LogOut className="h-4 w-4" /> {t("nav.signOut")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           ) : (
             <>
@@ -134,94 +167,26 @@ export function SiteHeader() {
               </Button>
             </>
           )}
-
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Menu">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="flex w-72 flex-col">
-              {user && (
-                <div className="mt-6 border-b border-border/60 pb-4">
-                  <div className="font-display font-semibold text-foreground">{handle}</div>
-                  <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                    <Star className="h-3 w-3 fill-primary text-primary" />
-                    <span className="font-medium text-foreground">{rating.toFixed(1)}</span>
-                    <span>· Trust {trust}/100</span>
-                  </div>
-                </div>
-              )}
-
-              <nav className="mt-4 flex flex-1 flex-col gap-1">
-                {nav.map((n) => (
-                  <Link
-                    key={n.to}
-                    to={n.to as any}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                  >
-                    {n.to === "/dashboard" && <LayoutDashboard className="h-4 w-4 text-primary" />}
-                    {n.to === "/jobs" && <Search className="h-4 w-4 text-primary" />}
-                    {n.to === "/messages" && <MessageSquare className="h-4 w-4 text-primary" />}
-                    {n.to !== "/dashboard" && n.to !== "/jobs" && n.to !== "/messages" && <span className="h-4 w-4" />}
-                    {n.label}
-                  </Link>
-                ))}
-
-                {user ? (
-                  <>
-                    <Link
-                      to={primaryCta.to as any}
-                      onClick={() => setOpen(false)}
-                      className="mt-2 flex items-center gap-2 rounded-md bg-primary/10 px-2 py-2 text-sm font-semibold text-primary hover:bg-primary/15"
-                    >
-                      <primaryCta.icon className="h-4 w-4" />
-                      {primaryCta.label}
-                    </Link>
-
-                    <div className="my-2 border-t border-border/60" />
-
-                    <Link
-                      to="/profile"
-                      onClick={() => setOpen(false)}
-                      className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                    >
-                      <UserIcon className="h-4 w-4 text-primary" />
-                      Profile
-                    </Link>
-                    <Link
-                      to="/profile"
-                      onClick={() => setOpen(false)}
-                      className="flex items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                    >
-                      <Settings className="h-4 w-4 text-primary" />
-                      Settings
-                    </Link>
-
-                    <div className="mt-auto pt-4">
-                      <button
-                        onClick={handleSignOut}
-                        className="flex w-full items-center gap-2 rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted"
-                      >
-                        <LogOut className="h-4 w-4 text-primary" />
-                        {t("nav.signOut")}
-                      </button>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <Link to="/auth" onClick={() => setOpen(false)} className="rounded-md px-2 py-2 text-sm font-medium text-foreground hover:bg-muted">{t("nav.signIn")}</Link>
-                    <Button asChild onClick={() => setOpen(false)}>
-                      <Link to="/auth">{t("nav.signUp")}</Link>
-                    </Button>
-                  </>
-                )}
-              </nav>
-            </SheetContent>
-          </Sheet>
         </div>
       </div>
+
+      {user && (
+        <div className="border-t border-border/60 bg-background/70">
+          <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
+            {SECONDARY_TABS.map((tab) => (
+              <Link
+                key={tab.label}
+                to={tab.to as any}
+                activeOptions={{ exact: true }}
+                className="relative shrink-0 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
+              >
+                {tab.label}
+                <span className="pointer-events-none absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary opacity-0 transition-opacity [[data-status=active]>&]:opacity-100" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
     </header>
   );
 }
