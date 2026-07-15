@@ -178,10 +178,10 @@ export function SiteHeader() {
                 key={tab.label}
                 to={tab.to as any}
                 activeOptions={{ exact: true }}
-                className="relative shrink-0 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
+                className="group relative shrink-0 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
               >
                 {tab.label}
-                <span className="pointer-events-none absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary opacity-0 transition-opacity [[data-status=active]>&]:opacity-100" />
+                <span className="pointer-events-none absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100" />
               </Link>
             ))}
           </div>
