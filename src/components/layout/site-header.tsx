@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Menu, Bell, Wallet as WalletIcon, Star, LogOut, Plus, ChevronDown, Search, Settings, User as UserIcon, MessageSquare, LayoutDashboard } from "lucide-react";
+import { Bell, Wallet as WalletIcon, Star, LogOut, Plus, ChevronDown, Search, Settings, User as UserIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
@@ -10,12 +10,11 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
   DropdownMenuSeparator, DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { useState } from "react";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { getMyProfile } from "@/lib/marketplace.functions";
+import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const { t } = useTranslation();
