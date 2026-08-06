@@ -1,0 +1,1 @@
+ALTER TYPE public.budget_type ADD VALUE IF NOT EXISTS 'milestone';

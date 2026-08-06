@@ -833,7 +833,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "client" | "freelancer"
-      budget_type: "fixed" | "hourly"
+      budget_type: "fixed" | "hourly" | "milestone"
       contract_status: "active" | "completed" | "cancelled" | "disputed"
       currency_code: "EGP" | "USD" | "AED" | "SAR" | "KES" | "NGN"
       dispute_status:
@@ -1008,7 +1008,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "client", "freelancer"],
-      budget_type: ["fixed", "hourly"],
+      budget_type: ["fixed", "hourly", "milestone"],
       contract_status: ["active", "completed", "cancelled", "disputed"],
       currency_code: ["EGP", "USD", "AED", "SAR", "KES", "NGN"],
       dispute_status: [
