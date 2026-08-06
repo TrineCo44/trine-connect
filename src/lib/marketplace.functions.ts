@@ -16,19 +16,30 @@ function serverPublicClient() {
 
 // ============ PUBLIC ============
 export const listOpenJobs = createServerFn({ method: "GET" })
-  .inputValidator((i) => z.object({ q: z.string().optional(), category: z.string().optional() }).parse(i ?? {}))
+  .inputValidator((i) => z.object({
+    q: z.string().optional(),
+    category: z.string().optional(),
+    budget_min: z.number().min(0).nullable().optional(),
+    budget_max: z.number().min(0).nullable().optional(),
+    sort: z.enum(["newest", "budget_desc", "budget_asc"]).optional(),
+  }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const sb = serverPublicClient();
+    const sort = data.sort ?? "newest";
     let q = sb
       .from("jobs")
       .select("id, title, description, category, skills_required, budget_type, budget_min, budget_max, currency, deadline, status, proposal_count, created_at, client_id")
       .eq("status", "open")
-      .order("created_at", { ascending: false })
       .limit(60);
+    if (sort === "newest") q = q.order("created_at", { ascending: false });
+    else q = q.order("budget_max", { ascending: sort === "budget_asc", nullsFirst: false });
     if (data.category && data.category !== "all") q = q.eq("category", data.category);
     if (data.q) q = q.ilike("title", `%${data.q}%`);
+    if (typeof data.budget_min === "number") q = q.gte("budget_max", data.budget_min);
+    if (typeof data.budget_max === "number") q = q.lte("budget_min", data.budget_max);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
+
     const clientIds = [...new Set((rows ?? []).map((r) => r.client_id))];
     const { data: profiles } = clientIds.length
       ? await sb.from("profiles").select("id, display_name, avatar_url").in("id", clientIds)
