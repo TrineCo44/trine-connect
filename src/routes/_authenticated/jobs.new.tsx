@@ -26,8 +26,8 @@ function PostJob() {
   const navigate = useNavigate();
   const fn = useServerFn(createJob);
   const [form, setForm] = useState({
-    title: "", description: "", category: "Development",
-    skills_required: "", budget_type: "fixed" as "fixed" | "hourly",
+    title: "", description: "", category: JOB_CATEGORIES[0] as string,
+    skills_required: "", budget_type: "fixed" as "fixed" | "milestone",
     budget_min: 0, budget_max: 0, currency: "EGP" as (typeof CURRENCIES)[number], deadline: "",
   });
 
