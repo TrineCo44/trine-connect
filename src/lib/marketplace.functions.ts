@@ -16,19 +16,30 @@ function serverPublicClient() {
 
 // ============ PUBLIC ============
 export const listOpenJobs = createServerFn({ method: "GET" })
-  .inputValidator((i) => z.object({ q: z.string().optional(), category: z.string().optional() }).parse(i ?? {}))
+  .inputValidator((i) => z.object({
+    q: z.string().optional(),
+    category: z.string().optional(),
+    budget_min: z.number().min(0).nullable().optional(),
+    budget_max: z.number().min(0).nullable().optional(),
+    sort: z.enum(["newest", "budget_desc", "budget_asc"]).optional(),
+  }).parse(i ?? {}))
   .handler(async ({ data }) => {
     const sb = serverPublicClient();
+    const sort = data.sort ?? "newest";
     let q = sb
       .from("jobs")
       .select("id, title, description, category, skills_required, budget_type, budget_min, budget_max, currency, deadline, status, proposal_count, created_at, client_id")
       .eq("status", "open")
-      .order("created_at", { ascending: false })
       .limit(60);
+    if (sort === "newest") q = q.order("created_at", { ascending: false });
+    else q = q.order("budget_max", { ascending: sort === "budget_asc", nullsFirst: false });
     if (data.category && data.category !== "all") q = q.eq("category", data.category);
     if (data.q) q = q.ilike("title", `%${data.q}%`);
+    if (typeof data.budget_min === "number") q = q.gte("budget_max", data.budget_min);
+    if (typeof data.budget_max === "number") q = q.lte("budget_min", data.budget_max);
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
+
     const clientIds = [...new Set((rows ?? []).map((r) => r.client_id))];
     const { data: profiles } = clientIds.length
       ? await sb.from("profiles").select("id, display_name, avatar_url").in("id", clientIds)
@@ -160,7 +171,7 @@ export const createJob = createServerFn({ method: "POST" })
     description: z.string().min(20).max(6000),
     category: z.string().min(1).max(80),
     skills_required: z.array(z.string()).max(20),
-    budget_type: z.enum(["fixed", "hourly"]),
+    budget_type: z.enum(["fixed", "hourly", "milestone"]),
     budget_min: z.number().min(0),
     budget_max: z.number().min(0),
     currency: z.enum(CURRENCIES),
@@ -234,7 +245,7 @@ export const listProposalsForJob = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     const ids = [...new Set((rows ?? []).map((r) => r.freelancer_id))];
     const { data: profiles } = ids.length
-      ? await context.supabase.from("profiles").select("id, display_name, avatar_url, verification").in("id", ids)
+      ? await context.supabase.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
     return (rows ?? []).map((p) => ({ ...p, freelancer: byId.get(p.freelancer_id) ?? null }));
@@ -296,4 +307,45 @@ export const acceptProposal = createServerFn({ method: "POST" })
     await context.supabase.from("proposals").update({ status: "declined" }).eq("job_id", job.id).neq("id", proposal.id);
     await context.supabase.from("jobs").update({ status: "in_progress" }).eq("id", job.id);
     return { contract_id: contract.id };
+  });
+
+// Proposals received across all of the current user's jobs (client view)
+export const myReceivedProposals = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: jobs, error: jErr } = await context.supabase
+      .from("jobs")
+      .select("id, title, status, currency, budget_min, budget_max, budget_type, proposal_count, created_at")
+      .eq("client_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (jErr) throw new Error(jErr.message);
+    const jobIds = (jobs ?? []).map((j) => j.id);
+    if (!jobIds.length) return [];
+    const { data: proposals, error: pErr } = await context.supabase
+      .from("proposals")
+      .select("id, job_id, freelancer_id, cover_letter, bid_amount, currency, delivery_days, status, created_at")
+      .in("job_id", jobIds)
+      .order("created_at", { ascending: false });
+    if (pErr) throw new Error(pErr.message);
+    const fIds = [...new Set((proposals ?? []).map((p) => p.freelancer_id))];
+    const [{ data: profiles }, { data: fp }] = await Promise.all([
+      fIds.length
+        ? context.supabase.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified, country").in("id", fIds)
+        : Promise.resolve({ data: [] as any[] }),
+      fIds.length
+        ? context.supabase.from("freelancer_profiles").select("user_id, rating_avg, rating_count, completed_contracts, skills").in("user_id", fIds)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const pById = new Map((profiles ?? []).map((p: any) => [p.id, p]));
+    const fById = new Map((fp ?? []).map((f: any) => [f.user_id, f]));
+    return (jobs ?? []).map((job) => ({
+      ...job,
+      proposals: (proposals ?? [])
+        .filter((p) => p.job_id === job.id)
+        .map((p) => ({
+          ...p,
+          freelancer: pById.get(p.freelancer_id) ?? null,
+          stats: fById.get(p.freelancer_id) ?? null,
+        })),
+    }));
   });

@@ -18,7 +18,7 @@ import { getMyProfile } from "@/lib/marketplace.functions";
 const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/tracker", label: "My Jobs" },
-  { to: "/jobs", label: "Proposals" },
+  { to: "/proposals", label: "Proposals" },
   { to: "/contracts", label: "Contracts" },
   { to: "/messages", label: "Messages" },
   { to: "/dashboard", label: "Bookmarks" },

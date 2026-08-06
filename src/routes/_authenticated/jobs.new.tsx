@@ -12,8 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 
-const CATEGORIES = ["Design", "Development", "Writing", "Marketing", "Video", "Data", "Consulting", "Other"];
+import { JOB_CATEGORIES } from "@/lib/categories";
+
 const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"] as const;
+
 
 export const Route = createFileRoute("/_authenticated/jobs/new")({
   component: PostJob,
@@ -24,8 +26,8 @@ function PostJob() {
   const navigate = useNavigate();
   const fn = useServerFn(createJob);
   const [form, setForm] = useState({
-    title: "", description: "", category: "Development",
-    skills_required: "", budget_type: "fixed" as "fixed" | "hourly",
+    title: "", description: "", category: JOB_CATEGORIES[0] as string,
+    skills_required: "", budget_type: "fixed" as "fixed" | "milestone",
     budget_min: 0, budget_max: 0, currency: "EGP" as (typeof CURRENCIES)[number], deadline: "",
   });
 
@@ -59,7 +61,7 @@ function PostJob() {
             <Label>{t("jobs.fieldCategory")}</Label>
             <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-              <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectContent>{JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
@@ -68,10 +70,11 @@ function PostJob() {
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="fixed">{t("jobs.fieldBudgetTypeFixed")}</SelectItem>
-                <SelectItem value="hourly">{t("jobs.fieldBudgetTypeHourly")}</SelectItem>
+                <SelectItem value="milestone">Milestone-based</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
         </div>
         <div>
           <Label htmlFor="skills">{t("jobs.fieldSkills")}</Label>

@@ -1,17 +1,18 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listOpenJobs } from "@/lib/marketplace.functions";
+import { JOB_CATEGORIES, JOB_SORTS, type JobSort } from "@/lib/categories";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatDistanceToNowStrict } from "date-fns";
-import { Search, MapPin, Clock } from "lucide-react";
-
-const CATEGORIES = ["all", "Design", "Development", "Writing", "Marketing", "Video", "Data", "Consulting", "Other"];
+import { Search, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/jobs/")({
   component: JobsPage,
@@ -21,11 +22,21 @@ function JobsPage() {
   const { t } = useTranslation();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("all");
+  const [sort, setSort] = useState<JobSort>("newest");
+  const [minInput, setMinInput] = useState("");
+  const [maxInput, setMaxInput] = useState("");
+  const [budget, setBudget] = useState<{ min: number | null; max: number | null }>({ min: null, max: null });
   const fn = useServerFn(listOpenJobs);
   const { data, isLoading } = useQuery({
-    queryKey: ["jobs", q, category],
-    queryFn: () => fn({ data: { q, category } }),
+    queryKey: ["jobs", q, category, sort, budget.min, budget.max],
+    queryFn: () => fn({ data: { q, category, sort, budget_min: budget.min, budget_max: budget.max } }),
   });
+
+  const applyBudget = () =>
+    setBudget({ min: minInput === "" ? null : Number(minInput), max: maxInput === "" ? null : Number(maxInput) });
+  const clearFilters = () => {
+    setCategory("all"); setSort("newest"); setMinInput(""); setMaxInput(""); setBudget({ min: null, max: null });
+  };
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -34,20 +45,40 @@ function JobsPage() {
         <p className="mt-2 text-muted-foreground">{t("jobs.subtitle")}</p>
       </div>
 
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("jobs.search")} className="ps-9" />
+      <Card className="mb-6 space-y-4 p-4">
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("jobs.search")} className="ps-9" />
+          </div>
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger className="sm:w-64"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{t("jobs.allCategories")}</SelectItem>
+              {JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={sort} onValueChange={(v) => setSort(v as JobSort)}>
+            <SelectTrigger className="sm:w-52"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {JOB_SORTS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
         </div>
-        <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger className="sm:w-56"><SelectValue /></SelectTrigger>
-          <SelectContent>
-            {CATEGORIES.map((c) => (
-              <SelectItem key={c} value={c}>{c === "all" ? t("jobs.allCategories") : c}</SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <Label htmlFor="bmin" className="text-xs text-muted-foreground">Min budget</Label>
+            <Input id="bmin" type="number" min={0} value={minInput} onChange={(e) => setMinInput(e.target.value)} placeholder="0" className="mt-1 w-28" />
+          </div>
+          <div>
+            <Label htmlFor="bmax" className="text-xs text-muted-foreground">Max budget</Label>
+            <Input id="bmax" type="number" min={0} value={maxInput} onChange={(e) => setMaxInput(e.target.value)} placeholder="Any" className="mt-1 w-28" />
+          </div>
+          <Button variant="secondary" onClick={applyBudget}>Apply</Button>
+          <Button variant="ghost" onClick={clearFilters}>Clear</Button>
+        </div>
+      </Card>
+
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2">
