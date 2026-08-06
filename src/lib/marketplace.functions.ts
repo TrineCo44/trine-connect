@@ -308,3 +308,44 @@ export const acceptProposal = createServerFn({ method: "POST" })
     await context.supabase.from("jobs").update({ status: "in_progress" }).eq("id", job.id);
     return { contract_id: contract.id };
   });
+
+// Proposals received across all of the current user's jobs (client view)
+export const myReceivedProposals = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: jobs, error: jErr } = await context.supabase
+      .from("jobs")
+      .select("id, title, status, currency, budget_min, budget_max, budget_type, proposal_count, created_at")
+      .eq("client_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (jErr) throw new Error(jErr.message);
+    const jobIds = (jobs ?? []).map((j) => j.id);
+    if (!jobIds.length) return [];
+    const { data: proposals, error: pErr } = await context.supabase
+      .from("proposals")
+      .select("id, job_id, freelancer_id, cover_letter, bid_amount, currency, delivery_days, status, created_at")
+      .in("job_id", jobIds)
+      .order("created_at", { ascending: false });
+    if (pErr) throw new Error(pErr.message);
+    const fIds = [...new Set((proposals ?? []).map((p) => p.freelancer_id))];
+    const [{ data: profiles }, { data: fp }] = await Promise.all([
+      fIds.length
+        ? context.supabase.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified, country").in("id", fIds)
+        : Promise.resolve({ data: [] as any[] }),
+      fIds.length
+        ? context.supabase.from("freelancer_profiles").select("user_id, rating_avg, rating_count, completed_contracts, skills").in("user_id", fIds)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+    const pById = new Map((profiles ?? []).map((p: any) => [p.id, p]));
+    const fById = new Map((fp ?? []).map((f: any) => [f.user_id, f]));
+    return (jobs ?? []).map((job) => ({
+      ...job,
+      proposals: (proposals ?? [])
+        .filter((p) => p.job_id === job.id)
+        .map((p) => ({
+          ...p,
+          freelancer: pById.get(p.freelancer_id) ?? null,
+          stats: fById.get(p.freelancer_id) ?? null,
+        })),
+    }));
+  });
