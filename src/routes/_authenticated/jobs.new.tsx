@@ -61,7 +61,7 @@ function PostJob() {
             <Label>{t("jobs.fieldCategory")}</Label>
             <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-              <SelectContent>{CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectContent>{JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
@@ -70,10 +70,11 @@ function PostJob() {
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="fixed">{t("jobs.fieldBudgetTypeFixed")}</SelectItem>
-                <SelectItem value="hourly">{t("jobs.fieldBudgetTypeHourly")}</SelectItem>
+                <SelectItem value="milestone">Milestone-based</SelectItem>
               </SelectContent>
             </Select>
           </div>
+
         </div>
         <div>
           <Label htmlFor="skills">{t("jobs.fieldSkills")}</Label>
