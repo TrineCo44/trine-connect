@@ -12,8 +12,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 
-const CATEGORIES = ["Design", "Development", "Writing", "Marketing", "Video", "Data", "Consulting", "Other"];
+import { JOB_CATEGORIES } from "@/lib/categories";
+
 const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"] as const;
+
 
 export const Route = createFileRoute("/_authenticated/jobs/new")({
   component: PostJob,
