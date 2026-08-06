@@ -171,7 +171,7 @@ export const createJob = createServerFn({ method: "POST" })
     description: z.string().min(20).max(6000),
     category: z.string().min(1).max(80),
     skills_required: z.array(z.string()).max(20),
-    budget_type: z.enum(["fixed", "hourly"]),
+    budget_type: z.enum(["fixed", "hourly", "milestone"]),
     budget_min: z.number().min(0),
     budget_max: z.number().min(0),
     currency: z.enum(CURRENCIES),
