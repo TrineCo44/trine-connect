@@ -245,7 +245,7 @@ export const listProposalsForJob = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     const ids = [...new Set((rows ?? []).map((r) => r.freelancer_id))];
     const { data: profiles } = ids.length
-      ? await context.supabase.from("profiles").select("id, display_name, avatar_url, verification").in("id", ids)
+      ? await context.supabase.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
     return (rows ?? []).map((p) => ({ ...p, freelancer: byId.get(p.freelancer_id) ?? null }));
