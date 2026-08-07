@@ -53,7 +53,7 @@ function FreelancerProfilePage() {
             <div className="pb-1">
               <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
                 {profile.display_name}
-                {profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" title="ID verified" />}
+                {profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" aria-label="ID verified" />}
               </h1>
               <p className="text-sm text-muted-foreground">{profile.headline || "Freelancer on Trine"}</p>
               {profile.country && (
