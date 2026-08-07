@@ -10,11 +10,11 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as HowItWorksRouteImport } from './routes/how-it-works'
-import { Route as FreelancersRouteImport } from './routes/freelancers'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
+import { Route as FreelancersIndexRouteImport } from './routes/freelancers.index'
 import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
@@ -33,11 +33,6 @@ import { Route as AuthenticatedContractsIdRouteImport } from './routes/_authenti
 const HowItWorksRoute = HowItWorksRouteImport.update({
   id: '/how-it-works',
   path: '/how-it-works',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FreelancersRoute = FreelancersRouteImport.update({
-  id: '/freelancers',
-  path: '/freelancers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -59,15 +54,20 @@ const JobsIndexRoute = JobsIndexRouteImport.update({
   path: '/jobs/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FreelancersIndexRoute = FreelancersIndexRouteImport.update({
+  id: '/freelancers/',
+  path: '/freelancers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsJobIdRoute = JobsJobIdRouteImport.update({
   id: '/jobs/$jobId',
   path: '/jobs/$jobId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FreelancersIdRoute = FreelancersIdRouteImport.update({
-  id: '/$id',
-  path: '/$id',
-  getParentRoute: () => FreelancersRoute,
+  id: '/freelancers/$id',
+  path: '/freelancers/$id',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   id: '/wallet',
@@ -138,7 +138,6 @@ const AuthenticatedContractsIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/freelancers': typeof FreelancersRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -149,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AuthenticatedWalletRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/freelancers/': typeof FreelancersIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -159,7 +159,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/freelancers': typeof FreelancersRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
@@ -170,6 +169,7 @@ export interface FileRoutesByTo {
   '/wallet': typeof AuthenticatedWalletRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/freelancers': typeof FreelancersIndexRoute
   '/jobs': typeof JobsIndexRoute
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -182,7 +182,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/freelancers': typeof FreelancersRouteWithChildren
   '/how-it-works': typeof HowItWorksRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
@@ -193,6 +192,7 @@ export interface FileRoutesById {
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/freelancers/': typeof FreelancersIndexRoute
   '/jobs/': typeof JobsIndexRoute
   '/_authenticated/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/_authenticated/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -205,7 +205,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
-    | '/freelancers'
     | '/how-it-works'
     | '/admin'
     | '/dashboard'
@@ -216,6 +215,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/freelancers/$id'
     | '/jobs/$jobId'
+    | '/freelancers/'
     | '/jobs/'
     | '/contracts/$id'
     | '/jobs/new'
@@ -226,7 +226,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
-    | '/freelancers'
     | '/how-it-works'
     | '/admin'
     | '/dashboard'
@@ -237,6 +236,7 @@ export interface FileRouteTypes {
     | '/wallet'
     | '/freelancers/$id'
     | '/jobs/$jobId'
+    | '/freelancers'
     | '/jobs'
     | '/contracts/$id'
     | '/jobs/new'
@@ -248,7 +248,6 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/freelancers'
     | '/how-it-works'
     | '/_authenticated/admin'
     | '/_authenticated/dashboard'
@@ -259,6 +258,7 @@ export interface FileRouteTypes {
     | '/_authenticated/wallet'
     | '/freelancers/$id'
     | '/jobs/$jobId'
+    | '/freelancers/'
     | '/jobs/'
     | '/_authenticated/contracts/$id'
     | '/_authenticated/jobs/new'
@@ -271,9 +271,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  FreelancersRoute: typeof FreelancersRouteWithChildren
   HowItWorksRoute: typeof HowItWorksRoute
+  FreelancersIdRoute: typeof FreelancersIdRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
+  FreelancersIndexRoute: typeof FreelancersIndexRoute
   JobsIndexRoute: typeof JobsIndexRoute
 }
 
@@ -284,13 +285,6 @@ declare module '@tanstack/react-router' {
       path: '/how-it-works'
       fullPath: '/how-it-works'
       preLoaderRoute: typeof HowItWorksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/freelancers': {
-      id: '/freelancers'
-      path: '/freelancers'
-      fullPath: '/freelancers'
-      preLoaderRoute: typeof FreelancersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/auth': {
@@ -321,6 +315,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/freelancers/': {
+      id: '/freelancers/'
+      path: '/freelancers'
+      fullPath: '/freelancers/'
+      preLoaderRoute: typeof FreelancersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/jobs/$jobId': {
       id: '/jobs/$jobId'
       path: '/jobs/$jobId'
@@ -330,10 +331,10 @@ declare module '@tanstack/react-router' {
     }
     '/freelancers/$id': {
       id: '/freelancers/$id'
-      path: '/$id'
+      path: '/freelancers/$id'
       fullPath: '/freelancers/$id'
       preLoaderRoute: typeof FreelancersIdRouteImport
-      parentRoute: typeof FreelancersRoute
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/wallet': {
       id: '/_authenticated/wallet'
@@ -455,25 +456,14 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
-interface FreelancersRouteChildren {
-  FreelancersIdRoute: typeof FreelancersIdRoute
-}
-
-const FreelancersRouteChildren: FreelancersRouteChildren = {
-  FreelancersIdRoute: FreelancersIdRoute,
-}
-
-const FreelancersRouteWithChildren = FreelancersRoute._addFileChildren(
-  FreelancersRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  FreelancersRoute: FreelancersRouteWithChildren,
   HowItWorksRoute: HowItWorksRoute,
+  FreelancersIdRoute: FreelancersIdRoute,
   JobsJobIdRoute: JobsJobIdRoute,
+  FreelancersIndexRoute: FreelancersIndexRoute,
   JobsIndexRoute: JobsIndexRoute,
 }
 export const routeTree = rootRouteImport

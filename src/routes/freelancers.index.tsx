@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search, Star, BadgeCheck } from "lucide-react";
 
-export const Route = createFileRoute("/freelancers")({
+export const Route = createFileRoute("/freelancers/")({
   component: FreelancersPage,
 });
 
