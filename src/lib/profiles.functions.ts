@@ -1,0 +1,200 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+
+function serverPublicClient() {
+  return createClient<Database>(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
+  );
+}
+
+// ============ PUBLIC FREELANCER PROFILE ============
+export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
+  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data }) => {
+    const sb = serverPublicClient();
+    const [{ data: profile }, { data: freelancer }, { data: portfolio }, { data: reviews }] = await Promise.all([
+      sb.from("profiles")
+        .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")
+        .eq("id", data.id).maybeSingle(),
+      sb.from("freelancer_profiles")
+        .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts")
+        .eq("user_id", data.id).maybeSingle(),
+      sb.from("portfolio_items")
+        .select("id, title, description, image_url, position, created_at")
+        .eq("freelancer_id", data.id)
+        .order("position", { ascending: true }),
+      sb.from("reviews")
+        .select("id, contract_id, reviewer_id, rating, comment, created_at")
+        .eq("reviewee_id", data.id)
+        .order("created_at", { ascending: false })
+        .limit(50),
+    ]);
+
+    if (!profile) return null;
+
+    const reviewerIds = [...new Set((reviews ?? []).map((r) => r.reviewer_id))];
+    const contractIds = [...new Set((reviews ?? []).map((r) => r.contract_id))];
+    const [{ data: reviewers }, { data: contracts }] = await Promise.all([
+      reviewerIds.length
+        ? sb.from("profiles").select("id, display_name, avatar_url").in("id", reviewerIds)
+        : Promise.resolve({ data: [] as { id: string; display_name: string; avatar_url: string | null }[] }),
+      contractIds.length
+        ? sb.from("contracts").select("id, job_id").in("id", contractIds)
+        : Promise.resolve({ data: [] as { id: string; job_id: string }[] }),
+    ]);
+    const jobIds = [...new Set((contracts ?? []).map((c) => c.job_id))];
+    const { data: jobs } = jobIds.length
+      ? await sb.from("jobs").select("id, title").in("id", jobIds)
+      : { data: [] as { id: string; title: string }[] };
+
+    const reviewerById = new Map((reviewers ?? []).map((p) => [p.id, p]));
+    const contractById = new Map((contracts ?? []).map((c) => [c.id, c]));
+    const jobById = new Map((jobs ?? []).map((j) => [j.id, j]));
+
+    return {
+      profile,
+      freelancer,
+      portfolio: portfolio ?? [],
+      reviews: (reviews ?? []).map((r) => {
+        const contract = contractById.get(r.contract_id);
+        return {
+          ...r,
+          reviewer: reviewerById.get(r.reviewer_id) ?? null,
+          job_title: contract ? (jobById.get(contract.job_id)?.title ?? null) : null,
+        };
+      }),
+    };
+  });
+
+// ============ PORTFOLIO (owner) ============
+export const myPortfolio = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("portfolio_items")
+      .select("id, title, description, image_url, position, created_at")
+      .eq("freelancer_id", context.userId)
+      .order("position", { ascending: true });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const addPortfolioItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    title: z.string().trim().min(2).max(120),
+    description: z.string().trim().max(600).optional().nullable(),
+    image_url: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: last } = await context.supabase
+      .from("portfolio_items").select("position")
+      .eq("freelancer_id", context.userId)
+      .order("position", { ascending: false }).limit(1).maybeSingle();
+    const { error } = await context.supabase.from("portfolio_items").insert({
+      freelancer_id: context.userId,
+      title: data.title,
+      description: data.description || null,
+      image_url: data.image_url || null,
+      position: (last?.position ?? 0) + 1,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deletePortfolioItem = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("portfolio_items").delete()
+      .eq("id", data.id).eq("freelancer_id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const updateAvatar = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    avatar_url: z.string().trim().url().max(500).nullable().or(z.literal("")),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase
+      .from("profiles").update({ avatar_url: data.avatar_url || null })
+      .eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+// ============ REVIEWS ============
+export const myPendingReviews = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: contracts, error } = await context.supabase
+      .from("contracts")
+      .select("id, job_id, client_id, freelancer_id, currency, total_amount, status, created_at")
+      .eq("client_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    const ids = (contracts ?? []).map((c) => c.id);
+    if (!ids.length) return [];
+
+    const [{ data: released }, { data: mine }] = await Promise.all([
+      context.supabase.from("milestones").select("contract_id, status").in("contract_id", ids).eq("status", "released"),
+      context.supabase.from("reviews").select("contract_id").in("contract_id", ids).eq("reviewer_id", context.userId),
+    ]);
+    const releasedSet = new Set((released ?? []).map((m) => m.contract_id));
+    const reviewedSet = new Set((mine ?? []).map((r) => r.contract_id));
+
+    const eligible = (contracts ?? []).filter(
+      (c) => (releasedSet.has(c.id) || c.status === "completed") && !reviewedSet.has(c.id),
+    );
+    if (!eligible.length) return [];
+
+    const jobIds = [...new Set(eligible.map((c) => c.job_id))];
+    const fIds = [...new Set(eligible.map((c) => c.freelancer_id))];
+    const [{ data: jobs }, { data: profiles }] = await Promise.all([
+      context.supabase.from("jobs").select("id, title").in("id", jobIds),
+      context.supabase.from("profiles").select("id, display_name, avatar_url").in("id", fIds),
+    ]);
+    const jobById = new Map((jobs ?? []).map((j) => [j.id, j]));
+    const pById = new Map((profiles ?? []).map((p) => [p.id, p]));
+    return eligible.map((c) => ({
+      contract_id: c.id,
+      job_title: jobById.get(c.job_id)?.title ?? "Project",
+      freelancer: pById.get(c.freelancer_id) ?? null,
+      freelancer_id: c.freelancer_id,
+      currency: c.currency,
+      total_amount: c.total_amount,
+    }));
+  });
+
+export const submitReview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    contract_id: z.string().uuid(),
+    rating: z.number().int().min(1).max(5),
+    comment: z.string().trim().max(1000).optional().nullable(),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: contract, error: cErr } = await context.supabase
+      .from("contracts").select("id, client_id, freelancer_id").eq("id", data.contract_id).maybeSingle();
+    if (cErr) throw new Error(cErr.message);
+    if (!contract) throw new Error("Contract not found");
+    const reviewee = contract.client_id === context.userId ? contract.freelancer_id : contract.client_id;
+
+    const { error } = await context.supabase.from("reviews").insert({
+      contract_id: data.contract_id,
+      reviewer_id: context.userId,
+      reviewee_id: reviewee,
+      rating: data.rating,
+      comment: data.comment || null,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

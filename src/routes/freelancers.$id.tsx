@@ -1,0 +1,212 @@
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getFreelancerPublicProfile } from "@/lib/profiles.functions";
+import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { StarRating } from "@/components/reviews/star-rating";
+import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare } from "lucide-react";
+
+export const Route = createFileRoute("/freelancers/$id")({
+  head: ({ params }) => ({
+    meta: [
+      { title: "Freelancer profile · Trine" },
+      { name: "description", content: "View this freelancer's portfolio, skills, trust score and client reviews on Trine." },
+      { property: "og:title", content: "Freelancer profile · Trine" },
+      { property: "og:description", content: "Portfolio, skills, trust score and verified client reviews." },
+      { property: "og:type", content: "profile" },
+      { name: "twitter:card", content: "summary" },
+      { name: "profile:id", content: params.id },
+    ],
+  }),
+  component: FreelancerProfilePage,
+  errorComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">Could not load this profile.</div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">Freelancer not found.</div>,
+});
+
+function FreelancerProfilePage() {
+  const { id } = Route.useParams();
+  const fn = useServerFn(getFreelancerPublicProfile);
+  const { data, isLoading } = useQuery({ queryKey: ["freelancer-public", id], queryFn: () => fn({ data: { id } }) });
+
+  if (isLoading) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">Loading…</div>;
+  if (!data) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">Freelancer not found.</div>;
+
+  const { profile, freelancer, portfolio, reviews } = data;
+  const rating = Number(freelancer?.rating_avg ?? 0);
+
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      {/* Header */}
+      <Card className="overflow-hidden">
+        <div className="h-24 bg-gradient-to-r from-primary/25 via-primary/10 to-transparent" />
+        <div className="-mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-end sm:justify-between">
+          <div className="flex items-end gap-4">
+            {profile.avatar_url ? (
+              <img src={profile.avatar_url} alt={`${profile.display_name} profile photo`} className="h-20 w-20 rounded-full border-4 border-card object-cover" />
+            ) : (
+              <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-primary/15 text-2xl font-bold text-primary">
+                {profile.display_name?.[0] ?? "?"}
+              </div>
+            )}
+            <div className="pb-1">
+              <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
+                {profile.display_name}
+                {profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" aria-label="ID verified" />}
+              </h1>
+              <p className="text-sm text-muted-foreground">{profile.headline || "Freelancer on Trine"}</p>
+              {profile.country && (
+                <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <MapPin className="h-3.5 w-3.5" /> {profile.country}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {profile.id_verified && (
+              <Badge variant="secondary" className="gap-1"><ShieldCheck className="h-3.5 w-3.5" /> ID verified</Badge>
+            )}
+            <Button asChild variant="outline" size="sm" className="gap-2">
+              <Link to="/messages"><MessageSquare className="h-4 w-4" /> Contact</Link>
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
+          <Stat label="Rating">
+            <span className="flex items-center gap-2">
+              <StarRating value={rating} />
+              <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
+            </span>
+            <span className="text-xs text-muted-foreground">{freelancer?.rating_count ?? 0} reviews</span>
+          </Stat>
+          <Stat label="Trust score">
+            <span className="text-lg font-bold text-primary">{profile.trust_score}</span>
+            <span className="text-xs text-muted-foreground">out of 100</span>
+          </Stat>
+          <Stat label="Jobs completed">
+            <span className="inline-flex items-center gap-1 text-lg font-bold">
+              <Briefcase className="h-4 w-4 text-primary" /> {freelancer?.completed_contracts ?? 0}
+            </span>
+          </Stat>
+          <Stat label="Hourly rate">
+            <span className="text-lg font-bold">
+              {freelancer?.hourly_rate ? `${freelancer.hourly_rate_currency} ${freelancer.hourly_rate}` : "—"}
+            </span>
+          </Stat>
+        </div>
+      </Card>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_300px]">
+        <div className="space-y-6">
+          <Card className="p-6">
+            <h2 className="font-display text-lg font-semibold">About</h2>
+            <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
+              {freelancer?.bio || "This freelancer hasn't added a bio yet."}
+            </p>
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-display text-lg font-semibold">Portfolio</h2>
+            {portfolio.length ? (
+              <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                {portfolio.map((p) => (
+                  <div key={p.id} className="overflow-hidden rounded-lg border border-border/60 bg-muted/20">
+                    {p.image_url ? (
+                      <img src={p.image_url} alt={p.title} loading="lazy" className="h-40 w-full object-cover" />
+                    ) : (
+                      <div className="flex h-40 w-full items-center justify-center bg-muted/40 text-muted-foreground">
+                        <ImageOff className="h-6 w-6" />
+                      </div>
+                    )}
+                    <div className="p-3">
+                      <div className="text-sm font-semibold">{p.title}</div>
+                      {p.description && <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">No work samples added yet.</p>
+            )}
+          </Card>
+
+          <Card className="p-6">
+            <h2 className="font-display text-lg font-semibold">Client reviews</h2>
+            {reviews.length ? (
+              <ul className="mt-4 space-y-4">
+                {reviews.map((r) => (
+                  <li key={r.id} className="border-t border-border/60 pt-4 first:border-t-0 first:pt-0">
+                    <div className="flex items-start gap-3">
+                      {r.reviewer?.avatar_url ? (
+                        <img src={r.reviewer.avatar_url} alt={r.reviewer.display_name} className="h-9 w-9 rounded-full object-cover" />
+                      ) : (
+                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
+                          {r.reviewer?.display_name?.[0] ?? "?"}
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold">{r.reviewer?.display_name ?? "Client"}</span>
+                          <StarRating value={r.rating} />
+                          <span className="text-xs text-muted-foreground">
+                            {new Date(r.created_at).toLocaleDateString()}
+                          </span>
+                        </div>
+                        {r.job_title && <div className="text-xs text-primary">{r.job_title}</div>}
+                        {r.comment && <p className="mt-1 text-sm text-muted-foreground">{r.comment}</p>}
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-muted-foreground">No reviews yet.</p>
+            )}
+          </Card>
+        </div>
+
+        <aside className="space-y-6">
+          <Card className="p-6">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Skills</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {(freelancer?.skills ?? []).length
+                ? freelancer!.skills.map((s) => <Badge key={s} variant="secondary">{s}</Badge>)
+                : <span className="text-sm text-muted-foreground">—</span>}
+            </div>
+          </Card>
+          <Card className="p-6">
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Details</h2>
+            <dl className="mt-3 space-y-2 text-sm">
+              <Row label="Experience" value={freelancer?.years_experience ? `${freelancer.years_experience} years` : "—"} />
+              <Row label="Languages" value={(freelancer?.languages ?? []).join(", ") || "—"} />
+              <Row label="Member since" value={new Date(profile.created_at).toLocaleDateString()} />
+            </dl>
+          </Card>
+          <Button asChild variant="outline" className="w-full">
+            <Link to="/freelancers">Back to freelancers</Link>
+          </Button>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="bg-card p-4">
+      <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-1 flex flex-col gap-0.5">{children}</div>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd className="text-right font-medium">{value}</dd>
+    </div>
+  );
+}

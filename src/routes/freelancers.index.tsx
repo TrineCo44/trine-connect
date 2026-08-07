@@ -8,7 +8,17 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search, Star, BadgeCheck } from "lucide-react";
 
-export const Route = createFileRoute("/freelancers")({
+export const Route = createFileRoute("/freelancers/")({
+  head: () => ({
+    meta: [
+      { title: "Hire vetted freelancers · Trine" },
+      { name: "description", content: "Browse trusted freelancers on Trine — skills, portfolios, trust scores and client reviews in one place." },
+      { property: "og:title", content: "Hire vetted freelancers · Trine" },
+      { property: "og:description", content: "Browse trusted freelancers with portfolios, trust scores and client reviews." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: FreelancersPage,
 });
 
@@ -30,11 +40,16 @@ function FreelancersPage() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(data ?? []).map((f) => (
-          <Card key={f.user_id} className="p-5">
+          <Card key={f.user_id} className="p-5 transition hover:border-primary/40">
+            <Link to="/freelancers/$id" params={{ id: f.user_id }} className="block">
             <div className="flex items-start gap-3">
+              {f.profile?.avatar_url ? (
+                <img src={f.profile.avatar_url} alt={f.profile.display_name} className="h-12 w-12 rounded-full object-cover" />
+              ) : (
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
                 {f.profile?.display_name?.[0] ?? "?"}
               </div>
+              )}
               <div className="flex-1">
                 <div className="flex items-center gap-1.5 font-semibold">
                   {f.profile?.display_name}
@@ -57,6 +72,7 @@ function FreelancersPage() {
                 <span className="font-semibold">{f.hourly_rate_currency} {f.hourly_rate}/hr</span>
               )}
             </div>
+            </Link>
           </Card>
         ))}
         {!data?.length && <Card className="p-10 text-center text-muted-foreground sm:col-span-2 lg:col-span-3">{t("freelancers.empty")}</Card>}

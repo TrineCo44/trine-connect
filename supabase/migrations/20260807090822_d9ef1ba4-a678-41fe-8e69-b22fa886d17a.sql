@@ -1,0 +1,1 @@
+REVOKE ALL ON FUNCTION public.recalc_freelancer_rating() FROM PUBLIC, anon, authenticated;
