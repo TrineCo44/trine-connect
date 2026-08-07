@@ -18,6 +18,16 @@ const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"] as const;
 
 
 export const Route = createFileRoute("/_authenticated/jobs/new")({
+  head: () => ({
+    meta: [
+      { title: "Post a Job — Trine" },
+      { name: "description", content: "Describe your project, set a budget and deadline, and receive proposals from vetted freelancers on Trine." },
+      { property: "og:title", content: "Post a Job — Trine" },
+      { property: "og:description", content: "Describe your project, set a budget and deadline, and receive proposals from vetted freelancers on Trine." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: PostJob,
 });
 

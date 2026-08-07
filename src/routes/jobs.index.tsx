@@ -15,6 +15,16 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { Search, Clock } from "lucide-react";
 
 export const Route = createFileRoute("/jobs/")({
+  head: () => ({
+    meta: [
+      { title: "Browse Jobs — Trine" },
+      { name: "description", content: "Find open freelance projects on Trine. Filter by category, budget range, and sort by newest or budget." },
+      { property: "og:title", content: "Browse Jobs — Trine" },
+      { property: "og:description", content: "Find open freelance projects on Trine. Filter by category, budget range, and sort by newest or budget." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: JobsPage,
 });
 
