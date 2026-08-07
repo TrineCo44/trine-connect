@@ -20,6 +20,7 @@ function ContractsList() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <h1 className="font-display text-3xl font-bold">{t("nav.contracts")}</h1>
+      <div className="mt-6"><ReviewPrompts /></div>
       <div className="mt-6 grid gap-3">
         {(data ?? []).map((c) => {
           const other = user?.id === c.client_id ? c.freelancer : c.client;
