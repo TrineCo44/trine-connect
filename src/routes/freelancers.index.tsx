@@ -9,6 +9,16 @@ import { Card } from "@/components/ui/card";
 import { Search, Star, BadgeCheck } from "lucide-react";
 
 export const Route = createFileRoute("/freelancers/")({
+  head: () => ({
+    meta: [
+      { title: "Hire vetted freelancers · Trine" },
+      { name: "description", content: "Browse trusted freelancers on Trine — skills, portfolios, trust scores and client reviews in one place." },
+      { property: "og:title", content: "Hire vetted freelancers · Trine" },
+      { property: "og:description", content: "Browse trusted freelancers with portfolios, trust scores and client reviews." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: FreelancersPage,
 });
 
