@@ -40,7 +40,16 @@ function FreelancersPage() {
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(data ?? []).map((f) => (
-          <Card key={f.user_id} className="p-5">
+          <Card key={f.user_id} className="p-5 transition hover:border-primary/40">
+            <Link to="/freelancers/$id" params={{ id: f.user_id }} className="block">
+            <div className="flex items-start gap-3">
+              {f.profile?.avatar_url ? (
+                <img src={f.profile.avatar_url} alt={f.profile.display_name} className="h-12 w-12 rounded-full object-cover" />
+              ) : (
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
+                {f.profile?.display_name?.[0] ?? "?"}
+              </div>
+              )}
             <div className="flex items-start gap-3">
               <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
                 {f.profile?.display_name?.[0] ?? "?"}
