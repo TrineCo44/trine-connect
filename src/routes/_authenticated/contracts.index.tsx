@@ -6,6 +6,7 @@ import { listMyContracts } from "@/lib/contracts.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/use-auth";
+import { ReviewPrompts } from "@/components/reviews/review-prompts";
 
 export const Route = createFileRoute("/_authenticated/contracts/")({
   component: ContractsList,
