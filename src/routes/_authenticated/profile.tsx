@@ -14,8 +14,10 @@ import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import {
-  User, Mail, Crown, KeyRound, Wallet, ShieldCheck, BadgeCheck, Settings2, Lock,
+  User, Mail, Crown, KeyRound, Wallet, ShieldCheck, BadgeCheck, Settings2, Lock, Images, ExternalLink,
 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { PortfolioManager } from "@/components/profile/portfolio-manager";
 import { toast } from "sonner";
 
 const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"];
@@ -25,11 +27,12 @@ export const Route = createFileRoute("/_authenticated/profile")({
 });
 
 type TabKey =
-  | "profile" | "notifications" | "membership" | "password"
+  | "profile" | "portfolio" | "notifications" | "membership" | "password"
   | "payment" | "security" | "trust" | "account";
 
 const TABS: { key: TabKey; label: string; icon: any }[] = [
   { key: "profile", label: "Profile", icon: User },
+  { key: "portfolio", label: "Portfolio & Photo", icon: Images },
   { key: "notifications", label: "Email & Notifications", icon: Mail },
   { key: "membership", label: "Membership", icon: Crown },
   { key: "password", label: "Password", icon: KeyRound },
@@ -220,6 +223,33 @@ function ProfilePage() {
                 {mut.isPending ? "Saving…" : "Save changes"}
               </Button>
             </Card>
+          )}
+
+          {tab === "portfolio" && (
+            <div className="space-y-6">
+              {isFreelancer ? (
+                <>
+                  <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
+                    <div>
+                      <div className="font-semibold">Your public profile</div>
+                      <p className="text-sm text-muted-foreground">This is what clients see when they view your profile.</p>
+                    </div>
+                    {me?.profile?.id && (
+                      <Button asChild variant="outline" className="gap-2">
+                        <Link to="/freelancers/$id" params={{ id: me.profile.id }}>
+                          View public profile <ExternalLink className="h-4 w-4" />
+                        </Link>
+                      </Button>
+                    )}
+                  </Card>
+                  <PortfolioManager avatarUrl={me?.profile?.avatar_url ?? null} />
+                </>
+              ) : (
+                <Card className="p-8 text-center text-sm text-muted-foreground">
+                  Add the freelancer role to build a portfolio.
+                </Card>
+              )}
+            </div>
           )}
 
           {tab === "notifications" && (
