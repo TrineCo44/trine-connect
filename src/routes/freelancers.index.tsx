@@ -72,6 +72,7 @@ function FreelancersPage() {
                 <span className="font-semibold">{f.hourly_rate_currency} {f.hourly_rate}/hr</span>
               )}
             </div>
+            </Link>
           </Card>
         ))}
         {!data?.length && <Card className="p-10 text-center text-muted-foreground sm:col-span-2 lg:col-span-3">{t("freelancers.empty")}</Card>}
