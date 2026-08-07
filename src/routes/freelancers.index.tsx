@@ -50,10 +50,6 @@ function FreelancersPage() {
                 {f.profile?.display_name?.[0] ?? "?"}
               </div>
               )}
-            <div className="flex items-start gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 font-semibold text-primary">
-                {f.profile?.display_name?.[0] ?? "?"}
-              </div>
               <div className="flex-1">
                 <div className="flex items-center gap-1.5 font-semibold">
                   {f.profile?.display_name}
