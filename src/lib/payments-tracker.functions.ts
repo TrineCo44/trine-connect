@@ -138,7 +138,8 @@ export const flagDispute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({
     milestone_id: z.string().uuid(),
-    reason: z.string().trim().min(5).max(2000),
+    category: z.enum(["not_delivered", "quality_mismatch", "payment_not_received", "other"]),
+    reason: z.string().trim().min(10).max(2000),
   }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: m } = await context.supabase.from("payment_milestones")
@@ -147,15 +148,23 @@ export const flagDispute = createServerFn({ method: "POST" })
     if (!m) throw new Error("Not found");
     const me = context.userId;
     if (me !== m.job.client_id && me !== m.job.freelancer_id) throw new Error("Forbidden");
-    const against = me === m.job.client_id ? m.job.freelancer_id : m.job.client_id;
+    if (m.dispute_flag) throw new Error("This milestone is already under dispute");
+    if (m.stage === "released") throw new Error("Milestone already released");
     const db = await admin();
     await db.from("payment_milestones").update({
-      dispute_flag: true, dispute_reason: data.reason,
+      dispute_flag: true,
+      dispute_reason: data.reason,
+      dispute_category: data.category,
+      dispute_raised_by: me,
+      dispute_raised_at: new Date().toISOString(),
+      dispute_resolution_note: null,
+      dispute_resolved_in_favor: null,
+      dispute_resolved_at: null,
     }).eq("id", data.milestone_id);
     await db.from("payment_jobs").update({ status: "disputed" }).eq("id", m.job_id);
-    if (against) await db.rpc("adjust_trust_score", { _user_id: against, _delta: -15 });
     return { ok: true };
   });
+
 
 // ============ Admin actions ============
 
