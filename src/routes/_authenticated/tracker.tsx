@@ -19,6 +19,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Plus, Trash2, Upload, CheckCircle2, AlertTriangle, ShieldCheck, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { DISPUTE_REASONS } from "@/lib/reports";
+
 
 export const Route = createFileRoute("/_authenticated/tracker")({
   component: TrackerPage,
