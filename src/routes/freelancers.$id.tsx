@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/reviews/star-rating";
+import { ReportButton } from "@/components/reports/report-button";
+
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/freelancers/$id")({
