@@ -57,8 +57,16 @@ function TrackerAdmin() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">{t("trackerAdmin.title")}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t("trackerAdmin.subtitle")}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-bold">{t("trackerAdmin.title")}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("trackerAdmin.subtitle")}</p>
+        </div>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/reports-admin">{t("report.queueTitle")}</Link>
+        </Button>
+      </div>
+
 
       {/* Reconciliation */}
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
