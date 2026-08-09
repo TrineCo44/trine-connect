@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { getJob, submitProposal } from "@/lib/marketplace.functions";
 import { getOrCreateThread } from "@/lib/messaging.functions";
 import { useAuth } from "@/hooks/use-auth";
+import { ReportButton } from "@/components/reports/report-button";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
