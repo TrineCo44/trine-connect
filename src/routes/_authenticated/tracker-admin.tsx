@@ -225,12 +225,12 @@ function ResolveDisputeRow({ m, onDone }: { m: any; onDone: () => void }) {
   const { t } = useTranslation();
   const fn = useServerFn(adminResolveDispute);
   const [open, setOpen] = useState(false);
-  const [against, setAgainst] = useState<string>("");
+  const [favor, setFavor] = useState<"client" | "freelancer" | "neither">("neither");
   const [note, setNote] = useState("");
   const mut = useMutation({
     mutationFn: async () => fn({ data: {
       milestone_id: m.id,
-      against_user_id: against || undefined,
+      in_favor_of: favor,
       note: note || undefined,
     } }),
     onSuccess: () => { toast.success(t("trackerAdmin.disputeResolved")); setOpen(false); onDone(); },
@@ -240,13 +240,20 @@ function ResolveDisputeRow({ m, onDone }: { m: any; onDone: () => void }) {
     <Card className="p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-sm font-semibold">
+          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
             {m.job?.title} · {m.title}
             <Badge variant="destructive">{t("tracker.disputed")}</Badge>
             <Badge variant="outline" className="capitalize">{m.stage}</Badge>
+            {m.dispute_category && <Badge variant="secondary">{t(`dispute.reasons.${m.dispute_category}`)}</Badge>}
           </div>
           <div className="mt-1 text-xs text-muted-foreground">
-            Client: {m.job?.client_id?.slice(0, 8)} · Freelancer: {m.job?.freelancer_id?.slice(0, 8) ?? "—"}
+            {t("trackerAdmin.client")}: {m.client?.display_name ?? m.job?.client_id?.slice(0, 8) ?? "—"}
+            {" · "}{t("trackerAdmin.freelancer")}: {m.freelancer?.display_name ?? "—"}
+            {" · "}<span className="font-mono text-foreground">{m.job?.currency} {Number(m.amount).toFixed(2)}</span>
+          </div>
+          <div className="mt-1 text-xs text-muted-foreground">
+            {t("dispute.raisedBy")}: {m.raised_by?.display_name ?? "—"}
+            {m.dispute_raised_at && <> · {new Date(m.dispute_raised_at).toLocaleString()}</>}
           </div>
           {m.dispute_reason && <div className="mt-2 rounded bg-destructive/10 p-2 text-xs">{m.dispute_reason}</div>}
         </div>
@@ -258,15 +265,16 @@ function ResolveDisputeRow({ m, onDone }: { m: any; onDone: () => void }) {
             <DialogHeader><DialogTitle>{t("trackerAdmin.resolveDispute")}</DialogTitle></DialogHeader>
             <div className="space-y-3">
               <div>
-                <Label>{t("trackerAdmin.ruledAgainst")}</Label>
+                <Label>{t("dispute.resolveInFavor")}</Label>
                 <div className="mt-1.5 grid grid-cols-3 gap-2">
-                  <Button type="button" variant={against === "" ? "default" : "outline"} size="sm" onClick={() => setAgainst("")}>{t("trackerAdmin.neither")}</Button>
-                  <Button type="button" variant={against === m.job?.client_id ? "default" : "outline"} size="sm" onClick={() => setAgainst(m.job?.client_id ?? "")}>{t("trackerAdmin.client")}</Button>
-                  <Button type="button" variant={against === m.job?.freelancer_id ? "default" : "outline"} size="sm" disabled={!m.job?.freelancer_id} onClick={() => setAgainst(m.job?.freelancer_id ?? "")}>{t("trackerAdmin.freelancer")}</Button>
+                  <Button type="button" size="sm" variant={favor === "client" ? "default" : "outline"} onClick={() => setFavor("client")}>{t("trackerAdmin.client")}</Button>
+                  <Button type="button" size="sm" variant={favor === "freelancer" ? "default" : "outline"} disabled={!m.job?.freelancer_id} onClick={() => setFavor("freelancer")}>{t("trackerAdmin.freelancer")}</Button>
+                  <Button type="button" size="sm" variant={favor === "neither" ? "default" : "outline"} onClick={() => setFavor("neither")}>{t("trackerAdmin.neither")}</Button>
                 </div>
+                <p className="mt-1.5 text-xs text-muted-foreground">{t("dispute.penaltyHint")}</p>
               </div>
               <div>
-                <Label>{t("admin.noteRef")}</Label>
+                <Label>{t("dispute.resolutionNote")}</Label>
                 <Textarea rows={3} className="mt-1.5" value={note} onChange={(e) => setNote(e.target.value)} />
               </div>
             </div>
@@ -280,3 +288,4 @@ function ResolveDisputeRow({ m, onDone }: { m: any; onDone: () => void }) {
     </Card>
   );
 }
+
