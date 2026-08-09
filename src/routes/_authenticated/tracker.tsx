@@ -184,12 +184,14 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
   const disputeFn = useServerFn(flagDispute);
   const [disputeOpen, setDisputeOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [category, setCategory] = useState<string>(DISPUTE_REASONS[0].value);
 
   const canDeliver = isFreelancer && m.stage === "funded" && !m.dispute_flag;
   const canApprove = isClient && m.stage === "delivered" && !m.dispute_flag;
   const canDispute = (isClient || isFreelancer)
     && !m.dispute_flag
-    && ["funded", "delivered", "approved"].includes(m.stage);
+    && ["pending", "funded", "delivered", "approved"].includes(m.stage);
+
 
   async function run(fn: () => Promise<any>, msg: string) {
     try { await fn(); toast.success(msg); onDone(); }
