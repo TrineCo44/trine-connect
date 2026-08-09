@@ -240,26 +240,32 @@ export const adminResolveDispute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({
     milestone_id: z.string().uuid(),
-    against_user_id: z.string().uuid().nullish(),
-    note: z.string().max(2000).optional(),
+    in_favor_of: z.enum(["client", "freelancer", "neither"]),
+    note: z.string().trim().max(2000).optional(),
   }).parse(i))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const db = await admin();
-    const { data: m } = await db.from("payment_milestones").select("*, job:payment_jobs(id)")
+    const { data: m } = await db.from("payment_milestones")
+      .select("*, job:payment_jobs(id, client_id, freelancer_id)")
       .eq("id", data.milestone_id).single();
     if (!m) throw new Error("Not found");
     await db.from("payment_milestones").update({
       dispute_flag: false,
-      dispute_reason: data.note ? `[resolved] ${data.note}` : m.dispute_reason,
+      dispute_resolution_note: data.note || null,
+      dispute_resolved_in_favor: data.in_favor_of,
+      dispute_resolved_at: new Date().toISOString(),
     }).eq("id", data.milestone_id);
-    if (data.against_user_id) {
-      await db.rpc("adjust_trust_score", { _user_id: data.against_user_id, _delta: -25 });
-    }
+    // -25 trust score to the losing party (existing trust rules)
+    const loser = data.in_favor_of === "client" ? m.job.freelancer_id
+      : data.in_favor_of === "freelancer" ? m.job.client_id
+      : null;
+    if (loser) await db.rpc("adjust_trust_score", { _user_id: loser, _delta: -25 });
     // Return job to prior status heuristically
     await db.from("payment_jobs").update({ status: "in_progress" }).eq("id", m.job.id);
     return { ok: true };
   });
+
 
 export const adminSetIdVerified = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
