@@ -70,6 +70,8 @@ function FreelancerProfilePage() {
             <Button asChild variant="outline" size="sm" className="gap-2">
               <Link to="/messages"><MessageSquare className="h-4 w-4" /> Contact</Link>
             </Button>
+            <ReportButton userId={profile.id} />
+
           </div>
         </div>
 
