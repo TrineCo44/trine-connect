@@ -290,8 +290,6 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
           </Dialog>
         )}
       </div>
-
-      </div>
     </div>
   );
 }
