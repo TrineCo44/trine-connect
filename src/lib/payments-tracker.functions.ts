@@ -304,11 +304,23 @@ export const adminListDisputes = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const db = await admin();
-    const { data } = await db.from("payment_milestones")
+    const { data: ms } = await db.from("payment_milestones")
       .select("*, job:payment_jobs(id, title, currency, client_id, freelancer_id)")
-      .eq("dispute_flag", true).order("updated_at", { ascending: false }).limit(200);
-    return data ?? [];
+      .eq("dispute_flag", true).order("dispute_raised_at", { ascending: false }).limit(200);
+    const userIds = [...new Set((ms ?? []).flatMap((m: any) =>
+      [m.job?.client_id, m.job?.freelancer_id, m.dispute_raised_by]).filter(Boolean))];
+    const { data: profiles } = userIds.length
+      ? await db.from("profiles").select("id, display_name, trust_score, wallet_number").in("id", userIds)
+      : { data: [] as any[] };
+    const byId = new Map((profiles ?? []).map((p: any) => [p.id, p]));
+    return (ms ?? []).map((m: any) => ({
+      ...m,
+      client: byId.get(m.job?.client_id) ?? null,
+      freelancer: m.job?.freelancer_id ? byId.get(m.job.freelancer_id) ?? null : null,
+      raised_by: m.dispute_raised_by ? byId.get(m.dispute_raised_by) ?? null : null,
+    }));
   });
+
 
 export const adminReconciliation = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
