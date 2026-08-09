@@ -138,7 +138,8 @@ export const flagDispute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({
     milestone_id: z.string().uuid(),
-    reason: z.string().trim().min(5).max(2000),
+    category: z.enum(["not_delivered", "quality_mismatch", "payment_not_received", "other"]),
+    reason: z.string().trim().min(10).max(2000),
   }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: m } = await context.supabase.from("payment_milestones")
@@ -147,15 +148,23 @@ export const flagDispute = createServerFn({ method: "POST" })
     if (!m) throw new Error("Not found");
     const me = context.userId;
     if (me !== m.job.client_id && me !== m.job.freelancer_id) throw new Error("Forbidden");
-    const against = me === m.job.client_id ? m.job.freelancer_id : m.job.client_id;
+    if (m.dispute_flag) throw new Error("This milestone is already under dispute");
+    if (m.stage === "released") throw new Error("Milestone already released");
     const db = await admin();
     await db.from("payment_milestones").update({
-      dispute_flag: true, dispute_reason: data.reason,
+      dispute_flag: true,
+      dispute_reason: data.reason,
+      dispute_category: data.category,
+      dispute_raised_by: me,
+      dispute_raised_at: new Date().toISOString(),
+      dispute_resolution_note: null,
+      dispute_resolved_in_favor: null,
+      dispute_resolved_at: null,
     }).eq("id", data.milestone_id);
     await db.from("payment_jobs").update({ status: "disputed" }).eq("id", m.job_id);
-    if (against) await db.rpc("adjust_trust_score", { _user_id: against, _delta: -15 });
     return { ok: true };
   });
+
 
 // ============ Admin actions ============
 
@@ -231,26 +240,32 @@ export const adminResolveDispute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({
     milestone_id: z.string().uuid(),
-    against_user_id: z.string().uuid().nullish(),
-    note: z.string().max(2000).optional(),
+    in_favor_of: z.enum(["client", "freelancer", "neither"]),
+    note: z.string().trim().max(2000).optional(),
   }).parse(i))
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const db = await admin();
-    const { data: m } = await db.from("payment_milestones").select("*, job:payment_jobs(id)")
+    const { data: m } = await db.from("payment_milestones")
+      .select("*, job:payment_jobs(id, client_id, freelancer_id)")
       .eq("id", data.milestone_id).single();
     if (!m) throw new Error("Not found");
     await db.from("payment_milestones").update({
       dispute_flag: false,
-      dispute_reason: data.note ? `[resolved] ${data.note}` : m.dispute_reason,
+      dispute_resolution_note: data.note || null,
+      dispute_resolved_in_favor: data.in_favor_of,
+      dispute_resolved_at: new Date().toISOString(),
     }).eq("id", data.milestone_id);
-    if (data.against_user_id) {
-      await db.rpc("adjust_trust_score", { _user_id: data.against_user_id, _delta: -25 });
-    }
+    // -25 trust score to the losing party (existing trust rules)
+    const loser = data.in_favor_of === "client" ? m.job.freelancer_id
+      : data.in_favor_of === "freelancer" ? m.job.client_id
+      : null;
+    if (loser) await db.rpc("adjust_trust_score", { _user_id: loser, _delta: -25 });
     // Return job to prior status heuristically
     await db.from("payment_jobs").update({ status: "in_progress" }).eq("id", m.job.id);
     return { ok: true };
   });
+
 
 export const adminSetIdVerified = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -295,11 +310,23 @@ export const adminListDisputes = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const db = await admin();
-    const { data } = await db.from("payment_milestones")
+    const { data: ms } = await db.from("payment_milestones")
       .select("*, job:payment_jobs(id, title, currency, client_id, freelancer_id)")
-      .eq("dispute_flag", true).order("updated_at", { ascending: false }).limit(200);
-    return data ?? [];
+      .eq("dispute_flag", true).order("dispute_raised_at", { ascending: false }).limit(200);
+    const userIds = [...new Set((ms ?? []).flatMap((m: any) =>
+      [m.job?.client_id, m.job?.freelancer_id, m.dispute_raised_by]).filter(Boolean))];
+    const { data: profiles } = userIds.length
+      ? await db.from("profiles").select("id, display_name, trust_score, wallet_number").in("id", userIds)
+      : { data: [] as any[] };
+    const byId = new Map((profiles ?? []).map((p: any) => [p.id, p]));
+    return (ms ?? []).map((m: any) => ({
+      ...m,
+      client: byId.get(m.job?.client_id) ?? null,
+      freelancer: m.job?.freelancer_id ? byId.get(m.job.freelancer_id) ?? null : null,
+      raised_by: m.dispute_raised_by ? byId.get(m.dispute_raised_by) ?? null : null,
+    }));
   });
+
 
 export const adminReconciliation = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

@@ -1,4 +1,55 @@
 {
+  "dispute": {
+    "category": "Reason category",
+    "explanation": "Explanation",
+    "blocked": "This milestone is frozen until an admin resolves the dispute.",
+    "raisedBy": "Raised by",
+    "resolvedLabel": "Dispute resolved:",
+    "resolveInFavor": "Resolve in favor of",
+    "resolutionNote": "Resolution note",
+    "penaltyHint": "The losing party receives a -25 trust score penalty.",
+    "favor": {
+      "client": "in favor of the client",
+      "freelancer": "in favor of the freelancer",
+      "neither": "no fault assigned"
+    },
+    "reasons": {
+      "not_delivered": "Work not delivered",
+      "quality_mismatch": "Quality doesn't match agreement",
+      "payment_not_received": "Payment not received",
+      "other": "Other"
+    }
+  },
+  "report": {
+    "action": "Report",
+    "title": "Report to Trine",
+    "hint": "Use this for fake profiles, scams or inappropriate content. For payment issues, raise a dispute on the milestone instead.",
+    "reason": "Reason",
+    "note": "Details (optional)",
+    "notePh": "Anything that helps us review this...",
+    "submit": "Submit report",
+    "submitted": "Report submitted — our team will review it",
+    "queueTitle": "Reports queue",
+    "queueSubtitle": "Flagged profiles and job listings awaiting moderation.",
+    "statusOpen": "Open",
+    "statusReviewed": "Reviewed",
+    "statusDismissed": "Dismissed",
+    "emptyQueue": "Nothing here.",
+    "reportedBy": "Reported by",
+    "target": "Target",
+    "adminNote": "Admin note",
+    "markReviewed": "Mark reviewed",
+    "dismiss": "Dismiss",
+    "updated": "Report updated",
+    "reasons": {
+      "fake_profile": "Fake profile",
+      "scam": "Scam attempt",
+      "inappropriate": "Inappropriate content",
+      "spam": "Spam",
+      "other": "Other"
+    }
+  },
+
   "brand": {
     "name": "Trine",
     "tagline": "Work meets trust"

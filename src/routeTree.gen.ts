@@ -20,6 +20,7 @@ import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as AuthenticatedTrackerAdminRouteImport } from './routes/_authenticated/tracker-admin'
 import { Route as AuthenticatedTrackerRouteImport } from './routes/_authenticated/tracker'
+import { Route as AuthenticatedReportsAdminRouteImport } from './routes/_authenticated/reports-admin'
 import { Route as AuthenticatedProposalsRouteImport } from './routes/_authenticated/proposals'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
@@ -85,6 +86,12 @@ const AuthenticatedTrackerRoute = AuthenticatedTrackerRouteImport.update({
   path: '/tracker',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReportsAdminRoute =
+  AuthenticatedReportsAdminRouteImport.update({
+    id: '/reports-admin',
+    path: '/reports-admin',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedProposalsRoute = AuthenticatedProposalsRouteImport.update({
   id: '/proposals',
   path: '/proposals',
@@ -143,6 +150,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/proposals': typeof AuthenticatedProposalsRoute
+  '/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/tracker': typeof AuthenticatedTrackerRoute
   '/tracker-admin': typeof AuthenticatedTrackerAdminRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -164,6 +172,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/proposals': typeof AuthenticatedProposalsRoute
+  '/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/tracker': typeof AuthenticatedTrackerRoute
   '/tracker-admin': typeof AuthenticatedTrackerAdminRoute
   '/wallet': typeof AuthenticatedWalletRoute
@@ -187,6 +196,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/proposals': typeof AuthenticatedProposalsRoute
+  '/_authenticated/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/_authenticated/tracker': typeof AuthenticatedTrackerRoute
   '/_authenticated/tracker-admin': typeof AuthenticatedTrackerAdminRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
@@ -210,6 +220,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/profile'
     | '/proposals'
+    | '/reports-admin'
     | '/tracker'
     | '/tracker-admin'
     | '/wallet'
@@ -231,6 +242,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/profile'
     | '/proposals'
+    | '/reports-admin'
     | '/tracker'
     | '/tracker-admin'
     | '/wallet'
@@ -253,6 +265,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/profile'
     | '/_authenticated/proposals'
+    | '/_authenticated/reports-admin'
     | '/_authenticated/tracker'
     | '/_authenticated/tracker-admin'
     | '/_authenticated/wallet'
@@ -357,6 +370,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrackerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/reports-admin': {
+      id: '/_authenticated/reports-admin'
+      path: '/reports-admin'
+      fullPath: '/reports-admin'
+      preLoaderRoute: typeof AuthenticatedReportsAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/proposals': {
       id: '/_authenticated/proposals'
       path: '/proposals'
@@ -428,6 +448,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedProposalsRoute: typeof AuthenticatedProposalsRoute
+  AuthenticatedReportsAdminRoute: typeof AuthenticatedReportsAdminRoute
   AuthenticatedTrackerRoute: typeof AuthenticatedTrackerRoute
   AuthenticatedTrackerAdminRoute: typeof AuthenticatedTrackerAdminRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
@@ -443,6 +464,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedProposalsRoute: AuthenticatedProposalsRoute,
+  AuthenticatedReportsAdminRoute: AuthenticatedReportsAdminRoute,
   AuthenticatedTrackerRoute: AuthenticatedTrackerRoute,
   AuthenticatedTrackerAdminRoute: AuthenticatedTrackerAdminRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,

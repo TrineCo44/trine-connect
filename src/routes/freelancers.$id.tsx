@@ -6,6 +6,8 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/reviews/star-rating";
+import { ReportButton } from "@/components/reports/report-button";
+
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare } from "lucide-react";
 
 export const Route = createFileRoute("/freelancers/$id")({
@@ -70,6 +72,8 @@ function FreelancerProfilePage() {
             <Button asChild variant="outline" size="sm" className="gap-2">
               <Link to="/messages"><MessageSquare className="h-4 w-4" /> Contact</Link>
             </Button>
+            <ReportButton userId={profile.id} />
+
           </div>
         </div>
 

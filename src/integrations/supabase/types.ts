@@ -407,8 +407,14 @@ export type Database = {
           approved_at: string | null
           created_at: string
           delivered_at: string | null
+          dispute_category: string | null
           dispute_flag: boolean
+          dispute_raised_at: string | null
+          dispute_raised_by: string | null
           dispute_reason: string | null
+          dispute_resolution_note: string | null
+          dispute_resolved_at: string | null
+          dispute_resolved_in_favor: string | null
           due_date: string | null
           funded_at: string | null
           id: string
@@ -424,8 +430,14 @@ export type Database = {
           approved_at?: string | null
           created_at?: string
           delivered_at?: string | null
+          dispute_category?: string | null
           dispute_flag?: boolean
+          dispute_raised_at?: string | null
+          dispute_raised_by?: string | null
           dispute_reason?: string | null
+          dispute_resolution_note?: string | null
+          dispute_resolved_at?: string | null
+          dispute_resolved_in_favor?: string | null
           due_date?: string | null
           funded_at?: string | null
           id?: string
@@ -441,8 +453,14 @@ export type Database = {
           approved_at?: string | null
           created_at?: string
           delivered_at?: string | null
+          dispute_category?: string | null
           dispute_flag?: boolean
+          dispute_raised_at?: string | null
+          dispute_raised_by?: string | null
           dispute_reason?: string | null
+          dispute_resolution_note?: string | null
+          dispute_resolved_at?: string | null
+          dispute_resolved_in_favor?: string | null
           due_date?: string | null
           funded_at?: string | null
           id?: string
@@ -659,6 +677,59 @@ export type Database = {
           {
             foreignKeyName: "proposals_job_id_fkey"
             columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reports: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          note: string | null
+          reason: string
+          reported_job_id: string | null
+          reported_user_id: string | null
+          reporter_id: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["report_status"]
+          updated_at: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          reason: string
+          reported_job_id?: string | null
+          reported_user_id?: string | null
+          reporter_id: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          updated_at?: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          reason?: string
+          reported_job_id?: string | null
+          reported_user_id?: string | null
+          reporter_id?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["report_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reported_job_id_fkey"
+            columns: ["reported_job_id"]
             isOneToOne: false
             referencedRelation: "jobs"
             referencedColumns: ["id"]
@@ -903,6 +974,7 @@ export type Database = {
         | "declined"
         | "withdrawn"
       ptx_direction: "deposit" | "payout"
+      report_status: "open" | "reviewed" | "dismissed"
       transaction_kind:
         | "escrow_fund"
         | "escrow_release"
@@ -1083,6 +1155,7 @@ export const Constants = {
         "withdrawn",
       ],
       ptx_direction: ["deposit", "payout"],
+      report_status: ["open", "reviewed", "dismissed"],
       transaction_kind: [
         "escrow_fund",
         "escrow_release",

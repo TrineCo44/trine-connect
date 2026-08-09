@@ -19,6 +19,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { Plus, Trash2, Upload, CheckCircle2, AlertTriangle, ShieldCheck, ShieldAlert } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { DISPUTE_REASONS } from "@/lib/reports";
+
 
 export const Route = createFileRoute("/_authenticated/tracker")({
   component: TrackerPage,
@@ -184,12 +186,14 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
   const disputeFn = useServerFn(flagDispute);
   const [disputeOpen, setDisputeOpen] = useState(false);
   const [reason, setReason] = useState("");
+  const [category, setCategory] = useState<string>(DISPUTE_REASONS[0].value);
 
   const canDeliver = isFreelancer && m.stage === "funded" && !m.dispute_flag;
   const canApprove = isClient && m.stage === "delivered" && !m.dispute_flag;
   const canDispute = (isClient || isFreelancer)
     && !m.dispute_flag
-    && ["funded", "delivered", "approved"].includes(m.stage);
+    && ["pending", "funded", "delivered", "approved"].includes(m.stage);
+
 
   async function run(fn: () => Promise<any>, msg: string) {
     try { await fn(); toast.success(msg); onDone(); }
@@ -211,9 +215,24 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
 
       <StageChain current={m.stage as Stage} disputed={m.dispute_flag} />
 
-      {m.dispute_reason && (
+      {m.dispute_flag && m.dispute_reason && (
         <div className="mt-3 rounded border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">
-          {m.dispute_reason}
+          {m.dispute_category && (
+            <div className="font-semibold">
+              {t(`dispute.reasons.${m.dispute_category}`)}
+              {m.dispute_raised_at && <span className="opacity-70"> · {new Date(m.dispute_raised_at).toLocaleDateString()}</span>}
+            </div>
+          )}
+          <div className="mt-0.5">{m.dispute_reason}</div>
+          <div className="mt-1 opacity-80">{t("dispute.blocked")}</div>
+        </div>
+      )}
+
+      {!m.dispute_flag && m.dispute_resolved_at && (
+        <div className="mt-3 rounded border border-border/60 bg-muted/40 p-2 text-xs text-muted-foreground">
+          <span className="font-semibold text-foreground">{t("dispute.resolvedLabel")}</span>{" "}
+          {t(`dispute.favor.${m.dispute_resolved_in_favor ?? "neither"}`)}
+          {m.dispute_resolution_note && <div className="mt-0.5">{m.dispute_resolution_note}</div>}
         </div>
       )}
 
@@ -241,11 +260,29 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
             </DialogTrigger>
             <DialogContent>
               <DialogHeader><DialogTitle>{t("tracker.raiseDispute")}</DialogTitle></DialogHeader>
-              <Textarea rows={4} value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("tracker.disputeReasonPh")} />
+              <div className="space-y-3">
+                <div>
+                  <Label>{t("dispute.category")}</Label>
+                  <div className="mt-1.5 grid gap-2 sm:grid-cols-2">
+                    {DISPUTE_REASONS.map((r) => (
+                      <Button key={r.value} type="button" size="sm"
+                        variant={category === r.value ? "default" : "outline"}
+                        className="justify-start text-xs"
+                        onClick={() => setCategory(r.value)}>
+                        {t(r.labelKey)}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+                <div>
+                  <Label>{t("dispute.explanation")}</Label>
+                  <Textarea rows={4} className="mt-1.5" value={reason} onChange={(e) => setReason(e.target.value)} placeholder={t("tracker.disputeReasonPh")} />
+                </div>
+              </div>
               <DialogFooter>
                 <Button variant="outline" onClick={() => setDisputeOpen(false)}>{t("common.cancel")}</Button>
-                <Button variant="destructive" onClick={async () => {
-                  await run(() => disputeFn({ data: { milestone_id: m.id, reason } }), t("tracker.disputeRaised"));
+                <Button variant="destructive" disabled={reason.trim().length < 10} onClick={async () => {
+                  await run(() => disputeFn({ data: { milestone_id: m.id, category: category as any, reason } }), t("tracker.disputeRaised"));
                   setDisputeOpen(false); setReason("");
                 }}>{t("tracker.raiseDispute")}</Button>
               </DialogFooter>

@@ -6,6 +6,8 @@ import { useTranslation } from "react-i18next";
 import { getJob, submitProposal } from "@/lib/marketplace.functions";
 import { getOrCreateThread } from "@/lib/messaging.functions";
 import { useAuth } from "@/hooks/use-auth";
+import { ReportButton } from "@/components/reports/report-button";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -62,7 +64,11 @@ function JobDetail() {
         <Link to="/jobs" className="hover:text-foreground">{t("jobs.title")}</Link> ·
         <Badge variant="secondary">{job.category}</Badge>
       </div>
-      <h1 className="font-display text-3xl font-bold sm:text-4xl">{job.title}</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">{job.title}</h1>
+        {user && user.id !== job.client_id && <ReportButton jobId={job.id} />}
+      </div>
+
 
       <div className="mt-3 flex flex-wrap gap-4 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1"><Coins className="h-4 w-4" /> {job.currency} {job.budget_min}–{job.budget_max}{job.budget_type === "hourly" && " /hr"}</span>
