@@ -21,7 +21,7 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/proposals", label: "Proposals" },
   { to: "/contracts", label: "Contracts" },
   { to: "/messages", label: "Messages" },
-  { to: "/dashboard", label: "Bookmarks" },
+  { to: "/earnings", label: "Earnings" },
 ];
 
 export function SiteHeader() {
@@ -125,7 +125,7 @@ export function SiteHeader() {
                   <DropdownMenuItem asChild><Link to="/wallet">Add funds</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/wallet">Withdraw funds</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link to="/wallet">Transaction history</Link></DropdownMenuItem>
-                  <DropdownMenuItem asChild><Link to="/tracker">Financial dashboard</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link to="/earnings">My earnings &amp; invoices</Link></DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
 
