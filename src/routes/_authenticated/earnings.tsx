@@ -10,7 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Printer, TrendingUp, Wallet, Clock, FileText } from "lucide-react";
-import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 
 export const Route = createFileRoute("/_authenticated/earnings")({
   component: EarningsPage,
