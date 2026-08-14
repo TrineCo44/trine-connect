@@ -166,6 +166,78 @@ export type Database = {
         }
         Relationships: []
       }
+      invoices: {
+        Row: {
+          client_id: string
+          client_name: string | null
+          commission_amount: number
+          created_at: string
+          currency: string
+          freelancer_id: string | null
+          freelancer_name: string | null
+          gross_amount: number
+          id: string
+          invoice_number: string
+          issued_at: string
+          job_id: string
+          job_title: string
+          milestone_id: string
+          milestone_title: string
+          net_amount: number
+        }
+        Insert: {
+          client_id: string
+          client_name?: string | null
+          commission_amount: number
+          created_at?: string
+          currency?: string
+          freelancer_id?: string | null
+          freelancer_name?: string | null
+          gross_amount: number
+          id?: string
+          invoice_number: string
+          issued_at?: string
+          job_id: string
+          job_title: string
+          milestone_id: string
+          milestone_title: string
+          net_amount: number
+        }
+        Update: {
+          client_id?: string
+          client_name?: string | null
+          commission_amount?: number
+          created_at?: string
+          currency?: string
+          freelancer_id?: string | null
+          freelancer_name?: string | null
+          gross_amount?: number
+          id?: string
+          invoice_number?: string
+          issued_at?: string
+          job_id?: string
+          job_title?: string
+          milestone_id?: string
+          milestone_title?: string
+          net_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "invoices_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "payment_jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "invoices_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: true
+            referencedRelation: "payment_milestones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           budget_max: number | null
