@@ -1,0 +1,11 @@
+REVOKE ALL ON FUNCTION public.on_message_insert() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.on_proposal_change() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.on_payment_milestone_change() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.on_withdrawal_change() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.on_review_insert() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.notify_user(uuid, public.notification_kind, text, text, text) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.handle_new_user() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.create_invoice_on_release() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.recalc_freelancer_rating() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.bump_proposal_count() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.set_updated_at() FROM PUBLIC, anon, authenticated;
