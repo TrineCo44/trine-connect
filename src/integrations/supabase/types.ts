@@ -295,30 +295,42 @@ export type Database = {
       message_threads: {
         Row: {
           client_id: string
+          client_last_read_at: string
           contract_id: string | null
           created_at: string
           freelancer_id: string
+          freelancer_last_read_at: string
           id: string
           job_id: string | null
           last_message_at: string
+          last_message_preview: string | null
+          last_message_sender_id: string | null
         }
         Insert: {
           client_id: string
+          client_last_read_at?: string
           contract_id?: string | null
           created_at?: string
           freelancer_id: string
+          freelancer_last_read_at?: string
           id?: string
           job_id?: string | null
           last_message_at?: string
+          last_message_preview?: string | null
+          last_message_sender_id?: string | null
         }
         Update: {
           client_id?: string
+          client_last_read_at?: string
           contract_id?: string | null
           created_at?: string
           freelancer_id?: string
+          freelancer_last_read_at?: string
           id?: string
           job_id?: string | null
           last_message_at?: string
+          last_message_preview?: string | null
+          last_message_sender_id?: string | null
         }
         Relationships: [
           {
@@ -339,6 +351,9 @@ export type Database = {
       }
       messages: {
         Row: {
+          attachment_name: string | null
+          attachment_size: number | null
+          attachment_type: string | null
           attachment_url: string | null
           body: string
           created_at: string
@@ -347,6 +362,9 @@ export type Database = {
           thread_id: string
         }
         Insert: {
+          attachment_name?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
           attachment_url?: string | null
           body: string
           created_at?: string
@@ -355,6 +373,9 @@ export type Database = {
           thread_id: string
         }
         Update: {
+          attachment_name?: string | null
+          attachment_size?: number | null
+          attachment_type?: string | null
           attachment_url?: string | null
           body?: string
           created_at?: string
@@ -433,6 +454,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      notifications: {
+        Row: {
+          body: string | null
+          created_at: string
+          id: string
+          kind: Database["public"]["Enums"]["notification_kind"]
+          link: string | null
+          read_at: string | null
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          link?: string | null
+          read_at?: string | null
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          created_at?: string
+          id?: string
+          kind?: Database["public"]["Enums"]["notification_kind"]
+          link?: string | null
+          read_at?: string | null
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
       }
       payment_jobs: {
         Row: {
@@ -673,6 +727,7 @@ export type Database = {
           id: string
           id_verified: boolean
           language: string
+          referral_code: string | null
           trust_score: number
           updated_at: string
           verification: Database["public"]["Enums"]["verification_status"]
@@ -687,6 +742,7 @@ export type Database = {
           id: string
           id_verified?: boolean
           language?: string
+          referral_code?: string | null
           trust_score?: number
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
@@ -701,6 +757,7 @@ export type Database = {
           id?: string
           id_verified?: boolean
           language?: string
+          referral_code?: string | null
           trust_score?: number
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
@@ -754,6 +811,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      referrals: {
+        Row: {
+          code_used: string
+          created_at: string
+          id: string
+          referred_user_id: string
+          referrer_id: string
+          reward_amount: number
+          reward_currency: string
+          rewarded_at: string | null
+          status: string
+        }
+        Insert: {
+          code_used: string
+          created_at?: string
+          id?: string
+          referred_user_id: string
+          referrer_id: string
+          reward_amount?: number
+          reward_currency?: string
+          rewarded_at?: string | null
+          status?: string
+        }
+        Update: {
+          code_used?: string
+          created_at?: string
+          id?: string
+          referred_user_id?: string
+          referrer_id?: string
+          reward_amount?: number
+          reward_currency?: string
+          rewarded_at?: string | null
+          status?: string
+        }
+        Relationships: []
       }
       reports: {
         Row: {
@@ -842,6 +935,35 @@ export type Database = {
             columns: ["contract_id"]
             isOneToOne: false
             referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_jobs: {
+        Row: {
+          created_at: string
+          id: string
+          job_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          job_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          job_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_jobs_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
             referencedColumns: ["id"]
           },
         ]
@@ -1006,6 +1128,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      notify_user: {
+        Args: {
+          _body: string
+          _kind: Database["public"]["Enums"]["notification_kind"]
+          _link: string
+          _title: string
+          _user_id: string
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "client" | "freelancer"
@@ -1026,6 +1158,19 @@ export type Database = {
         | "released"
         | "disputed"
         | "refunded"
+      notification_kind:
+        | "message"
+        | "proposal_received"
+        | "proposal_accepted"
+        | "proposal_declined"
+        | "milestone_funded"
+        | "milestone_delivered"
+        | "milestone_released"
+        | "dispute_opened"
+        | "dispute_resolved"
+        | "withdrawal_update"
+        | "review_received"
+        | "system"
       payout_method_type: "vodafone_cash" | "instapay" | "we_pay" | "fawry"
       pjob_status:
         | "open"
@@ -1203,6 +1348,20 @@ export const Constants = {
         "released",
         "disputed",
         "refunded",
+      ],
+      notification_kind: [
+        "message",
+        "proposal_received",
+        "proposal_accepted",
+        "proposal_declined",
+        "milestone_funded",
+        "milestone_delivered",
+        "milestone_released",
+        "dispute_opened",
+        "dispute_resolved",
+        "withdrawal_update",
+        "review_received",
+        "system",
       ],
       payout_method_type: ["vodafone_cash", "instapay", "we_pay", "fawry"],
       pjob_status: [
