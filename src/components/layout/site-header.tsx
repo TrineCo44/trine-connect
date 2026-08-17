@@ -88,10 +88,8 @@ export function SiteHeader() {
           <LangToggle />
           {user ? (
             <>
-              <Button variant="ghost" size="icon" className="relative hidden sm:inline-flex" aria-label="Notifications">
-                <Bell className="h-4 w-4" />
-                <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-primary" />
-              </Button>
+              <NotificationBell userId={user.id} />
+
               <Button asChild size="sm" className="hidden shadow-soft sm:inline-flex">
                 <Link to={primaryCta.to as any}><primaryCta.icon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
               </Button>
