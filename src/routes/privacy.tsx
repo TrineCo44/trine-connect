@@ -1,0 +1,74 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+export const Route = createFileRoute("/privacy")({
+  head: () => ({
+    meta: [
+      { title: "Privacy Policy — Trine" },
+      { name: "description", content: "What data Trine collects, how escrow and verification data is used, who can see your profile, and how to request deletion." },
+      { property: "og:title", content: "Privacy Policy — Trine" },
+      { property: "og:description", content: "How Trine collects, uses and protects your data." },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: PrivacyPage,
+});
+
+const SECTIONS: { h: string; p: string[] }[] = [
+  {
+    h: "1. Data we collect",
+    p: [
+      "Account data (name, email, country, language), profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews), and payment records (wallet balances, deposits, payouts, invoices).",
+      "Verification data such as an ID document reference or wallet number is stored only to confirm identity and process payouts.",
+    ],
+  },
+  {
+    h: "2. How we use it",
+    p: [
+      "To match clients with freelancers, hold and release escrow funds, calculate commission and trust scores, deliver notifications, prevent fraud, and comply with legal obligations.",
+    ],
+  },
+  {
+    h: "3. What others can see",
+    p: [
+      "Freelancer profiles, ratings, reviews and portfolio items are public. Your email, wallet details, private messages, invoices and dispute notes are never public.",
+    ],
+  },
+  {
+    h: "4. Sharing",
+    p: [
+      "We share data with payment and hosting providers strictly to run the service. We never sell personal data. Dispute evidence is shared only with the other party in the dispute and our review team.",
+    ],
+  },
+  {
+    h: "5. Retention and deletion",
+    p: [
+      "Financial records are retained as long as legally required. You can request account deletion from Support; we remove your profile and personal data and keep only anonymised transaction records.",
+    ],
+  },
+  {
+    h: "6. Security",
+    p: [
+      "Access to data is protected by row-level security rules so each account can reach only its own records. Report any suspected breach through the Help page immediately.",
+    ],
+  },
+];
+
+function PrivacyPage() {
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <h1 className="font-display text-3xl font-bold sm:text-4xl">Privacy Policy</h1>
+      <p className="mt-2 text-sm text-muted-foreground">Last updated {new Date().getFullYear()}</p>
+      <div className="mt-10 space-y-8">
+        {SECTIONS.map((s) => (
+          <section key={s.h}>
+            <h2 className="font-display text-lg font-semibold text-foreground">{s.h}</h2>
+            {s.p.map((para) => (
+              <p key={para} className="mt-2 text-sm leading-relaxed text-muted-foreground">{para}</p>
+            ))}
+          </section>
+        ))}
+      </div>
+    </div>
+  );
+}
