@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-
+import bgVideo from "../assets/bg-video.mp4";
 const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() });
 
 export const Route = createFileRoute("/auth")({
@@ -78,6 +78,27 @@ function AuthPage() {
   }
 
   return (
+  <div className="relative min-h-screen w-full overflow-hidden">
+    {/* Video Background */}
+    <video
+      autoPlay
+      loop
+      muted
+      playsInline
+      className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover -z-20 pointer-events-none"
+    >
+      <source src={bgVideo} type="video/mp4" />
+    </video>
+
+    {/* Dark Overlay */}
+    <div className="absolute inset-0 bg-black/60 -z-10 pointer-events-none" />
+
+    {/* Leave your existing HTML/UI code wrapped right here inside a z-10 container */}
+    <div className="relative z-10">
+      {/* YOUR EXISTING UI CONTENT */}
+    </div>
+  </div>
+);
     <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full">
         <div className="mb-6 text-center">
