@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatDistanceToNowStrict } from "date-fns";
 import { Search, Clock } from "lucide-react";
+import { BookmarkButton } from "@/components/bookmarks/bookmark-button";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
@@ -104,6 +105,7 @@ function JobsPage() {
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <h3 className="line-clamp-2 font-display text-lg font-semibold group-hover:text-primary">{job.title}</h3>
+                    <BookmarkButton jobId={job.id} />
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t("jobs.postedBy", { name: job.client?.display_name ?? "—" })} · {t("jobs.postedAgo", { when: formatDistanceToNowStrict(new Date(job.created_at)) })}
                     </p>
