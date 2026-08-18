@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Bell, Wallet as WalletIcon, Star, LogOut, Plus, ChevronDown, Search, Settings, User as UserIcon } from "lucide-react";
+import { Bell, Wallet as WalletIcon, Star, LogOut, Plus, ChevronDown, Search, Settings, User as UserIcon , Bookmark, Gift } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
@@ -149,6 +149,30 @@ export function SiteHeader() {
                       <Settings className="h-4 w-4 text-primary" /> {t("nav.settings", { defaultValue: "Settings" })}
                     </Link>
                   </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                <Link to="/saved-jobs" className="flex items-center gap-2">
+                  <Bookmark className="h-4 w-4" />
+                  Saved Jobs
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/referrals" className="flex items-center gap-2">
+                  <Gift className="h-4 w-4" />
+                  Referrals
+                </Link>
+              </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                <Link to="/saved-jobs" className="flex items-center gap-2">
+                  <Bookmark className="h-4 w-4" />
+                  Saved Jobs
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/referrals" className="flex items-center gap-2">
+                  <Gift className="h-4 w-4" />
+                  Referrals
+                </Link>
+              </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2 text-destructive focus:text-destructive">
                     <LogOut className="h-4 w-4" /> {t("nav.signOut")}
