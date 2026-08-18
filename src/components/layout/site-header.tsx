@@ -6,6 +6,7 @@ import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
   DropdownMenuSeparator, DropdownMenuLabel,
