@@ -36,34 +36,31 @@ function LandingPage() {
   ];
 
   return (
-    {/* How It Works Section */}
-<section className="py-16 px-4 max-w-5xl mx-auto text-center">
-  <div className="mb-8">
-    <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-      How Trine Works
-    </h2>
-    <p className="mt-2 text-lg text-muted-foreground">
-      Watch how easy it is to find high-value projects and grow your freelance career.
-    </p>
-  </div>
+    <div className="min-h-screen bg-background">
+      <section className="py-16 px-4 max-w-5xl mx-auto text-center">
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+            How Trine Works
+          </h2>
+          <p className="mt-2 text-lg text-muted-foreground">
+            Watch how easy it is to find high-value projects and grow your freelance career.
+          </p>
+        </div>
 
-  {/* Video Player Card */}
-  <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
-    <video
-      controls
-      autoPlay
-      loop
-      muted
-      playsInline
-      className="w-full h-auto aspect-video object-cover"
-    >
-      <source src={howItWorksVideo} type="video/mp4" />
-      Your browser does not support the video tag.
-    </video>
-  </div>
-</section>
-    <>
-      {/* HERO */}
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+          <video
+            controls
+            autoPlay
+            loop
+            muted
+            playsInline
+            className="w-full h-auto aspect-video object-cover"
+          >
+            <source src={howItWorksVideo} type="video/mp4" />
+          </video>
+        </div>
+      </section>
+
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 -z-10 gradient-warm" />
         <div className="absolute -top-40 right-1/4 -z-10 h-[500px] w-[500px] rounded-full bg-primary/10 blur-3xl" />
@@ -133,7 +130,6 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* FEATURES */}
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="max-w-2xl">
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.featuresTitle")}</h2>
@@ -158,7 +154,6 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* HOW IT WORKS */}
       <section className="border-y border-border/60 bg-sand/40 py-20">
         <div className="mx-auto max-w-7xl px-6">
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.howItWorksTitle")}</h2>
@@ -176,7 +171,6 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* FINAL CTA */}
       <section className="mx-auto max-w-7xl px-6 py-24">
         <div className="relative overflow-hidden rounded-3xl border border-border/60 gradient-hero p-10 text-primary-foreground shadow-elevated sm:p-16">
           <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:24px_24px]" />
@@ -194,6 +188,6 @@ function LandingPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
