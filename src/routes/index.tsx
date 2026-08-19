@@ -5,7 +5,7 @@ import { ArrowRight, ShieldCheck, Coins, Globe2, Languages as LanguagesIcon, Bad
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
-
+import howItWorksVideo from "../assets/how-it-works.mp4";
 export const Route = createFileRoute("/")({
   component: LandingPage,
 });
@@ -36,6 +36,32 @@ function LandingPage() {
   ];
 
   return (
+    {/* How It Works Section */}
+<section className="py-16 px-4 max-w-5xl mx-auto text-center">
+  <div className="mb-8">
+    <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+      How Trine Works
+    </h2>
+    <p className="mt-2 text-lg text-muted-foreground">
+      Watch how easy it is to find high-value projects and grow your freelance career.
+    </p>
+  </div>
+
+  {/* Video Player Card */}
+  <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
+    <video
+      controls
+      autoPlay
+      loop
+      muted
+      playsInline
+      className="w-full h-auto aspect-video object-cover"
+    >
+      <source src={howItWorksVideo} type="video/mp4" />
+      Your browser does not support the video tag.
+    </video>
+  </div>
+</section>
     <>
       {/* HERO */}
       <section className="relative overflow-hidden">
