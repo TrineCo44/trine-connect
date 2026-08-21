@@ -1,6 +1,22 @@
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { Bell, Wallet as WalletIcon, Star, LogOut, Plus, ChevronDown, Search, Settings, User as UserIcon , Bookmark, Gift } from "lucide-react";
+import { 
+  Bell,
+  Wallet as WalletIcon,
+  Plus,
+  ChevronDown,
+  ArrowDownToLine, 
+  ArrowUpFromLine, 
+  Receipt, 
+  BarChart3, 
+  Share2, 
+  Headphones, 
+  Gift, 
+  Settings, 
+  LogOut, 
+  Star, 
+  ShieldCheck 
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
@@ -104,28 +120,104 @@ export function SiteHeader() {
                     <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-64">
-                  <DropdownMenuLabel className="pb-1">
-                    <div className="font-semibold text-foreground">{handle}</div>
-                    <div className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                      <Star className="h-3 w-3 fill-primary text-primary" />
-                      <span className="font-medium text-foreground">{rating.toFixed(1)}</span>
-                      <span>· Trust {trust}/100</span>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <div className="px-2 py-2">
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Balance</div>
-                    <div className="mt-1 font-display text-2xl font-bold text-foreground tabular-nums">
-                      {balance} <span className="text-sm font-medium text-muted-foreground">{currency}</span>
-                    </div>
-                  </div>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild><Link to="/wallet">Add funds</Link></DropdownMenuItem>
-                  <DropdownMenuItem asChild><Link to="/wallet">Withdraw funds</Link></DropdownMenuItem>
-                  <DropdownMenuItem asChild><Link to="/wallet">Transaction history</Link></DropdownMenuItem>
-                  <DropdownMenuItem asChild><Link to="/earnings">My earnings &amp; invoices</Link></DropdownMenuItem>
-                </DropdownMenuContent>
+                <DropdownMenuContent align="end" className="w-80 bg-[#0F1C13] border border-[#1E3524] rounded-xl p-0 overflow-hidden font-sans">
+  {/* Profile Header */}
+  <div className="bg-gradient-to-br from-[#122318] to-[#16301E] p-4">
+    <div className="flex items-center gap-3">
+      <div className="w-11 h-11 rounded-full bg-[#D4A657] flex items-center justify-center text-[#0A120D] font-bold text-sm shrink-0">
+        {user?.email?.substring(0, 2).toUpperCase() ?? "JP"}
+      </div>
+      <div>
+        <p className="text-[#E8E6E1] font-semibold text-sm">
+          {handle ?? "Justin @justin_paulo"}
+        </p>
+        <div className="flex items-center gap-1 mt-0.5">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <Star key={i} size={11} className="text-[#D4A657] fill-[#D4A657]" />
+          ))}
+          <span className="text-[10px] text-[#8FA396] ml-1">
+            {typeof rating === "number" ? rating.toFixed(1) : "0.0"}
+          </span>
+          <ShieldCheck size={11} className="text-emerald-500 ml-1" />
+        </div>
+      </div>
+    </div>
+    <div className="mt-3 pt-3 border-t border-[#1E3524] flex items-center justify-between">
+      <span className="text-xs text-[#8FA396] font-medium">Balance</span>
+      <span className="text-[#D4A657] font-semibold text-sm">
+        {balance} {currency ?? "EGP"}
+      </span>
+    </div>
+  </div>
+
+  {/* Money Actions */}
+  <div className="py-1.5">
+    {[
+      { icon: ArrowDownToLine, label: "Add funds", to: "/wallet" },
+      { icon: ArrowUpFromLine, label: "Withdraw funds", to: "/wallet" },
+      { icon: Receipt, label: "Transaction history", to: "/wallet" },
+      { icon: BarChart3, label: "Financial dashboard", to: "/earnings" },
+      { icon: Share2, label: "Referrals", to: "/referrals" },
+    ].map(({ icon: Icon, label, to }) => (
+      <DropdownMenuItem
+        key={label}
+        asChild
+        className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+      >
+        <Link to={to as any}>
+          <Icon size={16} className="text-[#8FA396]" />
+          {label}
+        </Link>
+      </DropdownMenuItem>
+    ))}
+  </div>
+
+  <DropdownMenuSeparator className="bg-[#1E3524] my-0" />
+
+  {/* Support Section */}
+  <div className="py-1.5">
+    {[
+      { icon: Headphones, label: "Support", to: "/support" },
+      { icon: Gift, label: "Invite friends", to: "/referrals" },
+    ].map(({ icon: Icon, label, to }) => (
+      <DropdownMenuItem
+        key={label}
+        asChild
+        className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+      >
+        <Link to={to as any}>
+          <Icon size={16} className="text-[#8FA396]" />
+          {label}
+        </Link>
+      </DropdownMenuItem>
+    ))}
+  </div>
+
+  <DropdownMenuSeparator className="bg-[#1E3524] my-0" />
+
+  {/* Settings / Logout */}
+  <div className="py-1.5">
+    <DropdownMenuItem
+      asChild
+      className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+    >
+      <Link to={"/settings" as any}>
+        <Settings size={16} className="text-[#8FA396]" />
+        Settings
+      </Link>
+    </DropdownMenuItem>
+    <DropdownMenuItem
+      className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+    >
+      <LogOut size={16} className="text-[#8FA396]" />
+      Logout
+    </DropdownMenuItem>
+  </div>
+
+  <div className="px-4 py-2 border-t border-[#1E3524]">
+    <p className="text-[9px] text-[#4A5C50]">Trine v1.0 - Pilot build</p>
+  </div>
+</DropdownMenuContent>
               </DropdownMenu>
 
               {/* Separate avatar menu for Settings / Sign out */}
@@ -138,46 +230,98 @@ export function SiteHeader() {
                     {initials}
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-48">
-                  <DropdownMenuItem asChild>
-                    <Link to="/profile" className="flex items-center gap-2">
-                      <UserIcon className="h-4 w-4 text-primary" /> Profile
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/profile" className="flex items-center gap-2">
-                      <Settings className="h-4 w-4 text-primary" /> {t("nav.settings", { defaultValue: "Settings" })}
-                    </Link>
-                  </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                <Link to="/saved-jobs" className="flex items-center gap-2">
-                  <Bookmark className="h-4 w-4" />
-                  Saved Jobs
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/referrals" className="flex items-center gap-2">
-                  <Gift className="h-4 w-4" />
-                  Referrals
-                </Link>
-              </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                <Link to="/saved-jobs" className="flex items-center gap-2">
-                  <Bookmark className="h-4 w-4" />
-                  Saved Jobs
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/referrals" className="flex items-center gap-2">
-                  <Gift className="h-4 w-4" />
-                  Referrals
-                </Link>
-              </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleSignOut} className="flex items-center gap-2 text-destructive focus:text-destructive">
-                    <LogOut className="h-4 w-4" /> {t("nav.signOut")}
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
+                <DropdownMenuContent align="end" className="w-80 bg-[#0F1C13] border border-[#1E3524] rounded-xl p-0 overflow-hidden font-sans">
+  {/* Profile Header */}
+  <div className="bg-gradient-to-br from-[#122318] to-[#16301E] p-4">
+    <div className="flex items-center gap-3">
+      <div className="w-11 h-11 rounded-full bg-[#D4A657] flex items-center justify-center text-[#0A120D] font-bold text-sm shrink-0">
+        {initials ?? "JP"}
+      </div>
+      <div>
+        <p className="text-[#E8E6E1] font-semibold text-sm">
+          {user?.email?.split('@')[0] ?? "Justin"}
+        </p>
+        <div className="flex items-center gap-1 mt-0.5">
+          {[1, 2, 3, 4, 5].map((i) => (
+            <Star key={i} size={11} className="text-[#D4A657] fill-[#D4A657]" />
+          ))}
+          <span className="text-[10px] text-[#8FA396] ml-1">0.0</span>
+          <ShieldCheck size={11} className="text-emerald-500 ml-1" />
+        </div>
+      </div>
+    </div>
+    <div className="mt-3 pt-3 border-t border-[#1E3524] flex items-center justify-between">
+      <span className="text-xs text-[#8FA396] font-medium">Balance</span>
+      <span className="text-[#D4A657] font-semibold text-sm">0.00 EGP</span>
+    </div>
+  </div>
+
+  {/* Money Actions */}
+  <div className="py-1.5">
+    {[
+      { icon: ArrowDownToLine, label: "Add funds", to: "/wallet" },
+      { icon: ArrowUpFromLine, label: "Withdraw funds", to: "/wallet" },
+      { icon: Receipt, label: "Transaction history", to: "/wallet" },
+      { icon: BarChart3, label: "Financial dashboard", to: "/earnings" },
+      { icon: Share2, label: "Referrals", to: "/referrals" },
+    ].map(({ icon: Icon, label, to }) => (
+      <DropdownMenuItem
+        key={label}
+        asChild
+        className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+      >
+        <Link to={to as any}>
+          <Icon size={16} className="text-[#8FA396]" />
+          {label}
+        </Link>
+      </DropdownMenuItem>
+    ))}
+  </div>
+
+  <DropdownMenuSeparator className="bg-[#1E3524] my-0" />
+
+  {/* Support Section */}
+  <div className="py-1.5">
+    {[
+      { icon: Headphones, label: "Support", to: "/support" },
+      { icon: Gift, label: "Invite friends", to: "/referrals" },
+    ].map(({ icon: Icon, label, to }) => (
+      <DropdownMenuItem
+        key={label}
+        asChild
+        className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+      >
+        <Link to={to as any}>
+          <Icon size={16} className="text-[#8FA396]" />
+          {label}
+        </Link>
+      </DropdownMenuItem>
+    ))}
+  </div>
+
+  <DropdownMenuSeparator className="bg-[#1E3524] my-0" />
+
+  {/* Settings / Logout */}
+  <div className="py-1.5">
+    <DropdownMenuItem
+      asChild
+      className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+    >
+      <Link to={"/profile" as any}>
+        <Settings size={16} className="text-[#8FA396]" />
+        Settings
+      </Link>
+    </DropdownMenuItem>
+    <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors">
+      <LogOut size={16} className="text-[#8FA396]" />
+      Logout
+    </DropdownMenuItem>
+  </div>
+
+  <div className="px-4 py-2 border-t border-[#1E3524]">
+    <p className="text-[9px] text-[#4A5C50]">Trine v1.0 - Pilot build</p>
+  </div>
+</DropdownMenuContent>
               </DropdownMenu>
             </>
           ) : (
