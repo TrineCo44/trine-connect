@@ -4,6 +4,7 @@ import {
   Bell,
   Wallet as WalletIcon,
   Plus,
+  Search,
   ChevronDown,
   ArrowDownToLine, 
   ArrowUpFromLine, 
