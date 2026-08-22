@@ -78,75 +78,70 @@ function AuthPage() {
   }
 
   return (
-  <div className="relative min-h-screen w-full overflow-hidden">
-    {/* Video Background */}
-    <video
-      autoPlay
-      loop
-      muted
-      playsInline
-      className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover -z-20 pointer-events-none"
-    >
-      <source src={bgVideo} type="video/mp4" />
-    </video>
+    <div className="relative min-h-screen w-full overflow-hidden">
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover -z-20 pointer-events-none"
+      >
+        <source src={bgVideo} type="video/mp4" />
+      </video>
 
-    {/* Dark Overlay */}
-    <div className="absolute inset-0 bg-black/60 -z-10 pointer-events-none" />
+      <div className="absolute inset-0 bg-black/60 -z-10 pointer-events-none" />
 
-    {/* Leave your existing HTML/UI code wrapped right here inside a z-10 container */}
-    <div className="relative z-10">
-      {/* YOUR EXISTING UI CONTENT */}
-    </div>
-  </div>
-);
-    <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full">
-        <div className="mb-6 text-center">
-          <h1 className="font-display text-3xl font-bold">{t("auth.title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {mode === "signin" ? t("auth.signInTitle") : t("auth.signUpTitle")}
-          </p>
-        </div>
+      <div className="relative z-10">
+        <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full">
+            <div className="mb-6 text-center">
+              <h1 className="font-display text-3xl font-bold">{t("auth.title")}</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {mode === "signin" ? t("auth.signInTitle") : t("auth.signUpTitle")}
+              </p>
+            </div>
 
-        <Card className="p-6 shadow-soft">
-          <Button type="button" variant="outline" onClick={handleGoogle} disabled={busy} className="w-full">
-            <svg className="me-2 h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.98 10.98 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.1a6.62 6.62 0 0 1 0-4.2V7.06H2.18a11.02 11.02 0 0 0 0 9.88l3.66-2.84Z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/></svg>
-            {t("auth.google")}
-          </Button>
+            <Card className="p-6 shadow-soft">
+              <Button type="button" variant="outline" onClick={handleGoogle} disabled={busy} className="w-full">
+                <svg className="me-2 h-4 w-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09Z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A10.98 10.98 0 0 0 12 23Z"/><path fill="#FBBC05" d="M5.84 14.1a6.62 6.62 0 0 1 0-4.2V7.06H2.18a11.02 11.02 0 0 0 0 9.88l3.66-2.84Z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38Z"/></svg>
+                {t("auth.google")}
+              </Button>
 
-          <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-            <div className="h-px flex-1 bg-border" /> {t("auth.or")} <div className="h-px flex-1 bg-border" />
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {mode === "signup" && (
-              <div>
-                <Label htmlFor="name">{t("auth.displayName")}</Label>
-                <Input id="name" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="mt-1.5" />
+              <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+                <div className="h-px flex-1 bg-border" /> {t("auth.or")} <div className="h-px flex-1 bg-border" />
               </div>
-            )}
-            <div>
-              <Label htmlFor="email">{t("auth.email")}</Label>
-              <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5" />
-            </div>
-            <div>
-              <Label htmlFor="password">{t("auth.password")}</Label>
-              <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5" />
-            </div>
-            <Button type="submit" disabled={busy} className="w-full shadow-soft">
-              {mode === "signin" ? t("auth.signInCta") : t("auth.signUpCta")}
-            </Button>
-          </form>
 
-          <button
-            type="button"
-            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-            className="mt-5 block w-full text-center text-sm text-muted-foreground hover:text-foreground"
-          >
-            {mode === "signin" ? t("auth.toggleToSignUp") : t("auth.toggleToSignIn")}
-          </button>
-        </Card>
-      </motion.div>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {mode === "signup" && (
+                  <div>
+                    <Label htmlFor="name">{t("auth.displayName")}</Label>
+                    <Input id="name" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="mt-1.5" />
+                  </div>
+                )}
+                <div>
+                  <Label htmlFor="email">{t("auth.email")}</Label>
+                  <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5" />
+                </div>
+                <div>
+                  <Label htmlFor="password">{t("auth.password")}</Label>
+                  <Input id="password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5" />
+                </div>
+                <Button type="submit" disabled={busy} className="w-full shadow-soft">
+                  {mode === "signin" ? t("auth.signInCta") : t("auth.signUpCta")}
+                </Button>
+              </form>
+
+              <button
+                type="button"
+                onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+                className="mt-5 block w-full text-center text-sm text-muted-foreground hover:text-foreground"
+              >
+                {mode === "signin" ? t("auth.toggleToSignUp") : t("auth.toggleToSignIn")}
+              </button>
+            </Card>
+          </motion.div>
+        </div>
+      </div>
     </div>
   );
 }
