@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-const bgVideo = "/hero-video.mp4";
 const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() });
 
 export const Route = createFileRoute("/auth")({
@@ -78,18 +77,9 @@ function AuthPage() {
   }
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden">
-      <video
-        autoPlay
-        loop
-        muted
-        playsInline
-        className="absolute top-1/2 left-1/2 min-w-full min-h-full w-auto h-auto -translate-x-1/2 -translate-y-1/2 object-cover -z-20 pointer-events-none"
-      >
-        <source src={bgVideo} type="video/mp4" />
-      </video>
-
-      <div className="absolute inset-0 bg-black/60 -z-10 pointer-events-none" />
+    <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-br from-background via-muted to-background">
+      <div className="absolute -top-40 right-1/4 -z-10 h-[500px] w-[500px] rounded-full bg-primary/5 blur-3xl" />
+      <div className="absolute -bottom-40 left-1/4 -z-10 h-[400px] w-[400px] rounded-full bg-coral/10 blur-3xl" />
 
       <div className="relative z-10">
         <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-md items-center px-4 py-12">
