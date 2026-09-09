@@ -5,7 +5,6 @@ import { ArrowRight, ShieldCheck, Coins, Globe2, Languages as LanguagesIcon, Bad
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
-const howItWorksVideo = "/hero-video.mp4";
 export const Route = createFileRoute("/")({
   component: LandingPage,
 });
@@ -46,21 +45,6 @@ function LandingPage() {
             Watch how easy it is to find high-value projects and grow your freelance career.
           </p>
         </div>
-
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-card shadow-2xl">
-          <video
-            controls
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-auto aspect-video object-cover"
-          >
-            <source src={howItWorksVideo} type="video/mp4" />
-          </video>
-        </div>
-      </section>
-
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 -z-10 gradient-warm" />
         <div className="absolute -top-40 right-1/4 -z-10 h-[500px] w-[500px] rounded-full bg-primary/10 blur-3xl" />
