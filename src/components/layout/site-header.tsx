@@ -313,10 +313,16 @@ export function SiteHeader() {
         Settings
       </Link>
     </DropdownMenuItem>
-    <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors">
-      <LogOut size={16} className="text-[#8FA396]" />
-      Logout
-    </DropdownMenuItem>
+ <DropdownMenuItem 
+  className="flex items-center gap-3 px-4 py-2 cursor-pointer"
+  onClick={async () => {
+    await signOut();
+    window.location.href = "/auth";
+  }}
+>
+  <LogOut size={16} className="text-[#8FA396]" />
+  Logout
+</DropdownMenuItem>
   </div>
 
   <div className="px-4 py-2 border-t border-[#1E3524]">
