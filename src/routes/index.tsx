@@ -36,15 +36,6 @@ function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <section className="py-16 px-4 max-w-5xl mx-auto text-center">
-        <div className="mb-8">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            How Trine Works
-          </h2>
-          <p className="mt-2 text-lg text-muted-foreground">
-            Watch how easy it is to find high-value projects and grow your freelance career.
-          </p>
-        </div>
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 -z-10 gradient-warm" />
         <div className="absolute -top-40 right-1/4 -z-10 h-[500px] w-[500px] rounded-full bg-primary/10 blur-3xl" />
