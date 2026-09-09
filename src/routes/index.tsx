@@ -5,7 +5,7 @@ import { ArrowRight, ShieldCheck, Coins, Globe2, Languages as LanguagesIcon, Bad
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
-import howItWorksVideo from "../assets/how-it-works.mp4";
+const howItWorksVideo = "/hero-video.mp4";
 export const Route = createFileRoute("/")({
   component: LandingPage,
 });
