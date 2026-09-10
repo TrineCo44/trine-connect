@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { 
   Bell,
@@ -22,13 +22,12 @@ import { Button } from "@/components/ui/button";
 import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
 import { useAuth } from "@/hooks/use-auth";
-import { supabase } from "@/integrations/supabase/client";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
   DropdownMenuSeparator, DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { getMyProfile } from "@/lib/marketplace.functions";
@@ -44,7 +43,9 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
 
 export function SiteHeader() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const walletFn = useServerFn(getMyWallet);
   const profileFn = useServerFn(getMyProfile);
@@ -83,7 +84,10 @@ export function SiteHeader() {
       ];
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await signOut();
+    navigate({ to: "/auth", replace: true });
   };
 
   return (
@@ -209,6 +213,7 @@ export function SiteHeader() {
     </DropdownMenuItem>
     <DropdownMenuItem
       className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+      onClick={handleSignOut}
     >
       <LogOut size={16} className="text-[#8FA396]" />
       Logout
@@ -315,10 +320,7 @@ export function SiteHeader() {
     </DropdownMenuItem>
  <DropdownMenuItem 
   className="flex items-center gap-3 px-4 py-2 cursor-pointer"
-  onClick={async () => {
-    await signOut();
-    window.location.href = "/auth";
-  }}
+  onClick={handleSignOut}
 >
   <LogOut size={16} className="text-[#8FA396]" />
   Logout
