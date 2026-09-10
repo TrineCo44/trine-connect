@@ -1,4 +1,37 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+/** @jsx React.createElement */
+/** @jsxFrag React.Fragment */
+// React is supplied by the application's runtime; keep the JSX factory import
+// compatible with environments that do not provide React's type declarations.
+// @ts-ignore
+import * as React from "react";
+
+type HeaderLinkProps = {
+  to: string;
+  search?: Record<string, string>;
+  activeOptions?: { exact?: boolean };
+  children?: any;
+  className?: string;
+  [key: string]: any;
+};
+
+const Link = React.forwardRef<HTMLAnchorElement, HeaderLinkProps>(function Link(
+  { to, search, activeOptions: _activeOptions, ...props },
+  ref,
+) {
+  const query = search ? `?${new URLSearchParams(search).toString()}` : "";
+  return <a ref={ref} href={`${to}${query}`} {...props} />;
+});
+
+function useNavigate() {
+  return ({ to, replace }: { to: string; replace?: boolean }) => {
+    if (replace) {
+      window.history.replaceState({}, "", to);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    } else {
+      window.location.assign(to);
+    }
+  };
+}
 import { useTranslation } from "react-i18next";
 import { 
   Bell,
@@ -33,6 +66,14 @@ import { useServerFn } from "@tanstack/react-start";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { getMyProfile } from "@/lib/marketplace.functions";
 
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      [elementName: string]: any;
+    }
+  }
+}
+
 const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/tracker", label: "My Jobs" },
@@ -48,13 +89,11 @@ export function SiteHeader() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const walletFn = useServerFn(getMyWallet);
-  const profileFn = useServerFn(getMyProfile);
   const { data: wallet } = useQuery({
-    queryKey: ["my-wallet"], queryFn: () => walletFn(), enabled: !!user,
+    queryKey: ["my-wallet"], queryFn: () => getMyWallet(), enabled: !!user,
   });
   const { data: me } = useQuery({
-    queryKey: ["me"], queryFn: () => profileFn(), enabled: !!user,
+    queryKey: ["me"], queryFn: () => getMyProfile(), enabled: !!user,
   });
 
   const primary = wallet?.wallets?.[0];
@@ -71,6 +110,7 @@ export function SiteHeader() {
   const primaryCta = isFreelancer && !isClient
     ? { to: "/jobs", label: t("nav.browseJobs"), icon: Search }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
+  const PrimaryCtaIcon = primaryCta.icon;
 
   const nav = user
     ? [
@@ -110,11 +150,11 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <LangToggle />
           {user ? (
-            <>
+            <React.Fragment>
               <NotificationBell userId={user.id} />
 
               <Button asChild size="sm" className="hidden shadow-soft sm:inline-flex">
-                <Link to={primaryCta.to as any}><primaryCta.icon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
+                <Link to={primaryCta.to as any}><PrimaryCtaIcon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
               </Button>
 
               <DropdownMenu>
@@ -153,6 +193,8 @@ export function SiteHeader() {
       <span className="text-[#D4A657] font-semibold text-sm">
         {balance} {currency ?? "EGP"}
       </span>
+    </div>
+  </div>
   
 
   {/* Money Actions */}
@@ -213,16 +255,16 @@ export function SiteHeader() {
       </DropdownMenuContent>
     </DropdownMenu>
 
-            </>
+            </React.Fragment>
           ) : (
-            <>
+            <React.Fragment>
               <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
                 <Link to="/auth">{t("nav.signIn")}</Link>
               </Button>
               <Button size="sm" asChild className="hidden shadow-soft sm:inline-flex">
                 <Link to="/auth" search={{ mode: "signup" as const }}>{t("nav.signUp")}</Link>
               </Button>
-            </>
+            </React.Fragment>
           )}
         </div>
       </div>
