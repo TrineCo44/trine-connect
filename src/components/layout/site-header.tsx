@@ -84,7 +84,10 @@ export function SiteHeader() {
       ];
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut();
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await signOut();
+    navigate({ to: "/auth", replace: true });
   };
 
   return (
