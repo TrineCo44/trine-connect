@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
-import authHeroImg from "@/assets/auth-hero.jpg";
 const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() });
 
 export const Route = createFileRoute("/auth")({
@@ -131,7 +130,7 @@ function AuthPage() {
                   {mode === "signin" ? t("auth.toggleToSignUp") : t("auth.toggleToSignIn")}
                 </button>
               </div>
-              <img src={authHeroImg} alt="" className="hidden h-full min-h-[32rem] w-full object-cover sm:block" />
+              <img src="/auth-hero.jpg" alt="" className="hidden h-full min-h-[32rem] w-full object-cover sm:block" />
             </Card>
           </motion.div>
         </div>
