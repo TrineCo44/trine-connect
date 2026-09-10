@@ -213,6 +213,7 @@ export function SiteHeader() {
     </DropdownMenuItem>
     <DropdownMenuItem
       className="flex items-center gap-3 px-4 py-2 text-sm text-[#C7D6CC] hover:bg-[#122318] focus:bg-[#122318] focus:text-[#C7D6CC] cursor-pointer transition-colors"
+      onClick={handleSignOut}
     >
       <LogOut size={16} className="text-[#8FA396]" />
       Logout
