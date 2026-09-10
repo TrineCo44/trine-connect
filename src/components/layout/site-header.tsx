@@ -319,10 +319,7 @@ export function SiteHeader() {
     </DropdownMenuItem>
  <DropdownMenuItem 
   className="flex items-center gap-3 px-4 py-2 cursor-pointer"
-  onClick={async () => {
-    await signOut();
-    window.location.href = "/auth";
-  }}
+  onClick={handleSignOut}
 >
   <LogOut size={16} className="text-[#8FA396]" />
   Logout
