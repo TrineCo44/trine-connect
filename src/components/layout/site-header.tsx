@@ -43,7 +43,9 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
 
 export function SiteHeader() {
   const { t } = useTranslation();
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const walletFn = useServerFn(getMyWallet);
   const profileFn = useServerFn(getMyProfile);
