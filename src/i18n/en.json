@@ -170,6 +170,94 @@
     "readyClient": "I need to hire",
     "readyFreelancer": "I'm a freelancer"
   },
+  "howPage": {
+    "eyebrow": "The Trine process",
+    "intro": "Clear milestones, protected funds, and a shared record of every decision — from the first proposal to the final payout.",
+    "faqEyebrow": "The trust ledger",
+    "faqTitle": "Straight answers before work begins.",
+    "faqIntro": "The practical details behind accounts, verification, money and protection on Trine. No small print hidden behind the process.",
+    "filterLabel": "Filter questions by topic",
+    "ledgerLabel": "Questions & answers",
+    "answerCount": "{{count}} answers",
+    "trustNote": "Policies reflect Trine's current manually reviewed payment and verification process and may evolve as the platform grows.",
+    "moreTitle": "Still looking for something?",
+    "moreText": "Visit Help for more guidance or to contact the support team.",
+    "visitHelp": "Visit Help",
+    "categories": {
+      "all": "All",
+      "account": "Getting started",
+      "verification": "Verification",
+      "payments": "Payments",
+      "safety": "Trust & safety",
+      "support": "Support"
+    },
+    "questions": {
+      "register": {
+        "q": "Do I need identity documents to create an account?",
+        "a": "No. You can register, browse, post jobs and submit proposals without verification. Identity verification becomes mandatory before your first withdrawal."
+      },
+      "verificationRequired": {
+        "q": "What happens if I never complete identity verification?",
+        "a": "You can continue using the marketplace, but you will not be able to withdraw earnings. Unverified accounts also have a lower wallet balance limit."
+      },
+      "languages": {
+        "q": "Which languages does Trine support?",
+        "a": "Trine is available in English and Arabic, including a complete right-to-left experience. You can switch languages at any time."
+      },
+      "verifyHow": {
+        "q": "How do I verify my identity?",
+        "a": "Submit a clear photo of your national ID or passport, followed by a selfie holding the same document. Reviews are handled carefully and usually take a few business days."
+      },
+      "verifyBenefits": {
+        "q": "What do I gain by becoming verified?",
+        "a": "Your public profile receives a verified badge, your trust score increases by 10 points, the unverified wallet cap is removed, and you become eligible to request withdrawals."
+      },
+      "verifyRejected": {
+        "q": "What should I do if verification is rejected?",
+        "a": "Resubmit clearer, readable documents and make sure the information matches your account. If the second attempt is unsuccessful, contact support for a manual review."
+      },
+      "singleMilestone": {
+        "q": "Can we use one payment instead of several milestones?",
+        "a": "Yes. Trine uses milestones as its protection model, but a small or simple job can be set up as one milestone covering the full agreed amount."
+      },
+      "withdrawalLimits": {
+        "q": "What are the withdrawal limits?",
+        "a": "Each withdrawal request must be between 200 EGP and 5,000 EGP while payouts are manually confirmed. A processing fee applies and is shown before you confirm the request."
+      },
+      "walletCap": {
+        "q": "Is there a maximum wallet balance?",
+        "a": "Unverified freelancer accounts can hold up to 3,000 EGP. Verified accounts do not have a hard balance cap, although unusually large activity may be reviewed for safety."
+      },
+      "clearance": {
+        "q": "When do released earnings become withdrawable?",
+        "a": "There is currently no additional clearance period. When a client approves a milestone and the funds are released, the net amount becomes available in your balance."
+      },
+      "reviews": {
+        "q": "How does Trine protect against fake reviews?",
+        "a": "Only a client connected to a completed contract can review that work. Suspicious or abusive reviews can be reported to the moderation team."
+      },
+      "dispute": {
+        "q": "What happens when a dispute is raised?",
+        "a": "The milestone is frozen while Trine reviews the submitted information. A ruling normally closes the case; if genuinely new evidence appears, support can be asked to review it again."
+      },
+      "deleteDuringDispute": {
+        "q": "Can I delete my account during an open dispute?",
+        "a": "No. Account deletion is paused until the dispute is resolved so the evidence, payment record and both parties remain protected."
+      },
+      "privateMessages": {
+        "q": "Does Trine monitor private conversations?",
+        "a": "Not routinely. Messages may be reviewed only when they are relevant to an active dispute, a safety report or a suspected violation of platform rules."
+      },
+      "supportTime": {
+        "q": "How quickly does support reply?",
+        "a": "Support is currently ticket-based and aims to reply within three business days. Urgent safety or payment cases are prioritized."
+      },
+      "crossBorder": {
+        "q": "Can I work with someone outside Egypt?",
+        "a": "Trine is currently focused on Egypt, but cross-border collaboration is possible when both parties can use the available payment and withdrawal methods."
+      }
+    }
+  },
   "auth": {
     "title": "Welcome to Trine",
     "signInTitle": "Sign in",
