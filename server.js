@@ -11,6 +11,13 @@ const app = express();
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.get('/api/paypal-config', (req, res) => {
+  const configuredClientId = process.env.PAYPAL_CLIENT_ID;
+  const hasPlaceholder = !configuredClientId || configuredClientId.startsWith('your_') || configuredClientId === 'YOUR_CLIENT_ID';
+
+  res.json({ clientId: hasPlaceholder ? null : configuredClientId });
+});
+
 const clientId = process.env.PAYPAL_CLIENT_ID;
 const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
 

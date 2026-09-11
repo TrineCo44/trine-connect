@@ -4,44 +4,71 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PayPal Payment Integration</title>
-  <script src="https://www.paypal.com/sdk/js?client-id=YOUR_CLIENT_ID&currency=USD"></script>
 </head>
 <body style="font-family: Arial, sans-serif; text-align: center; padding-top: 50px;">
   <h2>Checkout ($10.00)</h2>
   <div id="paypal-button-container" style="max-width: 400px; margin: 0 auto;"></div>
+  <p id="paypal-config-message" style="color: #666; max-width: 480px; margin: 20px auto;"></p>
 
   <script>
-    paypal.Buttons({
-      createOrder: async function() {
-        const response = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ amount: '10.00' })
-        });
-        const orderData = await response.json();
-        if (!response.ok) throw new Error(orderData.error || 'Unable to create order');
-        return orderData.id;
-      },
+    const message = document.getElementById('paypal-config-message');
 
-      onApprove: async function(data) {
-        const response = await fetch(`/api/orders/${data.orderID}/capture`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' }
-        });
-        const details = await response.json();
+    async function loadPayPal() {
+      const configResponse = await fetch('/api/paypal-config');
+      const config = await configResponse.json();
 
-        if (details.status === 'COMPLETED') {
-          alert(`Success! Payment completed by ${details.payer?.name?.given_name || 'customer'}`);
-        } else {
-          alert('Transaction incomplete or failed.');
-        }
-      },
-
-      onError: function(error) {
-        console.error('PayPal Integration Error:', error);
-        alert('An error occurred during checkout.');
+      if (!config.clientId) {
+        message.textContent = 'PayPal preview is ready, but a sandbox PAYPAL_CLIENT_ID is not configured yet.';
+        return;
       }
-    }).render('#paypal-button-container');
+
+      const script = document.createElement('script');
+      script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(config.clientId)}&currency=USD`;
+      script.onload = renderPayPalButtons;
+      script.onerror = () => {
+        message.textContent = 'PayPal SDK could not load. Check the sandbox client ID and network connection.';
+      };
+      document.head.appendChild(script);
+    }
+
+    function renderPayPalButtons() {
+      paypal.Buttons({
+        createOrder: async function() {
+          const response = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount: '10.00' })
+          });
+          const orderData = await response.json();
+          if (!response.ok) throw new Error(orderData.error || 'Unable to create order');
+          return orderData.id;
+        },
+
+        onApprove: async function(data) {
+          const response = await fetch(`/api/orders/${data.orderID}/capture`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+          });
+          const details = await response.json();
+
+          if (details.status === 'COMPLETED') {
+            alert(`Success! Payment completed by ${details.payer?.name?.given_name || 'customer'}`);
+          } else {
+            alert('Transaction incomplete or failed.');
+          }
+        },
+
+        onError: function(error) {
+          console.error('PayPal Integration Error:', error);
+          alert('An error occurred during checkout.');
+        }
+      }).render('#paypal-button-container');
+    }
+
+    loadPayPal().catch((error) => {
+      console.error('PayPal configuration error:', error);
+      message.textContent = 'Unable to load PayPal configuration.';
+    });
   </script>
 </body>
 </html>
