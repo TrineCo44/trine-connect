@@ -1,0 +1,17 @@
+{
+  "name": "trine-payments-backend",
+  "version": "0.1.0",
+  "description": "Trine payment intake (Paymob) + multi-rail payout backend (PayPal / local Egypt rails / USD rails)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.116.0",
+    "axios": "^1.7.7",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.1"
+  }
+}

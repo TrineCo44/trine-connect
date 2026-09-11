@@ -182,9 +182,34 @@ export const openDispute = createServerFn({ method: "POST" })
 export const getMyWallet = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const db = context.supabase as any;
     const [{ data: wallets }, { data: txs }] = await Promise.all([
-      context.supabase.from("wallets").select("*").eq("user_id", context.userId),
-      context.supabase.from("transactions").select("*").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(50),
+      db.from("balances")
+        .select("freelancer_id, balance_cents, currency, updated_at")
+        .eq("freelancer_id", context.userId),
+      db.from("ledger_transactions")
+        .select("id, freelancer_id, type, amount_cents, balance_after_cents, meta, created_at")
+        .eq("freelancer_id", context.userId)
+        .order("created_at", { ascending: false })
+        .limit(50),
     ]);
-    return { wallets: wallets ?? [], transactions: txs ?? [] };
+    return {
+      wallets: (wallets ?? []).map((wallet: any) => ({
+        user_id: wallet.freelancer_id,
+        currency: wallet.currency,
+        available: Number(wallet.balance_cents) / 100,
+        in_escrow: 0,
+        updated_at: wallet.updated_at,
+      })),
+      transactions: (txs ?? []).map((transaction: any) => ({
+        id: transaction.id,
+        user_id: transaction.freelancer_id,
+        kind: transaction.type,
+        amount: Number(transaction.amount_cents) / 100,
+        currency: "USD",
+        balance_after: Number(transaction.balance_after_cents) / 100,
+        meta: transaction.meta,
+        created_at: transaction.created_at,
+      })),
+    };
   });
