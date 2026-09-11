@@ -31,6 +31,26 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<null | { kind: "unconfirmed" | "check-email" | "google" | "error"; text: string }>(null);
+
+  async function handleResend() {
+    if (!email) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      setNotice({ kind: "check-email", text: t("auth.resendSent") });
+      toast.success(t("auth.resendSent"));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("auth.errorGeneric"));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleGoogle() {
     setBusy(true);
