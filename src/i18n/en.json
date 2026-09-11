@@ -273,7 +273,11 @@
     "toggleToSignIn": "Already have an account? Sign in",
     "signedInAs": "Signed in as {{email}}",
     "errorGeneric": "Something went wrong. Please try again.",
-    "checkEmail": "Check your email to verify your account."
+    "checkEmail": "Check your email to verify your account.",
+    "notConfirmed": "Your email address hasn't been verified yet. Open the verification link we emailed you, then sign in.",
+    "invalidCredentials": "That email and password don't match an account. If you originally joined with Google, use \"Continue with Google\" instead.",
+    "resendConfirmation": "Resend the verification email",
+    "resendSent": "Verification email sent. Check your inbox and spam folder."
   },
   "onboarding": {
     "title": "How will you use Trine?",

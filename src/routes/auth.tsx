@@ -31,6 +31,26 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<null | { kind: "unconfirmed" | "check-email" | "google" | "error"; text: string }>(null);
+
+  async function handleResend() {
+    if (!email) return;
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: window.location.origin },
+      });
+      if (error) throw error;
+      setNotice({ kind: "check-email", text: t("auth.resendSent") });
+      toast.success(t("auth.resendSent"));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t("auth.errorGeneric"));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function handleGoogle() {
     setBusy(true);
@@ -51,6 +71,7 @@ function AuthPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setNotice(null);
     try {
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
@@ -62,6 +83,7 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        setNotice({ kind: "check-email", text: t("auth.checkEmail") });
         toast.success(t("auth.checkEmail"));
         setMode("signin");
       } else {
@@ -70,7 +92,16 @@ function AuthPage() {
         navigate({ to: "/dashboard" });
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("auth.errorGeneric"));
+      const raw = e instanceof Error ? e.message : "";
+      const lower = raw.toLowerCase();
+      if (lower.includes("not confirmed") || lower.includes("email not verified")) {
+        setNotice({ kind: "unconfirmed", text: t("auth.notConfirmed") });
+      } else if (lower.includes("invalid login credentials")) {
+        setNotice({ kind: "google", text: t("auth.invalidCredentials") });
+      } else {
+        setNotice({ kind: "error", text: raw || t("auth.errorGeneric") });
+      }
+      toast.error(raw || t("auth.errorGeneric"));
     } finally {
       setBusy(false);
     }
@@ -101,6 +132,30 @@ function AuthPage() {
                 <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
                   <div className="h-px flex-1 bg-border" /> {t("auth.or")} <div className="h-px flex-1 bg-border" />
                 </div>
+
+                {notice && (
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    className={`mb-4 rounded-lg border p-3 text-sm ${
+                      notice.kind === "error" || notice.kind === "google"
+                        ? "border-destructive/40 bg-destructive/10 text-destructive"
+                        : "border-primary/40 bg-primary/10 text-foreground"
+                    }`}
+                  >
+                    <p>{notice.text}</p>
+                    {notice.kind === "unconfirmed" && (
+                      <button
+                        type="button"
+                        onClick={handleResend}
+                        disabled={busy}
+                        className="mt-2 font-semibold underline underline-offset-4 disabled:opacity-50"
+                      >
+                        {t("auth.resendConfirmation")}
+                      </button>
+                    )}
+                  </div>
+                )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === "signup" && (

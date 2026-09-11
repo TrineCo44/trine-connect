@@ -152,7 +152,7 @@ function WalletPage() {
                 <Select value={wCurrency} onValueChange={setWCurrency}>
                   <SelectTrigger className="mt-1.5"><SelectValue placeholder="—" /></SelectTrigger>
                   <SelectContent>
-                    {currencies.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    {currencies.map((c: string) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                   </SelectContent>
                 </Select>
                 {selectedWallet && (
@@ -196,7 +196,7 @@ function WalletPage() {
       </div>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {(wallet?.wallets ?? []).map((w) => (
+        {(wallet?.wallets ?? []).map((w: any) => (
           <Card key={`${w.user_id}-${w.currency}`} className="p-5">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">{w.currency}</div>
             <div className="mt-1 font-display text-3xl font-bold">{Number(w.available).toFixed(2)}</div>
@@ -290,7 +290,7 @@ function WalletPage() {
       {/* Transactions */}
       <h2 className="mt-10 mb-3 font-display text-xl font-semibold">{t("wallet.transactions")}</h2>
       <div className="space-y-2">
-        {(wallet?.transactions ?? []).map((tx) => (
+        {(wallet?.transactions ?? []).map((tx: any) => (
           <Card key={tx.id} className="flex items-center justify-between p-4">
             <div>
               <div className="text-sm font-semibold">{t(`wallet.kind.${tx.kind}`)}</div>

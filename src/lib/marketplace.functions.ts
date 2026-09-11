@@ -117,7 +117,11 @@ export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const [{ data: profile }, { data: freelancer }, { data: roles }] = await Promise.all([
-      context.supabase.from("profiles").select("*").eq("id", context.userId).maybeSingle(),
+      context.supabase
+        .from("profiles")
+        .select("id, display_name, avatar_url, headline, country, language, verification, id_verified, trust_score, referral_code, created_at, updated_at")
+        .eq("id", context.userId)
+        .maybeSingle(),
       context.supabase.from("freelancer_profiles").select("*").eq("user_id", context.userId).maybeSingle(),
       context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
     ]);
@@ -178,8 +182,11 @@ export const createJob = createServerFn({ method: "POST" })
     deadline: z.string().nullable().optional(),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    // Ensure user has client role
-    await context.supabase.from("user_roles").upsert({ user_id: context.userId, role: "client" }, { onConflict: "user_id,role" });
+    // Ensure user has client role (issued server-side; users cannot self-assign roles)
+    {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "client" }, { onConflict: "user_id,role" });
+    }
     const { data: row, error } = await context.supabase.from("jobs").insert({
       client_id: context.userId,
       title: data.title,
@@ -219,7 +226,10 @@ export const submitProposal = createServerFn({ method: "POST" })
     delivery_days: z.number().int().min(1).max(365),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    await context.supabase.from("user_roles").upsert({ user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" });
+    {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" });
+    }
     await context.supabase.from("freelancer_profiles").upsert({ user_id: context.userId }, { onConflict: "user_id" });
     const { error } = await context.supabase.from("proposals").insert({
       job_id: data.job_id,
