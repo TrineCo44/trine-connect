@@ -71,6 +71,7 @@ function AuthPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setNotice(null);
     try {
       if (mode === "signup") {
         const { error } = await supabase.auth.signUp({
@@ -82,6 +83,7 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        setNotice({ kind: "check-email", text: t("auth.checkEmail") });
         toast.success(t("auth.checkEmail"));
         setMode("signin");
       } else {
@@ -90,7 +92,16 @@ function AuthPage() {
         navigate({ to: "/dashboard" });
       }
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : t("auth.errorGeneric"));
+      const raw = e instanceof Error ? e.message : "";
+      const lower = raw.toLowerCase();
+      if (lower.includes("not confirmed") || lower.includes("email not verified")) {
+        setNotice({ kind: "unconfirmed", text: t("auth.notConfirmed") });
+      } else if (lower.includes("invalid login credentials")) {
+        setNotice({ kind: "google", text: t("auth.invalidCredentials") });
+      } else {
+        setNotice({ kind: "error", text: raw || t("auth.errorGeneric") });
+      }
+      toast.error(raw || t("auth.errorGeneric"));
     } finally {
       setBusy(false);
     }
