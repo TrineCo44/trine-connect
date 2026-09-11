@@ -19,6 +19,7 @@ import { formatDistanceToNowStrict } from "date-fns";
 import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { createPaymentIntention } from "@/lib/payments-backend";
+import { AddFundsDisclosure } from "@/components/wallet/AddFundsDisclosure";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   component: WalletPage,
@@ -61,27 +62,8 @@ function WalletPage() {
   const [wCurrency, setWCurrency] = useState<string>("");
   const [wAmount, setWAmount] = useState("");
   const [wMethodId, setWMethodId] = useState("");
-  const [dOpen, setDOpen] = useState(false);
-  const [dAmount, setDAmount] = useState("");
   const currencies = useMemo(() => (wallet?.wallets ?? []).map((w) => w.currency), [wallet]);
   const selectedWallet = wallet?.wallets?.find((w) => w.currency === wCurrency);
-
-  const depositMut = useMutation({
-    mutationFn: async () => {
-      if (!user) throw new Error("You must be signed in to add funds");
-      return createPaymentIntention({
-        clientOrderId: user.id,
-        amountUsd: Number(dAmount),
-        billingData: { email: user.email ?? "" },
-      });
-    },
-    onSuccess: (payment) => {
-      setDOpen(false);
-      setDAmount("");
-      window.location.assign(payment.checkoutUrl);
-    },
-    onError: (e: any) => toast.error(e?.message ?? "Unable to start payment"),
-  });
 
   const withdrawMut = useMutation({
     mutationFn: async () => requestFn({ data: { amount: Number(wAmount), currency: wCurrency, payout_method_id: wMethodId } }),
@@ -107,39 +89,20 @@ function WalletPage() {
       <div className="flex items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-bold">{t("wallet.title")}</h1>
         <div className="flex items-center gap-2">
-          <Dialog open={dOpen} onOpenChange={setDOpen}>
-            <DialogTrigger asChild>
-              <Button className="shadow-soft">Add funds</Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader><DialogTitle>Add funds</DialogTitle></DialogHeader>
-              <div className="space-y-4">
-                <p className="text-sm text-muted-foreground">Choose how much you want to add to your wallet.</p>
-                <div>
-                  <Label htmlFor="deposit-amount">Amount (USD)</Label>
-                  <Input
-                    id="deposit-amount"
-                    type="number"
-                    min="1"
-                    step="0.01"
-                    className="mt-1.5"
-                    value={dAmount}
-                    onChange={(e) => setDAmount(e.target.value)}
-                    placeholder="100.00"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button variant="outline" onClick={() => setDOpen(false)}>Cancel</Button>
-                <Button
-                  disabled={depositMut.isPending || !dAmount || Number(dAmount) <= 0}
-                  onClick={() => depositMut.mutate()}
-                >
-                  {depositMut.isPending ? "Starting..." : "Continue to payment"}
-                </Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
+          <AddFundsDisclosure
+            initialBalance={selectedWallet?.available ?? 0}
+            currency={wCurrency}
+            presets={[10, 25, 50, 100]}
+            onConfirm={async (amount) => {
+              if (!user) throw new Error("You must be signed in to add funds");
+              const { checkoutUrl } = await createPaymentIntention({
+                clientOrderId: user.id,
+                amountUsd: amount,
+                billingData: { email: user.email ?? "" },
+              });
+              window.location.href = checkoutUrl;
+            }}
+          />
           <Dialog open={wOpen} onOpenChange={setWOpen}>
             <DialogTrigger asChild>
               <Button disabled={!currencies.length || !methods?.length} variant="outline" className="shadow-soft">{t("withdraw.cta")}</Button>
