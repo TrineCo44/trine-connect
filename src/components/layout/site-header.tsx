@@ -200,9 +200,11 @@ export function SiteHeader() {
   {/* Money Actions */}
   {/* Financial Options */}
         <div className="py-1 border-b border-[#1E3524]">
-          <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]">
-            <ArrowDownToLine size={16} className="text-[#8FA396]" />
-            <span>Add funds</span>
+          <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]" asChild>
+            <Link to="/wallet">
+              <ArrowDownToLine size={16} className="text-[#8FA396]" />
+              <span>Add funds</span>
+            </Link>
           </DropdownMenuItem>
 
           <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]">

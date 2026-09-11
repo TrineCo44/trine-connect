@@ -40,7 +40,7 @@ async function callBackend<T>(path: string, init: RequestInit = {}): Promise<T> 
 }
 
 export function createPaymentIntention(input: ChargeInput) {
-  return callBackend<{ clientSecret: string; paymobIntentionId: string }>("/api/payments/charge", {
+  return callBackend<{ clientSecret: string; paymobIntentionId: string; checkoutUrl: string }>("/api/payments/charge", {
     method: "POST",
     body: JSON.stringify(input),
   });

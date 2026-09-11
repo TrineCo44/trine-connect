@@ -44,7 +44,11 @@ router.post('/charge', async (req, res) => {
     // in your real DB, not in this scaffold.
     console.log('Created Paymob intention for order', clientOrderId, 'freelancer', freelancerId);
 
-    res.json({ clientSecret: intention.client_secret, paymobIntentionId: intention.id });
+    const checkoutUrl = `https://accept.paymob.com/unifiedcheckout/?publicKey=${encodeURIComponent(
+      config.paymob.publicKey
+    )}&clientSecret=${encodeURIComponent(intention.client_secret)}`;
+
+    res.json({ clientSecret: intention.client_secret, paymobIntentionId: intention.id, checkoutUrl });
   } catch (err) {
     console.error('Failed to create Paymob intention', err.response?.data || err.message);
     res.status(500).json({ error: 'Failed to create payment intention' });
