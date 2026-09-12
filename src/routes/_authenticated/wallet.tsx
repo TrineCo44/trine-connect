@@ -62,8 +62,13 @@ function WalletPage() {
   const [wCurrency, setWCurrency] = useState<string>("");
   const [wAmount, setWAmount] = useState("");
   const [wMethodId, setWMethodId] = useState("");
-  const currencies = useMemo(() => (wallet?.wallets ?? []).map((w) => w.currency), [wallet]);
-  const selectedWallet = wallet?.wallets?.find((w) => w.currency === wCurrency);
+  const currencies = useMemo(
+    () => ((wallet?.wallets ?? []) as Array<{ currency: string }>).map((w) => w.currency),
+    [wallet],
+  );
+  const selectedWallet = (wallet?.wallets as Array<{ currency: string; available: number }> | undefined)?.find(
+    (w) => w.currency === wCurrency,
+  );
 
   const withdrawMut = useMutation({
     mutationFn: async () => requestFn({ data: { amount: Number(wAmount), currency: wCurrency, payout_method_id: wMethodId } }),
