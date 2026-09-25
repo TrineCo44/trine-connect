@@ -92,12 +92,59 @@ export const listMessages = createServerFn({ method: "GET" })
     const { data: rows, error } = await context.supabase.from("messages")
       .select("*").eq("thread_id", data.thread_id).order("created_at", { ascending: true }).limit(200);
     if (error) throw new Error(error.message);
-    return rows ?? [];
+    const list = rows ?? [];
+    // Sign normal attachments; never expose view-once file paths.
+    const paths = list.filter((m) => m.attachment_url && !m.view_once).map((m) => m.attachment_url as string);
+    const signed = new Map<string, string>();
+    if (paths.length) {
+      const { data: urls } = await context.supabase.storage.from("chat-attachments").createSignedUrls(paths, 60 * 60);
+      urls?.forEach((u) => { if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl); });
+    }
+    return list.map((m) => ({
+      id: m.id,
+      thread_id: m.thread_id,
+      sender_id: m.sender_id,
+      body: m.body,
+      created_at: m.created_at,
+      attachment_type: m.attachment_type,
+      attachment_name: m.attachment_name,
+      view_once: m.view_once,
+      viewed_at: m.viewed_at,
+      has_attachment: !!m.attachment_url,
+      attachment_signed_url: m.attachment_url && !m.view_once ? signed.get(m.attachment_url) ?? null : null,
+    }));
+  });
+
+export const openViewOnce = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ message_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    // RLS confirms caller is a thread participant.
+    const { data: msg } = await context.supabase.from("messages")
+      .select("id, sender_id, attachment_url, view_once, viewed_at").eq("id", data.message_id).maybeSingle();
+    if (!msg || !msg.view_once || !msg.attachment_url) throw new Error("Not available");
+    if (msg.sender_id === context.userId) throw new Error("You sent this view-once media");
+    if (msg.viewed_at) throw new Error("Already opened");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: s, error } = await supabaseAdmin.storage.from("chat-attachments").createSignedUrl(msg.attachment_url, 120);
+    if (error || !s) throw new Error("Could not open media");
+    await supabaseAdmin.from("messages").update({ viewed_at: new Date().toISOString() }).eq("id", msg.id);
+    return { url: s.signedUrl };
   });
 
 export const sendMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ thread_id: z.string().uuid(), body: z.string().min(1).max(4000) }).parse(i))
+  .inputValidator((i) => z.object({
+    thread_id: z.string().uuid(),
+    body: z.string().max(4000),
+    attachment: z.object({
+      path: z.string().min(1).max(500),
+      type: z.string().max(100),
+      name: z.string().max(255),
+      size: z.number().int().nonnegative(),
+      view_once: z.boolean(),
+    }).optional(),
+  }).refine((v) => v.body.trim().length > 0 || !!v.attachment, "Message is empty").parse(i))
   .handler(async ({ data, context }) => {
     // Anti-circumvention: contact/payment details are filtered until escrow exists.
     const { data: th } = await context.supabase
@@ -105,9 +152,10 @@ export const sendMessage = createServerFn({ method: "POST" })
       .select("client_id, freelancer_id, job_id, contract_id")
       .eq("id", data.thread_id)
       .maybeSingle();
+    if (!th) throw new Error("Conversation not found");
 
-    let escrowProtected = !!th?.contract_id;
-    if (!escrowProtected && th?.job_id) {
+    let escrowProtected = !!th.contract_id;
+    if (!escrowProtected && th.job_id) {
       const { data: contract } = await context.supabase
         .from("contracts")
         .select("id")
@@ -119,16 +167,32 @@ export const sendMessage = createServerFn({ method: "POST" })
       escrowProtected = !!contract;
     }
 
-    const scan = scanMessage(data.body);
-    const enforcement = applyEnforcement(scan, escrowProtected ? "warn" : "redact", data.body);
-    if (!enforcement.allowed) throw new Error(enforcement.warning ?? "Message blocked");
+    if (data.attachment && !data.attachment.path.startsWith(`${data.thread_id}/`)) throw new Error("Invalid attachment");
+    if (data.attachment && !/^(image|video)\//.test(data.attachment.type)) throw new Error("Only photos and videos are allowed");
+
+    let body = "";
+    let warning: string | null = null;
+    let reasons: unknown = [];
+    if (data.body.trim()) {
+      const scan = scanMessage(data.body);
+      const enforcement = applyEnforcement(scan, escrowProtected ? "warn" : "redact", data.body);
+      if (!enforcement.allowed) throw new Error(enforcement.warning ?? "Message blocked");
+      body = enforcement.textToSend;
+      warning = enforcement.warning ?? null;
+      reasons = scan.reasons;
+    }
 
     const { error } = await context.supabase.from("messages").insert({
       thread_id: data.thread_id,
       sender_id: context.userId,
-      body: enforcement.textToSend,
+      body,
+      attachment_url: data.attachment?.path ?? null,
+      attachment_type: data.attachment?.type ?? null,
+      attachment_name: data.attachment?.name ?? null,
+      attachment_size: data.attachment?.size ?? null,
+      view_once: data.attachment?.view_once ?? false,
     });
     if (error) throw new Error(error.message);
     await context.supabase.from("message_threads").update({ last_message_at: new Date().toISOString() }).eq("id", data.thread_id);
-    return { ok: true, warning: enforcement.warning, reasons: scan.reasons };
+    return { ok: true, warning, reasons };
   });
