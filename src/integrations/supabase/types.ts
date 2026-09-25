@@ -360,6 +360,8 @@ export type Database = {
           id: string
           sender_id: string
           thread_id: string
+          view_once: boolean
+          viewed_at: string | null
         }
         Insert: {
           attachment_name?: string | null
@@ -371,6 +373,8 @@ export type Database = {
           id?: string
           sender_id: string
           thread_id: string
+          view_once?: boolean
+          viewed_at?: string | null
         }
         Update: {
           attachment_name?: string | null
@@ -382,6 +386,8 @@ export type Database = {
           id?: string
           sender_id?: string
           thread_id?: string
+          view_once?: boolean
+          viewed_at?: string | null
         }
         Relationships: [
           {
