@@ -172,14 +172,14 @@ export const sendMessage = createServerFn({ method: "POST" })
 
     let body = "";
     let warning: string | null = null;
-    let reasons: unknown = [];
+    let reasons: string[] = [];
     if (data.body.trim()) {
       const scan = scanMessage(data.body);
       const enforcement = applyEnforcement(scan, escrowProtected ? "warn" : "redact", data.body);
       if (!enforcement.allowed) throw new Error(enforcement.warning ?? "Message blocked");
       body = enforcement.textToSend;
       warning = enforcement.warning ?? null;
-      reasons = scan.reasons;
+      reasons = scan.reasons.map(String);
     }
 
     const { error } = await context.supabase.from("messages").insert({
