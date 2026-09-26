@@ -663,28 +663,40 @@ export type Database = {
       payout_methods: {
         Row: {
           account_identifier: string
+          bank_name: string | null
+          country: string | null
           created_at: string
+          holder_name: string | null
           id: string
           is_default: boolean
           method_type: Database["public"]["Enums"]["payout_method_type"]
+          nickname: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
           account_identifier: string
+          bank_name?: string | null
+          country?: string | null
           created_at?: string
+          holder_name?: string | null
           id?: string
           is_default?: boolean
           method_type: Database["public"]["Enums"]["payout_method_type"]
+          nickname?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
           account_identifier?: string
+          bank_name?: string | null
+          country?: string | null
           created_at?: string
+          holder_name?: string | null
           id?: string
           is_default?: boolean
           method_type?: Database["public"]["Enums"]["payout_method_type"]
+          nickname?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -984,6 +996,8 @@ export type Database = {
           kind: Database["public"]["Enums"]["transaction_kind"]
           milestone_id: string | null
           note: string | null
+          payment_method: string | null
+          reference: string | null
           user_id: string | null
         }
         Insert: {
@@ -995,6 +1009,8 @@ export type Database = {
           kind: Database["public"]["Enums"]["transaction_kind"]
           milestone_id?: string | null
           note?: string | null
+          payment_method?: string | null
+          reference?: string | null
           user_id?: string | null
         }
         Update: {
@@ -1006,6 +1022,8 @@ export type Database = {
           kind?: Database["public"]["Enums"]["transaction_kind"]
           milestone_id?: string | null
           note?: string | null
+          payment_method?: string | null
+          reference?: string | null
           user_id?: string | null
         }
         Relationships: [
@@ -1075,12 +1093,16 @@ export type Database = {
           account_identifier: string
           admin_note: string | null
           amount: number
+          bank_name: string | null
           created_at: string
           currency: string
+          fee_amount: number
+          holder_name: string | null
           id: string
           method_type: Database["public"]["Enums"]["payout_method_type"]
           processed_at: string | null
           processed_by: string | null
+          reference: string | null
           requested_at: string
           status: Database["public"]["Enums"]["withdrawal_status"]
           updated_at: string
@@ -1090,12 +1112,16 @@ export type Database = {
           account_identifier: string
           admin_note?: string | null
           amount: number
+          bank_name?: string | null
           created_at?: string
           currency?: string
+          fee_amount?: number
+          holder_name?: string | null
           id?: string
           method_type: Database["public"]["Enums"]["payout_method_type"]
           processed_at?: string | null
           processed_by?: string | null
+          reference?: string | null
           requested_at?: string
           status?: Database["public"]["Enums"]["withdrawal_status"]
           updated_at?: string
@@ -1105,12 +1131,16 @@ export type Database = {
           account_identifier?: string
           admin_note?: string | null
           amount?: number
+          bank_name?: string | null
           created_at?: string
           currency?: string
+          fee_amount?: number
+          holder_name?: string | null
           id?: string
           method_type?: Database["public"]["Enums"]["payout_method_type"]
           processed_at?: string | null
           processed_by?: string | null
+          reference?: string | null
           requested_at?: string
           status?: Database["public"]["Enums"]["withdrawal_status"]
           updated_at?: string
@@ -1177,7 +1207,15 @@ export type Database = {
         | "withdrawal_update"
         | "review_received"
         | "system"
-      payout_method_type: "vodafone_cash" | "instapay" | "we_pay" | "fawry"
+      payout_method_type:
+        | "vodafone_cash"
+        | "instapay"
+        | "we_pay"
+        | "fawry"
+        | "bank_account"
+        | "card"
+        | "paypal"
+        | "payoneer"
       pjob_status:
         | "open"
         | "in_progress"
@@ -1369,7 +1407,16 @@ export const Constants = {
         "review_received",
         "system",
       ],
-      payout_method_type: ["vodafone_cash", "instapay", "we_pay", "fawry"],
+      payout_method_type: [
+        "vodafone_cash",
+        "instapay",
+        "we_pay",
+        "fawry",
+        "bank_account",
+        "card",
+        "paypal",
+        "payoneer",
+      ],
       pjob_status: [
         "open",
         "in_progress",
