@@ -184,32 +184,15 @@ export const getMyWallet = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const db = context.supabase as any;
     const [{ data: wallets }, { data: txs }] = await Promise.all([
-      db.from("balances")
-        .select("freelancer_id, balance_cents, currency, updated_at")
-        .eq("freelancer_id", context.userId),
-      db.from("ledger_transactions")
-        .select("id, freelancer_id, type, amount_cents, balance_after_cents, meta, created_at")
-        .eq("freelancer_id", context.userId)
+      db.from("wallets").select("user_id, currency, available, in_escrow, updated_at").eq("user_id", context.userId),
+      db.from("transactions")
+        .select("id, user_id, kind, amount, currency, note, payment_method, reference, created_at")
+        .eq("user_id", context.userId)
         .order("created_at", { ascending: false })
         .limit(50),
     ]);
     return {
-      wallets: (wallets ?? []).map((wallet: any) => ({
-        user_id: wallet.freelancer_id,
-        currency: wallet.currency,
-        available: Number(wallet.balance_cents) / 100,
-        in_escrow: 0,
-        updated_at: wallet.updated_at,
-      })),
-      transactions: (txs ?? []).map((transaction: any) => ({
-        id: transaction.id,
-        user_id: transaction.freelancer_id,
-        kind: transaction.type,
-        amount: Number(transaction.amount_cents) / 100,
-        currency: "USD",
-        balance_after: Number(transaction.balance_after_cents) / 100,
-        meta: transaction.meta,
-        created_at: transaction.created_at,
-      })),
+      wallets: (wallets ?? []).map((w: any) => ({ ...w, available: Number(w.available), in_escrow: Number(w.in_escrow) })),
+      transactions: (txs ?? []).map((tx: any) => ({ ...tx, amount: Number(tx.amount) })),
     };
   });
