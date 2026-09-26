@@ -2,12 +2,46 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry"] as const;
+const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "card", "paypal", "payoneer"] as const;
 const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
+// Flat fee (in the withdrawal currency) shown before confirming.
+const FEE_RATE: Record<string, number> = {
+  vodafone_cash: 0.01, instapay: 0, we_pay: 0.01, fawry: 0.015,
+  bank_account: 0.005, card: 0.02, paypal: 0.03, payoneer: 0.02,
+};
 
 async function assertAdmin(context: any) {
   const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
   if (!data) throw new Error("Forbidden");
+}
+
+function validateIdentifier(type: string, raw: string) {
+  const v = raw.replace(/\s+/g, "");
+  switch (type) {
+    case "vodafone_cash": case "we_pay": case "fawry":
+      if (!/^01[0-9]{9}$/.test(v)) throw new Error("Enter a valid Egyptian mobile number (01xxxxxxxxx)");
+      return v;
+    case "instapay":
+      if (!/^01[0-9]{9}$/.test(v) && !/^[A-Za-z0-9._-]+@instapay$/i.test(v)) throw new Error("Enter a mobile number or name@instapay");
+      return v;
+    case "bank_account":
+      if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/i.test(v) && !/^[0-9]{8,20}$/.test(v)) throw new Error("Enter a valid IBAN or account number");
+      return v.toUpperCase();
+    case "card": {
+      if (!/^[0-9]{13,19}$/.test(v)) throw new Error("Enter a valid card number");
+      let sum = 0, alt = false;
+      for (let i = v.length - 1; i >= 0; i--) { let n = +v[i]; if (alt) { n *= 2; if (n > 9) n -= 9; } sum += n; alt = !alt; }
+      if (sum % 10) throw new Error("This card number isn't valid");
+      return v;
+    }
+    case "paypal":
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new Error("Enter your PayPal email");
+      return v.toLowerCase();
+    case "payoneer":
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !/^[0-9]{5,15}$/.test(v)) throw new Error("Enter your Payoneer email or customer ID");
+      return v;
+  }
+  return v;
 }
 
 // ============ Payout methods ============
@@ -15,14 +49,14 @@ async function assertAdmin(context: any) {
 export const listMyPayoutMethods = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+    const { data, error } = await (context.supabase as any)
       .from("payout_methods")
       .select("*")
       .eq("user_id", context.userId)
       .order("is_default", { ascending: false })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return (data ?? []) as any[];
   });
 
 export const addPayoutMethod = createServerFn({ method: "POST" })
@@ -31,18 +65,37 @@ export const addPayoutMethod = createServerFn({ method: "POST" })
     z.object({
       method_type: z.enum(METHODS),
       account_identifier: z.string().trim().min(3).max(120),
+      holder_name: z.string().trim().max(120).optional(),
+      bank_name: z.string().trim().max(120).optional(),
+      nickname: z.string().trim().max(60).optional(),
+      country: z.string().trim().max(2).optional(),
       is_default: z.boolean().optional(),
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
-    if (data.is_default) {
-      await context.supabase.from("payout_methods").update({ is_default: false }).eq("user_id", context.userId);
+    const db = context.supabase as any;
+    const ident = validateIdentifier(data.method_type, data.account_identifier);
+    if ((data.method_type === "bank_account" || data.method_type === "card") && !data.holder_name) {
+      throw new Error("Account holder name is required");
     }
-    const { error } = await context.supabase.from("payout_methods").insert({
+    if (data.method_type === "bank_account" && !data.bank_name) throw new Error("Bank name is required");
+    if (data.method_type === "paypal" && (data.country ?? "").toUpperCase() === "EG") {
+      throw new Error("PayPal can't receive money in Egypt. Use Payoneer, a bank account or a local wallet.");
+    }
+    const { count } = await db.from("payout_methods").select("id", { count: "exact", head: true }).eq("user_id", context.userId);
+    const makeDefault = data.is_default || !count;
+    if (makeDefault) {
+      await db.from("payout_methods").update({ is_default: false }).eq("user_id", context.userId);
+    }
+    const { error } = await db.from("payout_methods").insert({
       user_id: context.userId,
       method_type: data.method_type,
-      account_identifier: data.account_identifier,
-      is_default: data.is_default ?? false,
+      account_identifier: ident,
+      holder_name: data.holder_name || null,
+      bank_name: data.bank_name || null,
+      nickname: data.nickname || null,
+      country: data.country?.toUpperCase() || null,
+      is_default: makeDefault,
     });
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -94,11 +147,13 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
-    const { data: method } = await context.supabase
+    const { data: method } = await (context.supabase as any)
       .from("payout_methods").select("*")
       .eq("id", data.payout_method_id).eq("user_id", context.userId).maybeSingle();
     if (!method) throw new Error("Payout method not found");
-    const db = context.supabase as any;
+    // Wallet and ledger writes are server-only; the caller is verified above.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
 
     const { data: wallet } = await db
       .from("wallets").select("available")
@@ -106,10 +161,12 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const available = Number(wallet?.available ?? 0);
     if (available < data.amount) throw new Error("Insufficient balance");
 
-    // Hold funds: subtract from available immediately.
+    const fee = Math.round(data.amount * (FEE_RATE[method.method_type] ?? 0) * 100) / 100;
+    const reference = `WD-${Date.now().toString(36).toUpperCase()}`;
+
     const { error: wErr } = await db
       .from("wallets").update({ available: available - data.amount })
-      .eq("user_id", context.userId).eq("currency", data.currency);
+      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available);
     if (wErr) throw new Error(wErr.message);
 
     const { data: inserted, error } = await db
@@ -119,6 +176,10 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
         currency: data.currency,
         method_type: method.method_type,
         account_identifier: method.account_identifier,
+        holder_name: method.holder_name,
+        bank_name: method.bank_name,
+        fee_amount: fee,
+        reference,
       }).select().single();
     if (error) throw new Error(error.message);
 
@@ -127,10 +188,14 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       kind: "payout",
       amount: data.amount,
       currency: data.currency,
-      note: `Withdrawal requested #${inserted.id.slice(0, 8)}`,
+      payment_method: method.method_type,
+      reference,
+      note: `Withdrawal requested ${reference}`,
     });
-    return { ok: true, id: inserted.id };
+    return { ok: true, id: inserted.id, reference };
   });
+
+export const getWithdrawalFeeRates = createServerFn({ method: "GET" }).handler(async () => FEE_RATE);
 
 // ============ Admin ============
 
@@ -163,7 +228,8 @@ export const adminUpdateWithdrawal = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const db = context.supabase as any;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
     const { data: current } = await db
       .from("withdrawal_requests").select("*").eq("id", data.id).single();
     if (!current) throw new Error("Not found");
