@@ -228,7 +228,8 @@ export const adminUpdateWithdrawal = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const db = context.supabase as any;
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
     const { data: current } = await db
       .from("withdrawal_requests").select("*").eq("id", data.id).single();
     if (!current) throw new Error("Not found");
