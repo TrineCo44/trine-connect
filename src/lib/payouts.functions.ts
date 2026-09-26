@@ -147,11 +147,13 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
-    const { data: method } = await context.supabase
+    const { data: method } = await (context.supabase as any)
       .from("payout_methods").select("*")
       .eq("id", data.payout_method_id).eq("user_id", context.userId).maybeSingle();
     if (!method) throw new Error("Payout method not found");
-    const db = context.supabase as any;
+    // Wallet and ledger writes are server-only; the caller is verified above.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
 
     const { data: wallet } = await db
       .from("wallets").select("available")
@@ -159,10 +161,12 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const available = Number(wallet?.available ?? 0);
     if (available < data.amount) throw new Error("Insufficient balance");
 
-    // Hold funds: subtract from available immediately.
+    const fee = Math.round(data.amount * (FEE_RATE[method.method_type] ?? 0) * 100) / 100;
+    const reference = `WD-${Date.now().toString(36).toUpperCase()}`;
+
     const { error: wErr } = await db
       .from("wallets").update({ available: available - data.amount })
-      .eq("user_id", context.userId).eq("currency", data.currency);
+      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available);
     if (wErr) throw new Error(wErr.message);
 
     const { data: inserted, error } = await db
@@ -172,6 +176,10 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
         currency: data.currency,
         method_type: method.method_type,
         account_identifier: method.account_identifier,
+        holder_name: method.holder_name,
+        bank_name: method.bank_name,
+        fee_amount: fee,
+        reference,
       }).select().single();
     if (error) throw new Error(error.message);
 
@@ -180,10 +188,14 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       kind: "payout",
       amount: data.amount,
       currency: data.currency,
-      note: `Withdrawal requested #${inserted.id.slice(0, 8)}`,
+      payment_method: method.method_type,
+      reference,
+      note: `Withdrawal requested ${reference}`,
     });
-    return { ok: true, id: inserted.id };
+    return { ok: true, id: inserted.id, reference };
   });
+
+export const getWithdrawalFeeRates = createServerFn({ method: "GET" }).handler(async () => FEE_RATE);
 
 // ============ Admin ============
 
