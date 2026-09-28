@@ -122,7 +122,7 @@ function WalletPage() {
         <div className="flex items-center gap-2">
           <AddFundsDisclosure
             initialBalance={wallets[0]?.available ?? 0}
-            currency={wallets[0]?.currency ?? "EGP"}
+            currency={wallets[0]?.currency ?? "USD"}
             presets={[10, 25, 50, 100]}
             onConfirm={async (amount) => {
               if (!user) throw new Error("You must be signed in to add funds");

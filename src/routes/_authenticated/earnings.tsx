@@ -58,7 +58,7 @@ function EarningsPage() {
   const { data: invoices } = useQuery({ queryKey: ["my-invoices"], queryFn: () => invoicesFn(), retry: false });
   const [open, setOpen] = useState<any | null>(null);
 
-  const cur = e?.currency ?? "EGP";
+  const cur = e?.currency ?? "USD";
   const max = useMemo(() => Math.max(1, ...(e?.months ?? []).map((m) => m.amount)), [e]);
   const delta = (e?.thisMonth ?? 0) - (e?.lastMonth ?? 0);
 

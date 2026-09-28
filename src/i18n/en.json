@@ -149,7 +149,7 @@
     "featureCommissionTitle": "Fair 5% + 5% pricing",
     "featureCommissionDesc": "Both sides pay just 5%. No listing fees, no monthly plans, no upsells.",
     "featureMultiCurrencyTitle": "Multi-currency",
-    "featureMultiCurrencyDesc": "Work in EGP, USD, AED, SAR, KES or NGN. Priced in what makes sense for your market.",
+    "featureMultiCurrencyDesc": "Work in USD, EGP, AED, SAR, KES or NGN. Priced in what makes sense for your market.",
     "featureRtlTitle": "Arabic-first",
     "featureRtlDesc": "Fully bilingual UI with proper RTL support — not a bolted-on translation.",
     "featureVerifiedTitle": "Verified profiles",
@@ -222,11 +222,11 @@
       },
       "withdrawalLimits": {
         "q": "What are the withdrawal limits?",
-        "a": "Each withdrawal request must be between 200 EGP and 5,000 EGP while payouts are manually confirmed. A processing fee applies and is shown before you confirm the request."
+        "a": "Each withdrawal request must be between $10 and $500 while payouts are manually confirmed. A processing fee applies and is shown before you confirm the request."
       },
       "walletCap": {
         "q": "Is there a maximum wallet balance?",
-        "a": "Unverified freelancer accounts can hold up to 3,000 EGP. Verified accounts do not have a hard balance cap, although unusually large activity may be reviewed for safety."
+        "a": "Unverified freelancer accounts can hold up to $300. Verified accounts do not have a hard balance cap, although unusually large activity may be reviewed for safety."
       },
       "clearance": {
         "q": "When do released earnings become withdrawable?",

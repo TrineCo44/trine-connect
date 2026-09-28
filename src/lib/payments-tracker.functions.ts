@@ -69,7 +69,7 @@ export const createJob = createServerFn({ method: "POST" })
     title: z.string().trim().min(3).max(200),
     description: z.string().trim().max(4000).optional(),
     freelancer_id: z.string().uuid().nullish(),
-    currency: z.string().min(3).max(6).default("EGP"),
+    currency: z.string().min(3).max(6).default("USD"),
     milestones: z.array(z.object({
       title: z.string().trim().min(1).max(200),
       amount: z.number().positive().max(10_000_000),

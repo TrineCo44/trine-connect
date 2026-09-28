@@ -20,7 +20,7 @@ import { Link } from "@tanstack/react-router";
 import { PortfolioManager } from "@/components/profile/portfolio-manager";
 import { toast } from "sonner";
 
-const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"];
+const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"];
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -67,7 +67,7 @@ function ProfilePage() {
         bio: me.freelancer?.bio ?? "",
         skills: (me.freelancer?.skills ?? []).join(", "),
         hourly_rate: me.freelancer?.hourly_rate ?? "",
-        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? "EGP",
+        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? "USD",
         portfolio_urls: (me.freelancer?.portfolio_urls ?? []).join("\n"),
         years_experience: me.freelancer?.years_experience ?? "",
         languages: (me.freelancer?.languages ?? []).join(", "),
