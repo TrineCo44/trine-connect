@@ -301,7 +301,7 @@ function NewJobButton({ onDone }: { onDone: () => void }) {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [freelancerId, setFreelancerId] = useState("");
-  const [currency, setCurrency] = useState("EGP");
+  const [currency, setCurrency] = useState("USD");
   const [milestones, setMilestones] = useState([{ title: "", amount: 0, due_date: "" }]);
   const total = milestones.reduce((s, m) => s + (Number(m.amount) || 0), 0);
 

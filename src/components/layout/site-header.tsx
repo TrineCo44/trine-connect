@@ -98,7 +98,7 @@ export function SiteHeader() {
 
   const primary = wallet?.wallets?.[0];
   const balance = Number(primary?.available ?? 0).toFixed(2);
-  const currency = primary?.currency ?? "EGP";
+  const currency = primary?.currency ?? "USD";
   const handle = me?.profile?.display_name ?? user?.email?.split("@")[0] ?? "";
   const initials = (handle || "?").slice(0, 2).toUpperCase();
   const trust = (me?.profile as any)?.trust_score ?? 50;
@@ -191,7 +191,7 @@ export function SiteHeader() {
     <div className="mt-3 pt-3 border-t border-[#1E3524] flex items-center justify-between">
       <span className="text-xs text-[#8FA396] font-medium">Balance</span>
       <span className="text-[#D4A657] font-semibold text-sm">
-        {balance} {currency ?? "EGP"}
+        {balance} {currency ?? "USD"}
       </span>
     </div>
   </div>

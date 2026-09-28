@@ -52,7 +52,7 @@ function ReferralsPage() {
   const rows = referrals ?? [];
   const rewarded = rows.filter((r) => r.status === "rewarded");
   const earned = rewarded.reduce((s, r) => s + Number(r.reward_amount ?? 0), 0);
-  const currency = rewarded[0]?.reward_currency ?? "EGP";
+  const currency = rewarded[0]?.reward_currency ?? "USD";
 
   const copy = async () => {
     await navigator.clipboard.writeText(link || (code ?? ""));

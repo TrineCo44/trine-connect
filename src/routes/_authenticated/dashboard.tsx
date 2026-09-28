@@ -71,7 +71,7 @@ const TRINE_POSTS: Post[] = [
     author: { name: "Trine", handle: "@trine", initials: "TR", badge: "Official" },
     postedAt: new Date(Date.now() - 14 * 86400_000).toISOString(),
     body:
-      "Dispute resolution update: our review turnaround is now under 24 hours for milestones under 5,000 EGP. Larger disputes get a dedicated moderator within 48 hours. Stay professional in messages — chat history is the primary evidence we use.",
+      "Dispute resolution update: our review turnaround is now under 24 hours for milestones under $500. Larger disputes get a dedicated moderator within 48 hours. Stay professional in messages — chat history is the primary evidence we use.",
     likes: 91,
     dislikes: 5,
   },
@@ -112,7 +112,7 @@ function Dashboard() {
         {/* Sidebar */}
         <aside className="min-w-0 space-y-4">
           <SetupAccountCard completion={completion} />
-          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? "EGP"} />
+          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? "USD"} />
           <MessagesPanel threads={threads ?? []} meId={me?.profile?.id} />
         </aside>
       </div>

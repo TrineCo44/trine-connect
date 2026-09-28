@@ -84,9 +84,9 @@ function LandingPage() {
               </div>
               <div className="space-y-3">
                 {[
-                  { label: "Discovery + wireframes", amount: "3,000 EGP", status: "Released", tone: "text-success" },
-                  { label: "Design & build", amount: "6,500 EGP", status: "In escrow", tone: "text-primary" },
-                  { label: "Launch + handoff", amount: "2,500 EGP", status: "Pending", tone: "text-muted-foreground" },
+                  { label: "Discovery + wireframes", amount: "$300", status: "Released", tone: "text-success" },
+                  { label: "Design & build", amount: "$650", status: "In escrow", tone: "text-primary" },
+                  { label: "Launch + handoff", amount: "$250", status: "Pending", tone: "text-muted-foreground" },
                 ].map((m) => (
                   <div key={m.label} className="flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
                     <div>
@@ -98,7 +98,7 @@ function LandingPage() {
                 ))}
               </div>
               <div className="mt-4 rounded-xl border border-dashed border-primary/30 bg-primary/5 p-3 text-xs text-primary">
-                <span className="font-semibold">6,500 EGP</span> held in escrow. Released to freelancer on approval.
+                <span className="font-semibold">$650</span> held in escrow. Released to freelancer on approval.
               </div>
             </div>
           </motion.div>

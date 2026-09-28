@@ -66,7 +66,7 @@ export const getMyEarnings = createServerFn({ method: "GET" })
     let thisMonth = 0;
     let lastMonth = 0;
     const byMonth = new Map<string, number>();
-    let currency = "EGP";
+    let currency = "USD";
 
     for (const inv of invoices ?? []) {
       const net = Number(inv.net_amount);
@@ -140,20 +140,20 @@ export const adminFinancials = createServerFn({ method: "GET" })
     const gmv: Record<string, number> = {};
     const commission: Record<string, number> = {};
     for (const inv of invoices ?? []) {
-      const c = inv.currency ?? "EGP";
+      const c = inv.currency ?? "USD";
       gmv[c] = +((gmv[c] ?? 0) + Number(inv.gross_amount)).toFixed(2);
       commission[c] = +((commission[c] ?? 0) + Number(inv.commission_amount)).toFixed(2);
     }
 
     const pendingPayouts: Record<string, number> = {};
     for (const m of (pendingMs ?? []) as any[]) {
-      const c = m.job?.currency ?? "EGP";
+      const c = m.job?.currency ?? "USD";
       pendingPayouts[c] = +((pendingPayouts[c] ?? 0) + Number(m.amount) * 0.9).toFixed(2);
     }
 
     const recon: Record<string, { deposits: number; payouts: number; commission: number; expected: number }> = {};
     for (const t of (txs ?? []) as any[]) {
-      const c = t.currency ?? "EGP";
+      const c = t.currency ?? "USD";
       recon[c] ??= { deposits: 0, payouts: 0, commission: 0, expected: 0 };
       const amt = Number(t.amount);
       if (t.direction === "deposit") recon[c].deposits += amt;

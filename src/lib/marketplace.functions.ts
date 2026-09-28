@@ -4,7 +4,7 @@ import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-const CURRENCIES = ["EGP", "USD", "AED", "SAR", "KES", "NGN"] as const;
+const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"] as const;
 
 function serverPublicClient() {
   return createClient<Database>(
@@ -157,7 +157,7 @@ export const updateProfile = createServerFn({ method: "POST" })
         bio: data.bio ?? null,
         skills: data.skills ?? [],
         hourly_rate: data.hourly_rate ?? null,
-        hourly_rate_currency: data.hourly_rate_currency ?? "EGP",
+        hourly_rate_currency: data.hourly_rate_currency ?? "USD",
         portfolio_urls: data.portfolio_urls ?? [],
         years_experience: data.years_experience ?? null,
         languages: data.languages ?? [],
