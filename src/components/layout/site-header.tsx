@@ -53,7 +53,6 @@ import {
   ShieldCheck 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 import { LangToggle } from "./lang-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/notifications/notification-bell";
@@ -136,7 +135,10 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
-            <img src={trineLogo.url} alt={t("brand.name")} className="h-10 w-auto rounded-full ring-1 ring-primary/30" />
+            <span className="select-none font-sans text-2xl font-bold tracking-tight leading-none">
+              <span className="text-[#D4A657]">T</span>
+              <span className="text-[#F2EFE6]">rine</span>
+            </span>
           </Link>
           <nav className="hidden items-center gap-6 md:flex">
             {nav.map((n) => (
