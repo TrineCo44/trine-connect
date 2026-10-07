@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { PortfolioManager } from "@/components/profile/portfolio-manager";
+import { VerificationModal } from "@/components/profile/verification-modal";
 import { toast } from "sonner";
 
 const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"];
@@ -333,9 +334,7 @@ function ProfilePage() {
                   <TrustRow ok={(me?.freelancer?.skills?.length ?? 0) > 0} label="Skills listed" />
                   <TrustRow ok={trust >= 70} label="Reached trust 70+ (reduced deposit terms)" />
                 </div>
-                <Button className="mt-5" disabled>
-                  {idVerified ? "ID verified" : "Start ID verification"}
-                </Button>
+                <VerificationModal verified={idVerified} status={(me?.profile as any)?.verification} />
                 <p className="mt-3 text-xs text-muted-foreground">
                   Trust score rises with completed milestones (+5), ID verification (+10). It drops when disputes go against you.
                 </p>
