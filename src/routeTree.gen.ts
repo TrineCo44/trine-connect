@@ -34,6 +34,7 @@ import { Route as AuthenticatedDashboardRouteImport } from './routes/_authentica
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedMessagesIndexRouteImport } from './routes/_authenticated/messages.index'
 import { Route as AuthenticatedContractsIndexRouteImport } from './routes/_authenticated/contracts.index'
+import { Route as ApiPublicKycWebhookRouteImport } from './routes/api/public/kyc-webhook'
 import { Route as AuthenticatedMessagesThreadIdRouteImport } from './routes/_authenticated/messages.$threadId'
 import { Route as AuthenticatedJobsNewRouteImport } from './routes/_authenticated/jobs.new'
 import { Route as AuthenticatedContractsIdRouteImport } from './routes/_authenticated/contracts.$id'
@@ -167,6 +168,11 @@ const AuthenticatedContractsIndexRoute =
     path: '/contracts/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicKycWebhookRoute = ApiPublicKycWebhookRouteImport.update({
+  id: '/api/public/kyc-webhook',
+  path: '/api/public/kyc-webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedMessagesThreadIdRoute =
   AuthenticatedMessagesThreadIdRouteImport.update({
     id: '/messages/$threadId',
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
   '/messages/$threadId': typeof AuthenticatedMessagesThreadIdRoute
+  '/api/public/kyc-webhook': typeof ApiPublicKycWebhookRoute
   '/contracts/': typeof AuthenticatedContractsIndexRoute
   '/messages/': typeof AuthenticatedMessagesIndexRoute
 }
@@ -240,6 +247,7 @@ export interface FileRoutesByTo {
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
   '/messages/$threadId': typeof AuthenticatedMessagesThreadIdRoute
+  '/api/public/kyc-webhook': typeof ApiPublicKycWebhookRoute
   '/contracts': typeof AuthenticatedContractsIndexRoute
   '/messages': typeof AuthenticatedMessagesIndexRoute
 }
@@ -271,6 +279,7 @@ export interface FileRoutesById {
   '/_authenticated/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/_authenticated/jobs/new': typeof AuthenticatedJobsNewRoute
   '/_authenticated/messages/$threadId': typeof AuthenticatedMessagesThreadIdRoute
+  '/api/public/kyc-webhook': typeof ApiPublicKycWebhookRoute
   '/_authenticated/contracts/': typeof AuthenticatedContractsIndexRoute
   '/_authenticated/messages/': typeof AuthenticatedMessagesIndexRoute
 }
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/contracts/$id'
     | '/jobs/new'
     | '/messages/$threadId'
+    | '/api/public/kyc-webhook'
     | '/contracts/'
     | '/messages/'
   fileRoutesByTo: FileRoutesByTo
@@ -331,6 +341,7 @@ export interface FileRouteTypes {
     | '/contracts/$id'
     | '/jobs/new'
     | '/messages/$threadId'
+    | '/api/public/kyc-webhook'
     | '/contracts'
     | '/messages'
   id:
@@ -361,6 +372,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contracts/$id'
     | '/_authenticated/jobs/new'
     | '/_authenticated/messages/$threadId'
+    | '/api/public/kyc-webhook'
     | '/_authenticated/contracts/'
     | '/_authenticated/messages/'
   fileRoutesById: FileRoutesById
@@ -377,6 +389,7 @@ export interface RootRouteChildren {
   JobsJobIdRoute: typeof JobsJobIdRoute
   FreelancersIndexRoute: typeof FreelancersIndexRoute
   JobsIndexRoute: typeof JobsIndexRoute
+  ApiPublicKycWebhookRoute: typeof ApiPublicKycWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -556,6 +569,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContractsIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/kyc-webhook': {
+      id: '/api/public/kyc-webhook'
+      path: '/api/public/kyc-webhook'
+      fullPath: '/api/public/kyc-webhook'
+      preLoaderRoute: typeof ApiPublicKycWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/messages/$threadId': {
       id: '/_authenticated/messages/$threadId'
       path: '/messages/$threadId'
@@ -635,6 +655,7 @@ const rootRouteChildren: RootRouteChildren = {
   JobsJobIdRoute: JobsJobIdRoute,
   FreelancersIndexRoute: FreelancersIndexRoute,
   JobsIndexRoute: JobsIndexRoute,
+  ApiPublicKycWebhookRoute: ApiPublicKycWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
