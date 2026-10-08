@@ -77,13 +77,6 @@ export const requestChanges = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const markSubmissionApproved = async (milestoneId: string) => {
-  const db = await admin();
-  const { data: latest } = await db.from("milestone_submissions").select("id")
-    .eq("milestone_id", milestoneId).order("created_at", { ascending: false }).limit(1).maybeSingle();
-  if (latest) await db.from("milestone_submissions").update({ status: "approved", reviewed_at: new Date().toISOString() }).eq("id", latest.id);
-};
-
 export const listSubmissions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ contract_id: z.string().uuid() }).parse(i))
