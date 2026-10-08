@@ -238,6 +238,72 @@ export type Database = {
           },
         ]
       }
+      job_invitations: {
+        Row: {
+          amount: number | null
+          client_id: string
+          contract_id: string | null
+          created_at: string
+          currency: string
+          delivery_days: number | null
+          freelancer_id: string
+          id: string
+          job_id: string | null
+          kind: string
+          message: string | null
+          responded_at: string | null
+          status: string
+          title: string
+        }
+        Insert: {
+          amount?: number | null
+          client_id: string
+          contract_id?: string | null
+          created_at?: string
+          currency?: string
+          delivery_days?: number | null
+          freelancer_id: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          message?: string | null
+          responded_at?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          amount?: number | null
+          client_id?: string
+          contract_id?: string | null
+          created_at?: string
+          currency?: string
+          delivery_days?: number | null
+          freelancer_id?: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          message?: string | null
+          responded_at?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_invitations_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_invitations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           budget_max: number | null
@@ -399,6 +465,56 @@ export type Database = {
           },
         ]
       }
+      milestone_submissions: {
+        Row: {
+          client_feedback: string | null
+          created_at: string
+          files: Json
+          freelancer_id: string
+          id: string
+          links: string[]
+          milestone_id: string
+          note: string | null
+          reviewed_at: string | null
+          round: number
+          status: string
+        }
+        Insert: {
+          client_feedback?: string | null
+          created_at?: string
+          files?: Json
+          freelancer_id: string
+          id?: string
+          links?: string[]
+          milestone_id: string
+          note?: string | null
+          reviewed_at?: string | null
+          round?: number
+          status?: string
+        }
+        Update: {
+          client_feedback?: string | null
+          created_at?: string
+          files?: Json
+          freelancer_id?: string
+          id?: string
+          links?: string[]
+          milestone_id?: string
+          note?: string | null
+          reviewed_at?: string | null
+          round?: number
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "milestone_submissions_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "milestones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       milestones: {
         Row: {
           amount: number
@@ -411,6 +527,7 @@ export type Database = {
           id: string
           position: number
           released_at: string | null
+          revision_count: number
           status: Database["public"]["Enums"]["milestone_status"]
           submission_note: string | null
           submitted_at: string | null
@@ -428,6 +545,7 @@ export type Database = {
           id?: string
           position?: number
           released_at?: string | null
+          revision_count?: number
           status?: Database["public"]["Enums"]["milestone_status"]
           submission_note?: string | null
           submitted_at?: string | null
@@ -445,6 +563,7 @@ export type Database = {
           id?: string
           position?: number
           released_at?: string | null
+          revision_count?: number
           status?: Database["public"]["Enums"]["milestone_status"]
           submission_note?: string | null
           submitted_at?: string | null

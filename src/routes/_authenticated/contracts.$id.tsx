@@ -3,7 +3,9 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getContract, addMilestone, fundMilestone, submitMilestone, approveMilestone, openDispute } from "@/lib/contracts.functions";
+import { getContract, addMilestone, fundMilestone, approveMilestone, openDispute } from "@/lib/contracts.functions";
+import { listSubmissions } from "@/lib/work.functions";
+import { SubmitWorkDialog, RequestChangesDialog } from "@/components/work/submit-work-dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,7 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Coins, CheckCircle2, Upload, AlertTriangle } from "lucide-react";
+import { Plus, Coins, CheckCircle2, AlertTriangle, FileDown, Link2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/contracts/$id")({
   component: ContractDetail,
@@ -27,18 +29,19 @@ function ContractDetail() {
   const fn = useServerFn(getContract);
   const addFn = useServerFn(addMilestone);
   const fundFn = useServerFn(fundMilestone);
-  const submitFn = useServerFn(submitMilestone);
+  const subsFn = useServerFn(listSubmissions);
   const approveFn = useServerFn(approveMilestone);
   const disputeFn = useServerFn(openDispute);
 
   const { data: c } = useQuery({ queryKey: ["contract", id], queryFn: () => fn({ data: { id } }) });
+  const { data: subs } = useQuery({ queryKey: ["contract-subs", id], queryFn: () => subsFn({ data: { contract_id: id } }) });
 
   const [msTitle, setMsTitle] = useState("");
   const [msAmount, setMsAmount] = useState(0);
   const [msDue, setMsDue] = useState("");
   const [openAdd, setOpenAdd] = useState(false);
 
-  function refresh() { qc.invalidateQueries({ queryKey: ["contract", id] }); }
+  function refresh() { qc.invalidateQueries({ queryKey: ["contract", id] }); qc.invalidateQueries({ queryKey: ["contract-subs", id] }); }
 
   if (!c) return <div className="p-10 text-center text-muted-foreground">{t("common.loading")}</div>;
   const isClient = user?.id === c.client_id;
@@ -97,15 +100,14 @@ function ContractDetail() {
                     </Button>
                   )}
                   {isFreelancer && m.status === "funded" && (
-                    <Button size="sm" onClick={async () => { await submitFn({ data: { milestone_id: m.id } }); refresh(); }}>
-                      <Upload className="me-1 h-3.5 w-3.5" /> {t("contract.submit")}
-                    </Button>
+                    <SubmitWorkDialog milestoneId={m.id} revision={m.revision_count ?? 0} onDone={refresh} />
                   )}
-                  {isClient && m.status === "submitted" && (
-                    <Button size="sm" onClick={async () => { await approveFn({ data: { milestone_id: m.id } }); toast.success("Released"); refresh(); }}>
+                  {isClient && m.status === "submitted" && (<>
+                    <Button size="sm" onClick={async () => { try { await approveFn({ data: { milestone_id: m.id } }); toast.success("Approved — payment released"); refresh(); } catch (e: any) { toast.error(e.message); } }}>
                       <CheckCircle2 className="me-1 h-3.5 w-3.5" /> {t("contract.approve")}
                     </Button>
-                  )}
+                    <RequestChangesDialog milestoneId={m.id} onDone={refresh} />
+                  </>)}
                   {(m.status === "funded" || m.status === "submitted") && (
                     <Button size="sm" variant="outline" onClick={async () => {
                       const reason = window.prompt("Reason for dispute?"); if (!reason || reason.length < 10) return;
@@ -116,6 +118,30 @@ function ContractDetail() {
                   )}
                 </div>
               </div>
+              {(subs ?? []).filter((s) => s.milestone_id === m.id).length > 0 && (
+                <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Deliveries</div>
+                  {(subs ?? []).filter((s) => s.milestone_id === m.id).map((s) => (
+                    <div key={s.id} className="rounded-lg border border-border/60 p-3 text-sm">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-semibold">{s.round > 1 ? `Revision #${s.round - 1}` : "Original delivery"}</span>
+                        <Badge variant={s.status === "approved" ? "default" : s.status === "changes_requested" ? "destructive" : "secondary"}>
+                          {s.status === "approved" ? "Approved" : s.status === "changes_requested" ? "Changes requested" : "Awaiting review"}
+                        </Badge>
+                        <span className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()}</span>
+                      </div>
+                      {s.note && <p className="mt-2 whitespace-pre-wrap">{s.note}</p>}
+                      {(s.links.length > 0 || s.files.length > 0) && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {s.links.map((l) => <a key={l} href={l} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs text-primary hover:underline"><Link2 className="h-3 w-3" />{l.replace(/^https?:\/\//, "").slice(0, 40)}</a>)}
+                          {s.files.map((f, i) => f.url && <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs text-primary hover:underline"><FileDown className="h-3 w-3" />{f.name}</a>)}
+                        </div>
+                      )}
+                      {s.client_feedback && <div className="mt-2 rounded bg-destructive/10 p-2 text-xs"><span className="font-semibold">Client feedback:</span> {s.client_feedback}</div>}
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
                 <div>{t("contract.youPay")}: <span className="font-semibold text-foreground">{c.currency} {pays}</span></div>
                 <div>{t("contract.youReceive")}: <span className="font-semibold text-foreground">{c.currency} {receives}</span></div>

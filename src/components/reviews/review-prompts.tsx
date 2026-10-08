@@ -38,7 +38,7 @@ export function ReviewPrompts() {
         <Star className="h-4 w-4 fill-current text-primary" /> Leave a review
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Payment was released on these projects. Rate your freelancer to help others hire with confidence.
+        Payment was released on these projects. Rate the person you worked with — clients rate freelancers, freelancers rate clients.
       </p>
       <ul className="mt-4 space-y-3">
         {data.map((r) => (
@@ -47,7 +47,7 @@ export function ReviewPrompts() {
               <div>
                 <div className="text-sm font-semibold">{r.job_title}</div>
                 <div className="text-xs text-muted-foreground">
-                  {r.freelancer?.display_name ?? "Freelancer"} · {r.currency} {r.total_amount}
+                  {r.role === "client" ? "Client" : "Freelancer"}: {r.freelancer?.display_name ?? "—"} · {r.currency} {r.total_amount}
                 </div>
               </div>
               <Button size="sm" variant={open === r.contract_id ? "secondary" : "default"}
@@ -65,7 +65,7 @@ export function ReviewPrompts() {
                   <Label>Comment</Label>
                   <Textarea className="mt-1.5" rows={3} maxLength={1000} value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    placeholder="How was the collaboration, quality and communication?" />
+                    placeholder={r.role === "client" ? "Were requirements clear? Was payment prompt? How was communication?" : "How was the quality, speed and communication?"} />
                 </div>
                 <Button disabled={mut.isPending} onClick={() => mut.mutate(r.contract_id)}>
                   {mut.isPending ? "Submitting…" : "Submit review"}

@@ -138,7 +138,7 @@ export const myPendingReviews = createServerFn({ method: "GET" })
     const { data: contracts, error } = await context.supabase
       .from("contracts")
       .select("id, job_id, client_id, freelancer_id, currency, total_amount, status, created_at")
-      .eq("client_id", context.userId)
+      .or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     const ids = (contracts ?? []).map((c) => c.id);
@@ -157,7 +157,8 @@ export const myPendingReviews = createServerFn({ method: "GET" })
     if (!eligible.length) return [];
 
     const jobIds = [...new Set(eligible.map((c) => c.job_id))];
-    const fIds = [...new Set(eligible.map((c) => c.freelancer_id))];
+    const other = (c: { client_id: string; freelancer_id: string }) => (c.client_id === context.userId ? c.freelancer_id : c.client_id);
+    const fIds = [...new Set(eligible.map(other))];
     const [{ data: jobs }, { data: profiles }] = await Promise.all([
       context.supabase.from("jobs").select("id, title").in("id", jobIds),
       context.supabase.from("profiles").select("id, display_name, avatar_url").in("id", fIds),
@@ -167,8 +168,9 @@ export const myPendingReviews = createServerFn({ method: "GET" })
     return eligible.map((c) => ({
       contract_id: c.id,
       job_title: jobById.get(c.job_id)?.title ?? "Project",
-      freelancer: pById.get(c.freelancer_id) ?? null,
-      freelancer_id: c.freelancer_id,
+      freelancer: pById.get(other(c)) ?? null,
+      freelancer_id: other(c),
+      role: (c.client_id === context.userId ? "freelancer" : "client") as "freelancer" | "client",
       currency: c.currency,
       total_amount: c.total_amount,
     }));

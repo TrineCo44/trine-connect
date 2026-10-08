@@ -78,6 +78,7 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/tracker", label: "My Jobs" },
   { to: "/proposals", label: "Proposals" },
   { to: "/contracts", label: "Contracts" },
+  { to: "/invitations", label: "Invitations" },
   { to: "/messages", label: "Messages" },
   { to: "/earnings", label: "Earnings" },
 ];

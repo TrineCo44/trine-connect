@@ -109,9 +109,11 @@ export const fundMilestone = createServerFn({ method: "POST" })
     const totalCharge = amount + clientFee;
 
     // TODO(Stripe): replace with real PaymentIntent. For now, book to wallet.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
     await context.supabase.from("milestones").update({ status: "funded" }).eq("id", m.id);
-    await bumpWallet(context.supabase, contract.client_id, m.currency, { in_escrow: amount });
-    await context.supabase.from("transactions").insert([
+    await bumpWallet(db, contract.client_id, m.currency, { in_escrow: amount });
+    await db.from("transactions").insert([
       { user_id: contract.client_id, contract_id: m.contract_id, milestone_id: m.id, kind: "escrow_fund", amount, currency: m.currency, note: "Escrow funding" },
       { user_id: contract.client_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_client", amount: clientFee, currency: m.currency, note: "5% client fee" },
     ]);
@@ -151,14 +153,20 @@ export const approveMilestone = createServerFn({ method: "POST" })
     const payout = +(amount - freelancerFee).toFixed(2);
 
     const now = new Date().toISOString();
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
     await context.supabase.from("milestones").update({
       status: "released", approved_at: now, released_at: now,
     }).eq("id", m.id);
+    const { data: latest } = await db.from("milestone_submissions").select("id")
+      .eq("milestone_id", m.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (latest) await db.from("milestone_submissions").update({ status: "approved", reviewed_at: now }).eq("id", latest.id);
+    await db.rpc("notify_user", { _user_id: contract.freelancer_id, _kind: "milestone_released", _title: "Work approved — payment released", _body: m.title, _link: `/contracts/${m.contract_id}` });
 
-    await bumpWallet(context.supabase, contract.client_id, m.currency, { in_escrow: -amount });
-    await bumpWallet(context.supabase, contract.freelancer_id, m.currency, { available: payout });
+    await bumpWallet(db, contract.client_id, m.currency, { in_escrow: -amount });
+    await bumpWallet(db, contract.freelancer_id, m.currency, { available: payout });
 
-    await context.supabase.from("transactions").insert([
+    await db.from("transactions").insert([
       { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "escrow_release", amount: payout, currency: m.currency, note: "Milestone released" },
       { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_freelancer", amount: freelancerFee, currency: m.currency, note: "5% freelancer fee" },
     ]);
