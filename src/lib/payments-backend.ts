@@ -3,7 +3,6 @@ import { supabase } from "@/integrations/supabase/client";
 const backendUrl = import.meta.env.VITE_PAYMENTS_BACKEND_URL?.replace(/\/$/, "");
 
 type ChargeInput = {
-  clientOrderId: string;
   amountUsd: number;
   billingData?: Record<string, unknown>;
 };

@@ -98,6 +98,19 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: No user ID found in token');
     }
 
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('account_frozen')
+      .eq('id', data.claims.sub)
+      .maybeSingle();
+    if (profileError) {
+      console.error('[Supabase] Could not check account status:', profileError.message);
+      throw new Error('Could not verify account status');
+    }
+    if (profile?.account_frozen) {
+      throw new Error('This account is frozen and cannot access Trine');
+    }
+
     return next({
       context: {
         supabase,

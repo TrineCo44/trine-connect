@@ -4,6 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { listFreelancers } from "@/lib/marketplace.functions";
+import { listActiveGigs } from "@/lib/gigs.functions";
+import { GigCatalog, type Gig } from "@/components/gigs/freelancer-gigs";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search, Star, BadgeCheck } from "lucide-react";
@@ -27,6 +29,8 @@ function FreelancersPage() {
   const [q, setQ] = useState("");
   const fn = useServerFn(listFreelancers);
   const { data } = useQuery({ queryKey: ["freelancers", q], queryFn: () => fn({ data: { q } }) });
+  const gigsFn = useServerFn(listActiveGigs);
+  const { data: gigs } = useQuery({ queryKey: ["active-gigs"], queryFn: () => gigsFn() });
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -38,6 +42,15 @@ function FreelancersPage() {
         <Input placeholder={t("freelancers.search")} value={q} onChange={(e) => setQ(e.target.value)} className="ps-9" />
       </div>
 
+      <section className="mt-8 space-y-4">
+        <div>
+          <h2 className="font-display text-2xl font-semibold">{t("gigs.catalogTitle")}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{t("gigs.catalogSubtitle")}</p>
+        </div>
+        <GigCatalog gigs={(gigs ?? []) as Gig[]} query={q} />
+      </section>
+
+      <h2 className="mt-10 font-display text-2xl font-semibold">{t("freelancers.title")}</h2>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(data ?? []).map((f) => (
           <Card key={f.user_id} className="p-5 transition hover:border-primary/40">

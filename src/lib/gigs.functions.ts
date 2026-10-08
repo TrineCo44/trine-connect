@@ -1,0 +1,105 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { z } from "zod";
+
+const packageSchema = z.object({
+  price: z.number().min(5).max(100000),
+  delivery_days: z.number().int().min(1).max(365),
+  description: z.string().trim().min(5).max(500),
+});
+
+const gigSchema = z.object({
+  id: z.string().uuid().optional(),
+  title: z.string().trim().min(5).max(120),
+  description: z.string().trim().min(20).max(4000),
+  category: z.string().trim().min(1).max(100),
+  packages: z.object({
+    basic: packageSchema,
+    standard: packageSchema,
+    premium: packageSchema,
+  }),
+  is_active: z.boolean(),
+});
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as any;
+}
+
+export const listActiveGigs = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const db = await admin();
+    const { data: gigs, error } = await db.from("freelancer_gigs")
+      .select("id, freelancer_id, title, description, category, packages, created_at")
+      .eq("is_active", true)
+      .order("created_at", { ascending: false })
+      .limit(100);
+    if (error) throw new Error(error.message);
+    const ids = [...new Set((gigs ?? []).map((gig: any) => gig.freelancer_id))];
+    const { data: profiles, error: profilesError } = ids.length
+      ? await db.from("profiles").select("id, display_name, avatar_url, headline").in("id", ids)
+      : { data: [], error: null };
+    if (profilesError) throw new Error(profilesError.message);
+    const byId = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
+    return (gigs ?? []).map((gig: any) => ({ ...gig, freelancer: byId.get(gig.freelancer_id) ?? null }));
+  });
+
+export const listFreelancerGigs = createServerFn({ method: "GET" })
+  .inputValidator((i) => z.object({ freelancer_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: gigs, error } = await db.from("freelancer_gigs")
+      .select("id, freelancer_id, title, description, category, packages, is_active, created_at")
+      .eq("freelancer_id", data.freelancer_id)
+      .eq("is_active", true)
+      .order("updated_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return gigs ?? [];
+  });
+
+export const listMyGigs = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin();
+    const { data, error } = await db.from("freelancer_gigs")
+      .select("id, freelancer_id, title, description, category, packages, is_active, created_at")
+      .eq("freelancer_id", context.userId)
+      .order("updated_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const saveFreelancerGig = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => gigSchema.parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: role, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "freelancer",
+    });
+    if (roleError) throw new Error(roleError.message);
+    if (!role) throw new Error("Freelancer account required");
+
+    const db = await admin();
+    if (data.id) {
+      const { data: existing, error } = await db.from("freelancer_gigs")
+        .select("id, freelancer_id").eq("id", data.id).maybeSingle();
+      if (error) throw new Error(error.message);
+      if (!existing || existing.freelancer_id !== context.userId) throw new Error("Gig not found");
+    }
+    const row = {
+      freelancer_id: context.userId,
+      title: data.title,
+      description: data.description,
+      category: data.category,
+      packages: data.packages,
+      is_active: data.is_active,
+      updated_at: new Date().toISOString(),
+    };
+    const query = data.id
+      ? db.from("freelancer_gigs").update(row).eq("id", data.id)
+      : db.from("freelancer_gigs").insert(row);
+    const { data: saved, error } = await query.select("id").single();
+    if (error) throw new Error(error.message);
+    return { id: saved.id };
+  });

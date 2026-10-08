@@ -182,7 +182,7 @@ export const sendMessage = createServerFn({ method: "POST" })
       reasons = scan.reasons.map(String);
     }
 
-    const { error } = await context.supabase.from("messages").insert({
+    const { data: createdMessage, error } = await context.supabase.from("messages").insert({
       thread_id: data.thread_id,
       sender_id: context.userId,
       body,
@@ -191,8 +191,18 @@ export const sendMessage = createServerFn({ method: "POST" })
       attachment_name: data.attachment?.name ?? null,
       attachment_size: data.attachment?.size ?? null,
       view_once: data.attachment?.view_once ?? false,
-    });
+    }).select("id").single();
     if (error) throw new Error(error.message);
+    if (reasons.length) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error: flagError } = await supabaseAdmin.from("flagged_messages").insert({
+        message_id: createdMessage.id,
+        thread_id: data.thread_id,
+        sender_id: context.userId,
+        reasons,
+      });
+      if (flagError) throw new Error(`Message sent, but moderation queueing failed: ${flagError.message}`);
+    }
     await context.supabase.from("message_threads").update({ last_message_at: new Date().toISOString() }).eq("id", data.thread_id);
     return { ok: true, warning, reasons };
   });

@@ -41,6 +41,25 @@
     "markReviewed": "Mark reviewed",
     "dismiss": "Dismiss",
     "updated": "Report updated",
+    "flagged": {
+      "title": "Flagged messages",
+      "empty": "No flagged messages are waiting for review.",
+      "loadError": "Could not load flagged messages.",
+      "updated": "Moderation action saved.",
+      "attempts": "{{count}} flagged attempts in the last 30 days",
+      "noMessage": "Message unavailable.",
+      "openConversation": "Open conversation",
+      "warn": "Send warning",
+      "freeze": "Freeze account",
+      "unfreeze": "Unfreeze account",
+      "dismiss": "Dismiss",
+      "status": {
+        "open": "Needs review",
+        "warned": "Warned",
+        "frozen": "Account frozen",
+        "dismissed": "Dismissed"
+      }
+    },
     "reasons": {
       "fake_profile": "Fake profile",
       "scam": "Scam attempt",
@@ -48,6 +67,39 @@
       "spam": "Spam",
       "other": "Other"
     }
+  },
+
+  "gigs": {
+    "title": "Services",
+    "subtitle": "Fixed-price packages available to order directly.",
+    "empty": "No services listed yet.",
+    "catalogTitle": "Ready-to-order services",
+    "catalogSubtitle": "Choose a package and send a direct offer to the freelancer.",
+    "catalogEmpty": "No matching services found.",
+    "by": "By",
+    "freelancer": "Freelancer",
+    "tier": {
+      "basic": "Basic",
+      "standard": "Standard",
+      "premium": "Premium"
+    },
+    "active": "Published",
+    "inactive": "Unpublished",
+    "edit": "Edit",
+    "create": "Create a service",
+    "name": "Service title",
+    "description": "Service overview",
+    "category": "Category",
+    "packageDescription": "What is included",
+    "price": "Price (USD)",
+    "deliveryDays": "Delivery days",
+    "delivery": "{{count}} day delivery",
+    "publish": "Publish this service",
+    "saved": "Service saved.",
+    "order": "Send offer",
+    "signInToOrder": "Sign in to order",
+    "orderNote": "Please send me your project requirements.",
+    "offerSent": "Direct offer sent to the freelancer."
   },
 
   "brand": {
@@ -385,7 +437,20 @@
     "commission": "Platform fee (5% + 5%)",
     "youReceive": "Freelancer receives",
     "youPay": "You pay",
-    "complete": "Mark contract complete"
+    "complete": "Mark contract complete",
+    "cancellation": {
+      "waiting": "Waiting for the other party to respond to your cancellation request.",
+      "requested": "Mutual cancellation requested.",
+      "accept": "Accept & refund unspent escrow",
+      "decline": "Decline",
+      "request": "Request mutual cancellation",
+      "requestPrompt": "Why are you requesting mutual cancellation?",
+      "acceptPrompt": "Accept cancellation and return all unspent escrow to the client?",
+      "accepted": "Contract cancelled. {{currency}} {{amount}} returned to the client.",
+      "declined": "Cancellation request declined",
+      "sent": "Cancellation request sent to the other party",
+      "error": "Could not complete the cancellation request"
+    }
   },
   "messages": {
     "title": "Messages",
@@ -412,10 +477,62 @@
     "becomeFreelancer": "Become a freelancer",
     "becomeClient": "I want to hire too"
   },
+  "identityVerification": {
+    "verified": "ID verified",
+    "start": "Start ID verification",
+    "restart": "Verification in review — restart",
+    "retry": "Try verification again",
+    "title": "Verify your identity",
+    "description": "Takes about 2 minutes. Works on your phone's browser.",
+    "documentPhoto": "Photo of your ID or passport",
+    "liveness": "Live selfie check (move your head when asked)",
+    "camera": "Allow camera access when your browser asks",
+    "weakConnection": "Weak connection? Photos upload after capture — stay on the page",
+    "documentCountry": "Document country",
+    "continue": "Continue",
+    "opening": "Opening camera…",
+    "checkedBy": "Checked securely by Smile ID.",
+    "trustNote": "Approval adds +10 trust and unlocks country editing.",
+    "notConfigured": "ID verification isn't switched on yet. Please try again soon.",
+    "alreadyVerified": "You're already verified.",
+    "startError": "Couldn't start verification. Please try again.",
+    "connectionError": "Connection problem. Please try again.",
+    "countries": {
+      "EG": "Egypt — National ID",
+      "KE": "Kenya — National ID",
+      "NG": "Nigeria — National ID",
+      "SS": "South Sudan — Passport",
+      "SD": "Sudan — Passport"
+    }
+  },
   "wallet": {
     "title": "Wallet",
+    "subtitle": "Balance, payout accounts and every movement of your money in one place.",
+    "paymentsLabel": "Trine payments",
     "available": "Available",
     "inEscrow": "In escrow",
+    "availableLabel": "Available · {{currency}}",
+    "inEscrowLabel": "In escrow: {{amount}}",
+    "lastFundsAdded": "Last funds added",
+    "noDeposits": "No deposits yet",
+    "lastWithdrawal": "Last withdrawal",
+    "noWithdrawals": "No withdrawals yet",
+    "onTheWay": "{{amount}} on the way",
+    "paymentHistory": "Payment history",
+    "addFunds": "Add Funds",
+    "paymobCheckout": "You'll pay via Paymob checkout",
+    "customAmount": "Custom amount",
+    "enterPositiveAmount": "Enter an amount greater than 0",
+    "paymentError": "Something went wrong — try again",
+    "redirecting": "Redirecting…",
+    "creatingCheckout": "Creating checkout…",
+    "continueCheckout": "Continue to checkout",
+    "close": "Close",
+    "all": "All",
+    "moneyIn": "Money in",
+    "moneyOut": "Money out",
+    "noMovements": "Nothing here yet.",
+    "lastUpdated": "Updated {{date}}",
     "transactions": "Transactions",
     "empty": "No transactions yet.",
     "kind": {
@@ -425,7 +542,8 @@
       "commission_client": "Client commission",
       "commission_freelancer": "Freelancer commission",
       "payout": "Payout",
-      "deposit": "Deposit"
+      "deposit": "Deposit",
+      "withdrawal": "Withdrawal"
     }
   },
   "withdraw": {
@@ -453,8 +571,68 @@
       "vodafone_cash": "Vodafone Cash",
       "instapay": "InstaPay",
       "we_pay": "WE Pay",
-      "fawry": "Fawry"
+      "fawry": "Fawry",
+      "bank_account": "Bank account",
+      "card": "Card",
+      "paypal": "PayPal",
+      "payoneer": "Payoneer"
     },
+    "groups": {
+      "mobileWallet": "Mobile wallet",
+      "bank": "Bank",
+      "card": "Card",
+      "international": "International"
+    },
+    "fields": {
+      "phoneNumber": "Mobile number",
+      "instapayId": "Mobile number or IPA",
+      "bankAccount": "IBAN or account number",
+      "cardNumber": "Card number",
+      "paypalEmail": "PayPal email",
+      "payoneerId": "Payoneer email or customer ID"
+    },
+    "placeholders": {
+      "mobile": "01xxxxxxxxx",
+      "instapay": "name@instapay or 01xxxxxxxxx",
+      "bankAccount": "EG38 0019 0005 0000 0000 2631 8000 2",
+      "paypal": "you@example.com",
+      "payoneer": "Email or customer ID"
+    },
+    "addMethodDescription": "Details are only used to send your withdrawals and are shown masked.",
+    "holderName": "Account holder name",
+    "cardholderName": "Name on card",
+    "bankName": "Bank name",
+    "bankNamePlaceholder": "e.g. CIB, NBE, Banque Misr",
+    "countryYouLive": "Country you live in",
+    "paypalEgyptWarning": "PayPal can't receive money in Egypt. Use Payoneer, a bank account or a local wallet.",
+    "nickname": "Nickname (optional)",
+    "nicknamePlaceholder": "e.g. My salary account",
+    "useAsDefault": "Use as default",
+    "removeConfirm": "Remove this payout method?",
+    "removed": "Removed",
+    "whereFundsGo": "Where Trine sends your money when you withdraw.",
+    "sendTo": "Send to",
+    "currency": "Currency",
+    "transferFee": "Transfer fee",
+    "youReceive": "You receive",
+    "withdrawAll": "Available: {{amount}} — withdraw all",
+    "moreThanAvailable": "That's more than your available balance.",
+    "withdrawDialogDescription": "Our team reviews and sends withdrawals, usually within 1–3 business days.",
+    "ref": "Ref {{reference}}",
+    "requestedAt": "Requested {{date}}",
+    "updatedAt": "Updated {{date}}",
+    "feeAmount": "Fee {{amount}}",
+    "youReceiveAmount": "You receive {{amount}}",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "confirming": "Sending…",
+    "confirmWithdrawal": "Confirm withdrawal",
+    "addMethodButton": "Add method",
+    "setDefaultButton": "Make default",
+    "removeButton": "Remove",
+    "defaultLabel": "Default",
+    "noMethodsHint": "No payout methods yet. Add a mobile wallet, bank account, PayPal or Payoneer to withdraw.",
+    "noMethodsHistory": "No withdrawals yet.",
     "status": {
       "pending": "Pending",
       "processing": "Processing",
@@ -482,6 +660,7 @@
   "common": {
     "back": "Back",
     "cancel": "Cancel",
+    "save": "Save",
     "loading": "Loading...",
     "error": "Something went wrong",
     "notFound": "Not found",

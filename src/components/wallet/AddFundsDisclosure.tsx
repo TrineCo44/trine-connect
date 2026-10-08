@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { Plus, X, Wallet, Check, Loader2 } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
   presets,
   onConfirm,
 }) => {
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedAmount, setSelectedAmount] = useState<number>(presets[1] ?? presets[0]);
   const [customAmount, setCustomAmount] = useState<string>('');
@@ -42,7 +44,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
 
   const handleConfirm = async () => {
     if (!effectiveAmount || effectiveAmount <= 0) {
-      setError('Enter an amount greater than 0');
+      setError(t('wallet.enterPositiveAmount'));
       return;
     }
     setError(null);
@@ -53,13 +55,13 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
       setTimeout(handleClose, 1500);
     } catch (err: any) {
       setIsProcessing(false);
-      setError(err?.message || 'Something went wrong - try again');
+      setError(err?.message || t('wallet.paymentError'));
     }
   };
 
   const formatCurrency = (value: number) => {
     try {
-      return new Intl.NumberFormat('en-US', { style: 'currency', currency }).format(value);
+      return new Intl.NumberFormat(i18n.language, { style: 'currency', currency }).format(value);
     } catch {
       return `${value} ${currency}`;
     }
@@ -89,7 +91,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                 </motion.div>
                 <div className="flex flex-col">
                   <motion.span layoutId="wallet-name" className="text-[10px] font-normal tracking-wider text-gray-400 capitalize sm:text-xs">
-                    Wallet
+                    {t('wallet.title')}
                   </motion.span>
                   <motion.span layoutId="wallet-balance" className="font-sans text-base font-semibold text-[#010103] sm:text-xl dark:text-white">
                     {formatCurrency(displayBalance)}
@@ -102,7 +104,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                 className="flex items-center gap-1 rounded-full bg-[#262629] px-3 py-2 text-xs font-semibold text-[#fefefe] transition-colors hover:bg-[#3d3d42] sm:px-4 sm:text-sm dark:bg-white dark:text-black dark:hover:bg-gray-200"
               >
                 <Plus className="h-3 w-3 sm:h-4 sm:w-4" strokeWidth={3} />
-                Add Funds
+                {t('wallet.addFunds')}
               </motion.button>
             </motion.div>
           ) : (
@@ -123,20 +125,20 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                       <Wallet className="h-5 w-5 text-[#D1D0D7] sm:h-7 sm:w-7 dark:text-[#4A4A4D]" fill="currentColor" strokeWidth={1.5} />
                     </motion.div>
                     <div className="flex flex-col">
-                      <motion.span layoutId="wallet-name" className="text-[9px] font-medium text-[#9C9BA2] sm:text-[10px]">Wallet</motion.span>
+                      <motion.span layoutId="wallet-name" className="text-[9px] font-medium text-[#9C9BA2] sm:text-[10px]">{t('wallet.title')}</motion.span>
                       <motion.span layoutId="wallet-balance" className="text-sm font-semibold text-[#010101] sm:text-base dark:text-white">{formatCurrency(displayBalance)}</motion.span>
                     </div>
                   </div>
-                  <button title="Close" onClick={handleClose} className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F0EFF8] text-[#ACABB7] transition-colors hover:text-[#a09fab] sm:h-8 sm:w-8 dark:bg-white/10 dark:text-gray-400 dark:hover:text-white">
+                  <button title={t('wallet.close')} onClick={handleClose} className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F0EFF8] text-[#ACABB7] transition-colors hover:text-[#a09fab] sm:h-8 sm:w-8 dark:bg-white/10 dark:text-gray-400 dark:hover:text-white">
                     <X className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={3} />
                   </button>
                 </div>
                 <div className="mt-4 h-px w-full bg-[#ECECEC] dark:bg-white/5" />
                 <div className="mt-5 flex flex-col gap-2 px-4">
-                  <span className="text-xs font-medium text-[#848488] sm:text-sm">You'll pay via Paymob checkout</span>
+                  <span className="text-xs font-medium text-[#848488] sm:text-sm">{t('wallet.paymobCheckout')}</span>
                 </div>
                 <div className="my-4 flex flex-col gap-2 px-4">
-                  <span className="text-xs font-medium text-[#808083] sm:text-sm">Amount</span>
+                  <span className="text-xs font-medium text-[#808083] sm:text-sm">{t('withdraw.amount')}</span>
                   <div className="flex gap-2">
                     {presets.map((amount) => {
                       const isSelected = !customAmount && selectedAmount === amount;
@@ -147,7 +149,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                       );
                     })}
                   </div>
-                  <input type="number" min={1} placeholder="Custom amount" value={customAmount} onChange={(event) => setCustomAmount(event.target.value)} className="mt-1 rounded-lg border-[1.5px] border-[#ECECEC] bg-[#F6F5FA] px-3 py-2 text-sm text-black outline-none focus:border-black dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:border-white" />
+                  <input type="number" min={1} placeholder={t('wallet.customAmount')} value={customAmount} onChange={(event) => setCustomAmount(event.target.value)} className="mt-1 rounded-lg border-[1.5px] border-[#ECECEC] bg-[#F6F5FA] px-3 py-2 text-sm text-black outline-none focus:border-black dark:border-white/10 dark:bg-white/5 dark:text-white dark:focus:border-white" />
                   {error && <span className="text-xs font-medium text-red-500">{error}</span>}
                 </div>
                 <div className="mt-1 px-4">
@@ -156,15 +158,15 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                       {isDone ? (
                         <motion.div key="done" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mx-auto flex items-center justify-center gap-2">
                           <div className="flex items-center justify-center rounded-full bg-white p-1 dark:bg-black"><Check className="size-3 text-[#262629] dark:text-white" strokeWidth={4} /></div>
-                          <span className="text-sm">Redirecting...</span>
+                          <span className="text-sm">{t('wallet.redirecting')}</span>
                         </motion.div>
                       ) : isProcessing ? (
                         <motion.div key="processing" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mx-auto flex items-center gap-2">
-                          <Loader2 className="h-4 w-4 animate-spin" /><span className="text-sm">Creating checkout...</span>
+                          <Loader2 className="h-4 w-4 animate-spin" /><span className="text-sm">{t('wallet.creatingCheckout')}</span>
                         </motion.div>
                       ) : (
                         <motion.div key="idle" initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-2">
-                          <Plus className="h-4 w-4" strokeWidth={3} /><span className="text-sm">Continue to checkout</span>
+                          <Plus className="h-4 w-4" strokeWidth={3} /><span className="text-sm">{t('wallet.continueCheckout')}</span>
                         </motion.div>
                       )}
                     </AnimatePresence>

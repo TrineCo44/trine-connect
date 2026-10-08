@@ -5,7 +5,7 @@ const supabase = require('../config/supabase');
  * (not a new schema — this was rewritten after seeing the real columns).
  *
  * wallets: user_id, currency, available (decimal, NOT cents)
- * transactions: user_id, kind ('deposit' | 'withdrawal'), amount (decimal),
+ * transactions: user_id, kind ('deposit' | 'payout'), amount (decimal),
  *               currency, note, created_at
  *
  * Amounts here are decimal currency units (e.g. 49.99), matching how the
@@ -87,7 +87,7 @@ async function debit(userId, currency, amount, note = '') {
 
   const { error: txnError } = await supabase.from('transactions').insert({
     user_id: userId,
-    kind: 'withdrawal',
+    kind: 'payout',
     amount: Number(amount),
     currency,
     note,

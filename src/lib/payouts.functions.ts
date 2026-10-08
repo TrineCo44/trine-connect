@@ -2,12 +2,12 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "card", "paypal", "payoneer"] as const;
+const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "paypal", "payoneer"] as const;
 const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
 // Flat fee (in the withdrawal currency) shown before confirming.
 const FEE_RATE: Record<string, number> = {
   vodafone_cash: 0.01, instapay: 0, we_pay: 0.01, fawry: 0.015,
-  bank_account: 0.005, card: 0.02, paypal: 0.03, payoneer: 0.02,
+  bank_account: 0.005, paypal: 0.03, payoneer: 0.02,
 };
 
 async function assertAdmin(context: any) {
@@ -27,13 +27,6 @@ function validateIdentifier(type: string, raw: string) {
     case "bank_account":
       if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/i.test(v) && !/^[0-9]{8,20}$/.test(v)) throw new Error("Enter a valid IBAN or account number");
       return v.toUpperCase();
-    case "card": {
-      if (!/^[0-9]{13,19}$/.test(v)) throw new Error("Enter a valid card number");
-      let sum = 0, alt = false;
-      for (let i = v.length - 1; i >= 0; i--) { let n = +v[i]; if (alt) { n *= 2; if (n > 9) n -= 9; } sum += n; alt = !alt; }
-      if (sum % 10) throw new Error("This card number isn't valid");
-      return v;
-    }
     case "paypal":
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new Error("Enter your PayPal email");
       return v.toLowerCase();
@@ -75,7 +68,7 @@ export const addPayoutMethod = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const db = context.supabase as any;
     const ident = validateIdentifier(data.method_type, data.account_identifier);
-    if ((data.method_type === "bank_account" || data.method_type === "card") && !data.holder_name) {
+    if (data.method_type === "bank_account" && !data.holder_name) {
       throw new Error("Account holder name is required");
     }
     if (data.method_type === "bank_account" && !data.bank_name) throw new Error("Bank name is required");
@@ -105,6 +98,11 @@ export const setDefaultPayoutMethod = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
+    const { data: method, error: lookupError } = await (context.supabase as any)
+      .from("payout_methods").select("method_type")
+      .eq("id", data.id).eq("user_id", context.userId).maybeSingle();
+    if (lookupError) throw new Error(lookupError.message);
+    if (!method || method.method_type === "card") throw new Error("This payout method can't be selected for withdrawals");
     await context.supabase.from("payout_methods").update({ is_default: false }).eq("user_id", context.userId);
     const { error } = await context.supabase
       .from("payout_methods").update({ is_default: true })
@@ -151,6 +149,9 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       .from("payout_methods").select("*")
       .eq("id", data.payout_method_id).eq("user_id", context.userId).maybeSingle();
     if (!method) throw new Error("Payout method not found");
+    if (method.method_type === "card" || !method.account_identifier) {
+      throw new Error("Card withdrawals are unavailable until secure gateway tokenization is connected");
+    }
     // Wallet and ledger writes are server-only; the caller is verified above.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;

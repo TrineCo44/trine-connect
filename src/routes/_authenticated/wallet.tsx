@@ -43,18 +43,18 @@ export const Route = createFileRoute("/_authenticated/wallet")({
 type MethodType = "vodafone_cash" | "instapay" | "we_pay" | "fawry" | "bank_account" | "card" | "paypal" | "payoneer";
 
 const METHOD_META: Record<MethodType, { label: string; group: string; icon: typeof Smartphone; field: string; placeholder: string }> = {
-  vodafone_cash: { label: "Vodafone Cash", group: "Mobile wallet", icon: Smartphone, field: "Mobile number", placeholder: "01xxxxxxxxx" },
-  instapay: { label: "InstaPay", group: "Mobile wallet", icon: Smartphone, field: "Mobile number or IPA", placeholder: "name@instapay or 01xxxxxxxxx" },
-  we_pay: { label: "WE Pay", group: "Mobile wallet", icon: Smartphone, field: "Mobile number", placeholder: "01xxxxxxxxx" },
-  fawry: { label: "Fawry", group: "Mobile wallet", icon: Smartphone, field: "Mobile number", placeholder: "01xxxxxxxxx" },
-  bank_account: { label: "Bank account", group: "Bank", icon: Landmark, field: "IBAN or account number", placeholder: "EG38 0019 0005 0000 0000 2631 8000 2" },
-  card: { label: "Visa / Mastercard", group: "Card", icon: CreditCard, field: "Card number", placeholder: "4242 4242 4242 4242" },
-  paypal: { label: "PayPal", group: "International", icon: Globe, field: "PayPal email", placeholder: "you@example.com" },
-  payoneer: { label: "Payoneer", group: "International", icon: Globe, field: "Payoneer email or customer ID", placeholder: "you@example.com" },
+  vodafone_cash: { label: "withdraw.methods.vodafone_cash", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
+  instapay: { label: "withdraw.methods.instapay", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.instapayId", placeholder: "withdraw.placeholders.instapay" },
+  we_pay: { label: "withdraw.methods.we_pay", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
+  fawry: { label: "withdraw.methods.fawry", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
+  bank_account: { label: "withdraw.methods.bank_account", group: "withdraw.groups.bank", icon: Landmark, field: "withdraw.fields.bankAccount", placeholder: "withdraw.placeholders.bankAccount" },
+  card: { label: "withdraw.methods.card", group: "withdraw.groups.card", icon: CreditCard, field: "withdraw.fields.cardNumber", placeholder: "" },
+  paypal: { label: "withdraw.methods.paypal", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.paypalEmail", placeholder: "withdraw.placeholders.paypal" },
+  payoneer: { label: "withdraw.methods.payoneer", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.payoneerId", placeholder: "withdraw.placeholders.payoneer" },
 };
-const METHOD_ORDER = Object.keys(METHOD_META) as MethodType[];
+const METHOD_ORDER = (Object.keys(METHOD_META) as MethodType[]).filter((type) => type !== "card");
 
-function mask(type: string, v: string) {
+function mask(type: string, v: string | null) {
   if (!v) return "";
   if (type === "card") return `•••• •••• •••• ${v.slice(-4)}`;
   if (type === "bank_account") return `${v.slice(0, 4)} •••• ${v.slice(-4)}`;
@@ -65,15 +65,10 @@ function mask(type: string, v: string) {
 const money = (c: string, n: number) => `${c} ${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const STATUS_STYLE: Record<string, { icon: typeof Clock; cls: string; label: string }> = {
-  pending: { icon: Clock, cls: "text-muted-foreground", label: "Pending review" },
-  processing: { icon: Loader2, cls: "text-primary", label: "Processing" },
-  completed: { icon: CheckCircle2, cls: "text-primary", label: "Paid out" },
-  rejected: { icon: XCircle, cls: "text-destructive", label: "Rejected — refunded" },
-};
-
-const KIND_LABEL: Record<string, string> = {
-  deposit: "Funds added", payout: "Withdrawal", escrow_fund: "Escrow funded", escrow_release: "Milestone payment received",
-  escrow_refund: "Escrow refund", commission_client: "Service fee", commission_freelancer: "Trine commission",
+  pending: { icon: Clock, cls: "text-muted-foreground", label: "withdraw.status.pending" },
+  processing: { icon: Loader2, cls: "text-primary", label: "withdraw.status.processing" },
+  completed: { icon: CheckCircle2, cls: "text-primary", label: "withdraw.status.completed" },
+  rejected: { icon: XCircle, cls: "text-destructive", label: "withdraw.status.rejected" },
 };
 const INCOMING = new Set(["deposit", "escrow_release", "escrow_refund"]);
 
@@ -115,28 +110,24 @@ function WalletPage() {
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-primary">Trine payments</p>
+          <p className="text-xs uppercase tracking-[0.2em] text-primary">{t("wallet.paymentsLabel")}</p>
           <h1 className="mt-1 font-display text-3xl font-bold">{t("wallet.title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Balance, payout accounts and every movement of your money in one place.</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t("wallet.subtitle")}</p>
         </div>
         <div className="flex items-center gap-2">
           <AddFundsDisclosure
-            initialBalance={wallets[0]?.available ?? 0}
-            currency={wallets[0]?.currency ?? "USD"}
+            initialBalance={wallets.find((w) => w.currency === "USD")?.available ?? 0}
+            currency="USD"
             presets={[10, 25, 50, 100]}
             onConfirm={async (amount) => {
               if (!user) throw new Error("You must be signed in to add funds");
-              try {
-                const { checkoutUrl } = await createPaymentIntention({
-                  clientOrderId: user.id, amountUsd: amount, billingData: { email: user.email ?? "" },
-                });
-                window.location.href = checkoutUrl;
-              } catch {
-                throw new Error("Card top-ups are coming soon. Please check back shortly.");
-              }
+              const { checkoutUrl } = await createPaymentIntention({
+                amountUsd: amount, billingData: { email: user.email ?? "" },
+              });
+              window.location.href = checkoutUrl;
             }}
           />
-          <Button onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.length}>
+          <Button onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
             <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
           </Button>
         </div>
@@ -147,46 +138,46 @@ function WalletPage() {
         {wallets.length ? wallets.map((w) => (
           <Card key={w.currency} className="relative overflow-hidden p-5 sm:col-span-1">
             <WalletIcon className="absolute -end-3 -top-3 h-20 w-20 text-primary/10" />
-            <div className="text-xs uppercase tracking-wide text-muted-foreground">Available · {w.currency}</div>
+            <div className="text-xs uppercase tracking-wide text-muted-foreground">{t("wallet.availableLabel", { currency: w.currency })}</div>
             <div className="mt-1 font-display text-3xl font-bold">{Number(w.available).toFixed(2)}</div>
             <div className="mt-2 flex items-center gap-1 text-xs text-muted-foreground">
-              <Lock className="h-3 w-3" /> In escrow: {Number(w.in_escrow).toFixed(2)}
+              <Lock className="h-3 w-3" /> {t("wallet.inEscrowLabel", { amount: Number(w.in_escrow).toFixed(2) })}
             </div>
           </Card>
         )) : (
           <Card className="p-5 text-sm text-muted-foreground">{t("wallet.empty")}</Card>
         )}
         <Card className="p-5">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Last funds added</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">{t("wallet.lastFundsAdded")}</div>
           {lastDeposit ? (
             <>
               <div className="mt-1 font-display text-xl font-semibold">{money(lastDeposit.currency, lastDeposit.amount)}</div>
               <div className="mt-1 text-xs text-muted-foreground">
                 {format(new Date(lastDeposit.created_at), "d MMM yyyy, HH:mm")}
-                {lastDeposit.payment_method && ` · ${METHOD_META[lastDeposit.payment_method as MethodType]?.label ?? lastDeposit.payment_method}`}
+                {lastDeposit.payment_method && ` · ${METHOD_META[lastDeposit.payment_method as MethodType] ? t(METHOD_META[lastDeposit.payment_method as MethodType].label) : lastDeposit.payment_method}`}
               </div>
             </>
-          ) : <div className="mt-1 text-sm text-muted-foreground">No deposits yet</div>}
+          ) : <div className="mt-1 text-sm text-muted-foreground">{t("wallet.noDeposits")}</div>}
         </Card>
         <Card className="p-5">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground">Last withdrawal</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">{t("wallet.lastWithdrawal")}</div>
           {lastWithdrawal ? (
             <>
               <div className="mt-1 font-display text-xl font-semibold">{money(lastWithdrawal.currency, lastWithdrawal.amount)}</div>
               <div className="mt-1 text-xs text-muted-foreground">
-                {format(new Date(lastWithdrawal.requested_at), "d MMM yyyy")} · {METHOD_META[lastWithdrawal.method_type as MethodType]?.label}
+                {format(new Date(lastWithdrawal.requested_at), "d MMM yyyy")} · {t(METHOD_META[lastWithdrawal.method_type as MethodType]?.label ?? "withdraw.methods.bank_account")}
               </div>
-              {pendingOut > 0 && <div className="mt-1 text-xs text-primary">{pendingOut.toFixed(2)} on the way</div>}
+              {pendingOut > 0 && <div className="mt-1 text-xs text-primary">{t("wallet.onTheWay", { amount: pendingOut.toFixed(2) })}</div>}
             </>
-          ) : <div className="mt-1 text-sm text-muted-foreground">No withdrawals yet</div>}
+          ) : <div className="mt-1 text-sm text-muted-foreground">{t("wallet.noWithdrawals")}</div>}
         </Card>
       </div>
 
       <Tabs defaultValue="history" className="mt-10">
         <TabsList>
-          <TabsTrigger value="history">Payment history</TabsTrigger>
+          <TabsTrigger value="history">{t("wallet.paymentHistory")}</TabsTrigger>
           <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
-          <TabsTrigger value="methods">Payout methods</TabsTrigger>
+          <TabsTrigger value="methods">{t("withdraw.payoutMethods")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="history" className="mt-4">
@@ -207,24 +198,24 @@ function WalletPage() {
                     <div className="min-w-0">
                       <div className="font-semibold">{money(w.currency, w.amount)}</div>
                       <div className="truncate text-xs text-muted-foreground">
-                        To {Meta?.label ?? w.method_type} · {mask(w.method_type, w.account_identifier)}
+                        {t("withdraw.sendTo")} {Meta ? t(Meta.label) : w.method_type} · {mask(w.method_type, w.account_identifier)}
                         {w.holder_name && ` · ${w.holder_name}`}
                       </div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        Requested {format(new Date(w.requested_at), "d MMM yyyy, HH:mm")}
-                        {w.processed_at && ` · Updated ${format(new Date(w.processed_at), "d MMM yyyy")}`}
-                        {w.reference && ` · Ref ${w.reference}`}
+                        {t("withdraw.requestedAt", { date: format(new Date(w.requested_at), "d MMM yyyy, HH:mm") })}
+                        {w.processed_at && ` · ${t("withdraw.updatedAt", { date: format(new Date(w.processed_at), "d MMM yyyy") })}`}
+                        {w.reference && ` · ${t("withdraw.ref", { reference: w.reference })}`}
                       </div>
                       {Number(w.fee_amount) > 0 && (
                         <div className="text-xs text-muted-foreground">
-                          Fee {Number(w.fee_amount).toFixed(2)} · You receive {(Number(w.amount) - Number(w.fee_amount)).toFixed(2)}
+                          {t("withdraw.feeAmount", { amount: Number(w.fee_amount).toFixed(2) })} · {t("withdraw.youReceiveAmount", { amount: (Number(w.amount) - Number(w.fee_amount)).toFixed(2) })}
                         </div>
                       )}
                       {w.admin_note && <div className="mt-1 text-xs italic text-muted-foreground">“{w.admin_note}”</div>}
                     </div>
                   </div>
                   <div className={`flex items-center gap-1 text-xs font-medium ${st.cls}`}>
-                    <StIcon className={`h-3.5 w-3.5 ${w.status === "processing" ? "animate-spin" : ""}`} /> {st.label}
+                    <StIcon className={`h-3.5 w-3.5 ${w.status === "processing" ? "animate-spin" : ""}`} /> {t(st.label)}
                   </div>
                 </div>
                 <StatusTrack status={w.status} />
@@ -236,8 +227,8 @@ function WalletPage() {
 
         <TabsContent value="methods" className="mt-4">
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">Where Trine sends your money when you withdraw.</p>
-            <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> Add method</Button>
+            <p className="text-sm text-muted-foreground">{t("withdraw.whereFundsGo")}</p>
+            <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> {t("withdraw.addMethodButton")}</Button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             {(methods ?? []).map((m: any) => {
@@ -249,28 +240,33 @@ function WalletPage() {
                     <div className="flex items-center gap-3">
                       <div className="rounded-lg bg-secondary p-2"><Icon className="h-5 w-5 text-primary" /></div>
                       <div>
-                        <div className="text-sm font-semibold">{m.nickname || Meta?.label}</div>
-                        <div className="text-xs text-muted-foreground">{Meta?.group}{m.bank_name && ` · ${m.bank_name}`}</div>
+                        <div className="text-sm font-semibold">{m.nickname || (Meta ? t(Meta.label) : "")}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {m.method_type === "card" ? `${m.card_brand ?? t("withdraw.methods.card")} ·•••• ${m.card_last4 ?? "----"}` : Meta ? t(Meta.group) : ""}
+                          {m.bank_name && ` · ${m.bank_name}`}
+                        </div>
                       </div>
                     </div>
-                    {m.is_default && <Badge variant="outline" className="gap-1"><Star className="h-3 w-3" /> Default</Badge>}
+                    {m.is_default && <Badge variant="outline" className="gap-1"><Star className="h-3 w-3" /> {t("withdraw.defaultLabel")}</Badge>}
                   </div>
                   <div>
-                    <div className="font-mono text-sm tracking-wide">{mask(m.method_type, m.account_identifier)}</div>
+                    <div className="font-mono text-sm tracking-wide">
+                      {m.method_type === "card" ? `•••• ${m.card_last4 ?? "----"}` : mask(m.method_type, m.account_identifier)}
+                    </div>
                     {m.holder_name && <div className="text-xs text-muted-foreground">{m.holder_name}</div>}
                   </div>
                   <div className="flex gap-2">
                     {!m.is_default && (
                       <Button size="sm" variant="ghost" onClick={async () => { await setDefaultFn({ data: { id: m.id } }); invalidate(); }}>
-                        Make default
+                        {t("withdraw.setDefaultButton")}
                       </Button>
                     )}
                     <Button size="sm" variant="ghost" className="text-destructive"
                       onClick={async () => {
-                        if (!confirm("Remove this payout method?")) return;
-                        await delMethodFn({ data: { id: m.id } }); invalidate(); toast.success("Removed");
+                        if (!confirm(t("withdraw.removeConfirm"))) return;
+                        await delMethodFn({ data: { id: m.id } }); invalidate(); toast.success(t("withdraw.removed"));
                       }}>
-                      <Trash2 className="h-4 w-4" /> Remove
+                      <Trash2 className="h-4 w-4" /> {t("withdraw.removeButton")}
                     </Button>
                   </div>
                 </Card>
@@ -278,7 +274,7 @@ function WalletPage() {
             })}
             {!methods?.length && (
               <Card className="p-6 text-sm text-muted-foreground sm:col-span-2">
-                No payout methods yet. Add a mobile wallet, bank account, card, PayPal or Payoneer to withdraw.
+                {t("withdraw.noMethodsHint")}
               </Card>
             )}
           </div>
@@ -287,7 +283,7 @@ function WalletPage() {
 
       <AddMethodDialog open={addOpen} onOpenChange={setAddOpen} onDone={invalidate} />
       <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} wallets={wallets}
-        methods={(methods ?? []) as any[]} fees={fees ?? {}} onDone={invalidate} />
+        methods={(methods ?? []).filter((m: any) => m.method_type !== "card" && m.account_identifier) as any[]} fees={fees ?? {}} onDone={invalidate} />
     </div>
   );
 }
@@ -305,6 +301,7 @@ function StatusTrack({ status }: { status: string }) {
 }
 
 function HistoryList({ txs }: { txs: any[] }) {
+  const { t } = useTranslation();
   const [filter, setFilter] = useState<"all" | "in" | "out">("all");
   const rows = txs.filter((x) => filter === "all" || (filter === "in" ? INCOMING.has(x.kind) : !INCOMING.has(x.kind)));
   return (
@@ -312,7 +309,7 @@ function HistoryList({ txs }: { txs: any[] }) {
       <div className="mb-3 flex gap-2">
         {(["all", "in", "out"] as const).map((f) => (
           <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
-            {f === "all" ? "All" : f === "in" ? "Money in" : "Money out"}
+            {f === "all" ? t("wallet.all") : f === "in" ? t("wallet.moneyIn") : t("wallet.moneyOut")}
           </Button>
         ))}
       </div>
@@ -326,10 +323,10 @@ function HistoryList({ txs }: { txs: any[] }) {
                   {incoming ? <ArrowDownLeft className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-sm font-semibold">{KIND_LABEL[tx.kind] ?? tx.kind}</div>
+                  <div className="text-sm font-semibold">{t(`wallet.kind.${tx.kind}`)}</div>
                   <div className="truncate text-xs text-muted-foreground">
                     {format(new Date(tx.created_at), "d MMM yyyy, HH:mm")}
-                    {tx.payment_method && ` · ${METHOD_META[tx.payment_method as MethodType]?.label ?? tx.payment_method}`}
+                    {tx.payment_method && ` · ${METHOD_META[tx.payment_method as MethodType] ? t(METHOD_META[tx.payment_method as MethodType].label) : tx.payment_method}`}
                     {tx.reference && ` · ${tx.reference}`}
                     {!tx.reference && tx.note && ` · ${tx.note}`}
                   </div>
@@ -342,7 +339,7 @@ function HistoryList({ txs }: { txs: any[] }) {
           );
         })}
         {!rows.length && (
-          <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground"><Receipt className="h-4 w-4" /> Nothing here yet.</div>
+          <div className="flex items-center gap-2 p-6 text-sm text-muted-foreground"><Receipt className="h-4 w-4" /> {t("wallet.noMovements")}</div>
         )}
       </Card>
     </div>
@@ -350,6 +347,7 @@ function HistoryList({ txs }: { txs: any[] }) {
 }
 
 function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
+  const { t } = useTranslation();
   const addFn = useServerFn(addPayoutMethod);
   const [type, setType] = useState<MethodType>("vodafone_cash");
   const [ident, setIdent] = useState("");
@@ -359,7 +357,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
   const [country, setCountry] = useState("EG");
   const [isDefault, setIsDefault] = useState(false);
   const meta = METHOD_META[type];
-  const needsHolder = type === "bank_account" || type === "card";
+  const needsHolder = type === "bank_account";
   const paypalBlocked = type === "paypal" && country.toUpperCase() === "EG";
 
   const reset = () => { setIdent(""); setHolder(""); setBank(""); setNickname(""); setIsDefault(false); };
@@ -368,7 +366,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
       method_type: type, account_identifier: ident, holder_name: holder || undefined, bank_name: bank || undefined,
       nickname: nickname || undefined, country: country || undefined, is_default: isDefault,
     } }),
-    onSuccess: () => { toast.success("Payout method saved"); reset(); onOpenChange(false); onDone(); },
+    onSuccess: () => { toast.success(t("withdraw.methodAdded")); reset(); onOpenChange(false); onDone(); },
     onError: (e: any) => toast.error(e?.message ?? "Couldn't save"),
   });
 
@@ -376,8 +374,8 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add payout method</DialogTitle>
-          <DialogDescription>Details are only used to send your withdrawals and are shown masked.</DialogDescription>
+          <DialogTitle>{t("withdraw.addMethod")}</DialogTitle>
+          <DialogDescription>{t("withdraw.addMethodDescription")}</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-4 gap-2">
           {METHOD_ORDER.map((m) => {
@@ -385,51 +383,51 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
             return (
               <button key={m} type="button" onClick={() => { setType(m); setIdent(""); }}
                 className={`flex flex-col items-center gap-1 rounded-lg border p-2 text-center text-[11px] leading-tight transition ${type === m ? "border-primary bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:border-primary/50"}`}>
-                <Icon className="h-4 w-4" /> {M.label}
+                <Icon className="h-4 w-4" /> {t(M.label)}
               </button>
             );
           })}
         </div>
         <div className="space-y-3">
           <div>
-            <Label>{meta.field}</Label>
-            <Input className="mt-1.5 font-mono" value={ident} onChange={(e) => setIdent(e.target.value)} placeholder={meta.placeholder}
+            <Label>{t(meta.field)}</Label>
+            <Input className="mt-1.5 font-mono" value={ident} onChange={(e) => setIdent(e.target.value)} placeholder={t(meta.placeholder)}
               inputMode={type === "paypal" || type === "payoneer" ? "email" : type === "instapay" ? "text" : "numeric"} />
           </div>
           {needsHolder && (
             <div>
-              <Label>{type === "card" ? "Name on card" : "Account holder name"}</Label>
+              <Label>{t(type === "card" ? "withdraw.cardholderName" : "withdraw.holderName")}</Label>
               <Input className="mt-1.5" value={holder} onChange={(e) => setHolder(e.target.value)} />
             </div>
           )}
           {type === "bank_account" && (
             <div>
-              <Label>Bank name</Label>
-              <Input className="mt-1.5" value={bank} onChange={(e) => setBank(e.target.value)} placeholder="e.g. CIB, NBE, Banque Misr" />
+              <Label>{t("withdraw.bankName")}</Label>
+              <Input className="mt-1.5" value={bank} onChange={(e) => setBank(e.target.value)} placeholder={t("withdraw.bankNamePlaceholder")} />
             </div>
           )}
           {(type === "paypal" || type === "payoneer") && (
             <div>
-              <Label>Country you live in</Label>
+              <Label>{t("withdraw.countryYouLive")}</Label>
               <Input className="mt-1.5 uppercase" maxLength={2} value={country} onChange={(e) => setCountry(e.target.value)} placeholder="EG" />
               {paypalBlocked && (
-                <p className="mt-1 text-xs text-destructive">PayPal can't receive money in Egypt. Use Payoneer, a bank account or a local wallet.</p>
+                <p className="mt-1 text-xs text-destructive">{t("withdraw.paypalEgyptWarning")}</p>
               )}
             </div>
           )}
           <div>
-            <Label>Nickname (optional)</Label>
-            <Input className="mt-1.5" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder="e.g. My salary account" />
+            <Label>{t("withdraw.nickname")}</Label>
+            <Input className="mt-1.5" value={nickname} onChange={(e) => setNickname(e.target.value)} placeholder={t("withdraw.nicknamePlaceholder")} />
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} /> Use as default
+            <input type="checkbox" checked={isDefault} onChange={(e) => setIsDefault(e.target.checked)} /> {t("withdraw.useAsDefault")}
           </label>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("withdraw.cancel")}</Button>
           <Button disabled={mut.isPending || ident.trim().length < 3 || paypalBlocked || (needsHolder && !holder.trim())}
             onClick={() => mut.mutate()}>
-            {mut.isPending ? "Saving…" : "Save method"}
+            {mut.isPending ? t("withdraw.saving") : t("withdraw.save")}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -441,6 +439,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   open: boolean; onOpenChange: (o: boolean) => void; wallets: Array<{ currency: string; available: number }>;
   methods: any[]; fees: Record<string, number>; onDone: () => void;
 }) {
+  const { t } = useTranslation();
   const requestFn = useServerFn(requestWithdrawal);
   const [currency, setCurrency] = useState("");
   const [amount, setAmount] = useState("");
@@ -463,36 +462,36 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Withdraw funds</DialogTitle>
-          <DialogDescription>Our team reviews and sends withdrawals, usually within 1–3 business days.</DialogDescription>
+          <DialogTitle>{t("withdraw.title")}</DialogTitle>
+          <DialogDescription>{t("withdraw.withdrawDialogDescription")}</DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label>Currency</Label>
+              <Label>{t("withdraw.currency")}</Label>
               <Select value={cur} onValueChange={setCurrency}>
                 <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>{wallets.map((x) => <SelectItem key={x.currency} value={x.currency}>{x.currency}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div>
-              <Label>Amount</Label>
+              <Label>{t("withdraw.amount")}</Label>
               <Input type="number" min="1" step="0.01" className="mt-1.5" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
           </div>
           {w && (
             <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => setAmount(String(w.available))}>
-              Available: {money(w.currency, w.available)} — withdraw all
+              {t("withdraw.withdrawAll", { amount: money(w.currency, w.available) })}
             </button>
           )}
           <div>
-            <Label>Send to</Label>
+            <Label>{t("withdraw.sendTo")}</Label>
             <Select value={mid} onValueChange={setMethodId}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {methods.map((m) => (
                   <SelectItem key={m.id} value={m.id}>
-                    {m.nickname || METHOD_META[m.method_type as MethodType]?.label} · {mask(m.method_type, m.account_identifier)}
+                    {m.nickname || t(METHOD_META[m.method_type as MethodType]?.label ?? "withdraw.methods.bank_account")} · {mask(m.method_type, m.account_identifier)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -500,17 +499,17 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
           </div>
           {amt > 0 && (
             <Card className="space-y-1 bg-secondary/40 p-3 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">Amount</span><span>{amt.toFixed(2)}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Transfer fee</span><span>−{fee.toFixed(2)}</span></div>
-              <div className="flex justify-between border-t border-border pt-1 font-semibold"><span>You receive</span><span>{money(cur, amt - fee)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">{t("withdraw.amount")}</span><span>{amt.toFixed(2)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">{t("withdraw.transferFee")}</span><span>−{fee.toFixed(2)}</span></div>
+              <div className="flex justify-between border-t border-border pt-1 font-semibold"><span>{t("withdraw.youReceive")}</span><span>{money(cur, amt - fee)}</span></div>
             </Card>
           )}
-          {tooMuch && <p className="text-xs text-destructive">That's more than your available balance.</p>}
+          {tooMuch && <p className="text-xs text-destructive">{t("withdraw.moreThanAvailable")}</p>}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>{t("withdraw.cancel")}</Button>
           <Button disabled={mut.isPending || amt <= 0 || !cur || !mid || tooMuch} onClick={() => mut.mutate()}>
-            {mut.isPending ? "Sending…" : "Confirm withdrawal"}
+            {mut.isPending ? t("withdraw.confirming") : t("withdraw.confirmWithdrawal")}
           </Button>
         </DialogFooter>
       </DialogContent>

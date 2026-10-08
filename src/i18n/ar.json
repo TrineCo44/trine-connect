@@ -41,6 +41,25 @@
     "markReviewed": "تمت المراجعة",
     "dismiss": "رفض البلاغ",
     "updated": "تم تحديث البلاغ",
+    "flagged": {
+      "title": "الرسائل المعلّمة",
+      "empty": "لا توجد رسائل معلّمة بانتظار المراجعة.",
+      "loadError": "تعذر تحميل الرسائل المعلّمة.",
+      "updated": "تم حفظ إجراء الإشراف.",
+      "attempts": "{{count}} محاولات معلّمة خلال آخر 30 يوماً",
+      "noMessage": "الرسالة غير متاحة.",
+      "openConversation": "فتح المحادثة",
+      "warn": "إرسال تحذير",
+      "freeze": "تجميد الحساب",
+      "unfreeze": "إلغاء تجميد الحساب",
+      "dismiss": "إغلاق",
+      "status": {
+        "open": "بانتظار المراجعة",
+        "warned": "تم التحذير",
+        "frozen": "الحساب مجمّد",
+        "dismissed": "مغلق"
+      }
+    },
     "reasons": {
       "fake_profile": "حساب مزيف",
       "scam": "محاولة نصب",
@@ -48,6 +67,39 @@
       "spam": "إزعاج/سبام",
       "other": "أخرى"
     }
+  },
+
+  "gigs": {
+    "title": "الخدمات",
+    "subtitle": "باقات بسعر محدد يمكنك طلبها مباشرة.",
+    "empty": "لا توجد خدمات منشورة بعد.",
+    "catalogTitle": "خدمات جاهزة للطلب",
+    "catalogSubtitle": "اختر باقة وأرسل عرضاً مباشراً إلى المستقل.",
+    "catalogEmpty": "لم يتم العثور على خدمات مطابقة.",
+    "by": "بواسطة",
+    "freelancer": "مستقل",
+    "tier": {
+      "basic": "أساسية",
+      "standard": "قياسية",
+      "premium": "مميزة"
+    },
+    "active": "منشورة",
+    "inactive": "غير منشورة",
+    "edit": "تعديل",
+    "create": "إنشاء خدمة",
+    "name": "عنوان الخدمة",
+    "description": "نبذة عن الخدمة",
+    "category": "الفئة",
+    "packageDescription": "ما تتضمنه الباقة",
+    "price": "السعر (دولار)",
+    "deliveryDays": "أيام التسليم",
+    "delivery": "التسليم خلال {{count}} أيام",
+    "publish": "نشر هذه الخدمة",
+    "saved": "تم حفظ الخدمة.",
+    "order": "إرسال عرض",
+    "signInToOrder": "سجّل الدخول للطلب",
+    "orderNote": "يرجى إرسال متطلبات مشروعك.",
+    "offerSent": "تم إرسال العرض المباشر إلى المستقل."
   },
 
   "brand": {
@@ -393,7 +445,20 @@
     "commission": "عمولة المنصة (٥٪ + ٥٪)",
     "youReceive": "يستلم المستقل",
     "youPay": "أنت تدفع",
-    "complete": "إغلاق العقد كمكتمل"
+    "complete": "إغلاق العقد كمكتمل",
+    "cancellation": {
+      "waiting": "بانتظار رد الطرف الآخر على طلب إلغاء العقد.",
+      "requested": "تم طلب الإلغاء بالتراضي.",
+      "accept": "الموافقة وإعادة الرصيد غير المستخدم",
+      "decline": "رفض",
+      "request": "طلب إلغاء بالتراضي",
+      "requestPrompt": "لماذا تطلب إلغاء العقد بالتراضي؟",
+      "acceptPrompt": "هل توافق على الإلغاء وإعادة كامل المبلغ غير المستخدم إلى العميل؟",
+      "accepted": "تم إلغاء العقد. أُعيد {{amount}} {{currency}} إلى العميل.",
+      "declined": "تم رفض طلب الإلغاء",
+      "sent": "تم إرسال طلب الإلغاء إلى الطرف الآخر",
+      "error": "تعذر إكمال طلب الإلغاء"
+    }
   },
   "messages": {
     "title": "الرسائل",
@@ -420,10 +485,62 @@
     "becomeFreelancer": "كن مستقلاً",
     "becomeClient": "أريد التوظيف أيضاً"
   },
+  "identityVerification": {
+    "verified": "تم التحقق من الهوية",
+    "start": "ابدأ التحقق من الهوية",
+    "restart": "التحقق قيد المراجعة — أعد البدء",
+    "retry": "أعد محاولة التحقق",
+    "title": "تحقق من هويتك",
+    "description": "تستغرق العملية نحو دقيقتين وتعمل عبر متصفح هاتفك.",
+    "documentPhoto": "صورة بطاقة الهوية أو جواز السفر",
+    "liveness": "تحقق مباشر بصورة سيلفي (حرّك رأسك عند الطلب)",
+    "camera": "اسمح للمتصفح باستخدام الكاميرا عند الطلب",
+    "weakConnection": "الاتصال ضعيف؟ ستُرفع الصور بعد التقاطها — ابقَ في الصفحة",
+    "documentCountry": "بلد الوثيقة",
+    "continue": "متابعة",
+    "opening": "جارٍ فتح الكاميرا…",
+    "checkedBy": "يُجرى التحقق بأمان عبر Smile ID.",
+    "trustNote": "تضيف الموافقة ١٠ نقاط إلى الثقة وتتيح تعديل البلد.",
+    "notConfigured": "لم يتم تفعيل التحقق من الهوية بعد. حاول لاحقاً.",
+    "alreadyVerified": "تم التحقق من هويتك بالفعل.",
+    "startError": "تعذر بدء التحقق. حاول مرة أخرى.",
+    "connectionError": "مشكلة في الاتصال. حاول مرة أخرى.",
+    "countries": {
+      "EG": "مصر — بطاقة الرقم القومي",
+      "KE": "كينيا — بطاقة الهوية الوطنية",
+      "NG": "نيجيريا — بطاقة الهوية الوطنية",
+      "SS": "جنوب السودان — جواز سفر",
+      "SD": "السودان — جواز سفر"
+    }
+  },
   "wallet": {
     "title": "المحفظة",
+    "subtitle": "رصيدك وحسابات السحب وجميع حركات أموالك في مكان واحد.",
+    "paymentsLabel": "مدفوعات ترين",
     "available": "المتاح",
     "inEscrow": "في الضمان",
+    "availableLabel": "المتاح · {{currency}}",
+    "inEscrowLabel": "في الضمان: {{amount}}",
+    "lastFundsAdded": "آخر إيداع",
+    "noDeposits": "لا توجد إيداعات بعد",
+    "lastWithdrawal": "آخر عملية سحب",
+    "noWithdrawals": "لا توجد عمليات سحب بعد",
+    "onTheWay": "{{amount}} قيد التحويل",
+    "paymentHistory": "سجل المدفوعات",
+    "addFunds": "إضافة أموال",
+    "paymobCheckout": "سيتم الدفع عبر صفحة Paymob",
+    "customAmount": "مبلغ مخصص",
+    "enterPositiveAmount": "أدخل مبلغاً أكبر من صفر",
+    "paymentError": "حدث خطأ — حاول مرة أخرى",
+    "redirecting": "جارٍ إعادة التوجيه…",
+    "creatingCheckout": "جارٍ إعداد صفحة الدفع…",
+    "continueCheckout": "متابعة إلى الدفع",
+    "close": "إغلاق",
+    "all": "الكل",
+    "moneyIn": "الأموال الواردة",
+    "moneyOut": "الأموال الصادرة",
+    "noMovements": "لا توجد معاملات هنا بعد.",
+    "lastUpdated": "تم التحديث {{date}}",
     "transactions": "المعاملات",
     "empty": "لا معاملات بعد.",
     "kind": {
@@ -433,7 +550,8 @@
       "commission_client": "عمولة العميل",
       "commission_freelancer": "عمولة المستقل",
       "payout": "سحب",
-      "deposit": "إيداع"
+      "deposit": "إيداع",
+      "withdrawal": "سحب"
     }
   },
   "withdraw": {
@@ -461,8 +579,68 @@
       "vodafone_cash": "فودافون كاش",
       "instapay": "إنستا باي",
       "we_pay": "وي باي",
-      "fawry": "فوري"
+      "fawry": "فوري",
+      "bank_account": "حساب بنكي",
+      "card": "بطاقة",
+      "paypal": "باي بال",
+      "payoneer": "بايونير"
     },
+    "groups": {
+      "mobileWallet": "محفظة هاتف",
+      "bank": "بنك",
+      "card": "بطاقة",
+      "international": "دولي"
+    },
+    "fields": {
+      "phoneNumber": "رقم الهاتف المحمول",
+      "instapayId": "رقم الهاتف أو عنوان إنستا باي",
+      "bankAccount": "رقم IBAN أو رقم الحساب",
+      "cardNumber": "رقم البطاقة",
+      "paypalEmail": "البريد الإلكتروني لباي بال",
+      "payoneerId": "بريد بايونير أو رقم العميل"
+    },
+    "placeholders": {
+      "mobile": "01xxxxxxxxx",
+      "instapay": "name@instapay أو 01xxxxxxxxx",
+      "bankAccount": "EG38 0019 0005 0000 0000 2631 8000 2",
+      "paypal": "you@example.com",
+      "payoneer": "البريد الإلكتروني أو رقم العميل"
+    },
+    "addMethodDescription": "تُستخدم التفاصيل لإرسال السحوبات فقط وتُعرض بشكل مخفي.",
+    "holderName": "اسم صاحب الحساب",
+    "cardholderName": "الاسم على البطاقة",
+    "bankName": "اسم البنك",
+    "bankNamePlaceholder": "مثال: CIB أو الأهلي أو بنك مصر",
+    "countryYouLive": "بلد الإقامة",
+    "paypalEgyptWarning": "لا يمكن استقبال الأموال عبر باي بال في مصر. استخدم بايونير أو حساباً بنكياً أو محفظة محلية.",
+    "nickname": "اسم مختصر (اختياري)",
+    "nicknamePlaceholder": "مثال: حساب الراتب",
+    "useAsDefault": "استخدمها كطريقة افتراضية",
+    "removeConfirm": "هل تريد حذف طريقة السحب هذه؟",
+    "removed": "تم الحذف",
+    "whereFundsGo": "الوجهة التي ترسل إليها ترين أموالك عند السحب.",
+    "sendTo": "إرسال إلى",
+    "currency": "العملة",
+    "transferFee": "رسوم التحويل",
+    "youReceive": "المبلغ الذي ستستلمه",
+    "withdrawAll": "المتاح: {{amount}} — سحب الكل",
+    "moreThanAvailable": "المبلغ أكبر من رصيدك المتاح.",
+    "withdrawDialogDescription": "يراجع فريقنا طلبات السحب ويرسلها عادةً خلال يوم إلى ٣ أيام عمل.",
+    "ref": "المرجع {{reference}}",
+    "requestedAt": "طُلب في {{date}}",
+    "updatedAt": "تم التحديث في {{date}}",
+    "feeAmount": "الرسوم {{amount}}",
+    "youReceiveAmount": "ستستلم {{amount}}",
+    "saving": "جارٍ الحفظ…",
+    "cancel": "إلغاء",
+    "confirming": "جارٍ الإرسال…",
+    "confirmWithdrawal": "تأكيد السحب",
+    "addMethodButton": "إضافة طريقة",
+    "setDefaultButton": "تعيين كافتراضية",
+    "removeButton": "حذف",
+    "defaultLabel": "افتراضية",
+    "noMethodsHint": "لا توجد طرق سحب بعد. أضف محفظة هاتف أو حساباً بنكياً أو باي بال أو بايونير.",
+    "noMethodsHistory": "لا توجد عمليات سحب بعد.",
     "status": {
       "pending": "قيد الانتظار",
       "processing": "قيد المعالجة",
@@ -490,6 +668,7 @@
   "common": {
     "back": "رجوع",
     "cancel": "إلغاء",
+    "save": "حفظ",
     "loading": "جاري التحميل...",
     "error": "حدث خطأ",
     "notFound": "غير موجود",

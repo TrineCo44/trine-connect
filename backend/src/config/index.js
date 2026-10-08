@@ -18,6 +18,9 @@ module.exports = {
     payoutApiBase: required('PAYMOB_PAYOUT_API_BASE'),
     payoutApiKey: required('PAYMOB_PAYOUT_API_KEY'),
   },
+  fx: {
+    egpPerUsd: Number(process.env.PAYMOB_EGP_PER_USD),
+  },
 
   paypal: {
     clientId: required('PAYPAL_CLIENT_ID'),

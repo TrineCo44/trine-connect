@@ -1,7 +1,9 @@
 const express = require('express');
 const paymob = require('../services/paymob');
-const ledger = require('../services/ledger');
+const supabase = require('../config/supabase');
 const config = require('../config');
+const crypto = require('crypto');
+const requireAuth = require('../middleware/require-auth');
 
 const router = express.Router();
 
@@ -13,42 +15,64 @@ const router = express.Router();
  * Frontend takes the returned client_secret and renders Paymob's
  * unified checkout with it.
  */
-router.post('/charge', async (req, res) => {
+router.post('/charge', requireAuth, async (req, res) => {
   try {
-    const { clientOrderId, amountUsd, freelancerId, billingData } = req.body;
+    const { amountUsd, billingData = {} } = req.body;
+    const amount = Number(amountUsd);
 
-    if (!amountUsd || amountUsd <= 0) {
-      return res.status(400).json({ error: 'amountUsd must be > 0' });
+    if (!Number.isFinite(amount) || amount < 1 || amount > 10000 || Math.round(amount * 100) !== amount * 100) {
+      return res.status(400).json({ error: 'amountUsd must be between 1 and 10000 with at most 2 decimal places' });
+    }
+    if (!Number.isFinite(config.fx.egpPerUsd) || config.fx.egpPerUsd <= 0) {
+      return res.status(503).json({ error: 'PAYMOB_EGP_PER_USD must be configured before accepting top-ups' });
+    }
+    if (!config.paymob.publicKey || !config.paymob.secretKey || !config.paymob.integrationIdCard) {
+      return res.status(503).json({ error: 'Paymob card payments are not configured' });
     }
 
-    // NOTE: Paymob settles Egyptian rails in EGP. If you're charging
-    // in USD-equivalent, decide your EGP conversion here (or charge in
-    // EGP directly and keep the USD figure as your internal reference
-    // price) — don't assume the client's card gets billed in USD just
-    // because your ledger tracks USD.
-    const amountCents = Math.round(amountUsd * 100);
+    const amountEgpPiasters = Math.round(amount * config.fx.egpPerUsd * 100);
+    if (amountEgpPiasters <= 0) {
+      return res.status(400).json({ error: 'Converted payment amount is too small' });
+    }
+    const merchantOrderId = crypto.randomUUID();
+    const { error: insertError } = await supabase.from('paymob_topups').insert({
+      user_id: req.user.id,
+      merchant_order_id: merchantOrderId,
+      amount_usd: amount.toFixed(2),
+      amount_egp_piasters: amountEgpPiasters,
+      status: 'pending',
+    });
+    if (insertError) throw insertError;
 
     const intention = await paymob.createIntention({
-      amountCents,
-      currency: 'EGP', // change to 'USD' only if your Paymob account/integration supports it
-      billingData,
-      integrationIds: [config.paymob.integrationIdCard, config.paymob.integrationIdWallet].filter(
-        Boolean
-      ),
-      merchantOrderId: clientOrderId,
+      amountCents: amountEgpPiasters,
+      currency: 'EGP',
+      billingData: {
+        ...billingData,
+        email: req.user.email || billingData.email || 'customer@trine.invalid',
+      },
+      integrationIds: [config.paymob.integrationIdCard],
+      merchantOrderId,
       redirectionUrl: undefined,
     });
 
-    // Track the pending escrow entry however fits your job/order model —
-    // this is intentionally left as a log line since order state lives
-    // in your real DB, not in this scaffold.
-    console.log('Created Paymob intention for order', clientOrderId, 'freelancer', freelancerId);
+    const { error: updateError } = await supabase.from('paymob_topups')
+      .update({ paymob_intention_id: String(intention.id) })
+      .eq('merchant_order_id', merchantOrderId);
+    if (updateError) throw updateError;
 
     const checkoutUrl = `https://accept.paymob.com/unifiedcheckout/?publicKey=${encodeURIComponent(
       config.paymob.publicKey
     )}&clientSecret=${encodeURIComponent(intention.client_secret)}`;
 
-    res.json({ clientSecret: intention.client_secret, paymobIntentionId: intention.id, checkoutUrl });
+    res.json({
+      clientSecret: intention.client_secret,
+      paymobIntentionId: intention.id,
+      checkoutUrl,
+      amountUsd: amount,
+      amountEgp: (amountEgpPiasters / 100).toFixed(2),
+      egpPerUsd: config.fx.egpPerUsd,
+    });
   } catch (err) {
     console.error('Failed to create Paymob intention', err.response?.data || err.message);
     res.status(500).json({ error: 'Failed to create payment intention' });
@@ -79,19 +103,30 @@ router.post('/webhook', express.json(), async (req, res) => {
     // Resolve userId from your own order record using
     // transaction.order.merchant_order_id — not shown here since order
     // storage isn't part of this scaffold.
-    const userId = transaction.order?.merchant_order_id;
-    const amountCents = transaction.amount_cents;
-    const currency = transaction.currency || 'EGP';
+    const merchantOrderId = transaction.order?.merchant_order_id;
+    if (!merchantOrderId || !transaction.id || !transaction.amount_cents || !transaction.currency) {
+      return res.status(400).send('Missing payment reference or amount');
+    }
 
-    if (userId && amountCents) {
-      const amount = amountCents / 100; // wallets.available is decimal, not cents
-      try {
-        await ledger.credit(userId, currency, amount, `Paymob transaction #${transaction.id}`);
-        console.log(`Credited ${amount} ${currency} to ${userId} after successful payment`);
-      } catch (err) {
-        console.error('Failed to credit ledger from webhook', err);
-        return res.status(500).send('Ledger credit failed');
-      }
+    const { data: topup, error: lookupError } = await supabase.from('paymob_topups')
+      .select('merchant_order_id')
+      .eq('merchant_order_id', String(merchantOrderId))
+      .maybeSingle();
+    if (lookupError) {
+      console.error('Failed to look up Paymob top-up', lookupError);
+      return res.status(500).send('Payment lookup failed');
+    }
+    if (!topup) return res.status(404).send('Unknown payment reference');
+
+    const { error: creditError } = await supabase.rpc('complete_paymob_topup', {
+      _merchant_order_id: String(merchantOrderId),
+      _transaction_id: String(transaction.id),
+      _amount_egp_piasters: Number(transaction.amount_cents),
+      _currency: String(transaction.currency),
+    });
+    if (creditError) {
+      console.error('Failed to reconcile Paymob top-up', creditError);
+      return res.status(500).send('Ledger credit failed');
     }
   } else {
     console.log('Paymob transaction failed or was declined', transaction.id);

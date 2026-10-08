@@ -59,13 +59,98 @@ export const getContract = createServerFn({ method: "GET" })
       .from("milestones").select("*").eq("contract_id", c.id).order("position", { ascending: true });
     const { data: profiles } = await context.supabase.from("profiles")
       .select("id, display_name, avatar_url").in("id", [c.client_id, c.freelancer_id]);
+    const { data: cancellationRequest, error: cancellationError } = await context.supabase
+      .from("contract_cancellation_requests").select("*").eq("contract_id", c.id).maybeSingle();
+    if (cancellationError) throw new Error(cancellationError.message);
     const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
     return {
       ...c,
       milestones: milestones ?? [],
       client: byId.get(c.client_id) ?? null,
       freelancer: byId.get(c.freelancer_id) ?? null,
+      cancellationRequest: cancellationRequest ?? null,
     };
+  });
+
+export const requestMutualCancellation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    contract_id: z.string().uuid(),
+    reason: z.string().trim().min(10).max(2000),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: contract, error: contractError } = await context.supabase.from("contracts")
+      .select("id, client_id, freelancer_id, status")
+      .eq("id", data.contract_id).maybeSingle();
+    if (contractError) throw new Error(contractError.message);
+    if (!contract || ![contract.client_id, contract.freelancer_id].includes(context.userId)) {
+      throw new Error("Contract not found or access denied");
+    }
+    if (contract.status !== "active") throw new Error("Only active contracts can be cancelled");
+
+    const db = await import("@/integrations/supabase/client.server").then((m) => m.supabaseAdmin as any);
+    const { data: existing, error: existingError } = await db.from("contract_cancellation_requests")
+      .select("id, status").eq("contract_id", contract.id).maybeSingle();
+    if (existingError) throw new Error(existingError.message);
+    if (existing?.status === "pending" || existing?.status === "confirmed") {
+      throw new Error("A cancellation request already exists for this contract");
+    }
+
+    const { error } = await db.from("contract_cancellation_requests").upsert({
+      contract_id: contract.id,
+      requested_by: context.userId,
+      reason: data.reason,
+      status: "pending",
+      responded_by: null,
+      responded_at: null,
+    }, { onConflict: "contract_id" });
+    if (error) throw new Error(error.message);
+    const recipient = context.userId === contract.client_id ? contract.freelancer_id : contract.client_id;
+    const { error: notifyError } = await db.rpc("notify_user", {
+      _user_id: recipient,
+      _kind: "system",
+      _title: "Mutual contract cancellation requested",
+      _body: data.reason,
+      _link: `/contracts/${contract.id}`,
+    });
+    if (notifyError) throw new Error(notifyError.message);
+    return { ok: true };
+  });
+
+export const respondMutualCancellation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    cancellation_id: z.string().uuid(),
+    accept: z.boolean(),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { data: request, error } = await db.from("contract_cancellation_requests")
+      .select("id, contract_id, requested_by, status, contracts(client_id, freelancer_id)")
+      .eq("id", data.cancellation_id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!request || request.status !== "pending") throw new Error("Cancellation request is no longer pending");
+    const contract = request.contracts as { client_id: string; freelancer_id: string };
+    if (![contract.client_id, contract.freelancer_id].includes(context.userId)
+      || request.requested_by === context.userId) {
+      throw new Error("Only the other contract party can respond");
+    }
+
+    if (!data.accept) {
+      const { error: updateError } = await db.from("contract_cancellation_requests")
+        .update({ status: "rejected", responded_by: context.userId, responded_at: new Date().toISOString() })
+        .eq("id", request.id).eq("status", "pending");
+      if (updateError) throw new Error(updateError.message);
+      return { ok: true, cancelled: false };
+    }
+
+    const { data: refunded, error: cancelError } = await db.rpc("complete_mutual_contract_cancellation", {
+      _cancellation_id: request.id,
+      _actor_id: context.userId,
+    });
+    if (cancelError) throw new Error(cancelError.message);
+    return { ok: true, cancelled: true, refunded };
   });
 
 export const addMilestone = createServerFn({ method: "POST" })

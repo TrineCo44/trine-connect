@@ -3,6 +3,7 @@ const ledger = require('../services/ledger');
 const paypalPayout = require('../services/payouts/paypal');
 const payoneerPayout = require('../services/payouts/payoneer');
 const localPayout = require('../services/payouts/localPayout');
+const requireAuth = require('../middleware/require-auth');
 
 const router = express.Router();
 
@@ -45,10 +46,17 @@ router.get('/methods', (req, res) => {
  *  - payoneer: { payoneerId }
  *  - vodafone_cash / instapay / fawry: { phoneOrIban }
  */
-router.post('/request', async (req, res) => {
-  const { userId, amountUsd, currency = 'USD', method, countryCode, destination, egpRate } = req.body;
+router.post('/request', requireAuth, async (req, res) => {
+  const { amountUsd, currency = 'USD', method, countryCode, destination, egpRate } = req.body;
+  const userId = req.user.id;
 
   try {
+    if (!Number.isFinite(Number(amountUsd)) || Number(amountUsd) <= 0) {
+      return res.status(400).json({ error: 'amountUsd must be greater than zero' });
+    }
+    if (!destination || typeof destination !== 'object') {
+      return res.status(400).json({ error: 'A payout destination is required' });
+    }
     const account = await ledger.getBalance(userId, currency);
 
     if (account.available < amountUsd) {

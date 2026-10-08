@@ -3,7 +3,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getContract, addMilestone, fundMilestone, approveMilestone, openDispute } from "@/lib/contracts.functions";
+import {
+  getContract, addMilestone, fundMilestone, approveMilestone, openDispute,
+  requestMutualCancellation, respondMutualCancellation,
+} from "@/lib/contracts.functions";
 import { listSubmissions } from "@/lib/work.functions";
 import { SubmitWorkDialog, RequestChangesDialog } from "@/components/work/submit-work-dialog";
 import { useAuth } from "@/hooks/use-auth";
@@ -32,6 +35,8 @@ function ContractDetail() {
   const subsFn = useServerFn(listSubmissions);
   const approveFn = useServerFn(approveMilestone);
   const disputeFn = useServerFn(openDispute);
+  const requestCancellationFn = useServerFn(requestMutualCancellation);
+  const respondCancellationFn = useServerFn(respondMutualCancellation);
 
   const { data: c } = useQuery({ queryKey: ["contract", id], queryFn: () => fn({ data: { id } }) });
   const { data: subs } = useQuery({ queryKey: ["contract-subs", id], queryFn: () => subsFn({ data: { contract_id: id } }) });
@@ -53,6 +58,48 @@ function ContractDetail() {
       <div className="mb-1 text-sm text-muted-foreground">{t("contract.title")}</div>
       <h1 className="font-display text-3xl font-bold">With {other?.display_name}</h1>
       <div className="mt-2 text-sm text-muted-foreground">{c.currency} {c.total_amount} · {c.status}</div>
+      {isClientOrFreelancer(user?.id, c.client_id, c.freelancer_id) && c.status === "active" && (
+        <div className="mt-4 rounded-lg border border-border/60 p-4">
+          {c.cancellationRequest?.status === "pending" ? (
+            c.cancellationRequest.requested_by === user?.id ? (
+              <p className="text-sm text-muted-foreground">{t("contract.cancellation.waiting")}</p>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm"><strong>{t("contract.cancellation.requested")}</strong> {c.cancellationRequest.reason}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button size="sm" onClick={async () => {
+                    if (!window.confirm(t("contract.cancellation.acceptPrompt"))) return;
+                    try {
+                      const result = await respondCancellationFn({ data: { cancellation_id: c.cancellationRequest.id, accept: true } });
+                      toast.success(t("contract.cancellation.accepted", {
+                        currency: c.currency, amount: Number(result.refunded).toFixed(2),
+                      }));
+                      refresh();
+                    } catch (e: any) { toast.error(e?.message ?? t("contract.cancellation.error")); }
+                  }}>{t("contract.cancellation.accept")}</Button>
+                  <Button size="sm" variant="outline" onClick={async () => {
+                    try {
+                      await respondCancellationFn({ data: { cancellation_id: c.cancellationRequest.id, accept: false } });
+                      toast.success(t("contract.cancellation.declined"));
+                      refresh();
+                    } catch (e: any) { toast.error(e?.message ?? t("contract.cancellation.error")); }
+                  }}>{t("contract.cancellation.decline")}</Button>
+                </div>
+              </div>
+            )
+          ) : !c.cancellationRequest || c.cancellationRequest.status === "rejected" ? (
+            <Button variant="outline" size="sm" onClick={async () => {
+              const reason = window.prompt(t("contract.cancellation.requestPrompt"));
+              if (!reason || reason.trim().length < 10) return;
+              try {
+                await requestCancellationFn({ data: { contract_id: c.id, reason: reason.trim() } });
+                toast.success(t("contract.cancellation.sent"));
+                refresh();
+              } catch (e: any) { toast.error(e?.message ?? t("contract.cancellation.error")); }
+            }}>{t("contract.cancellation.request")}</Button>
+          ) : null}
+        </div>
+      )}
 
       <div className="mt-8 flex items-center justify-between">
         <h2 className="font-display text-xl font-semibold">{t("contract.milestones")}</h2>
@@ -153,4 +200,8 @@ function ContractDetail() {
       </div>
     </div>
   );
+}
+
+function isClientOrFreelancer(userId: string | undefined, clientId: string, freelancerId: string) {
+  return !!userId && (userId === clientId || userId === freelancerId);
 }

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/reviews/star-rating";
 import { ReportButton } from "@/components/reports/report-button";
 import { HireButtons } from "@/components/work/hire-buttons";
+import { FreelancerGigs } from "@/components/gigs/freelancer-gigs";
 
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare } from "lucide-react";
 
@@ -137,6 +138,8 @@ function FreelancerProfilePage() {
               <p className="mt-2 text-sm text-muted-foreground">No work samples added yet.</p>
             )}
           </Card>
+
+          <FreelancerGigs freelancerId={profile.id} />
 
           <Card className="p-6">
             <h2 className="font-display text-lg font-semibold">Client reviews</h2>

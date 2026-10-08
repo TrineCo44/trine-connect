@@ -3,7 +3,12 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { adminListReports, adminUpdateReport } from "@/lib/reports.functions";
+import {
+  adminListFlaggedMessages,
+  adminListReports,
+  adminUpdateFlaggedMessage,
+  adminUpdateReport,
+} from "@/lib/reports.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,7 +32,7 @@ export const Route = createFileRoute("/_authenticated/reports-admin")({
   }),
 });
 
-type Status = "open" | "reviewed" | "dismissed";
+type Status = "open" | "reviewed" | "dismissed" | "flagged";
 
 function ReportsAdmin() {
   const { t } = useTranslation();
@@ -37,7 +42,8 @@ function ReportsAdmin() {
 
   const { data, error, isLoading } = useQuery({
     queryKey: ["reports-admin", tab],
-    queryFn: () => listFn({ data: { status: tab } }),
+    queryFn: () => listFn({ data: { status: tab === "flagged" ? "open" : tab } }),
+    enabled: tab !== "flagged",
     retry: false,
   });
 
@@ -63,16 +69,93 @@ function ReportsAdmin() {
           <TabsTrigger value="open">{t("report.statusOpen")}</TabsTrigger>
           <TabsTrigger value="reviewed">{t("report.statusReviewed")}</TabsTrigger>
           <TabsTrigger value="dismissed">{t("report.statusDismissed")}</TabsTrigger>
+          <TabsTrigger value="flagged">{t("report.flagged.title")}</TabsTrigger>
         </TabsList>
         <TabsContent value={tab} className="mt-4 space-y-3">
-          {(data ?? []).map((r: any) => <ReportRow key={r.id} r={r} onDone={refresh} />)}
-          {!data?.length && (
-            <Card className="p-8 text-center text-sm text-muted-foreground">{t("report.emptyQueue")}</Card>
+          {tab === "flagged" ? (
+            <FlaggedMessagesTab />
+          ) : (
+            <>
+              {(data ?? []).map((r: any) => <ReportRow key={r.id} r={r} onDone={refresh} />)}
+              {!data?.length && (
+                <Card className="p-8 text-center text-sm text-muted-foreground">{t("report.emptyQueue")}</Card>
+              )}
+            </>
           )}
         </TabsContent>
       </Tabs>
     </div>
   );
+}
+
+function FlaggedMessagesTab() {
+  const { t } = useTranslation();
+  const fn = useServerFn(adminListFlaggedMessages);
+  const updateFn = useServerFn(adminUpdateFlaggedMessage);
+  const qc = useQueryClient();
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["flagged-messages"],
+    queryFn: () => fn(),
+    retry: false,
+  });
+  const mut = useMutation({
+    mutationFn: (input: { flag_id: string; action: "warn" | "freeze" | "dismiss" | "unfreeze" }) =>
+      updateFn({ data: input }),
+    onSuccess: () => {
+      toast.success(t("report.flagged.updated"));
+      qc.invalidateQueries({ queryKey: ["flagged-messages"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? t("common.error")),
+  });
+
+  if (isLoading) return <Card className="p-6 text-muted-foreground">{t("common.loading")}</Card>;
+  if (error) return <Card className="p-6 text-destructive">{t("report.flagged.loadError")}</Card>;
+  if (!data?.length) return <Card className="p-8 text-center text-sm text-muted-foreground">{t("report.flagged.empty")}</Card>;
+
+  return <div className="space-y-3">
+    {data.map((item: any) => (
+      <Card key={item.id} className="space-y-3 p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <div className="font-semibold">{item.sender?.display_name ?? item.sender_id.slice(0, 8)}</div>
+            <div className="text-xs text-muted-foreground">
+              {t("report.flagged.attempts", { count: item.attempts_30d })} · {new Date(item.created_at).toLocaleString()}
+            </div>
+          </div>
+          <Badge variant={item.status === "frozen" ? "destructive" : "secondary"}>
+            {t(`report.flagged.status.${item.status}`)}
+          </Badge>
+        </div>
+        <div className="rounded-md bg-muted/50 p-3 text-sm">
+          {item.message?.body || t("report.flagged.noMessage")}
+        </div>
+        <div className="text-xs text-muted-foreground">{item.reasons.join(" · ")}</div>
+        {item.admin_note && <p className="text-sm">{item.admin_note}</p>}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button asChild size="sm" variant="outline">
+            <Link to="/messages/$threadId" params={{ threadId: item.thread_id }}>{t("report.flagged.openConversation")}</Link>
+          </Button>
+          <Button size="sm" disabled={mut.isPending} onClick={() => mut.mutate({ flag_id: item.id, action: "warn" })}>
+            <ShieldCheck className="me-1 h-3.5 w-3.5" />{t("report.flagged.warn")}
+          </Button>
+          {item.sender?.account_frozen ? (
+            <Button size="sm" variant="outline" disabled={mut.isPending} onClick={() => mut.mutate({ flag_id: item.id, action: "unfreeze" })}>
+              {t("report.flagged.unfreeze")}
+            </Button>
+          ) : (
+            <Button size="sm" variant="destructive" disabled={mut.isPending} onClick={() => mut.mutate({ flag_id: item.id, action: "freeze" })}>
+              {t("report.flagged.freeze")}
+            </Button>
+          )}
+          {!item.sender?.account_frozen && (
+            <Button size="sm" variant="ghost" disabled={mut.isPending} onClick={() => mut.mutate({ flag_id: item.id, action: "dismiss" })}>
+              <XCircle className="me-1 h-3.5 w-3.5" />{t("report.flagged.dismiss")}
+            </Button>
+          )}
+        </div>
+      </Card>
+    ))}
+  </div>;
 }
 
 function ReportRow({ r, onDone }: { r: any; onDone: () => void }) {
