@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { StarRating } from "@/components/reviews/star-rating";
 import { ReportButton } from "@/components/reports/report-button";
+import { HireButtons } from "@/components/work/hire-buttons";
 
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare } from "lucide-react";
 
@@ -72,6 +73,7 @@ function FreelancerProfilePage() {
             <Button asChild variant="outline" size="sm" className="gap-2">
               <Link to="/messages"><MessageSquare className="h-4 w-4" /> Contact</Link>
             </Button>
+            <HireButtons freelancerId={profile.id} name={profile.display_name} />
             <ReportButton userId={profile.id} />
 
           </div>
