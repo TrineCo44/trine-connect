@@ -14,6 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      contract_cancellation_requests: {
+        Row: {
+          contract_id: string
+          created_at: string
+          id: string
+          reason: string | null
+          requested_by: string
+          responded_at: string | null
+          responded_by: string | null
+          status: string
+        }
+        Insert: {
+          contract_id: string
+          created_at?: string
+          id?: string
+          reason?: string | null
+          requested_by: string
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: string
+        }
+        Update: {
+          contract_id?: string
+          created_at?: string
+          id?: string
+          reason?: string | null
+          requested_by?: string
+          responded_at?: string | null
+          responded_by?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_cancellation_requests_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: true
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contracts: {
         Row: {
           client_id: string
@@ -114,6 +155,50 @@ export type Database = {
             columns: ["milestone_id"]
             isOneToOne: false
             referencedRelation: "milestones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flagged_messages: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          message_id: string
+          reasons: string[]
+          reviewed_at: string | null
+          sender_id: string
+          status: string
+          thread_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          message_id: string
+          reasons?: string[]
+          reviewed_at?: string | null
+          sender_id: string
+          status?: string
+          thread_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          message_id?: string
+          reasons?: string[]
+          reviewed_at?: string | null
+          sender_id?: string
+          status?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flagged_messages_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]
@@ -856,6 +941,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_frozen: boolean
           avatar_url: string | null
           country: string | null
           created_at: string
@@ -871,6 +957,7 @@ export type Database = {
           wallet_number: string | null
         }
         Insert: {
+          account_frozen?: boolean
           avatar_url?: string | null
           country?: string | null
           created_at?: string
@@ -886,6 +973,7 @@ export type Database = {
           wallet_number?: string | null
         }
         Update: {
+          account_frozen?: boolean
           avatar_url?: string | null
           country?: string | null
           created_at?: string
@@ -1275,6 +1363,10 @@ export type Database = {
       adjust_trust_score: {
         Args: { _delta: number; _user_id: string }
         Returns: undefined
+      }
+      complete_mutual_contract_cancellation: {
+        Args: { _actor_id: string; _cancellation_id: string }
+        Returns: number
       }
       has_role: {
         Args: {

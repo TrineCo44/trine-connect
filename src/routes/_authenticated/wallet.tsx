@@ -357,7 +357,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
   const [country, setCountry] = useState("EG");
   const [isDefault, setIsDefault] = useState(false);
   const meta = METHOD_META[type];
-  const needsHolder = type === "bank_account";
+  const needsHolder = type === "bank_account" || type === "card";
   const paypalBlocked = type === "paypal" && country.toUpperCase() === "EG";
 
   const reset = () => { setIdent(""); setHolder(""); setBank(""); setNickname(""); setIsDefault(false); };
