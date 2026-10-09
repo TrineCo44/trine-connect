@@ -8,6 +8,13 @@
       "when": 1791468252589,
       "tag": "0000_submissions_and_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1791508335955,
+      "tag": "0001_cancellations_and_moderation",
+      "breakpoints": true
     }
   ]
 }
