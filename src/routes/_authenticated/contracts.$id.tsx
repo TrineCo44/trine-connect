@@ -70,7 +70,7 @@ function ContractDetail() {
                   <Button size="sm" onClick={async () => {
                     if (!window.confirm(t("contract.cancellation.acceptPrompt"))) return;
                     try {
-                      const result = await respondCancellationFn({ data: { cancellation_id: c.cancellationRequest.id, accept: true } });
+                      const result = await respondCancellationFn({ data: { cancellation_id: c.cancellationRequest!.id, accept: true } });
                       toast.success(t("contract.cancellation.accepted", {
                         currency: c.currency, amount: Number(result.refunded).toFixed(2),
                       }));
@@ -79,7 +79,7 @@ function ContractDetail() {
                   }}>{t("contract.cancellation.accept")}</Button>
                   <Button size="sm" variant="outline" onClick={async () => {
                     try {
-                      await respondCancellationFn({ data: { cancellation_id: c.cancellationRequest.id, accept: false } });
+                      await respondCancellationFn({ data: { cancellation_id: c.cancellationRequest!.id, accept: false } });
                       toast.success(t("contract.cancellation.declined"));
                       refresh();
                     } catch (e: any) { toast.error(e?.message ?? t("contract.cancellation.error")); }
@@ -165,10 +165,10 @@ function ContractDetail() {
                   )}
                 </div>
               </div>
-              {(subs ?? []).filter((s) => s.milestone_id === m.id).length > 0 && (
+              {(subs ?? []).filter((s: any) => s.milestone_id === m.id).length > 0 && (
                 <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
                   <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Deliveries</div>
-                  {(subs ?? []).filter((s) => s.milestone_id === m.id).map((s) => (
+                  {(subs ?? []).filter((s: any) => s.milestone_id === m.id).map((s: any) => (
                     <div key={s.id} className="rounded-lg border border-border/60 p-3 text-sm">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold">{s.round > 1 ? `Revision #${s.round - 1}` : "Original delivery"}</span>
@@ -180,8 +180,8 @@ function ContractDetail() {
                       {s.note && <p className="mt-2 whitespace-pre-wrap">{s.note}</p>}
                       {(s.links.length > 0 || s.files.length > 0) && (
                         <div className="mt-2 flex flex-wrap gap-2">
-                          {s.links.map((l) => <a key={l} href={l} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs text-primary hover:underline"><Link2 className="h-3 w-3" />{l.replace(/^https?:\/\//, "").slice(0, 40)}</a>)}
-                          {s.files.map((f, i) => f.url && <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs text-primary hover:underline"><FileDown className="h-3 w-3" />{f.name}</a>)}
+                          {s.links.map((l: string) => <a key={l} href={l} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs text-primary hover:underline"><Link2 className="h-3 w-3" />{l.replace(/^https?:\/\//, "").slice(0, 40)}</a>)}
+                          {s.files.map((f: any, i: number) => f.url && <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs text-primary hover:underline"><FileDown className="h-3 w-3" />{f.name}</a>)}
                         </div>
                       )}
                       {s.client_feedback && <div className="mt-2 rounded bg-destructive/10 p-2 text-xs"><span className="font-semibold">Client feedback:</span> {s.client_feedback}</div>}
