@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_authenticated/jobs/new")({
 });
 
 function PostJob() {
+  const ui = useUi();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const fn = useServerFn(createJob);
@@ -80,7 +82,7 @@ function PostJob() {
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="fixed">{t("jobs.fieldBudgetTypeFixed")}</SelectItem>
-                <SelectItem value="milestone">Milestone-based</SelectItem>
+                <SelectItem value="milestone">{ui("Milestone-based")}</SelectItem>
               </SelectContent>
             </Select>
           </div>

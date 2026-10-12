@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -37,6 +38,7 @@ function monthLabel(key: string) {
 function StatCard({ label, value, hint, icon: Icon, tone }: {
   label: string; value: string; hint?: string; icon: any; tone?: string;
 }) {
+  const ui = useUi();
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between">
@@ -50,6 +52,7 @@ function StatCard({ label, value, hint, icon: Icon, tone }: {
 }
 
 function EarningsPage() {
+  const ui = useUi();
   const { t } = useTranslation();
   const earningsFn = useServerFn(getMyEarnings);
   const invoicesFn = useServerFn(listMyInvoices);
@@ -67,17 +70,16 @@ function EarningsPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="print:hidden">
-        <h1 className="font-display text-3xl font-bold text-foreground">My Earnings</h1>
+        <h1 className="font-display text-3xl font-bold text-foreground">{ui("My Earnings")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Earnings are net of the 10% platform commission and generated automatically when a milestone is released.
-        </p>
+           {ui("Earnings are net of the 10% platform commission and generated automatically when a milestone is released.")} </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="Total earned" value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} invoices`} icon={Wallet} />
-          <StatCard label="Pending balance" value={money(e?.pendingApproved ?? 0, cur)} hint="Approved, not yet released" icon={Clock} tone="text-amber-500" />
-          <StatCard label="In escrow" value={money(e?.inEscrow ?? 0, cur)} hint="Funded or delivered" icon={Clock} />
+          <StatCard label={ui("Total earned")} value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} invoices`} icon={Wallet} />
+          <StatCard label={ui("Pending balance")} value={money(e?.pendingApproved ?? 0, cur)} hint={ui("Approved, not yet released")} icon={Clock} tone="text-amber-500" />
+          <StatCard label={ui("In escrow")} value={money(e?.inEscrow ?? 0, cur)} hint={ui("Funded or delivered")} icon={Clock} />
           <StatCard
-            label="This month"
+            label={ui("This month")}
             value={money(e?.thisMonth ?? 0, cur)}
             hint={`Last month ${money(e?.lastMonth ?? 0, cur)} · ${delta >= 0 ? "+" : ""}${money(delta, cur)}`}
             icon={TrendingUp}
@@ -87,14 +89,14 @@ function EarningsPage() {
 
         <Tabs defaultValue="chart" className="mt-8">
           <TabsList>
-            <TabsTrigger value="chart">Earnings by month</TabsTrigger>
-            <TabsTrigger value="invoices">Invoices</TabsTrigger>
+            <TabsTrigger value="chart">{ui("Earnings by month")}</TabsTrigger>
+            <TabsTrigger value="invoices">{ui("Invoices")}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="chart" className="mt-4">
             <Card className="p-5">
               {(e?.months ?? []).length === 0 ? (
-                <div className="py-10 text-center text-sm text-muted-foreground">No earnings yet.</div>
+                <div className="py-10 text-center text-sm text-muted-foreground">{ui("No earnings yet.")}</div>
               ) : (
                 <>
                   <div className="flex h-48 items-end gap-2">
@@ -126,7 +128,7 @@ function EarningsPage() {
           <TabsContent value="invoices" className="mt-4">
             <Card className="divide-y divide-border/60">
               {(invoices ?? []).length === 0 ? (
-                <div className="p-10 text-center text-sm text-muted-foreground">No invoices yet.</div>
+                <div className="p-10 text-center text-sm text-muted-foreground">{ui("No invoices yet.")}</div>
               ) : (
                 (invoices ?? []).map((inv: any) => (
                   <div key={inv.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
@@ -149,10 +151,10 @@ function EarningsPage() {
                           {money(inv.net_amount, inv.currency)}
                         </div>
                         <div className="text-xs text-muted-foreground tabular-nums">
-                          gross {money(inv.gross_amount, inv.currency)} · fee {money(inv.commission_amount, inv.currency)}
+                           {ui("gross")} {money(inv.gross_amount, inv.currency)}  {ui("· fee")} {money(inv.commission_amount, inv.currency)}
                         </div>
                       </div>
-                      <Button size="sm" variant="outline" onClick={() => setOpen(inv)}>View</Button>
+                      <Button size="sm" variant="outline" onClick={() => setOpen(inv)}>{ui("View")}</Button>
                     </div>
                   </div>
                 ))
@@ -165,7 +167,7 @@ function EarningsPage() {
       <Dialog open={!!open} onOpenChange={(v) => !v && setOpen(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>Invoice {open?.invoice_number}</DialogTitle>
+            <DialogTitle>{ui("Invoice")} {open?.invoice_number}</DialogTitle>
           </DialogHeader>
           {open ? <InvoiceDoc inv={open} /> : null}
         </DialogContent>
@@ -175,6 +177,7 @@ function EarningsPage() {
 }
 
 function InvoiceDoc({ inv }: { inv: any }) {
+  const ui = useUi();
   function print() {
     const html = document.getElementById("invoice-doc")?.innerHTML ?? "";
     const w = window.open("", "_blank", "width=800,height=900");
@@ -197,7 +200,7 @@ function InvoiceDoc({ inv }: { inv: any }) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="font-display text-lg font-bold text-foreground">Trine</h1>
-            <div className="muted text-xs text-muted-foreground">Milestone payment invoice</div>
+            <div className="muted text-xs text-muted-foreground">{ui("Milestone payment invoice")}</div>
           </div>
           <div className="text-end text-xs text-muted-foreground">
             <div className="font-semibold text-foreground">{inv.invoice_number}</div>
@@ -206,21 +209,20 @@ function InvoiceDoc({ inv }: { inv: any }) {
         </div>
         <table>
           <tbody>
-            <tr><th>Job</th><td className="text-end">{inv.job_title}</td></tr>
-            <tr><th>Milestone</th><td className="text-end">{inv.milestone_title}</td></tr>
-            <tr><th>Client</th><td className="text-end">{inv.client_name ?? "—"}</td></tr>
-            <tr><th>Freelancer</th><td className="text-end">{inv.freelancer_name ?? "—"}</td></tr>
-            <tr><th>Gross amount</th><td className="text-end">{money(inv.gross_amount, inv.currency)}</td></tr>
-            <tr><th>Platform commission (10%)</th><td className="text-end">−{money(inv.commission_amount, inv.currency)}</td></tr>
-            <tr className="tot"><th>Net paid</th><td className="text-end">{money(inv.net_amount, inv.currency)}</td></tr>
+            <tr><th>{ui("Job")}</th><td className="text-end">{inv.job_title}</td></tr>
+            <tr><th>{ui("Milestone")}</th><td className="text-end">{inv.milestone_title}</td></tr>
+            <tr><th>{ui("Client")}</th><td className="text-end">{inv.client_name ?? "—"}</td></tr>
+            <tr><th>{ui("Freelancer")}</th><td className="text-end">{inv.freelancer_name ?? "—"}</td></tr>
+            <tr><th>{ui("Gross amount")}</th><td className="text-end">{money(inv.gross_amount, inv.currency)}</td></tr>
+            <tr><th>{ui("Platform commission (10%)")}</th><td className="text-end">−{money(inv.commission_amount, inv.currency)}</td></tr>
+            <tr className="tot"><th>{ui("Net paid")}</th><td className="text-end">{money(inv.net_amount, inv.currency)}</td></tr>
           </tbody>
         </table>
         <div className="muted mt-4 text-xs text-muted-foreground">
-          Paid via mobile wallet transfer, confirmed by Trine operations.
-        </div>
+           {ui("Paid via mobile wallet transfer, confirmed by Trine operations.")} </div>
       </div>
       <div className="mt-4 flex justify-end">
-        <Button size="sm" onClick={print}><Printer className="me-1 h-4 w-4" /> Print / Save PDF</Button>
+        <Button size="sm" onClick={print}><Printer className="me-1 h-4 w-4" />  {ui("Print / Save PDF")}</Button>
       </div>
     </div>
   );

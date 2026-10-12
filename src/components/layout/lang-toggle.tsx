@@ -1,14 +1,16 @@
+import { useUi } from "@/i18n/ui";
 import { useLang } from "@/hooks/use-lang";
 import { Button } from "@/components/ui/button";
 import { Languages } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export function LangToggle() {
+  const ui = useUi();
   const { lang, setLang, languages } = useLang();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Language">
+        <Button variant="ghost" size="icon" aria-label={ui("Language")}>
           <Languages className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>

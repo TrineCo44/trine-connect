@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/reports-admin")({
 type Status = "open" | "reviewed" | "dismissed" | "flagged";
 
 function ReportsAdmin() {
+  const ui = useUi();
   const { t } = useTranslation();
   const [tab, setTab] = useState<Status>("open");
   const listFn = useServerFn(adminListReports);
@@ -50,7 +52,7 @@ function ReportsAdmin() {
   function refresh() { qc.invalidateQueries({ queryKey: ["reports-admin"] }); }
 
   if (isLoading) return <div className="p-10 text-muted-foreground">{t("common.loading")}</div>;
-  if (error) return <div className="p-10 text-destructive">Forbidden — admin only.</div>;
+  if (error) return <div className="p-10 text-destructive">{ui("Forbidden — admin only.")}</div>;
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
@@ -89,6 +91,7 @@ function ReportsAdmin() {
 }
 
 function FlaggedMessagesTab() {
+  const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(adminListFlaggedMessages);
   const updateFn = useServerFn(adminUpdateFlaggedMessage);
@@ -159,6 +162,7 @@ function FlaggedMessagesTab() {
 }
 
 function ReportRow({ r, onDone }: { r: any; onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(adminUpdateReport);
   const [note, setNote] = useState(r.admin_note ?? "");
@@ -166,7 +170,7 @@ function ReportRow({ r, onDone }: { r: any; onDone: () => void }) {
     mutationFn: async (status: "reviewed" | "dismissed") =>
       fn({ data: { report_id: r.id, status, admin_note: note || undefined } }),
     onSuccess: () => { toast.success(t("report.updated")); onDone(); },
-    onError: (e: any) => toast.error(e?.message ?? "Error"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
 
   return (

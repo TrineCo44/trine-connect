@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,6 +26,7 @@ const STATUS_VARIANT: Record<Status, "default" | "secondary" | "outline" | "dest
 };
 
 function AdminPage() {
+  const ui = useUi();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const fn = useServerFn(getAdminOverview);
@@ -41,7 +43,7 @@ function AdminPage() {
   });
 
   if (isLoading) return <div className="p-10 text-muted-foreground">{t("common.loading")}</div>;
-  if (error) return <div className="p-10 text-destructive">Forbidden — admin only.</div>;
+  if (error) return <div className="p-10 text-destructive">{ui("Forbidden — admin only.")}</div>;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -89,14 +91,15 @@ function AdminPage() {
 }
 
 function WithdrawalRow({ w, onDone, updateFn }: { w: any; onDone: () => void; updateFn: any }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<Status>(w.status);
   const [note, setNote] = useState(w.admin_note ?? "");
   const mut = useMutation({
     mutationFn: async () => updateFn({ data: { id: w.id, status, admin_note: note || undefined } }),
-    onSuccess: () => { toast.success("Updated"); setOpen(false); onDone(); },
-    onError: (e: any) => toast.error(e?.message ?? "Error"),
+    onSuccess: () => { toast.success(ui("Updated")); setOpen(false); onDone(); },
+    onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
   return (
     <Card className="flex items-center justify-between gap-3 p-4">
@@ -128,7 +131,7 @@ function WithdrawalRow({ w, onDone, updateFn }: { w: any; onDone: () => void; up
             <div>
               <Label>{t("admin.noteRef")}</Label>
               <Textarea rows={3} className="mt-1.5" value={note} onChange={(e) => setNote(e.target.value)}
-                placeholder="Transaction reference or reason..." />
+                placeholder={ui("Transaction reference or reason...")} />
             </div>
           </div>
           <DialogFooter>

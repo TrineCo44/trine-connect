@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -80,6 +81,7 @@ const TRINE_POSTS: Post[] = [
 /* ─────────────────────────────────  Root  ───────────────────────────────── */
 
 function Dashboard() {
+  const ui = useUi();
   const { t } = useTranslation();
   const profileFn = useServerFn(getMyProfile);
   const walletFn = useServerFn(getMyWallet);
@@ -103,7 +105,7 @@ function Dashboard() {
         {/* Feed */}
         <section className="min-w-0 space-y-4">
           <div className="flex items-center justify-between">
-            <h1 className="font-display text-xl font-bold sm:text-2xl">Announcements & updates</h1>
+            <h1 className="font-display text-xl font-bold sm:text-2xl">{ui("Announcements & updates")}</h1>
             <Badge variant="secondary" className="text-[10px]">{TRINE_POSTS.length}</Badge>
           </div>
           {TRINE_POSTS.map((p) => <PostCard key={p.id} post={p} />)}
@@ -123,22 +125,23 @@ function Dashboard() {
 /* ─────────────────────────────  Prompt banner  ───────────────────────────── */
 
 function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeof profileCompletion>; idVerified: boolean }) {
+  const ui = useUi();
   // Pick a single most-relevant prompt.
   const prompt = useMemo(() => {
     if (!idVerified) {
       return {
         key: "verify-id",
-        title: "Verify your ID to unlock payouts",
-        body: "Add a government ID in Trust & Verification to enable withdrawals and get a +10 trust score.",
-        cta: { label: "Verify now", to: "/profile" },
+        title: ui("Verify your ID to unlock payouts"),
+        body: ui("Add a government ID in Trust & Verification to enable withdrawals and get a +10 trust score."),
+        cta: { label: ui("Verify now"), to: "/profile" },
       };
     }
     if (completion.percent < 100) {
       return {
         key: `complete-${completion.percent}`,
-        title: "Complete your profile",
+        title: ui("Complete your profile"),
         body: `You're ${completion.percent}% done. Finish setup to appear in search and win more work.`,
-        cta: { label: "Continue", to: "/profile" },
+        cta: { label: ui("Continue"), to: "/profile" },
       };
     }
     return null;
@@ -165,7 +168,7 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
         <Link to={prompt.cta.to}>{prompt.cta.label} <ArrowRight className="ms-1 h-3.5 w-3.5" /></Link>
       </Button>
       <button
-        aria-label="Dismiss"
+        aria-label={ui("Dismiss")}
         onClick={() => { if (storageKey) localStorage.setItem(storageKey, "1"); setDismissed(true); }}
         className="shrink-0 rounded p-1 text-muted-foreground hover:bg-primary/10 hover:text-foreground"
       >
@@ -178,6 +181,7 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
 /* ────────────────────────────────  Post card  ────────────────────────────── */
 
 function PostCard({ post }: { post: Post }) {
+  const ui = useUi();
   const [expanded, setExpanded] = useState(false);
   const [reaction, setReaction] = useState<"up" | "down" | null>(null);
   const long = post.body.length > 240;
@@ -197,20 +201,20 @@ function PostCard({ post }: { post: Post }) {
               <span className="truncate text-xs text-muted-foreground">{post.author.handle}</span>
             </div>
             <div className="text-xs text-muted-foreground">
-              Updated {formatDistanceToNowStrict(new Date(post.postedAt), { addSuffix: true })}
+               {ui("Updated")} {formatDistanceToNowStrict(new Date(post.postedAt), { addSuffix: true })}
             </div>
           </div>
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="rounded p-1.5 text-muted-foreground hover:bg-muted/60" aria-label="Post options">
+            <button className="rounded p-1.5 text-muted-foreground hover:bg-muted/60" aria-label={ui("Post options")}>
               <MoreHorizontal className="h-4 w-4" />
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem>Hide this post</DropdownMenuItem>
-            <DropdownMenuItem>Report</DropdownMenuItem>
-            <DropdownMenuItem>Copy link</DropdownMenuItem>
+            <DropdownMenuItem>{ui("Hide this post")}</DropdownMenuItem>
+            <DropdownMenuItem>{ui("Report")}</DropdownMenuItem>
+            <DropdownMenuItem>{ui("Copy link")}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </header>
@@ -222,7 +226,7 @@ function PostCard({ post }: { post: Post }) {
             className="ms-1 font-medium text-primary hover:underline"
             onClick={() => setExpanded((v) => !v)}
           >
-            {expanded ? "less" : "…more"}
+            {expanded ? ui("less") : ui("…more")}
           </button>
         )}
       </div>
@@ -260,17 +264,17 @@ function PostCard({ post }: { post: Post }) {
 /* ──────────────────────────  Sidebar: setup card  ─────────────────────────── */
 
 function SetupAccountCard({ completion }: { completion: ReturnType<typeof profileCompletion> }) {
+  const ui = useUi();
   const next = completion.items.find((i) => !i.done);
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-display font-semibold">Set up your account</h3>
+        <h3 className="font-display font-semibold">{ui("Set up your account")}</h3>
         <span className="text-sm font-bold tabular-nums text-primary">{completion.percent}%</span>
       </div>
       <Progress value={completion.percent} className="mt-3 h-2" />
       <p className="mt-3 text-xs text-muted-foreground">
-        A complete profile ranks higher in search, wins more proposals, and unlocks payouts. Finish the steps below.
-      </p>
+         {ui("A complete profile ranks higher in search, wins more proposals, and unlocks payouts. Finish the steps below.")} </p>
       {next ? (
         <Link
           to="/profile"
@@ -281,11 +285,10 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
         </Link>
       ) : (
         <div className="mt-4 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2.5 text-sm text-primary">
-          <CheckCircle2 className="h-4 w-4" /> All set up
-        </div>
+          <CheckCircle2 className="h-4 w-4" />  {ui("All set up")} </div>
       )}
       <Button asChild variant="outline" size="sm" className="mt-3 w-full">
-        <Link to="/profile">View all steps</Link>
+        <Link to="/profile">{ui("View all steps")}</Link>
       </Button>
     </Card>
   );
@@ -294,18 +297,18 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
 /* ──────────────────────────────  Balance card  ────────────────────────────── */
 
 function BalanceCard({ balance, currency }: { balance: number; currency: string }) {
+  const ui = useUi();
   return (
     <Card className="flex items-center justify-between gap-3 p-5">
       <div className="min-w-0">
         <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-          <Wallet className="h-3.5 w-3.5 text-primary" /> Balance
-        </div>
+          <Wallet className="h-3.5 w-3.5 text-primary" />  {ui("Balance")} </div>
         <div className="mt-1 font-display text-2xl font-bold tabular-nums">
           {balance.toFixed(2)} <span className="text-sm font-medium text-muted-foreground">{currency}</span>
         </div>
       </div>
       <Button asChild size="sm" className="shrink-0 shadow-soft">
-        <Link to="/wallet"><Plus className="me-1 h-3.5 w-3.5" />Add funds</Link>
+        <Link to="/wallet"><Plus className="me-1 h-3.5 w-3.5" />{ui("Add funds")}</Link>
       </Button>
     </Card>
   );
@@ -314,6 +317,7 @@ function BalanceCard({ balance, currency }: { balance: number; currency: string 
 /* ───────────────────────────  Messages panel  ─────────────────────────────── */
 
 function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
+  const ui = useUi();
   const [open, setOpen] = useState(true);
   const [tab, setTab] = useState<"chats" | "requests">("chats");
   const [q, setQ] = useState("");
@@ -332,7 +336,7 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
         className="flex w-full items-center justify-between px-5 py-4 text-left"
       >
         <div className="flex items-center gap-2">
-          <h3 className="font-display font-semibold">Messages</h3>
+          <h3 className="font-display font-semibold">{ui("Messages")}</h3>
           {threads?.length ? <Badge variant="secondary" className="text-[10px]">{threads.length}</Badge> : null}
         </div>
         {open ? <ChevronUp className="h-4 w-4 text-muted-foreground" /> : <ChevronDown className="h-4 w-4 text-muted-foreground" />}
@@ -345,13 +349,13 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
             <Input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search messages"
+              placeholder={ui("Search messages")}
               className="h-9 ps-8"
             />
           </div>
 
           <div className="mt-3 flex gap-1 rounded-md bg-muted/40 p-1">
-            {(["chats", "requests"] as const).map((v) => (
+            {([ui("chats"), ui("requests")] as const).map((v) => (
               <button
                 key={v}
                 onClick={() => setTab(v)}
@@ -366,17 +370,15 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
           </div>
 
           <div className="mt-3 space-y-1">
-            {tab === "requests" ? (
+            {tab === ui("requests") ? (
               <div className="rounded-md border border-dashed border-border/60 p-6 text-center text-xs text-muted-foreground">
-                No pending requests
-              </div>
+                 {ui("No pending requests")} </div>
             ) : filtered.length === 0 ? (
               <div className="rounded-md border border-dashed border-border/60 p-6 text-center text-xs text-muted-foreground">
-                No conversations yet
-              </div>
+                 {ui("No conversations yet")} </div>
             ) : (
               filtered.slice(0, 6).map((t) => {
-                const name = t.other?.display_name ?? "Unknown";
+                const name = t.other?.display_name ?? ui("Unknown");
                 const initials = name.slice(0, 2).toUpperCase();
                 const unread = false; // placeholder
                 return (
@@ -399,7 +401,7 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
                           </span>
                         )}
                       </div>
-                      <div className="truncate text-xs text-muted-foreground">Tap to open conversation</div>
+                      <div className="truncate text-xs text-muted-foreground">{ui("Tap to open conversation")}</div>
                     </div>
                     {unread && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
                   </Link>
@@ -409,7 +411,7 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
           </div>
 
           <Button asChild variant="outline" size="sm" className="mt-3 w-full">
-            <Link to="/messages">Open inbox</Link>
+            <Link to="/messages">{ui("Open inbox")}</Link>
           </Button>
         </div>
       )}
@@ -449,6 +451,7 @@ function profileCompletion(me: any) {
 /* ────────────────────────────  Onboarding  ────────────────────────────── */
 
 function OnboardingCards() {
+  const ui = useUi();
   const { t } = useTranslation();
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -463,6 +466,7 @@ function OnboardingCards() {
 }
 
 function RoleCard({ role }: { role: "client" | "freelancer" }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(addRole);
   const qc = useQueryClient();

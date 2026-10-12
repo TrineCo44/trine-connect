@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/privacy")({
@@ -55,10 +56,11 @@ const SECTIONS: { h: string; p: string[] }[] = [
 ];
 
 function PrivacyPage() {
+  const ui = useUi();
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <h1 className="font-display text-3xl font-bold sm:text-4xl">Privacy Policy</h1>
-      <p className="mt-2 text-sm text-muted-foreground">Last updated {new Date().getFullYear()}</p>
+      <h1 className="font-display text-3xl font-bold sm:text-4xl">{ui("Privacy Policy")}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{ui("Last updated")} {new Date().getFullYear()}</p>
       <div className="mt-10 space-y-8">
         {SECTIONS.map((s) => (
           <section key={s.h}>

@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/_authenticated/saved-jobs")({
 });
 
 function SavedJobsPage() {
+  const ui = useUi();
   const { user } = useAuth();
   const { data, isLoading } = useQuery({
     queryKey: ["saved-jobs-list", user?.id],
@@ -31,16 +33,15 @@ function SavedJobsPage() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Saved jobs</h1>
-      <p className="mt-2 text-muted-foreground">Jobs you bookmarked while browsing.</p>
+      <h1 className="font-display text-3xl font-bold">{ui("Saved jobs")}</h1>
+      <p className="mt-2 text-muted-foreground">{ui("Jobs you bookmarked while browsing.")}</p>
 
       <div className="mt-6 space-y-3">
         {isLoading ? (
           [...Array(3)].map((_, i) => <Card key={i} className="h-24 animate-pulse bg-muted/50" />)
         ) : rows.length === 0 ? (
           <Card className="p-10 text-center text-sm text-muted-foreground">
-            Nothing saved yet. Browse <Link to="/jobs" className="text-primary hover:underline">open jobs</Link> and tap the bookmark icon.
-          </Card>
+             {ui("Nothing saved yet. Browse")} <Link to="/jobs" className="text-primary hover:underline">{ui("open jobs")}</Link>  {ui("and tap the bookmark icon.")} </Card>
         ) : (
           rows.map((r) => {
             const job = r.jobs as NonNullable<typeof r.jobs>;
@@ -55,8 +56,7 @@ function SavedJobsPage() {
                         {job.currency} {job.budget_min}–{job.budget_max}
                       </span>
                       <span className="text-muted-foreground">
-                        saved {formatDistanceToNowStrict(new Date(r.created_at))} ago
-                      </span>
+                         {ui("saved")} {formatDistanceToNowStrict(new Date(r.created_at))}  {ui("ago")} </span>
                       <Badge variant="secondary">{job.status}</Badge>
                     </div>
                   </Link>

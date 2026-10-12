@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,6 +12,7 @@ import { Star } from "lucide-react";
 import { toast } from "sonner";
 
 export function ReviewPrompts() {
+  const ui = useUi();
   const qc = useQueryClient();
   const listFn = useServerFn(myPendingReviews);
   const submitFn = useServerFn(submitReview);
@@ -22,12 +24,12 @@ export function ReviewPrompts() {
   const mut = useMutation({
     mutationFn: (contractId: string) => submitFn({ data: { contract_id: contractId, rating, comment: comment || null } }),
     onSuccess: () => {
-      toast.success("Review submitted — thanks!");
+      toast.success(ui("Review submitted — thanks!"));
       setOpen(null); setComment(""); setRating(5);
       qc.invalidateQueries({ queryKey: ["pending-reviews"] });
       qc.invalidateQueries({ queryKey: ["freelancers"] });
     },
-    onError: (e: any) => toast.error(e?.message ?? "Could not submit review"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Could not submit review")),
   });
 
   if (!data?.length) return null;
@@ -35,11 +37,9 @@ export function ReviewPrompts() {
   return (
     <Card className="border-primary/30 bg-primary/5 p-5">
       <h2 className="flex items-center gap-2 font-display text-lg font-semibold">
-        <Star className="h-4 w-4 fill-current text-primary" /> Leave a review
-      </h2>
+        <Star className="h-4 w-4 fill-current text-primary" />  {ui("Leave a review")} </h2>
       <p className="mt-1 text-sm text-muted-foreground">
-        Payment was released on these projects. Rate the person you worked with — clients rate freelancers, freelancers rate clients.
-      </p>
+         {ui("Payment was released on these projects. Rate the person you worked with — clients rate freelancers, freelancers rate clients.")} </p>
       <ul className="mt-4 space-y-3">
         {data.map((r) => (
           <li key={r.contract_id} className="rounded-lg border border-border/60 bg-card p-4">
@@ -47,12 +47,12 @@ export function ReviewPrompts() {
               <div>
                 <div className="text-sm font-semibold">{r.job_title}</div>
                 <div className="text-xs text-muted-foreground">
-                  {r.role === "client" ? "Client" : "Freelancer"}: {r.freelancer?.display_name ?? "—"} · {r.currency} {r.total_amount}
+                  {r.role === "client" ? ui("Client") : ui("Freelancer")}: {r.freelancer?.display_name ?? "—"} · {r.currency} {r.total_amount}
                 </div>
               </div>
               <Button size="sm" variant={open === r.contract_id ? "secondary" : "default"}
                 onClick={() => setOpen(open === r.contract_id ? null : r.contract_id)}>
-                {open === r.contract_id ? "Cancel" : "Write review"}
+                {open === r.contract_id ? ui("Cancel") : ui("Write review")}
               </Button>
             </div>
             {open === r.contract_id && (
@@ -62,13 +62,13 @@ export function ReviewPrompts() {
                   <div className="mt-1.5"><StarInput value={rating} onChange={setRating} /></div>
                 </div>
                 <div>
-                  <Label>Comment</Label>
+                  <Label>{ui("Comment")}</Label>
                   <Textarea className="mt-1.5" rows={3} maxLength={1000} value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    placeholder={r.role === "client" ? "Were requirements clear? Was payment prompt? How was communication?" : "How was the quality, speed and communication?"} />
+                    placeholder={r.role === "client" ? ui("Were requirements clear? Was payment prompt? How was communication?") : ui("How was the quality, speed and communication?")} />
                 </div>
                 <Button disabled={mut.isPending} onClick={() => mut.mutate(r.contract_id)}>
-                  {mut.isPending ? "Submitting…" : "Submit review"}
+                  {mut.isPending ? "Submitting…" : ui("Submit review")}
                 </Button>
               </div>
             )}

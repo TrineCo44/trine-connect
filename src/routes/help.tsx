@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -28,30 +29,31 @@ const FAQS: { q: string; a: string }[] = [
 ];
 
 function HelpPage() {
+  const ui = useUi();
   return (
     <div className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
-      <h1 className="font-display text-3xl font-bold sm:text-4xl">Help &amp; Support</h1>
-      <p className="mt-2 text-muted-foreground">Everything about getting paid safely on Trine.</p>
+      <h1 className="font-display text-3xl font-bold sm:text-4xl">{ui("Help &amp; Support")}</h1>
+      <p className="mt-2 text-muted-foreground">{ui("Everything about getting paid safely on Trine.")}</p>
 
       <div className="mt-8 grid gap-3 sm:grid-cols-3">
         <Card className="p-4">
           <Wallet className="h-5 w-5 text-primary" />
-          <div className="mt-2 text-sm font-semibold">Payments</div>
-          <p className="mt-1 text-xs text-muted-foreground">Escrow, milestones, invoices and withdrawals.</p>
+          <div className="mt-2 text-sm font-semibold">{ui("Payments")}</div>
+          <p className="mt-1 text-xs text-muted-foreground">{ui("Escrow, milestones, invoices and withdrawals.")}</p>
         </Card>
         <Card className="p-4">
           <ShieldCheck className="h-5 w-5 text-primary" />
-          <div className="mt-2 text-sm font-semibold">Trust &amp; safety</div>
-          <p className="mt-1 text-xs text-muted-foreground">Verification, trust scores, reports and disputes.</p>
+          <div className="mt-2 text-sm font-semibold">{ui("Trust &amp; safety")}</div>
+          <p className="mt-1 text-xs text-muted-foreground">{ui("Verification, trust scores, reports and disputes.")}</p>
         </Card>
         <Card className="p-4">
           <LifeBuoy className="h-5 w-5 text-primary" />
-          <div className="mt-2 text-sm font-semibold">Account</div>
-          <p className="mt-1 text-xs text-muted-foreground">Profile, portfolio, language and notifications.</p>
+          <div className="mt-2 text-sm font-semibold">{ui("Account")}</div>
+          <p className="mt-1 text-xs text-muted-foreground">{ui("Profile, portfolio, language and notifications.")}</p>
         </Card>
       </div>
 
-      <h2 className="mt-12 font-display text-xl font-semibold">Frequently asked questions</h2>
+      <h2 className="mt-12 font-display text-xl font-semibold">{ui("Frequently asked questions")}</h2>
       <Accordion type="single" collapsible className="mt-3">
         {FAQS.map((f, i) => (
           <AccordionItem key={f.q} value={`i${i}`}>
@@ -64,15 +66,13 @@ function HelpPage() {
       <Card className="mt-10 flex flex-col gap-2 p-6">
         <div className="flex items-center gap-2">
           <Mail className="h-4 w-4 text-primary" />
-          <h2 className="font-display text-lg font-semibold">Still stuck?</h2>
+          <h2 className="font-display text-lg font-semibold">{ui("Still stuck?")}</h2>
         </div>
         <p className="text-sm text-muted-foreground">
-          Email <a href="mailto:support@trine.app" className="font-medium text-primary hover:underline">support@trine.app</a> with your
-          job or milestone reference and we will get back to you.
-        </p>
+           {ui("Email")} <a href="mailto:support@trine.app" className="font-medium text-primary hover:underline">support@trine.app</a>  {ui("with your job or milestone reference and we will get back to you.")} </p>
         <p className="text-sm text-muted-foreground">
-          See also our <Link to="/terms" className="text-primary hover:underline">Terms of Service</Link> and{" "}
-          <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
+           {ui("See also our")} <Link to="/terms" className="text-primary hover:underline">{ui("Terms of Service")}</Link>  {ui("and")}{" "}
+          <Link to="/privacy" className="text-primary hover:underline">{ui("Privacy Policy")}</Link>.
         </p>
       </Card>
     </div>

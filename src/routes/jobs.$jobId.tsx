@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/jobs/$jobId")({
 });
 
 function JobDetail() {
+  const ui = useUi();
   const { jobId } = Route.useParams();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -77,7 +79,7 @@ function JobDetail() {
       </div>
 
       <Card className="mt-6 p-6">
-        <h2 className="font-display text-lg font-semibold">Description</h2>
+        <h2 className="font-display text-lg font-semibold">{ui("Description")}</h2>
         <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">{job.description}</p>
         {job.skills_required?.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-2">
@@ -98,8 +100,7 @@ function JobDetail() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleMessage}>
-            <MessageCircle className="me-2 h-4 w-4" /> Message
-          </Button>
+            <MessageCircle className="me-2 h-4 w-4" />  {ui("Message")} </Button>
           {user && user.id !== job.client_id && (
             <Dialog open={open} onOpenChange={setOpen}>
               <DialogTrigger asChild>

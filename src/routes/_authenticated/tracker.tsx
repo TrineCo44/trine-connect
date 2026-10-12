@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -32,6 +33,7 @@ type Stage = (typeof STAGES)[number];
 function stageIndex(s: Stage) { return STAGES.indexOf(s); }
 
 function TrustBadge({ score, verified }: { score: number; verified: boolean }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const tier = score >= 70 ? "high" : score < 30 ? "low" : "mid";
   const tone = tier === "high" ? "text-emerald-500" : tier === "low" ? "text-destructive" : "text-amber-500";
@@ -57,6 +59,7 @@ function TrustBadge({ score, verified }: { score: number; verified: boolean }) {
 }
 
 function StageChain({ current, disputed }: { current: Stage; disputed: boolean }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const idx = stageIndex(current);
   return (
@@ -65,7 +68,7 @@ function StageChain({ current, disputed }: { current: Stage; disputed: boolean }
         {STAGES.map((s, i) => {
           const done = i < idx;
           const active = i === idx;
-          const isReleased = s === "released" && active;
+          const isReleased = s === ui("released") && active;
           const color = disputed
             ? (i <= idx ? "bg-destructive border-destructive text-destructive-foreground" : "bg-muted border-border text-muted-foreground")
             : isReleased
@@ -76,7 +79,7 @@ function StageChain({ current, disputed }: { current: Stage; disputed: boolean }
                   ? "bg-amber-500/30 border-amber-500 text-amber-500"
                   : "bg-muted border-border text-muted-foreground";
           const line = i === 0 ? "" : (i <= idx
-            ? (disputed ? "bg-destructive" : (isReleased || s === "released" ? "bg-emerald-500" : "bg-amber-500"))
+            ? (disputed ? "bg-destructive" : (isReleased || s === ui("released") ? "bg-emerald-500" : "bg-amber-500"))
             : "bg-border");
           return (
             <div key={s} className="flex flex-1 items-center first:flex-none">
@@ -96,6 +99,7 @@ function StageChain({ current, disputed }: { current: Stage; disputed: boolean }
 }
 
 function TrackerPage() {
+  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -138,9 +142,10 @@ function TrackerPage() {
 }
 
 function JobCard({ job, meId, onDone }: { job: any; meId?: string; onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const releasedSum = job.milestones
-    .filter((m: any) => m.stage === "released")
+    .filter((m: any) => m.stage === ui("released"))
     .reduce((s: number, m: any) => s + Number(m.amount), 0);
   const pct = Number(job.total_amount) > 0 ? Math.round((releasedSum / Number(job.total_amount)) * 100) : 0;
   const isClient = job.client_id === meId;
@@ -180,6 +185,7 @@ function JobCard({ job, meId, onDone }: { job: any; meId?: string; onDone: () =>
 
 function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
   { m: any; job: any; isClient: boolean; isFreelancer: boolean; onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const deliverFn = useServerFn(markDelivered);
   const approveFn = useServerFn(approveMilestone);
@@ -197,7 +203,7 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
 
   async function run(fn: () => Promise<any>, msg: string) {
     try { await fn(); toast.success(msg); onDone(); }
-    catch (e: any) { toast.error(e?.message ?? "Error"); }
+    catch (e: any) { toast.error(e?.message ?? ui("Error")); }
   }
 
   return (
@@ -295,6 +301,7 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
 }
 
 function NewJobButton({ onDone }: { onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const createFn = useServerFn(createJob);
   const [open, setOpen] = useState(false);
@@ -319,7 +326,7 @@ function NewJobButton({ onDone }: { onDone: () => void }) {
       toast.success(t("tracker.jobCreated")); setOpen(false); onDone();
       setTitle(""); setDesc(""); setFreelancerId(""); setMilestones([{ title: "", amount: 0, due_date: "" }]);
     },
-    onError: (e: any) => toast.error(e?.message ?? "Error"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
 
   return (
@@ -332,7 +339,7 @@ function NewJobButton({ onDone }: { onDone: () => void }) {
           <div><Label>{t("jobs.fieldDescription")}</Label><Textarea rows={3} className="mt-1.5" value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
           <div className="grid grid-cols-2 gap-2">
             <div><Label>{t("jobs.fieldCurrency")}</Label><Input className="mt-1.5" value={currency} onChange={(e) => setCurrency(e.target.value.toUpperCase())} /></div>
-            <div><Label>{t("tracker.freelancerId")}</Label><Input className="mt-1.5" value={freelancerId} onChange={(e) => setFreelancerId(e.target.value)} placeholder="uuid (optional)" /></div>
+            <div><Label>{t("tracker.freelancerId")}</Label><Input className="mt-1.5" value={freelancerId} onChange={(e) => setFreelancerId(e.target.value)} placeholder={ui("uuid (optional)")} /></div>
           </div>
           <div>
             <div className="mb-2 flex items-center justify-between">

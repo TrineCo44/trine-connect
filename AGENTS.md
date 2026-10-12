@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Translate platform-owned literal copy through `useUi` / the shared Arabic phrase catalogue, and existing keyed copy through `useTranslation`; never translate user-authored content or machine values, so language switching preserves marketplace data.

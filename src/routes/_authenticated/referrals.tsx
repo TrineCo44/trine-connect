@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -18,6 +19,7 @@ function makeCode(userId: string) {
 }
 
 function ReferralsPage() {
+  const ui = useUi();
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
 
@@ -57,28 +59,26 @@ function ReferralsPage() {
   const copy = async () => {
     await navigator.clipboard.writeText(link || (code ?? ""));
     setCopied(true);
-    toast.success("Referral link copied");
+    toast.success(ui("Referral link copied"));
     setTimeout(() => setCopied(false), 2000);
   };
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Referral program</h1>
+      <h1 className="font-display text-3xl font-bold">{ui("Referral program")}</h1>
       <p className="mt-2 text-muted-foreground">
-        Invite clients and freelancers to Trine. When they sign up and complete their first released milestone, you earn a reward.
-      </p>
+         {ui("Invite clients and freelancers to Trine. When they sign up and complete their first released milestone, you earn a reward.")} </p>
 
       <Card className="mt-6 p-6">
-        <div className="text-xs uppercase tracking-wide text-muted-foreground">Your referral code</div>
+        <div className="text-xs uppercase tracking-wide text-muted-foreground">{ui("Your referral code")}</div>
         <div className="mt-1 font-display text-3xl font-bold tabular-nums text-primary">{code ?? "…"}</div>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <div className="flex-1 truncate rounded-md border border-border/70 bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
-            {link || "Loading…"}
+            {link || ui("Loading…")}
           </div>
           <Button onClick={copy} disabled={!code} className="shrink-0">
             {copied ? <Check className="me-1 h-4 w-4" /> : <Copy className="me-1 h-4 w-4" />}
-            Copy link
-          </Button>
+             {ui("Copy link")} </Button>
         </div>
       </Card>
 
@@ -86,31 +86,30 @@ function ReferralsPage() {
         <Card className="p-5">
           <Users className="h-4 w-4 text-primary" />
           <div className="mt-2 font-display text-2xl font-bold tabular-nums">{rows.length}</div>
-          <div className="text-xs text-muted-foreground">Total invites</div>
+          <div className="text-xs text-muted-foreground">{ui("Total invites")}</div>
         </Card>
         <Card className="p-5">
           <Gift className="h-4 w-4 text-primary" />
           <div className="mt-2 font-display text-2xl font-bold tabular-nums">{rewarded.length}</div>
-          <div className="text-xs text-muted-foreground">Rewarded</div>
+          <div className="text-xs text-muted-foreground">{ui("Rewarded")}</div>
         </Card>
         <Card className="p-5">
           <div className="h-4 text-xs font-semibold text-primary">{currency}</div>
           <div className="mt-2 font-display text-2xl font-bold tabular-nums">{earned.toFixed(2)}</div>
-          <div className="text-xs text-muted-foreground">Rewards earned</div>
+          <div className="text-xs text-muted-foreground">{ui("Rewards earned")}</div>
         </Card>
       </div>
 
-      <h2 className="mt-10 font-display text-xl font-semibold">Your referrals</h2>
+      <h2 className="mt-10 font-display text-xl font-semibold">{ui("Your referrals")}</h2>
       <div className="mt-3 space-y-2">
         {rows.length === 0 ? (
           <Card className="p-8 text-center text-sm text-muted-foreground">
-            No referrals yet. Share your link to get started.
-          </Card>
+             {ui("No referrals yet. Share your link to get started.")} </Card>
         ) : (
           rows.map((r) => (
             <Card key={r.id} className="flex items-center justify-between p-4">
               <div>
-                <div className="text-sm font-medium">Invited user</div>
+                <div className="text-sm font-medium">{ui("Invited user")}</div>
                 <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</div>
               </div>
               <div className="flex items-center gap-3">

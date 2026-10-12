@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,6 +12,7 @@ import { toast } from "sonner";
 import { Flag } from "lucide-react";
 
 export function ReportButton({ userId, jobId, label }: { userId?: string; jobId?: string; label?: string }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(createReport);
   const [open, setOpen] = useState(false);
@@ -30,7 +32,7 @@ export function ReportButton({ userId, jobId, label }: { userId?: string; jobId?
       toast.success(t("report.submitted"));
       setOpen(false); setNote("");
     } catch (e: any) {
-      toast.error(e?.message ?? "Error");
+      toast.error(e?.message ?? ui("Error"));
     } finally { setBusy(false); }
   }
 

@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -30,6 +31,7 @@ export const Route = createFileRoute("/jobs/")({
 });
 
 function JobsPage() {
+  const ui = useUi();
   const { t } = useTranslation();
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("all");
@@ -78,15 +80,15 @@ function JobsPage() {
         </div>
         <div className="flex flex-wrap items-end gap-3">
           <div>
-            <Label htmlFor="bmin" className="text-xs text-muted-foreground">Min budget</Label>
+            <Label htmlFor="bmin" className="text-xs text-muted-foreground">{ui("Min budget")}</Label>
             <Input id="bmin" type="number" min={0} value={minInput} onChange={(e) => setMinInput(e.target.value)} placeholder="0" className="mt-1 w-28" />
           </div>
           <div>
-            <Label htmlFor="bmax" className="text-xs text-muted-foreground">Max budget</Label>
-            <Input id="bmax" type="number" min={0} value={maxInput} onChange={(e) => setMaxInput(e.target.value)} placeholder="Any" className="mt-1 w-28" />
+            <Label htmlFor="bmax" className="text-xs text-muted-foreground">{ui("Max budget")}</Label>
+            <Input id="bmax" type="number" min={0} value={maxInput} onChange={(e) => setMaxInput(e.target.value)} placeholder={ui("Any")} className="mt-1 w-28" />
           </div>
-          <Button variant="secondary" onClick={applyBudget}>Apply</Button>
-          <Button variant="ghost" onClick={clearFilters}>Clear</Button>
+          <Button variant="secondary" onClick={applyBudget}>{ui("Apply")}</Button>
+          <Button variant="ghost" onClick={clearFilters}>{ui("Clear")}</Button>
         </div>
       </Card>
 

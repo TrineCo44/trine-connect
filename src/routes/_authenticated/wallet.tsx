@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -73,6 +74,7 @@ const STATUS_STYLE: Record<string, { icon: typeof Clock; cls: string; label: str
 const INCOMING = new Set(["deposit", "escrow_release", "escrow_refund"]);
 
 function WalletPage() {
+  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -176,7 +178,7 @@ function WalletPage() {
       <Tabs defaultValue="history" className="mt-10">
         <TabsList>
           <TabsTrigger value="history">{t("wallet.paymentHistory")}</TabsTrigger>
-          <TabsTrigger value="withdrawals">Withdrawals</TabsTrigger>
+          <TabsTrigger value="withdrawals">{ui("Withdrawals")}</TabsTrigger>
           <TabsTrigger value="methods">{t("withdraw.payoutMethods")}</TabsTrigger>
         </TabsList>
 
@@ -289,6 +291,7 @@ function WalletPage() {
 }
 
 function StatusTrack({ status }: { status: string }) {
+  const ui = useUi();
   const steps = ["pending", "processing", "completed"];
   const idx = status === "rejected" ? -1 : steps.indexOf(status);
   return (
@@ -301,6 +304,7 @@ function StatusTrack({ status }: { status: string }) {
 }
 
 function HistoryList({ txs }: { txs: any[] }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const [filter, setFilter] = useState<"all" | "in" | "out">("all");
   const rows = txs.filter((x) => filter === "all" || (filter === "in" ? INCOMING.has(x.kind) : !INCOMING.has(x.kind)));
@@ -347,6 +351,7 @@ function HistoryList({ txs }: { txs: any[] }) {
 }
 
 function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const addFn = useServerFn(addPayoutMethod);
   const [type, setType] = useState<MethodType>("vodafone_cash");
@@ -367,7 +372,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
       nickname: nickname || undefined, country: country || undefined, is_default: isDefault,
     } }),
     onSuccess: () => { toast.success(t("withdraw.methodAdded")); reset(); onOpenChange(false); onDone(); },
-    onError: (e: any) => toast.error(e?.message ?? "Couldn't save"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Couldn't save")),
   });
 
   return (
@@ -439,6 +444,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   open: boolean; onOpenChange: (o: boolean) => void; wallets: Array<{ currency: string; available: number }>;
   methods: any[]; fees: Record<string, number>; onDone: () => void;
 }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const requestFn = useServerFn(requestWithdrawal);
   const [currency, setCurrency] = useState("");
@@ -455,7 +461,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const mut = useMutation({
     mutationFn: () => requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid } }),
     onSuccess: (r: any) => { toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); onOpenChange(false); onDone(); },
-    onError: (e: any) => toast.error(e?.message ?? "Couldn't request withdrawal"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Couldn't request withdrawal")),
   });
 
   return (
