@@ -1,3 +1,4 @@
+import { appLocale } from "@/i18n/dates";
 import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -12,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "@/i18n/dates";
 import { Search, Clock } from "lucide-react";
 import { BookmarkButton } from "@/components/bookmarks/bookmark-button";
 
@@ -122,7 +123,7 @@ function JobsPage() {
                   </span>
                   {job.deadline && (
                     <span className="inline-flex items-center gap-1 text-muted-foreground">
-                      <Clock className="h-3 w-3" /> {new Date(job.deadline).toLocaleDateString()}
+                      <Clock className="h-3 w-3" /> {new Date(job.deadline).toLocaleDateString(appLocale())}
                     </span>
                   )}
                   <span className="text-muted-foreground">

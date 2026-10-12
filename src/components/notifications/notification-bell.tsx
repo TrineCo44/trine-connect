@@ -3,7 +3,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "@/i18n/dates";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

@@ -1,4 +1,5 @@
 import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Star, ShieldCheck, Clock, Inbox } from "lucide-react";
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "@/i18n/dates";
 
 export const Route = createFileRoute("/_authenticated/proposals")({
   head: () => ({
@@ -36,6 +37,7 @@ const statusTone: Record<string, string> = {
 };
 
 function ProposalsPage() {
+  const ui = useUi();
   const ui = useUi();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -66,7 +68,7 @@ function ProposalsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Proposals</h1>
+      <h1 className="font-display text-3xl font-bold">{ui("Proposals")}</h1>
       <p className="mt-1.5 text-muted-foreground">{ui("Bids received on your jobs, and the proposals you've sent.")}</p>
 
       <Tabs defaultValue="received" className="mt-6">
@@ -173,6 +175,7 @@ function ProposalsPage() {
 }
 
 function EmptyState({ label, cta }: { label: string; cta: { to: string; label: string } }) {
+  const ui = useUi();
   const ui = useUi();
   return (
     <Card className="flex flex-col items-center gap-3 p-12 text-center">

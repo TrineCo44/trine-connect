@@ -1,4 +1,6 @@
 import { useUi } from "@/i18n/ui";
+import { appLocale } from "@/i18n/dates";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -32,12 +34,13 @@ function money(n: number, c: string) {
 
 function monthLabel(key: string) {
   const [y, m] = key.split("-").map(Number);
-  return new Date(Date.UTC(y, (m ?? 1) - 1, 1)).toLocaleDateString(undefined, { month: "short", year: "2-digit" });
+  return new Date(Date.UTC(y, (m ?? 1) - 1, 1)).toLocaleDateString(appLocale(), { month: "short", year: "2-digit" });
 }
 
 function StatCard({ label, value, hint, icon: Icon, tone }: {
   label: string; value: string; hint?: string; icon: any; tone?: string;
 }) {
+  const ui = useUi();
   const ui = useUi();
   return (
     <Card className="p-4">
@@ -53,6 +56,7 @@ function StatCard({ label, value, hint, icon: Icon, tone }: {
 
 function EarningsPage() {
   const ui = useUi();
+  const ui = useUi();
   const { t } = useTranslation();
   const earningsFn = useServerFn(getMyEarnings);
   const invoicesFn = useServerFn(listMyInvoices);
@@ -61,7 +65,7 @@ function EarningsPage() {
   const { data: invoices } = useQuery({ queryKey: ["my-invoices"], queryFn: () => invoicesFn(), retry: false });
   const [open, setOpen] = useState<any | null>(null);
 
-  const cur = e?.currency ?? "USD";
+  const cur = e?.currency ?? ui("USD");
   const max = useMemo(() => Math.max(1, ...(e?.months ?? []).map((m) => m.amount)), [e]);
   const delta = (e?.thisMonth ?? 0) - (e?.lastMonth ?? 0);
 
@@ -142,7 +146,7 @@ function EarningsPage() {
                         {inv.job_title} · {inv.milestone_title}
                       </div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {new Date(inv.issued_at).toLocaleDateString()} · {inv.role === "freelancer" ? `Client: ${inv.client_name ?? "—"}` : `Freelancer: ${inv.freelancer_name ?? "—"}`}
+                        {new Date(inv.issued_at).toLocaleDateString(appLocale())} · {inv.role === "freelancer" ? `Client: ${inv.client_name ?? "—"}` : `Freelancer: ${inv.freelancer_name ?? "—"}`}
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
@@ -178,6 +182,7 @@ function EarningsPage() {
 
 function InvoiceDoc({ inv }: { inv: any }) {
   const ui = useUi();
+  const ui = useUi();
   function print() {
     const html = document.getElementById("invoice-doc")?.innerHTML ?? "";
     const w = window.open("", "_blank", "width=800,height=900");
@@ -204,7 +209,7 @@ function InvoiceDoc({ inv }: { inv: any }) {
           </div>
           <div className="text-end text-xs text-muted-foreground">
             <div className="font-semibold text-foreground">{inv.invoice_number}</div>
-            <div>{new Date(inv.issued_at).toLocaleDateString()}</div>
+            <div>{new Date(inv.issued_at).toLocaleDateString(appLocale())}</div>
           </div>
         </div>
         <table>

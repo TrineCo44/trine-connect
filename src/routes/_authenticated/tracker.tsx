@@ -1,3 +1,4 @@
+import { appLocale } from "@/i18n/dates";
 import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -226,7 +227,7 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
           {m.dispute_category && (
             <div className="font-semibold">
               {t(`dispute.reasons.${m.dispute_category}`)}
-              {m.dispute_raised_at && <span className="opacity-70"> · {new Date(m.dispute_raised_at).toLocaleDateString()}</span>}
+              {m.dispute_raised_at && <span className="opacity-70"> · {new Date(m.dispute_raised_at).toLocaleDateString(appLocale())}</span>}
             </div>
           )}
           <div className="mt-0.5">{m.dispute_reason}</div>

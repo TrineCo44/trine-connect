@@ -63,10 +63,10 @@ function PrivacyPage() {
       <p className="mt-2 text-sm text-muted-foreground">{ui("Last updated")} {new Date().getFullYear()}</p>
       <div className="mt-10 space-y-8">
         {SECTIONS.map((s) => (
-          <section key={s.h}>
-            <h2 className="font-display text-lg font-semibold text-foreground">{s.h}</h2>
+          <section key={ui(s.h)}>
+            <h2 className="font-display text-lg font-semibold text-foreground">{ui(s.h)}</h2>
             {s.p.map((para) => (
-              <p key={para} className="mt-2 text-sm leading-relaxed text-muted-foreground">{para}</p>
+              <p key={ui(para)} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para)}</p>
             ))}
           </section>
         ))}

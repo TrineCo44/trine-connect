@@ -56,9 +56,9 @@ function HelpPage() {
       <h2 className="mt-12 font-display text-xl font-semibold">{ui("Frequently asked questions")}</h2>
       <Accordion type="single" collapsible className="mt-3">
         {FAQS.map((f, i) => (
-          <AccordionItem key={f.q} value={`i${i}`}>
-            <AccordionTrigger className="text-start text-sm">{f.q}</AccordionTrigger>
-            <AccordionContent className="text-sm text-muted-foreground">{f.a}</AccordionContent>
+          <AccordionItem key={ui(f.q)} value={`i${i}`}>
+            <AccordionTrigger className="text-start text-sm">{ui(f.q)}</AccordionTrigger>
+            <AccordionContent className="text-sm text-muted-foreground">{ui(f.a)}</AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>

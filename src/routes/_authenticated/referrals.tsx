@@ -1,4 +1,6 @@
 import { useUi } from "@/i18n/ui";
+import { appLocale } from "@/i18n/dates";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -19,6 +21,7 @@ function makeCode(userId: string) {
 }
 
 function ReferralsPage() {
+  const ui = useUi();
   const ui = useUi();
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
@@ -54,7 +57,7 @@ function ReferralsPage() {
   const rows = referrals ?? [];
   const rewarded = rows.filter((r) => r.status === "rewarded");
   const earned = rewarded.reduce((s, r) => s + Number(r.reward_amount ?? 0), 0);
-  const currency = rewarded[0]?.reward_currency ?? "USD";
+  const currency = rewarded[0]?.reward_currency ?? ui("USD");
 
   const copy = async () => {
     await navigator.clipboard.writeText(link || (code ?? ""));
@@ -110,7 +113,7 @@ function ReferralsPage() {
             <Card key={r.id} className="flex items-center justify-between p-4">
               <div>
                 <div className="text-sm font-medium">{ui("Invited user")}</div>
-                <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</div>
+                <div className="text-xs text-muted-foreground">{new Date(r.created_at).toLocaleDateString(appLocale())}</div>
               </div>
               <div className="flex items-center gap-3">
                 <span className="text-sm font-semibold tabular-nums">

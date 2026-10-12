@@ -1,10 +1,11 @@
 import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { format } from "date-fns";
+import { format } from "@/i18n/dates";
 import { toast } from "sonner";
 import {
   ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Landmark, Smartphone, Wallet as WalletIcon,
@@ -75,6 +76,7 @@ const INCOMING = new Set(["deposit", "escrow_release", "escrow_refund"]);
 
 function WalletPage() {
   const ui = useUi();
+  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -118,7 +120,7 @@ function WalletPage() {
         </div>
         <div className="flex items-center gap-2">
           <AddFundsDisclosure
-            initialBalance={wallets.find((w) => w.currency === "USD")?.available ?? 0}
+            initialBalance={wallets.find((w) => w.currency === ui("USD"))?.available ?? 0}
             currency="USD"
             presets={[10, 25, 50, 100]}
             onConfirm={async (amount) => {
@@ -292,6 +294,7 @@ function WalletPage() {
 
 function StatusTrack({ status }: { status: string }) {
   const ui = useUi();
+  const ui = useUi();
   const steps = ["pending", "processing", "completed"];
   const idx = status === "rejected" ? -1 : steps.indexOf(status);
   return (
@@ -304,6 +307,7 @@ function StatusTrack({ status }: { status: string }) {
 }
 
 function HistoryList({ txs }: { txs: any[] }) {
+  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const [filter, setFilter] = useState<"all" | "in" | "out">("all");
@@ -351,6 +355,7 @@ function HistoryList({ txs }: { txs: any[] }) {
 }
 
 function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
+  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const addFn = useServerFn(addPayoutMethod);
@@ -444,6 +449,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   open: boolean; onOpenChange: (o: boolean) => void; wallets: Array<{ currency: string; available: number }>;
   methods: any[]; fees: Record<string, number>; onDone: () => void;
 }) {
+  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const requestFn = useServerFn(requestWithdrawal);

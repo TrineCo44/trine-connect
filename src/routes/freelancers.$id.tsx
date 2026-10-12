@@ -1,4 +1,6 @@
 import { useUi } from "@/i18n/ui";
+import { appLocale } from "@/i18n/dates";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -31,6 +33,7 @@ export const Route = createFileRoute("/freelancers/$id")({
 });
 
 function FreelancerProfilePage() {
+  const ui = useUi();
   const ui = useUi();
   const { id } = Route.useParams();
   const fn = useServerFn(getFreelancerPublicProfile);
@@ -83,7 +86,7 @@ function FreelancerProfilePage() {
         </div>
 
         <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
-          <Stat label="Rating">
+          <Stat label={ui("Rating")}>
             <span className="flex items-center gap-2">
               <StarRating value={rating} />
               <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
@@ -162,7 +165,7 @@ function FreelancerProfilePage() {
                           <span className="text-sm font-semibold">{r.reviewer?.display_name ?? ui("Client")}</span>
                           <StarRating value={r.rating} />
                           <span className="text-xs text-muted-foreground">
-                            {new Date(r.created_at).toLocaleDateString()}
+                            {new Date(r.created_at).toLocaleDateString(appLocale())}
                           </span>
                         </div>
                         {r.job_title && <div className="text-xs text-primary">{r.job_title}</div>}
@@ -191,8 +194,8 @@ function FreelancerProfilePage() {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Details")}</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <Row label="Experience" value={freelancer?.years_experience ? `${freelancer.years_experience} years` : "—"} />
-              <Row label="Languages" value={(freelancer?.languages ?? []).join(", ") || "—"} />
-              <Row label="Member since" value={new Date(profile.created_at).toLocaleDateString()} />
+              <Row label={ui("Languages")} value={(freelancer?.languages ?? []).join(", ") || "—"} />
+              <Row label={ui("Member since")} value={new Date(profile.created_at).toLocaleDateString(appLocale())} />
             </dl>
           </Card>
           <Button asChild variant="outline" className="w-full">
@@ -206,6 +209,7 @@ function FreelancerProfilePage() {
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   const ui = useUi();
+  const ui = useUi();
   return (
     <div className="bg-card p-4">
       <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
@@ -215,6 +219,7 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const ui = useUi();
   const ui = useUi();
   return (
     <div className="flex items-center justify-between gap-3">

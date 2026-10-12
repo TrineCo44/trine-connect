@@ -1,4 +1,5 @@
 import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -46,6 +47,7 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 
 function ProfilePage() {
   const ui = useUi();
+  const ui = useUi();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const meFn = useServerFn(getMyProfile);
@@ -70,7 +72,7 @@ function ProfilePage() {
         bio: me.freelancer?.bio ?? "",
         skills: (me.freelancer?.skills ?? []).join(", "),
         hourly_rate: me.freelancer?.hourly_rate ?? "",
-        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? "USD",
+        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? ui("USD"),
         portfolio_urls: (me.freelancer?.portfolio_urls ?? []).join("\n"),
         years_experience: me.freelancer?.years_experience ?? "",
         languages: (me.freelancer?.languages ?? []).join(", "),
@@ -354,6 +356,7 @@ function ProfilePage() {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const ui = useUi();
+  const ui = useUi();
   return (
     <div>
       <Label>{label}</Label>
@@ -363,6 +366,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function SectionCard({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
+  const ui = useUi();
   const ui = useUi();
   return (
     <Card className="space-y-4 p-6">
@@ -377,6 +381,7 @@ function SectionCard({ title, desc, children }: { title: string; desc?: string; 
 
 function Row({ label, hint, action }: { label: string; hint?: string; action: React.ReactNode }) {
   const ui = useUi();
+  const ui = useUi();
   return (
     <div className="flex items-center justify-between gap-3 border-t border-border/60 py-3 first:border-t-0 first:pt-0">
       <div className="min-w-0">
@@ -390,6 +395,7 @@ function Row({ label, hint, action }: { label: string; hint?: string; action: Re
 
 function TrustRow({ ok, label }: { ok: boolean; label: string }) {
   const ui = useUi();
+  const ui = useUi();
   return (
     <div className="flex items-center gap-2">
       <BadgeCheck className={`h-4 w-4 ${ok ? "text-primary" : "text-muted-foreground/50"}`} />
@@ -399,6 +405,7 @@ function TrustRow({ ok, label }: { ok: boolean; label: string }) {
 }
 
 function PayoutTile({ label, desc, href }: { label: string; desc: string; href: string }) {
+  const ui = useUi();
   const ui = useUi();
   return (
     <a href={href} className="block rounded-lg border border-border/60 bg-sand/40 p-4 transition hover:border-primary/60 hover:bg-sand">

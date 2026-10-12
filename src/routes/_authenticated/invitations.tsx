@@ -1,3 +1,4 @@
+import { appLocale } from "@/i18n/dates";
 import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -65,7 +66,7 @@ function InvitationsPage() {
                 <div className="text-sm text-muted-foreground">
                   {tab === "received" ? ui("From") : ui("To")} {r.other?.display_name ?? "—"}
                   {r.kind === "offer" && <> · ${r.amount} · {r.delivery_days}  {ui("days")}</>}
-                  {" · "}{new Date(r.created_at).toLocaleDateString()}
+                  {" · "}{new Date(r.created_at).toLocaleDateString(appLocale())}
                 </div>
                 {r.message && <p className="mt-2 whitespace-pre-wrap text-sm">{r.message}</p>}
               </div>

@@ -1,4 +1,5 @@
 import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -12,6 +13,7 @@ import { Star } from "lucide-react";
 import { toast } from "sonner";
 
 export function ReviewPrompts() {
+  const ui = useUi();
   const ui = useUi();
   const qc = useQueryClient();
   const listFn = useServerFn(myPendingReviews);
@@ -58,7 +60,7 @@ export function ReviewPrompts() {
             {open === r.contract_id && (
               <div className="mt-4 space-y-3 border-t border-border/60 pt-4">
                 <div>
-                  <Label>Rating</Label>
+                  <Label>{ui("Rating")}</Label>
                   <div className="mt-1.5"><StarInput value={rating} onChange={setRating} /></div>
                 </div>
                 <div>

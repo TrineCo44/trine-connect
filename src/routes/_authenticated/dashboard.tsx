@@ -1,4 +1,5 @@
 import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -19,7 +20,7 @@ import {
   Plus, Wallet, CheckCircle2, MoreHorizontal, ThumbsUp, ThumbsDown,
   ChevronDown, ChevronUp, Search, X, ShieldCheck, ArrowRight,
 } from "lucide-react";
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "@/i18n/dates";
 import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -82,6 +83,7 @@ const TRINE_POSTS: Post[] = [
 
 function Dashboard() {
   const ui = useUi();
+  const ui = useUi();
   const { t } = useTranslation();
   const profileFn = useServerFn(getMyProfile);
   const walletFn = useServerFn(getMyWallet);
@@ -114,7 +116,7 @@ function Dashboard() {
         {/* Sidebar */}
         <aside className="min-w-0 space-y-4">
           <SetupAccountCard completion={completion} />
-          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? "USD"} />
+          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? ui("USD")} />
           <MessagesPanel threads={threads ?? []} meId={me?.profile?.id} />
         </aside>
       </div>
@@ -125,6 +127,7 @@ function Dashboard() {
 /* ─────────────────────────────  Prompt banner  ───────────────────────────── */
 
 function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeof profileCompletion>; idVerified: boolean }) {
+  const ui = useUi();
   const ui = useUi();
   // Pick a single most-relevant prompt.
   const prompt = useMemo(() => {
@@ -140,12 +143,12 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
       return {
         key: `complete-${completion.percent}`,
         title: ui("Complete your profile"),
-        body: `You're ${completion.percent}% done. Finish setup to appear in search and win more work.`,
+        body: ui("You're {{percent}}% done. Finish setup to appear in search and win more work.", { percent: completion.percent }),
         cta: { label: ui("Continue"), to: "/profile" },
       };
     }
     return null;
-  }, [idVerified, completion.percent]);
+  }, [idVerified, completion.percent, ui]);
 
   const storageKey = prompt ? `trine.banner.dismissed.${prompt.key}` : null;
   const [dismissed, setDismissed] = useState(false);
@@ -161,11 +164,11 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
     <div className="mb-5 flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm shadow-soft">
       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
-        <div className="font-semibold text-foreground">{prompt.title}</div>
-        <div className="mt-0.5 text-muted-foreground">{prompt.body}</div>
+        <div className="font-semibold text-foreground">{ui(prompt.title)}</div>
+        <div className="mt-0.5 text-muted-foreground">{ui(prompt.body)}</div>
       </div>
       <Button asChild size="sm" variant="default" className="shrink-0">
-        <Link to={prompt.cta.to}>{prompt.cta.label} <ArrowRight className="ms-1 h-3.5 w-3.5" /></Link>
+        <Link to={prompt.cta.to}>{ui(prompt.cta.label)} <ArrowRight className="ms-1 h-3.5 w-3.5" /></Link>
       </Button>
       <button
         aria-label={ui("Dismiss")}
@@ -182,10 +185,12 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
 
 function PostCard({ post }: { post: Post }) {
   const ui = useUi();
+  const ui = useUi();
   const [expanded, setExpanded] = useState(false);
   const [reaction, setReaction] = useState<"up" | "down" | null>(null);
-  const long = post.body.length > 240;
-  const shown = expanded || !long ? post.body : post.body.slice(0, 240).trimEnd() + "…";
+  const body = ui(post.body);
+  const long = body.length > 240;
+  const shown = expanded || !long ? body : body.slice(0, 240).trimEnd() + "…";
 
   return (
     <Card className="p-4 sm:p-5">
@@ -196,8 +201,8 @@ function PostCard({ post }: { post: Post }) {
           </Avatar>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className="truncate font-semibold text-foreground">{post.author.name}</span>
-              {post.author.badge && <Badge variant="secondary" className="text-[10px]">{post.author.badge}</Badge>}
+              <span className="truncate font-semibold text-foreground">{ui(post.author.name)}</span>
+              {post.author.badge && <Badge variant="secondary" className="text-[10px]">{ui(post.author.badge)}</Badge>}
               <span className="truncate text-xs text-muted-foreground">{post.author.handle}</span>
             </div>
             <div className="text-xs text-muted-foreground">
@@ -265,6 +270,7 @@ function PostCard({ post }: { post: Post }) {
 
 function SetupAccountCard({ completion }: { completion: ReturnType<typeof profileCompletion> }) {
   const ui = useUi();
+  const ui = useUi();
   const next = completion.items.find((i) => !i.done);
   return (
     <Card className="p-5">
@@ -280,7 +286,7 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
           to="/profile"
           className="mt-4 flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 text-sm transition hover:border-primary/50 hover:bg-primary/5"
         >
-          <span className="min-w-0 truncate font-medium text-foreground">{next.label}</span>
+          <span className="min-w-0 truncate font-medium text-foreground">{ui(next.label)}</span>
           <Badge className="shrink-0 bg-primary/15 text-primary hover:bg-primary/20">+{next.pts}%</Badge>
         </Link>
       ) : (
@@ -297,6 +303,7 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
 /* ──────────────────────────────  Balance card  ────────────────────────────── */
 
 function BalanceCard({ balance, currency }: { balance: number; currency: string }) {
+  const ui = useUi();
   const ui = useUi();
   return (
     <Card className="flex items-center justify-between gap-3 p-5">
@@ -317,6 +324,7 @@ function BalanceCard({ balance, currency }: { balance: number; currency: string 
 /* ───────────────────────────  Messages panel  ─────────────────────────────── */
 
 function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
+  const ui = useUi();
   const ui = useUi();
   const [open, setOpen] = useState(true);
   const [tab, setTab] = useState<"chats" | "requests">("chats");
@@ -357,14 +365,14 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
           <div className="mt-3 flex gap-1 rounded-md bg-muted/40 p-1">
             {([ui("chats"), ui("requests")] as const).map((v) => (
               <button
-                key={v}
+                key={ui(v)}
                 onClick={() => setTab(v)}
                 className={cn(
                   "flex-1 rounded px-2 py-1 text-xs font-medium capitalize transition",
                   tab === v ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {v}
+                {ui(v)}
               </button>
             ))}
           </div>
@@ -452,6 +460,7 @@ function profileCompletion(me: any) {
 
 function OnboardingCards() {
   const ui = useUi();
+  const ui = useUi();
   const { t } = useTranslation();
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -466,6 +475,7 @@ function OnboardingCards() {
 }
 
 function RoleCard({ role }: { role: "client" | "freelancer" }) {
+  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(addRole);
