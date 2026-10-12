@@ -1,3 +1,5 @@
+import { appLocale } from "@/i18n/dates";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/invitations")({
 });
 
 function InvitationsPage() {
+  const ui = useUi();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const listFn = useServerFn(myInvitations);
@@ -37,18 +40,18 @@ function InvitationsPage() {
     try {
       const r = await respondFn({ data: { id, accept } });
       refresh();
-      if (r.contract_id) { toast.success("Offer accepted — contract started"); navigate({ to: "/contracts/$id", params: { id: r.contract_id } }); }
-      else if (r.job_id) { toast.success("Accepted — send your proposal"); navigate({ to: "/jobs/$jobId", params: { jobId: r.job_id } }); }
-      else toast.success("Declined");
-    } catch (e: any) { toast.error(e?.message ?? "Failed"); }
+      if (r.contract_id) { toast.success(ui("Offer accepted — contract started")); navigate({ to: "/contracts/$id", params: { id: r.contract_id } }); }
+      else if (r.job_id) { toast.success(ui("Accepted — send your proposal")); navigate({ to: "/jobs/$jobId", params: { jobId: r.job_id } }); }
+      else toast.success(ui("Declined"));
+    } catch (e: any) { toast.error(e?.message ?? ui("Failed")); }
   }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Invitations & offers</h1>
+      <h1 className="font-display text-3xl font-bold">{ui("Invitations & offers")}</h1>
       <div className="mt-6 flex gap-2">
-        <Button size="sm" variant={tab === "received" ? "default" : "outline"} onClick={() => setTab("received")}>Received</Button>
-        <Button size="sm" variant={tab === "sent" ? "default" : "outline"} onClick={() => setTab("sent")}>Sent</Button>
+        <Button size="sm" variant={tab === "received" ? "default" : "outline"} onClick={() => setTab("received")}>{ui("Received")}</Button>
+        <Button size="sm" variant={tab === "sent" ? "default" : "outline"} onClick={() => setTab("sent")}>{ui("Sent")}</Button>
       </div>
       <div className="mt-6 space-y-3">
         {rows.map((r: any) => (
@@ -56,31 +59,31 @@ function InvitationsPage() {
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Badge variant={r.kind === "offer" ? "default" : "secondary"}>{r.kind === "offer" ? "Direct offer" : "Job invite"}</Badge>
+                  <Badge variant={r.kind === "offer" ? "default" : "secondary"}>{r.kind === "offer" ? ui("Direct offer") : ui("Job invite")}</Badge>
                   <Badge variant="outline">{r.status}</Badge>
                 </div>
                 <div className="mt-2 font-semibold">{r.title}</div>
                 <div className="text-sm text-muted-foreground">
-                  {tab === "received" ? "From" : "To"} {r.other?.display_name ?? "—"}
-                  {r.kind === "offer" && <> · ${r.amount} · {r.delivery_days} days</>}
-                  {" · "}{new Date(r.created_at).toLocaleDateString()}
+                  {tab === "received" ? ui("From") : ui("To")} {r.other?.display_name ?? "—"}
+                  {r.kind === "offer" && <> · ${r.amount} · {r.delivery_days}  {ui("days")}</>}
+                  {" · "}{new Date(r.created_at).toLocaleDateString(appLocale())}
                 </div>
                 {r.message && <p className="mt-2 whitespace-pre-wrap text-sm">{r.message}</p>}
               </div>
               <div className="flex gap-2">
                 {tab === "received" && r.status === "pending" && (<>
-                  <Button size="sm" onClick={() => respond(r.id, true)}>Accept</Button>
-                  <Button size="sm" variant="outline" onClick={() => respond(r.id, false)}>Decline</Button>
+                  <Button size="sm" onClick={() => respond(r.id, true)}>{ui("Accept")}</Button>
+                  <Button size="sm" variant="outline" onClick={() => respond(r.id, false)}>{ui("Decline")}</Button>
                 </>)}
                 {tab === "sent" && r.status === "pending" && (
-                  <Button size="sm" variant="outline" onClick={async () => { await withdrawFn({ data: { id: r.id } }); refresh(); }}>Withdraw</Button>
+                  <Button size="sm" variant="outline" onClick={async () => { await withdrawFn({ data: { id: r.id } }); refresh(); }}>{ui("Withdraw")}</Button>
                 )}
-                {r.contract_id && <Button asChild size="sm" variant="secondary"><Link to="/contracts/$id" params={{ id: r.contract_id }}>Open contract</Link></Button>}
+                {r.contract_id && <Button asChild size="sm" variant="secondary"><Link to="/contracts/$id" params={{ id: r.contract_id }}>{ui("Open contract")}</Link></Button>}
               </div>
             </div>
           </Card>
         ))}
-        {!rows.length && <Card className="p-8 text-center text-muted-foreground">Nothing here yet.</Card>}
+        {!rows.length && <Card className="p-8 text-center text-muted-foreground">{ui("Nothing here yet.")}</Card>}
       </div>
     </div>
   );

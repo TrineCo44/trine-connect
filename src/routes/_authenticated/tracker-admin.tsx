@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -23,6 +24,7 @@ export const Route = createFileRoute("/_authenticated/tracker-admin")({
 });
 
 function TrackerAdmin() {
+  const ui = useUi();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const fundedFn = useServerFn(adminListStage);
@@ -53,7 +55,7 @@ function TrackerAdmin() {
   }
 
   if (isLoading) return <div className="p-10 text-muted-foreground">{t("common.loading")}</div>;
-  if (pendErr) return <div className="p-10 text-destructive">Forbidden — admin only.</div>;
+  if (pendErr) return <div className="p-10 text-destructive">{ui("Forbidden — admin only.")}</div>;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -127,11 +129,13 @@ function TrackerAdmin() {
 }
 
 function EmptyCard() {
+  const ui = useUi();
   const { t } = useTranslation();
   return <Card className="p-6 text-center text-muted-foreground text-sm">{t("trackerAdmin.emptyQueue")}</Card>;
 }
 
 function MilestoneAdminRow({ m, action, tone }: { m: any; action?: React.ReactNode; tone?: string }) {
+  const ui = useUi();
   return (
     <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
       <div className="min-w-0">
@@ -141,8 +145,8 @@ function MilestoneAdminRow({ m, action, tone }: { m: any; action?: React.ReactNo
         </div>
         {(m.client?.wallet_number || m.freelancer?.wallet_number) && (
           <div className="mt-1 text-xs text-muted-foreground">
-            {m.client?.wallet_number && <>Client: <span className="font-mono">{m.client.wallet_number}</span> · </>}
-            {m.freelancer?.wallet_number && <>Freelancer: <span className="font-mono">{m.freelancer.wallet_number}</span></>}
+            {m.client?.wallet_number && <>{ui("Client:")} <span className="font-mono">{m.client.wallet_number}</span> · </>}
+            {m.freelancer?.wallet_number && <>{ui("Freelancer:")} <span className="font-mono">{m.freelancer.wallet_number}</span></>}
           </div>
         )}
       </div>
@@ -155,6 +159,7 @@ function MilestoneAdminRow({ m, action, tone }: { m: any; action?: React.ReactNo
 }
 
 function ConfirmDepositRow({ m, onDone }: { m: any; onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(adminConfirmFunded);
   const [open, setOpen] = useState(false);
@@ -162,7 +167,7 @@ function ConfirmDepositRow({ m, onDone }: { m: any; onDone: () => void }) {
   const mut = useMutation({
     mutationFn: async () => fn({ data: { milestone_id: m.id, wallet_reference: ref } }),
     onSuccess: () => { toast.success(t("trackerAdmin.confirmedFunded")); setOpen(false); setRef(""); onDone(); },
-    onError: (e: any) => toast.error(e?.message ?? "Error"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
   return (
     <MilestoneAdminRow m={m} action={
@@ -177,7 +182,7 @@ function ConfirmDepositRow({ m, onDone }: { m: any; onDone: () => void }) {
             <div>
               <Label>{t("trackerAdmin.walletReference")}</Label>
               <Input className="mt-1.5" value={ref} onChange={(e) => setRef(e.target.value)}
-                placeholder="TXN123456 / Vodafone Cash confirm" />
+                placeholder={ui("TXN123456 / Vodafone Cash confirm")} />
             </div>
           </div>
           <DialogFooter>
@@ -191,6 +196,7 @@ function ConfirmDepositRow({ m, onDone }: { m: any; onDone: () => void }) {
 }
 
 function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(adminConfirmReleased);
   const [open, setOpen] = useState(false);
@@ -200,7 +206,7 @@ function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
   const mut = useMutation({
     mutationFn: async () => fn({ data: { milestone_id: m.id, wallet_reference: ref } }),
     onSuccess: () => { toast.success(t("trackerAdmin.releasedOk")); setOpen(false); setRef(""); onDone(); },
-    onError: (e: any) => toast.error(e?.message ?? "Error"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
   return (
     <MilestoneAdminRow m={m} tone="text-amber-500" action={
@@ -213,10 +219,10 @@ function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
           <div className="space-y-2 text-sm">
             <div>{t("trackerAdmin.freelancerReceives")}: <span className="font-mono font-semibold">{m.job?.currency} {payout.toFixed(2)}</span></div>
             <div>{t("trackerAdmin.platformCut")}: <span className="font-mono font-semibold text-emerald-500">{m.job?.currency} {commission.toFixed(2)}</span></div>
-            {m.freelancer?.wallet_number && <div className="text-xs text-muted-foreground">Send to: <span className="font-mono">{m.freelancer.wallet_number}</span></div>}
+            {m.freelancer?.wallet_number && <div className="text-xs text-muted-foreground">{ui("Send to:")} <span className="font-mono">{m.freelancer.wallet_number}</span></div>}
             <div className="pt-2">
               <Label>{t("trackerAdmin.walletReference")}</Label>
-              <Input className="mt-1.5" value={ref} onChange={(e) => setRef(e.target.value)} placeholder="TXN reference" />
+              <Input className="mt-1.5" value={ref} onChange={(e) => setRef(e.target.value)} placeholder={ui("TXN reference")} />
             </div>
           </div>
           <DialogFooter>
@@ -230,6 +236,7 @@ function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
 }
 
 function ResolveDisputeRow({ m, onDone }: { m: any; onDone: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(adminResolveDispute);
   const [open, setOpen] = useState(false);
@@ -242,7 +249,7 @@ function ResolveDisputeRow({ m, onDone }: { m: any; onDone: () => void }) {
       note: note || undefined,
     } }),
     onSuccess: () => { toast.success(t("trackerAdmin.disputeResolved")); setOpen(false); onDone(); },
-    onError: (e: any) => toast.error(e?.message ?? "Error"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
   return (
     <Card className="p-4">

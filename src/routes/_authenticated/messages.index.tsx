@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { listMyThreads } from "@/lib/messaging.functions";
 import { Card } from "@/components/ui/card";
 import { useTranslation } from "react-i18next";
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "@/i18n/dates";
 
 export const Route = createFileRoute("/_authenticated/messages/")({
   component: MessagesIndex,

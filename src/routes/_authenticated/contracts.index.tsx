@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated/contracts/")({
 });
 
 function ContractsList() {
+  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
   const fn = useServerFn(listMyContracts);
@@ -36,7 +38,7 @@ function ContractsList() {
             </Link>
           );
         })}
-        {!data?.length && <Card className="p-8 text-center text-muted-foreground">No contracts yet.</Card>}
+        {!data?.length && <Card className="p-8 text-center text-muted-foreground">{ui("No contracts yet.")}</Card>}
       </div>
     </div>
   );

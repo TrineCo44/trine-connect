@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/freelancers/")({
 });
 
 function FreelancersPage() {
+  const ui = useUi();
   const { t } = useTranslation();
   const [q, setQ] = useState("");
   const fn = useServerFn(listFreelancers);
@@ -82,7 +84,7 @@ function FreelancersPage() {
                 <Star className="h-3.5 w-3.5 fill-current" /> {Number(f.rating_avg).toFixed(1)} · {t("freelancers.reviews", { count: f.rating_count })}
               </span>
               {f.hourly_rate && (
-                <span className="font-semibold">{f.hourly_rate_currency} {f.hourly_rate}/hr</span>
+                <span className="font-semibold">{f.hourly_rate_currency} {f.hourly_rate}{ui("/hr")}</span>
               )}
             </div>
             </Link>

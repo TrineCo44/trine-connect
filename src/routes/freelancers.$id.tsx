@@ -1,3 +1,6 @@
+import { useUi } from "@/i18n/ui";
+import { appLocale } from "@/i18n/dates";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,17 +28,19 @@ export const Route = createFileRoute("/freelancers/$id")({
     ],
   }),
   component: FreelancerProfilePage,
-  errorComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">Could not load this profile.</div>,
-  notFoundComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">Freelancer not found.</div>,
+  errorComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">{ui("Could not load this profile.")}</div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">{ui("Freelancer not found.")}</div>,
 });
 
 function FreelancerProfilePage() {
+  const ui = useUi();
+  const ui = useUi();
   const { id } = Route.useParams();
   const fn = useServerFn(getFreelancerPublicProfile);
   const { data, isLoading } = useQuery({ queryKey: ["freelancer-public", id], queryFn: () => fn({ data: { id } }) });
 
-  if (isLoading) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">Loading…</div>;
-  if (!data) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">Freelancer not found.</div>;
+  if (isLoading) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">{ui("Loading…")}</div>;
+  if (!data) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">{ui("Freelancer not found.")}</div>;
 
   const { profile, freelancer, portfolio, reviews } = data;
   const rating = Number(freelancer?.rating_avg ?? 0);
@@ -57,9 +62,9 @@ function FreelancerProfilePage() {
             <div className="pb-1">
               <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
                 {profile.display_name}
-                {profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" aria-label="ID verified" />}
+                {profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" aria-label={ui("ID verified")} />}
               </h1>
-              <p className="text-sm text-muted-foreground">{profile.headline || "Freelancer on Trine"}</p>
+              <p className="text-sm text-muted-foreground">{profile.headline || ui("Freelancer on Trine")}</p>
               {profile.country && (
                 <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5" /> {profile.country}
@@ -69,10 +74,10 @@ function FreelancerProfilePage() {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {profile.id_verified && (
-              <Badge variant="secondary" className="gap-1"><ShieldCheck className="h-3.5 w-3.5" /> ID verified</Badge>
+              <Badge variant="secondary" className="gap-1"><ShieldCheck className="h-3.5 w-3.5" />  {ui("ID verified")}</Badge>
             )}
             <Button asChild variant="outline" size="sm" className="gap-2">
-              <Link to="/messages"><MessageSquare className="h-4 w-4" /> Contact</Link>
+              <Link to="/messages"><MessageSquare className="h-4 w-4" />  {ui("Contact")}</Link>
             </Button>
             <HireButtons freelancerId={profile.id} name={profile.display_name} />
             <ReportButton userId={profile.id} />
@@ -81,23 +86,23 @@ function FreelancerProfilePage() {
         </div>
 
         <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
-          <Stat label="Rating">
+          <Stat label={ui("Rating")}>
             <span className="flex items-center gap-2">
               <StarRating value={rating} />
               <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
             </span>
-            <span className="text-xs text-muted-foreground">{freelancer?.rating_count ?? 0} reviews</span>
+            <span className="text-xs text-muted-foreground">{freelancer?.rating_count ?? 0}  {ui("reviews")}</span>
           </Stat>
-          <Stat label="Trust score">
+          <Stat label={ui("Trust score")}>
             <span className="text-lg font-bold text-primary">{profile.trust_score}</span>
-            <span className="text-xs text-muted-foreground">out of 100</span>
+            <span className="text-xs text-muted-foreground">{ui("out of 100")}</span>
           </Stat>
           <Stat label="Jobs completed">
             <span className="inline-flex items-center gap-1 text-lg font-bold">
               <Briefcase className="h-4 w-4 text-primary" /> {freelancer?.completed_contracts ?? 0}
             </span>
           </Stat>
-          <Stat label="Hourly rate">
+          <Stat label={ui("Hourly rate")}>
             <span className="text-lg font-bold">
               {freelancer?.hourly_rate ? `${freelancer.hourly_rate_currency} ${freelancer.hourly_rate}` : "—"}
             </span>
@@ -108,14 +113,14 @@ function FreelancerProfilePage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_300px]">
         <div className="space-y-6">
           <Card className="p-6">
-            <h2 className="font-display text-lg font-semibold">About</h2>
+            <h2 className="font-display text-lg font-semibold">{ui("About")}</h2>
             <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
-              {freelancer?.bio || "This freelancer hasn't added a bio yet."}
+              {freelancer?.bio || ui("This freelancer hasn't added a bio yet.")}
             </p>
           </Card>
 
           <Card className="p-6">
-            <h2 className="font-display text-lg font-semibold">Portfolio</h2>
+            <h2 className="font-display text-lg font-semibold">{ui("Portfolio")}</h2>
             {portfolio.length ? (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 {portfolio.map((p) => (
@@ -135,14 +140,14 @@ function FreelancerProfilePage() {
                 ))}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-muted-foreground">No work samples added yet.</p>
+              <p className="mt-2 text-sm text-muted-foreground">{ui("No work samples added yet.")}</p>
             )}
           </Card>
 
           <FreelancerGigs freelancerId={profile.id} />
 
           <Card className="p-6">
-            <h2 className="font-display text-lg font-semibold">Client reviews</h2>
+            <h2 className="font-display text-lg font-semibold">{ui("Client reviews")}</h2>
             {reviews.length ? (
               <ul className="mt-4 space-y-4">
                 {reviews.map((r) => (
@@ -157,10 +162,10 @@ function FreelancerProfilePage() {
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold">{r.reviewer?.display_name ?? "Client"}</span>
+                          <span className="text-sm font-semibold">{r.reviewer?.display_name ?? ui("Client")}</span>
                           <StarRating value={r.rating} />
                           <span className="text-xs text-muted-foreground">
-                            {new Date(r.created_at).toLocaleDateString()}
+                            {new Date(r.created_at).toLocaleDateString(appLocale())}
                           </span>
                         </div>
                         {r.job_title && <div className="text-xs text-primary">{r.job_title}</div>}
@@ -171,14 +176,14 @@ function FreelancerProfilePage() {
                 ))}
               </ul>
             ) : (
-              <p className="mt-2 text-sm text-muted-foreground">No reviews yet.</p>
+              <p className="mt-2 text-sm text-muted-foreground">{ui("No reviews yet.")}</p>
             )}
           </Card>
         </div>
 
         <aside className="space-y-6">
           <Card className="p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Skills</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Skills")}</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {(freelancer?.skills ?? []).length
                 ? freelancer!.skills.map((s) => <Badge key={s} variant="secondary">{s}</Badge>)
@@ -186,15 +191,15 @@ function FreelancerProfilePage() {
             </div>
           </Card>
           <Card className="p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Details</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Details")}</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <Row label="Experience" value={freelancer?.years_experience ? `${freelancer.years_experience} years` : "—"} />
-              <Row label="Languages" value={(freelancer?.languages ?? []).join(", ") || "—"} />
-              <Row label="Member since" value={new Date(profile.created_at).toLocaleDateString()} />
+              <Row label={ui("Languages")} value={(freelancer?.languages ?? []).join(", ") || "—"} />
+              <Row label={ui("Member since")} value={new Date(profile.created_at).toLocaleDateString(appLocale())} />
             </dl>
           </Card>
           <Button asChild variant="outline" className="w-full">
-            <Link to="/freelancers">Back to freelancers</Link>
+            <Link to="/freelancers">{ui("Back to freelancers")}</Link>
           </Button>
         </aside>
       </div>
@@ -203,6 +208,8 @@ function FreelancerProfilePage() {
 }
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <div className="bg-card p-4">
       <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
@@ -212,6 +219,8 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Row({ label, value }: { label: string; value: string }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <div className="flex items-center justify-between gap-3">
       <dt className="text-muted-foreground">{label}</dt>

@@ -1,8 +1,9 @@
+import { useUi } from "@/i18n/ui";
 import { useEffect, useState, useCallback } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "@/i18n/dates";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,6 +24,7 @@ type Notification = {
 };
 
 export function NotificationBell({ userId }: { userId: string }) {
+  const ui = useUi();
   const [items, setItems] = useState<Notification[]>([]);
 
   const load = useCallback(async () => {
@@ -68,7 +70,7 @@ export function NotificationBell({ userId }: { userId: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative hidden sm:inline-flex" aria-label="Notifications">
+        <Button variant="ghost" size="icon" className="relative hidden sm:inline-flex" aria-label={ui("Notifications")}>
           <Bell className="h-4 w-4" />
           {unread > 0 && (
             <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">
@@ -79,20 +81,19 @@ export function NotificationBell({ userId }: { userId: string }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 p-0">
         <div className="flex items-center justify-between px-2 py-1.5">
-          <DropdownMenuLabel className="px-1 py-0">Notifications</DropdownMenuLabel>
+          <DropdownMenuLabel className="px-1 py-0">{ui("Notifications")}</DropdownMenuLabel>
           {unread > 0 && (
             <button
               onClick={markAllRead}
               className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
             >
-              <CheckCheck className="h-3 w-3" /> Mark all read
-            </button>
+              <CheckCheck className="h-3 w-3" />  {ui("Mark all read")} </button>
           )}
         </div>
         <DropdownMenuSeparator className="my-0" />
         <div className="max-h-96 overflow-y-auto">
           {items.length === 0 ? (
-            <div className="p-6 text-center text-sm text-muted-foreground">No notifications yet.</div>
+            <div className="p-6 text-center text-sm text-muted-foreground">{ui("No notifications yet.")}</div>
           ) : (
             items.map((n) => {
               const body = (
@@ -100,8 +101,7 @@ export function NotificationBell({ userId }: { userId: string }) {
                   <span className="text-sm font-medium text-foreground">{n.title}</span>
                   {n.body && <span className="line-clamp-2 text-xs text-muted-foreground">{n.body}</span>}
                   <span className="text-[10px] text-muted-foreground">
-                    {formatDistanceToNowStrict(new Date(n.created_at))} ago
-                  </span>
+                    {formatDistanceToNowStrict(new Date(n.created_at))}  {ui("ago")} </span>
                 </div>
               );
               return (

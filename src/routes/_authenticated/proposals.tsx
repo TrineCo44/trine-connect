@@ -1,3 +1,5 @@
+import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -10,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Star, ShieldCheck, Clock, Inbox } from "lucide-react";
-import { formatDistanceToNowStrict } from "date-fns";
+import { formatDistanceToNowStrict } from "@/i18n/dates";
 
 export const Route = createFileRoute("/_authenticated/proposals")({
   head: () => ({
@@ -35,6 +37,8 @@ const statusTone: Record<string, string> = {
 };
 
 function ProposalsPage() {
+  const ui = useUi();
+  const ui = useUi();
   const { user } = useAuth();
   const qc = useQueryClient();
   const receivedFn = useServerFn(myReceivedProposals);
@@ -52,11 +56,11 @@ function ProposalsPage() {
   const accept = useMutation({
     mutationFn: async (id: string) => { setAcceptingId(id); return acceptFn({ data: { proposal_id: id } }); },
     onSuccess: () => {
-      toast.success("Proposal accepted — contract created");
+      toast.success(ui("Proposal accepted — contract created"));
       qc.invalidateQueries({ queryKey: ["received-proposals"] });
       qc.invalidateQueries({ queryKey: ["my-jobs"] });
     },
-    onError: (e: any) => toast.error(e?.message ?? "Something went wrong"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Something went wrong")),
     onSettled: () => setAcceptingId(null),
   });
 
@@ -64,20 +68,20 @@ function ProposalsPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Proposals</h1>
-      <p className="mt-1.5 text-muted-foreground">Bids received on your jobs, and the proposals you've sent.</p>
+      <h1 className="font-display text-3xl font-bold">{ui("Proposals")}</h1>
+      <p className="mt-1.5 text-muted-foreground">{ui("Bids received on your jobs, and the proposals you've sent.")}</p>
 
       <Tabs defaultValue="received" className="mt-6">
         <TabsList>
-          <TabsTrigger value="received">Received ({totalReceived})</TabsTrigger>
-          <TabsTrigger value="sent">Sent ({mine?.length ?? 0})</TabsTrigger>
+          <TabsTrigger value="received">{ui("Received (")}{totalReceived})</TabsTrigger>
+          <TabsTrigger value="sent">{ui("Sent (")}{mine?.length ?? 0})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="received" className="mt-5 space-y-5">
           {loadingReceived ? (
             <Card className="h-40 animate-pulse bg-muted/40" />
           ) : !received?.length ? (
-            <EmptyState label="You haven't posted any jobs yet." cta={{ to: "/jobs/new", label: "Post a job" }} />
+            <EmptyState label={ui("You haven't posted any jobs yet.")} cta={{ to: "/jobs/new", label: ui("Post a job") }} />
           ) : (
             received.map((job: any) => (
               <Card key={job.id} className="overflow-hidden">
@@ -87,14 +91,13 @@ function ProposalsPage() {
                       {job.title}
                     </Link>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {job.currency} {job.budget_min}–{job.budget_max} · {job.proposals.length} proposal(s)
-                    </p>
+                      {job.currency} {job.budget_min}–{job.budget_max} · {job.proposals.length}  {ui("proposal(s)")} </p>
                   </div>
                   <Badge variant="secondary" className="shrink-0 capitalize">{job.status.replace("_", " ")}</Badge>
                 </div>
 
                 {!job.proposals.length ? (
-                  <p className="px-5 py-6 text-sm text-muted-foreground">No proposals yet.</p>
+                  <p className="px-5 py-6 text-sm text-muted-foreground">{ui("No proposals yet.")}</p>
                 ) : (
                   <ul className="divide-y divide-border/60">
                     {job.proposals.map((p: any) => {
@@ -105,7 +108,7 @@ function ProposalsPage() {
                           <div className="flex flex-wrap items-start justify-between gap-3">
                             <div className="min-w-0">
                               <div className="flex items-center gap-2 font-semibold">
-                                {p.freelancer?.display_name ?? "Freelancer"}
+                                {p.freelancer?.display_name ?? ui("Freelancer")}
                                 {p.freelancer?.id_verified && <ShieldCheck className="h-4 w-4 text-primary" />}
                               </div>
                               <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
@@ -113,9 +116,9 @@ function ProposalsPage() {
                                   <Star className="h-3 w-3 fill-primary text-primary" /> {rating}
                                   {p.stats?.rating_count ? ` (${p.stats.rating_count})` : ""}
                                 </span>
-                                <span>Trust {trust}/100</span>
-                                <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {p.delivery_days} days</span>
-                                <span>{formatDistanceToNowStrict(new Date(p.created_at))} ago</span>
+                                <span>{ui("Trust")} {trust}/100</span>
+                                <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {p.delivery_days}  {ui("days")}</span>
+                                <span>{formatDistanceToNowStrict(new Date(p.created_at))}  {ui("ago")}</span>
                               </div>
                             </div>
                             <div className="flex items-center gap-3">
@@ -125,7 +128,7 @@ function ProposalsPage() {
                               </div>
                               {p.status === "pending" && job.status === "open" && (
                                 <Button size="sm" className="shadow-soft" disabled={accept.isPending && acceptingId === p.id} onClick={() => accept.mutate(p.id)}>
-                                  {accept.isPending && acceptingId === p.id ? "Accepting…" : "Accept"}
+                                  {accept.isPending && acceptingId === p.id ? "Accepting…" : ui("Accept")}
                                 </Button>
                               )}
                             </div>
@@ -145,17 +148,17 @@ function ProposalsPage() {
           {loadingMine ? (
             <Card className="h-32 animate-pulse bg-muted/40" />
           ) : !mine?.length ? (
-            <EmptyState label="You haven't submitted any proposals yet." cta={{ to: "/jobs", label: "Browse jobs" }} />
+            <EmptyState label={ui("You haven't submitted any proposals yet.")} cta={{ to: "/jobs", label: ui("Browse jobs") }} />
           ) : (
             mine.map((p: any) => (
               <Card key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
                 <div className="min-w-0">
                   <Link to="/jobs/$jobId" params={{ jobId: p.job_id }} className="font-display font-semibold hover:text-primary">
-                    {p.job?.title ?? "Job"}
+                    {p.job?.title ?? ui("Job")}
                   </Link>
                   <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {p.delivery_days} days</span>
-                    <span>{formatDistanceToNowStrict(new Date(p.created_at))} ago</span>
+                    <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {p.delivery_days}  {ui("days")}</span>
+                    <span>{formatDistanceToNowStrict(new Date(p.created_at))}  {ui("ago")}</span>
                   </div>
                 </div>
                 <div className="text-end">
@@ -172,6 +175,8 @@ function ProposalsPage() {
 }
 
 function EmptyState({ label, cta }: { label: string; cta: { to: string; label: string } }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <Card className="flex flex-col items-center gap-3 p-12 text-center">
       <Inbox className="h-8 w-8 text-muted-foreground" />

@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { motion } from "framer-motion";
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/")({
 });
 
 function LandingPage() {
+  const ui = useUi();
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -77,16 +79,16 @@ function LandingPage() {
             <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-elevated">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <div className="text-xs text-muted-foreground">Milestone 2 of 3</div>
-                  <div className="font-display text-lg font-semibold">Landing page (AR + EN)</div>
+                  <div className="text-xs text-muted-foreground">{ui("Milestone 2 of 3")}</div>
+                  <div className="font-display text-lg font-semibold">{ui("Landing page (AR + EN)")}</div>
                 </div>
-                <span className="rounded-full bg-success/15 px-3 py-1 text-xs font-medium text-success">Funded</span>
+                <span className="rounded-full bg-success/15 px-3 py-1 text-xs font-medium text-success">{ui("Funded")}</span>
               </div>
               <div className="space-y-3">
                 {[
-                  { label: "Discovery + wireframes", amount: "$300", status: "Released", tone: "text-success" },
-                  { label: "Design & build", amount: "$650", status: "In escrow", tone: "text-primary" },
-                  { label: "Launch + handoff", amount: "$250", status: "Pending", tone: "text-muted-foreground" },
+                  { label: ui("Discovery + wireframes"), amount: "$300", status: "Released", tone: "text-success" },
+                  { label: ui("Design & build"), amount: "$650", status: "In escrow", tone: "text-primary" },
+                  { label: ui("Launch + handoff"), amount: "$250", status: "Pending", tone: "text-muted-foreground" },
                 ].map((m) => (
                   <div key={m.label} className="flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
                     <div>
@@ -98,8 +100,7 @@ function LandingPage() {
                 ))}
               </div>
               <div className="mt-4 rounded-xl border border-dashed border-primary/30 bg-primary/5 p-3 text-xs text-primary">
-                <span className="font-semibold">$650</span> held in escrow. Released to freelancer on approval.
-              </div>
+                <span className="font-semibold">$650</span>  {ui("held in escrow. Released to freelancer on approval.")} </div>
             </div>
           </motion.div>
         </div>

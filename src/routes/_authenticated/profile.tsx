@@ -1,3 +1,5 @@
+import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -44,6 +46,8 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 ];
 
 function ProfilePage() {
+  const ui = useUi();
+  const ui = useUi();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const meFn = useServerFn(getMyProfile);
@@ -68,7 +72,7 @@ function ProfilePage() {
         bio: me.freelancer?.bio ?? "",
         skills: (me.freelancer?.skills ?? []).join(", "),
         hourly_rate: me.freelancer?.hourly_rate ?? "",
-        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? "USD",
+        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? ui("USD"),
         portfolio_urls: (me.freelancer?.portfolio_urls ?? []).join("\n"),
         years_experience: me.freelancer?.years_experience ?? "",
         languages: (me.freelancer?.languages ?? []).join(", "),
@@ -83,7 +87,7 @@ function ProfilePage() {
 
   const mut = useMutation({
     mutationFn: async () => saveFn({ data: {
-      display_name: [form.first_name, form.last_name].filter(Boolean).join(" ") || form.first_name || "User",
+      display_name: [form.first_name, form.last_name].filter(Boolean).join(" ") || form.first_name || ui("User"),
       headline: form.headline || null,
       country: idVerified ? (form.country || null) : (me?.profile?.country ?? null),
       language: form.language,
@@ -95,17 +99,17 @@ function ProfilePage() {
       years_experience: form.years_experience ? Number(form.years_experience) : null,
       languages: form.languages ? form.languages.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
     } }),
-    onSuccess: () => { toast.success(t("profile.saved") ?? "Saved"); qc.invalidateQueries({ queryKey: ["me"] }); },
-    onError: (e: any) => toast.error(e?.message ?? "Error"),
+    onSuccess: () => { toast.success(t("profile.saved") ?? ui("Saved")); qc.invalidateQueries({ queryKey: ["me"] }); },
+    onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
 
-  if (!form) return <div className="p-10 text-muted-foreground">Loading…</div>;
+  if (!form) return <div className="p-10 text-muted-foreground">{ui("Loading…")}</div>;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">Account settings</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Manage your profile, security, and financial preferences.</p>
+        <h1 className="font-display text-2xl font-bold sm:text-3xl">{ui("Account settings")}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{ui("Manage your profile, security, and financial preferences.")}</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-[240px_1fr]">
@@ -144,30 +148,29 @@ function ProfilePage() {
           {tab === "profile" && (
             <Card className="space-y-5 p-6">
               <div>
-                <h2 className="font-display text-xl font-semibold">Profile</h2>
-                <p className="text-sm text-muted-foreground">Your public identity on Trine.</p>
+                <h2 className="font-display text-xl font-semibold">{ui("Profile")}</h2>
+                <p className="text-sm text-muted-foreground">{ui("Your public identity on Trine.")}</p>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="First name"><Input value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} /></Field>
-                <Field label="Last name"><Input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} /></Field>
+                <Field label={ui("First name")}><Input value={form.first_name} onChange={(e) => setForm({ ...form, first_name: e.target.value })} /></Field>
+                <Field label={ui("Last name")}><Input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} /></Field>
               </div>
-              <Field label="Headline"><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder="e.g. Senior brand designer" /></Field>
+              <Field label={ui("Headline")}><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={ui("e.g. Senior brand designer")} /></Field>
 
               <div className="pt-2">
-                <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Address</h3>
+                <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Address")}</h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <Field label="Street address"><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
-                  <Field label="City"><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
-                  <Field label="ZIP / Postal code"><Input value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} /></Field>
-                  <Field label="State / Governorate"><Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} /></Field>
+                  <Field label={ui("Street address")}><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
+                  <Field label={ui("City")}><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
+                  <Field label={ui("ZIP / Postal code")}><Input value={form.zip} onChange={(e) => setForm({ ...form, zip: e.target.value })} /></Field>
+                  <Field label={ui("State / Governorate")}><Input value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} /></Field>
                   <div className="sm:col-span-2">
                     <div className="flex items-center justify-between">
-                      <Label>Country</Label>
+                      <Label>{ui("Country")}</Label>
                       {!idVerified && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
-                          <Lock className="h-3 w-3" /> Verify ID to unlock
-                        </span>
+                          <Lock className="h-3 w-3" />  {ui("Verify ID to unlock")} </span>
                       )}
                     </div>
                     <Input
@@ -181,8 +184,8 @@ function ProfilePage() {
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label="Company"><Input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></Field>
-                <Field label="Time zone">
+                <Field label={ui("Company")}><Input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></Field>
+                <Field label={ui("Time zone")}>
                   <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
@@ -192,36 +195,36 @@ function ProfilePage() {
                     </SelectContent>
                   </Select>
                 </Field>
-                <Field label="Language">
+                <Field label={ui("Language")}>
                   <Select value={form.language} onValueChange={(v) => setForm({ ...form, language: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
-                    <SelectContent><SelectItem value="en">English</SelectItem><SelectItem value="ar">العربية</SelectItem></SelectContent>
+                    <SelectContent><SelectItem value="en">{ui("English")}</SelectItem><SelectItem value="ar">العربية</SelectItem></SelectContent>
                   </Select>
                 </Field>
               </div>
 
               {isFreelancer && (
                 <div className="border-t border-border/60 pt-5">
-                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">Freelancer profile</h3>
+                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Freelancer profile")}</h3>
                   <div className="space-y-3">
-                    <Field label="Bio"><Textarea rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Field>
-                    <Field label="Skills (comma separated)"><Input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} /></Field>
+                    <Field label={ui("Bio")}><Textarea rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Field>
+                    <Field label={ui("Skills (comma separated)")}><Input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} /></Field>
                     <div className="grid grid-cols-3 gap-3">
-                      <div className="col-span-2"><Field label="Hourly rate"><Input type="number" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })} /></Field></div>
-                      <Field label="Currency">
+                      <div className="col-span-2"><Field label={ui("Hourly rate")}><Input type="number" value={form.hourly_rate} onChange={(e) => setForm({ ...form, hourly_rate: e.target.value })} /></Field></div>
+                      <Field label={ui("Currency")}>
                         <Select value={form.hourly_rate_currency} onValueChange={(v) => setForm({ ...form, hourly_rate_currency: v })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
                         </Select>
                       </Field>
                     </div>
-                    <Field label="Portfolio URLs (one per line)"><Textarea rows={3} value={form.portfolio_urls} onChange={(e) => setForm({ ...form, portfolio_urls: e.target.value })} /></Field>
+                    <Field label={ui("Portfolio URLs (one per line)")}><Textarea rows={3} value={form.portfolio_urls} onChange={(e) => setForm({ ...form, portfolio_urls: e.target.value })} /></Field>
                   </div>
                 </div>
               )}
 
               <Button className="w-full shadow-soft sm:w-auto" disabled={mut.isPending} onClick={() => mut.mutate()}>
-                {mut.isPending ? "Saving…" : "Save changes"}
+                {mut.isPending ? ui("Saving…") : ui("Save changes")}
               </Button>
             </Card>
           )}
@@ -232,13 +235,13 @@ function ProfilePage() {
                 <>
                   <Card className="flex flex-wrap items-center justify-between gap-3 p-5">
                     <div>
-                      <div className="font-semibold">Your public profile</div>
-                      <p className="text-sm text-muted-foreground">This is what clients see when they view your profile.</p>
+                      <div className="font-semibold">{ui("Your public profile")}</div>
+                      <p className="text-sm text-muted-foreground">{ui("This is what clients see when they view your profile.")}</p>
                     </div>
                     {me?.profile?.id && (
                       <Button asChild variant="outline" className="gap-2">
                         <Link to="/freelancers/$id" params={{ id: me.profile.id }}>
-                          View public profile <ExternalLink className="h-4 w-4" />
+                           {ui("View public profile")} <ExternalLink className="h-4 w-4" />
                         </Link>
                       </Button>
                     )}
@@ -247,106 +250,102 @@ function ProfilePage() {
                 </>
               ) : (
                 <Card className="p-8 text-center text-sm text-muted-foreground">
-                  Add the freelancer role to build a portfolio.
-                </Card>
+                   {ui("Add the freelancer role to build a portfolio.")} </Card>
               )}
             </div>
           )}
 
           {tab === "notifications" && (
-            <SectionCard title="Email & Notifications" desc="Choose what Trine emails you about.">
+            <SectionCard title={ui("Email & Notifications")} desc={ui("Choose what Trine emails you about.")}>
               {[
-                "New messages from clients or freelancers",
-                "Proposal status updates",
-                "Contract milestone events",
-                "Withdrawal & wallet activity",
-                "Product updates and tips",
+                ui("New messages from clients or freelancers"),
+                ui("Proposal status updates"),
+                ui("Contract milestone events"),
+                ui("Withdrawal & wallet activity"),
+                ui("Product updates and tips"),
               ].map((l) => (
                 <div key={l} className="flex items-center justify-between border-t border-border/60 py-3 first:border-t-0 first:pt-0">
                   <span className="text-sm">{l}</span>
                   <Switch defaultChecked />
                 </div>
               ))}
-              <Button className="mt-4" disabled>Save preferences</Button>
+              <Button className="mt-4" disabled>{ui("Save preferences")}</Button>
             </SectionCard>
           )}
 
           {tab === "membership" && (
-            <SectionCard title="Membership" desc="Your Trine plan and benefits.">
+            <SectionCard title={ui("Membership")} desc={ui("Your Trine plan and benefits.")}>
               <div className="rounded-lg border border-primary/30 bg-primary/5 p-5">
                 <div className="flex items-center gap-2">
                   <Crown className="h-4 w-4 text-primary" />
-                  <span className="font-display text-lg font-semibold">Free plan</span>
-                  <Badge variant="secondary">Current</Badge>
+                  <span className="font-display text-lg font-semibold">{ui("Free plan")}</span>
+                  <Badge variant="secondary">{ui("Current")}</Badge>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Post unlimited jobs, submit unlimited proposals. Platform takes 10% commission on released milestones.
-                </p>
-                <Button className="mt-4" disabled>Upgrade coming soon</Button>
+                   {ui("Post unlimited jobs, submit unlimited proposals. Platform takes 10% commission on released milestones.")} </p>
+                <Button className="mt-4" disabled>{ui("Upgrade coming soon")}</Button>
               </div>
             </SectionCard>
           )}
 
           {tab === "password" && (
-            <SectionCard title="Password" desc="Update the password used to sign in.">
-              <Field label="Current password"><Input type="password" /></Field>
-              <Field label="New password"><Input type="password" /></Field>
-              <Field label="Confirm new password"><Input type="password" /></Field>
-              <Button className="mt-2" disabled>Change password</Button>
+            <SectionCard title={ui("Password")} desc={ui("Update the password used to sign in.")}>
+              <Field label={ui("Current password")}><Input type="password" /></Field>
+              <Field label={ui("New password")}><Input type="password" /></Field>
+              <Field label={ui("Confirm new password")}><Input type="password" /></Field>
+              <Button className="mt-2" disabled>{ui("Change password")}</Button>
             </SectionCard>
           )}
 
           {tab === "payment" && (
-            <SectionCard title="Payment & Financials" desc="Add funds, withdraw earnings, and review your history.">
+            <SectionCard title={ui("Payment & Financials")} desc={ui("Add funds, withdraw earnings, and review your history.")}>
               <div className="grid gap-3 sm:grid-cols-3">
-                <PayoutTile label="Add funds" desc="Deposit to your Trine wallet" href="/wallet" />
-                <PayoutTile label="Withdraw funds" desc="Send your balance to a payout method" href="/wallet" />
-                <PayoutTile label="Transaction history" desc="Every credit and debit" href="/wallet" />
+                <PayoutTile label={ui("Add funds")} desc={ui("Deposit to your Trine wallet")} href="/wallet" />
+                <PayoutTile label={ui("Withdraw funds")} desc={ui("Send your balance to a payout method")} href="/wallet" />
+                <PayoutTile label={ui("Transaction history")} desc={ui("Every credit and debit")} href="/wallet" />
               </div>
               <p className="mt-4 text-xs text-muted-foreground">
-                Payments are currently processed manually via mobile wallet. Automated payouts are coming soon.
-              </p>
+                 {ui("Payments are currently processed manually via mobile wallet. Automated payouts are coming soon.")} </p>
             </SectionCard>
           )}
 
           {tab === "security" && (
-            <SectionCard title="Account Security" desc="Extra layers to protect your account.">
-              <Row label="Two-factor authentication" hint="Require a code when signing in" action={<Switch disabled />} />
-              <Row label="Active sessions" hint="Sign out of other devices" action={<Button variant="outline" size="sm" disabled>Sign out others</Button>} />
-              <Row label="Login alerts" hint="Email me on new device login" action={<Switch defaultChecked />} />
+            <SectionCard title={ui("Account Security")} desc={ui("Extra layers to protect your account.")}>
+              <Row label={ui("Two-factor authentication")} hint={ui("Require a code when signing in")} action={<Switch disabled />} />
+              <Row label={ui("Active sessions")} hint={ui("Sign out of other devices")} action={<Button variant="outline" size="sm" disabled>{ui("Sign out others")}</Button>} />
+              <Row label={ui("Login alerts")} hint={ui("Email me on new device login")} action={<Switch defaultChecked />} />
             </SectionCard>
           )}
 
           {tab === "trust" && (
-            <SectionCard title="Trust & Verification" desc="Your Trine trust score and identity status.">
+            <SectionCard title={ui("Trust & Verification")} desc={ui("Your Trine trust score and identity status.")}>
               <div className="rounded-lg border border-border/60 bg-sand/40 p-5">
                 <div className="flex items-center justify-between">
                   <div>
-                    <div className="text-xs uppercase tracking-wide text-muted-foreground">Trust score</div>
+                    <div className="text-xs uppercase tracking-wide text-muted-foreground">{ui("Trust score")}</div>
                     <div className="mt-1 font-display text-4xl font-bold text-primary tabular-nums">{trust}<span className="text-lg text-muted-foreground">/100</span></div>
                   </div>
                   <BadgeCheck className={`h-10 w-10 ${idVerified ? "text-primary" : "text-muted-foreground/60"}`} />
                 </div>
                 <Progress value={trust} className="mt-4 h-2" />
                 <div className="mt-4 grid gap-2 text-sm">
-                  <TrustRow ok={!!me?.profile?.display_name} label="Display name set" />
-                  <TrustRow ok={idVerified} label="Government ID verified (+10 trust, unlocks country editing)" />
-                  <TrustRow ok={(me?.freelancer?.skills?.length ?? 0) > 0} label="Skills listed" />
-                  <TrustRow ok={trust >= 70} label="Reached trust 70+ (reduced deposit terms)" />
+                  <TrustRow ok={!!me?.profile?.display_name} label={ui("Display name set")} />
+                  <TrustRow ok={idVerified} label={ui("Government ID verified (+10 trust, unlocks country editing)")} />
+                  <TrustRow ok={(me?.freelancer?.skills?.length ?? 0) > 0} label={ui("Skills listed")} />
+                  <TrustRow ok={trust >= 70} label={ui("Reached trust 70+ (reduced deposit terms)")} />
                 </div>
                 <VerificationModal verified={idVerified} status={(me?.profile as any)?.verification} />
                 <p className="mt-3 text-xs text-muted-foreground">
-                  Trust score rises with completed milestones (+5), ID verification (+10). It drops when disputes go against you.
-                </p>
+                   {ui("Trust score rises with completed milestones (+5), ID verification (+10). It drops when disputes go against you.")} </p>
               </div>
             </SectionCard>
           )}
 
           {tab === "account" && (
-            <SectionCard title="Account" desc="Manage your Trine account.">
-              <Row label="Download my data" hint="Export a copy of your account data" action={<Button variant="outline" size="sm" disabled>Request export</Button>} />
-              <Row label="Pause account" hint="Temporarily hide your profile from searches" action={<Switch disabled />} />
-              <Row label="Delete account" hint="Permanently remove your account and data" action={<Button variant="destructive" size="sm" disabled>Delete</Button>} />
+            <SectionCard title={ui("Account")} desc={ui("Manage your Trine account.")}>
+              <Row label={ui("Download my data")} hint={ui("Export a copy of your account data")} action={<Button variant="outline" size="sm" disabled>{ui("Request export")}</Button>} />
+              <Row label={ui("Pause account")} hint={ui("Temporarily hide your profile from searches")} action={<Switch disabled />} />
+              <Row label={ui("Delete account")} hint={ui("Permanently remove your account and data")} action={<Button variant="destructive" size="sm" disabled>{ui("Delete")}</Button>} />
             </SectionCard>
           )}
         </div>
@@ -356,6 +355,8 @@ function ProfilePage() {
 }
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <div>
       <Label>{label}</Label>
@@ -365,6 +366,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 function SectionCard({ title, desc, children }: { title: string; desc?: string; children: React.ReactNode }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <Card className="space-y-4 p-6">
       <div>
@@ -377,6 +380,8 @@ function SectionCard({ title, desc, children }: { title: string; desc?: string; 
 }
 
 function Row({ label, hint, action }: { label: string; hint?: string; action: React.ReactNode }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <div className="flex items-center justify-between gap-3 border-t border-border/60 py-3 first:border-t-0 first:pt-0">
       <div className="min-w-0">
@@ -389,6 +394,8 @@ function Row({ label, hint, action }: { label: string; hint?: string; action: Re
 }
 
 function TrustRow({ ok, label }: { ok: boolean; label: string }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <div className="flex items-center gap-2">
       <BadgeCheck className={`h-4 w-4 ${ok ? "text-primary" : "text-muted-foreground/50"}`} />
@@ -398,6 +405,8 @@ function TrustRow({ ok, label }: { ok: boolean; label: string }) {
 }
 
 function PayoutTile({ label, desc, href }: { label: string; desc: string; href: string }) {
+  const ui = useUi();
+  const ui = useUi();
   return (
     <a href={href} className="block rounded-lg border border-border/60 bg-sand/40 p-4 transition hover:border-primary/60 hover:bg-sand">
       <div className="font-semibold text-foreground">{label}</div>

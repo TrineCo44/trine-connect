@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -35,6 +36,7 @@ const EMPTY_PACKAGES: Record<Tier, GigPackage> = {
 };
 
 export function FreelancerGigs({ freelancerId }: { freelancerId: string }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
   const isOwner = user?.id === freelancerId;
@@ -72,6 +74,7 @@ export function FreelancerGigs({ freelancerId }: { freelancerId: string }) {
 }
 
 export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const filtered = gigs.filter((gig) => {
     const text = `${gig.title} ${gig.description} ${gig.category} ${gig.freelancer?.display_name ?? ""}`.toLowerCase();
@@ -94,7 +97,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
             {TIERS.map((tier) => (
               <div key={tier} className="border-e border-border/60 p-3 last:border-e-0">
                 <div className="text-[11px] text-muted-foreground">{t(`gigs.tier.${tier}`)}</div>
-                <div className="mt-1 text-sm font-semibold">USD {gig.packages[tier].price}</div>
+                <div className="mt-1 text-sm font-semibold">{ui("USD")} {gig.packages[tier].price}</div>
               </div>
             ))}
           </div>
@@ -105,6 +108,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
 }
 
 function GigCard({ gig, isOwner }: { gig: Gig; isOwner: boolean }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
   return (
@@ -138,6 +142,7 @@ function GigCard({ gig, isOwner }: { gig: Gig; isOwner: boolean }) {
 }
 
 function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: boolean }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
   const [busy, setBusy] = useState(false);
@@ -166,7 +171,7 @@ function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: 
     <div className="bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">{t(`gigs.tier.${tier}`)}</h4>
-        <span className="font-display text-lg font-bold">USD {pkg.price}</span>
+        <span className="font-display text-lg font-bold">{ui("USD")} {pkg.price}</span>
       </div>
       <p className="mt-2 min-h-10 text-xs text-muted-foreground">{pkg.description}</p>
       <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })}</p>
@@ -182,6 +187,7 @@ function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: 
 }
 
 function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
+  const ui = useUi();
   const { t } = useTranslation();
   const qc = useQueryClient();
   const saveFn = useServerFn(saveFreelancerGig);

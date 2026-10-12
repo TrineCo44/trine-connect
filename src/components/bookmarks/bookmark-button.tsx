@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark } from "lucide-react";
 import { toast } from "sonner";
@@ -5,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export function BookmarkButton({ jobId, className = "" }: { jobId: string; className?: string }) {
+  const ui = useUi();
   const { user } = useAuth();
   const qc = useQueryClient();
 
@@ -32,7 +34,7 @@ export function BookmarkButton({ jobId, className = "" }: { jobId: string; class
       }
     },
     onSuccess: () => {
-      toast.success(isSaved ? "Removed from saved jobs" : "Job saved");
+      toast.success(isSaved ? ui("Removed from saved jobs") : ui("Job saved"));
       qc.invalidateQueries({ queryKey: ["saved-jobs"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -43,7 +45,7 @@ export function BookmarkButton({ jobId, className = "" }: { jobId: string; class
   return (
     <button
       type="button"
-      aria-label={isSaved ? "Remove from saved jobs" : "Save job"}
+      aria-label={isSaved ? ui("Remove from saved jobs") : ui("Save job")}
       aria-pressed={isSaved}
       onClick={(e) => {
         e.preventDefault();

@@ -1,3 +1,5 @@
+import { useUi } from "@/i18n/ui";
+import { useUi } from "@/i18n/ui";
 /** @jsx React.createElement */
 /** @jsxFrag React.Fragment */
 // React is supplied by the application's runtime; keep the JSX factory import
@@ -84,6 +86,8 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
 ];
 
 export function SiteHeader() {
+  const ui = useUi();
+  const ui = useUi();
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -98,7 +102,7 @@ export function SiteHeader() {
 
   const primary = wallet?.wallets?.[0];
   const balance = Number(primary?.available ?? 0).toFixed(2);
-  const currency = primary?.currency ?? "USD";
+  const currency = primary?.currency ?? ui("USD");
   const handle = me?.profile?.display_name ?? user?.email?.split("@")[0] ?? "";
   const initials = (handle || "?").slice(0, 2).toUpperCase();
   const trust = (me?.profile as any)?.trust_score ?? 50;
@@ -192,9 +196,9 @@ export function SiteHeader() {
       </div>
     </div>
     <div className="mt-3 pt-3 border-t border-[#1E3524] flex items-center justify-between">
-      <span className="text-xs text-[#8FA396] font-medium">Balance</span>
+      <span className="text-xs text-[#8FA396] font-medium">{ui("Balance")}</span>
       <span className="text-[#D4A657] font-semibold text-sm">
-        {balance} {currency ?? "USD"}
+        {balance} {currency ?? ui("USD")}
       </span>
     </div>
   </div>
@@ -206,7 +210,7 @@ export function SiteHeader() {
           <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]" asChild>
             <Link to="/wallet">
               <ArrowDownToLine size={16} className="text-[#8FA396]" />
-               <span>Financial dashboard</span>
+               <span>{ui("Financial dashboard")}</span>
             </Link>
           </DropdownMenuItem>
 
@@ -217,14 +221,14 @@ export function SiteHeader() {
           <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]" asChild>
             <Link to="/support">
               <Headphones size={16} className="text-[#8FA396]" />
-              <span>Support</span>
+              <span>{ui("Support")}</span>
             </Link>
           </DropdownMenuItem>
 
           <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]" asChild>
             <Link to="/profile">
               <Settings size={16} className="text-[#8FA396]" />
-              <span>Settings</span>
+              <span>{ui("Settings")}</span>
             </Link>
           </DropdownMenuItem>
 
@@ -236,12 +240,12 @@ export function SiteHeader() {
             }}
           >
             <LogOut size={16} className="text-[#8FA396]" />
-            <span>Logout</span>
+            <span>{ui("Logout")}</span>
           </DropdownMenuItem>
         </div>
 
         <div className="px-4 py-2 border-t border-[#1E3524]">
-          <p className="text-[9px] text-[#4A5C50]">Trine v1.0 - Pilot build</p>
+          <p className="text-[9px] text-[#4A5C50]">{ui("Trine v1.0 - Pilot build")}</p>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

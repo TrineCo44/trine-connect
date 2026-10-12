@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -11,6 +12,7 @@ import { Trash2, Plus, ImageOff } from "lucide-react";
 import { toast } from "sonner";
 
 export function PortfolioManager({ avatarUrl }: { avatarUrl: string | null }) {
+  const ui = useUi();
   const qc = useQueryClient();
   const listFn = useServerFn(myPortfolio);
   const addFn = useServerFn(addPortfolioItem);
@@ -24,69 +26,69 @@ export function PortfolioManager({ avatarUrl }: { avatarUrl: string | null }) {
   const add = useMutation({
     mutationFn: () => addFn({ data: { title: form.title, description: form.description || null, image_url: form.image_url || "" } }),
     onSuccess: () => {
-      toast.success("Work sample added");
+      toast.success(ui("Work sample added"));
       setForm({ title: "", description: "", image_url: "" });
       qc.invalidateQueries({ queryKey: ["my-portfolio"] });
     },
-    onError: (e: any) => toast.error(e?.message ?? "Could not add item"),
+    onError: (e: any) => toast.error(e?.message ?? ui("Could not add item")),
   });
 
   const remove = useMutation({
     mutationFn: (id: string) => delFn({ data: { id } }),
-    onSuccess: () => { toast.success("Removed"); qc.invalidateQueries({ queryKey: ["my-portfolio"] }); },
-    onError: (e: any) => toast.error(e?.message ?? "Could not remove item"),
+    onSuccess: () => { toast.success(ui("Removed")); qc.invalidateQueries({ queryKey: ["my-portfolio"] }); },
+    onError: (e: any) => toast.error(e?.message ?? ui("Could not remove item")),
   });
 
   const saveAvatar = useMutation({
     mutationFn: () => avatarFn({ data: { avatar_url: avatar || "" } }),
-    onSuccess: () => { toast.success("Profile photo updated"); qc.invalidateQueries({ queryKey: ["me"] }); },
-    onError: (e: any) => toast.error(e?.message ?? "Invalid image link"),
+    onSuccess: () => { toast.success(ui("Profile photo updated")); qc.invalidateQueries({ queryKey: ["me"] }); },
+    onError: (e: any) => toast.error(e?.message ?? ui("Invalid image link")),
   });
 
   return (
     <div className="space-y-6">
       <Card className="p-6">
-        <h2 className="font-display text-lg font-semibold">Profile photo</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Paste a link to your photo — it appears on your public profile.</p>
+        <h2 className="font-display text-lg font-semibold">{ui("Profile photo")}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{ui("Paste a link to your photo — it appears on your public profile.")}</p>
         <div className="mt-4 flex items-end gap-3">
           {avatar ? (
-            <img src={avatar} alt="Profile photo preview" className="h-16 w-16 rounded-full object-cover" />
+            <img src={avatar} alt={ui("Profile photo preview")} className="h-16 w-16 rounded-full object-cover" />
           ) : (
             <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/15 text-primary">
               <ImageOff className="h-5 w-5" />
             </div>
           )}
           <div className="flex-1">
-            <Label>Image URL</Label>
+            <Label>{ui("Image URL")}</Label>
             <Input className="mt-1.5" value={avatar} onChange={(e) => setAvatar(e.target.value)} placeholder="https://…" />
           </div>
-          <Button disabled={saveAvatar.isPending} onClick={() => saveAvatar.mutate()}>Save</Button>
+          <Button disabled={saveAvatar.isPending} onClick={() => saveAvatar.mutate()}>{ui("Save")}</Button>
         </div>
       </Card>
 
       <Card className="p-6">
-        <h2 className="font-display text-lg font-semibold">Add a work sample</h2>
+        <h2 className="font-display text-lg font-semibold">{ui("Add a work sample")}</h2>
         <div className="mt-4 space-y-3">
           <div>
-            <Label>Title</Label>
-            <Input className="mt-1.5" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Brand identity for Nile Coffee" />
+            <Label>{ui("Title")}</Label>
+            <Input className="mt-1.5" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder={ui("Brand identity for Nile Coffee")} />
           </div>
           <div>
-            <Label>Short description</Label>
+            <Label>{ui("Short description")}</Label>
             <Textarea className="mt-1.5" rows={3} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </div>
           <div>
-            <Label>Image URL</Label>
+            <Label>{ui("Image URL")}</Label>
             <Input className="mt-1.5" value={form.image_url} onChange={(e) => setForm({ ...form, image_url: e.target.value })} placeholder="https://…" />
           </div>
           <Button className="gap-2" disabled={!form.title.trim() || add.isPending} onClick={() => add.mutate()}>
-            <Plus className="h-4 w-4" /> {add.isPending ? "Adding…" : "Add work sample"}
+            <Plus className="h-4 w-4" /> {add.isPending ? "Adding…" : ui("Add work sample")}
           </Button>
         </div>
       </Card>
 
       <Card className="p-6">
-        <h2 className="font-display text-lg font-semibold">Your portfolio</h2>
+        <h2 className="font-display text-lg font-semibold">{ui("Your portfolio")}</h2>
         {items?.length ? (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {items.map((p) => (
@@ -101,7 +103,7 @@ export function PortfolioManager({ avatarUrl }: { avatarUrl: string | null }) {
                     <div className="text-sm font-semibold">{p.title}</div>
                     {p.description && <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>}
                   </div>
-                  <Button variant="ghost" size="icon" aria-label="Remove work sample" onClick={() => remove.mutate(p.id)}>
+                  <Button variant="ghost" size="icon" aria-label={ui("Remove work sample")} onClick={() => remove.mutate(p.id)}>
                     <Trash2 className="h-4 w-4 text-destructive" />
                   </Button>
                 </div>
@@ -109,7 +111,7 @@ export function PortfolioManager({ avatarUrl }: { avatarUrl: string | null }) {
             ))}
           </div>
         ) : (
-          <p className="mt-2 text-sm text-muted-foreground">No work samples yet.</p>
+          <p className="mt-2 text-sm text-muted-foreground">{ui("No work samples yet.")}</p>
         )}
       </Card>
     </div>

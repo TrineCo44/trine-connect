@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/_authenticated/messages/$threadId")({
 const MAX_SIZE = 50 * 1024 * 1024;
 
 function Thread() {
+  const ui = useUi();
   const { threadId } = Route.useParams();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -73,8 +75,8 @@ function Thread() {
 
   const pickFile = (f: File | undefined) => {
     if (!f) return;
-    if (!/^(image|video)\//.test(f.type)) return toast.error("Only photos and videos can be sent");
-    if (f.size > MAX_SIZE) return toast.error("File is too large (max 50 MB)");
+    if (!/^(image|video)\//.test(f.type)) return toast.error(ui("Only photos and videos can be sent"));
+    if (f.size > MAX_SIZE) return toast.error(ui("File is too large (max 50 MB)"));
     setFile(f);
     setPreview(URL.createObjectURL(f));
     setViewOnce(false);
@@ -108,7 +110,7 @@ function Thread() {
       setViewer({ url, type, once: true });
       qc.invalidateQueries({ queryKey: ["thread", threadId] });
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Could not open");
+      toast.error(e instanceof Error ? e.message : ui("Could not open"));
     }
   };
 
@@ -140,7 +142,7 @@ function Thread() {
                     >
                       {m.viewed_at ? <EyeOff className="h-4 w-4" /> : <Timer className="h-4 w-4" />}
                       {m.viewed_at
-                        ? "Opened"
+                        ? ui("Opened")
                         : mine
                           ? `View once ${isVideo ? "video" : "photo"} sent`
                           : `Tap to view ${isVideo ? "video" : "photo"} once`}
@@ -151,7 +153,7 @@ function Thread() {
                       <video src={m.attachment_signed_url} controls playsInline preload="metadata" className="max-h-72 w-full bg-background" />
                     ) : (
                       <button type="button" onClick={() => setViewer({ url: m.attachment_signed_url!, type: m.attachment_type ?? "image/", once: false })}>
-                        <img src={m.attachment_signed_url} alt={m.attachment_name ?? "Photo"} className="max-h-72 w-full object-cover" loading="lazy" />
+                        <img src={m.attachment_signed_url} alt={m.attachment_name ?? ui("Photo")} className="max-h-72 w-full object-cover" loading="lazy" />
                       </button>
                     )
                   )}
@@ -168,7 +170,7 @@ function Thread() {
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
             <span>
               {warning ??
-                "Contact details and off-platform payment info are hidden until a contract is funded. Keeping payments in Trine escrow is what protects you."}
+                ui("Contact details and off-platform payment info are hidden until a contract is funded. Keeping payments in Trine escrow is what protects you.")}
             </span>
           </div>
         )}
@@ -179,21 +181,19 @@ function Thread() {
               {file.type.startsWith("video/") ? (
                 <video src={preview} className="h-full w-full object-cover" muted />
               ) : (
-                <img src={preview} alt="Selected" className="h-full w-full object-cover" />
+                <img src={preview} alt={ui("Selected")} className="h-full w-full object-cover" />
               )}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="truncate text-xs text-muted-foreground">{file.name}</span>
               <div className="flex gap-1">
                 <Button type="button" size="sm" variant={!viewOnce ? "default" : "outline"} className="h-7 px-2 text-xs" onClick={() => setViewOnce(false)}>
-                  <Eye className="me-1 h-3 w-3" /> Normal
-                </Button>
+                  <Eye className="me-1 h-3 w-3" />  {ui("Normal")} </Button>
                 <Button type="button" size="sm" variant={viewOnce ? "default" : "outline"} className="h-7 px-2 text-xs" onClick={() => setViewOnce(true)}>
-                  <Timer className="me-1 h-3 w-3" /> View once
-                </Button>
+                  <Timer className="me-1 h-3 w-3" />  {ui("View once")} </Button>
               </div>
             </div>
-            <Button type="button" size="icon" variant="ghost" onClick={clearFile} aria-label="Remove attachment"><X className="h-4 w-4" /></Button>
+            <Button type="button" size="icon" variant="ghost" onClick={clearFile} aria-label={ui("Remove attachment")}><X className="h-4 w-4" /></Button>
           </div>
         )}
 
@@ -208,7 +208,7 @@ function Thread() {
             className="hidden"
             onChange={(e) => pickFile(e.target.files?.[0])}
           />
-          <Button type="button" size="icon" variant="outline" onClick={() => fileRef.current?.click()} aria-label="Add photo or video">
+          <Button type="button" size="icon" variant="outline" onClick={() => fileRef.current?.click()} aria-label={ui("Add photo or video")}>
             <Paperclip className="h-4 w-4" />
           </Button>
           <Input
@@ -224,12 +224,12 @@ function Thread() {
 
       <Dialog open={!!viewer} onOpenChange={(o) => { if (!o) setViewer(null); }}>
         <DialogContent className="max-w-3xl p-2">
-          <DialogTitle className="sr-only">Media</DialogTitle>
-          {viewer?.once && <p className="px-2 text-xs text-muted-foreground">View once — this disappears when you close it.</p>}
+          <DialogTitle className="sr-only">{ui("Media")}</DialogTitle>
+          {viewer?.once && <p className="px-2 text-xs text-muted-foreground">{ui("View once — this disappears when you close it.")}</p>}
           {viewer && (viewer.type.startsWith("video/") ? (
             <video src={viewer.url} controls autoPlay playsInline className="max-h-[80vh] w-full" />
           ) : (
-            <img src={viewer.url} alt="Shared media" className="max-h-[80vh] w-full object-contain" onContextMenu={(e) => viewer.once && e.preventDefault()} />
+            <img src={viewer.url} alt={ui("Shared media")} className="max-h-[80vh] w-full object-contain" onContextMenu={(e) => viewer.once && e.preventDefault()} />
           ))}
         </DialogContent>
       </Dialog>

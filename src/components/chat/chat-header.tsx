@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 import { formatLastSeen, type PresenceState } from "@/hooks/use-chat-presence";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -12,11 +13,12 @@ export interface ChatHeaderProps {
 }
 
 export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId }: ChatHeaderProps) {
+  const ui = useUi();
   const statusText = status.isTyping
-    ? "Typing…"
+    ? ui("Typing…")
     : status.isOnline
-      ? "Active now"
-      : formatLastSeen(status.lastSeenAt) || "Offline";
+      ? ui("Active now")
+      : formatLastSeen(status.lastSeenAt) || ui("Offline");
 
   const avatar = (
     <div className="relative shrink-0">
@@ -59,8 +61,7 @@ export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId
       {escrowProtected && (
         <span className="ms-auto inline-flex items-center gap-1 rounded-full border border-border px-2 py-1 text-[10px] font-medium text-muted-foreground">
           <ShieldCheck className="h-3 w-3 text-emerald-500" />
-          Escrow active
-        </span>
+           {ui("Escrow active")} </span>
       )}
     </div>
   );

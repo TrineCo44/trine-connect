@@ -1,3 +1,4 @@
+import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/contracts/$id")({
 });
 
 function ContractDetail() {
+  const ui = useUi();
   const { id } = Route.useParams();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -56,7 +58,7 @@ function ContractDetail() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="mb-1 text-sm text-muted-foreground">{t("contract.title")}</div>
-      <h1 className="font-display text-3xl font-bold">With {other?.display_name}</h1>
+      <h1 className="font-display text-3xl font-bold">{ui("With")} {other?.display_name}</h1>
       <div className="mt-2 text-sm text-muted-foreground">{c.currency} {c.total_amount} · {c.status}</div>
       {isClientOrFreelancer(user?.id, c.client_id, c.freelancer_id) && c.status === "active" && (
         <div className="mt-4 rounded-lg border border-border/60 p-4">
@@ -142,7 +144,7 @@ function ContractDetail() {
                 </div>
                 <div className="flex flex-col gap-2">
                   {isClient && m.status === "pending" && (
-                    <Button size="sm" onClick={async () => { try { await fundFn({ data: { milestone_id: m.id } }); toast.success("Funded"); refresh(); } catch (e: any) { toast.error(e.message); } }}>
+                    <Button size="sm" onClick={async () => { try { await fundFn({ data: { milestone_id: m.id } }); toast.success(ui("Funded")); refresh(); } catch (e: any) { toast.error(e.message); } }}>
                       <Coins className="me-1 h-3.5 w-3.5" /> {t("contract.fund")} ({c.currency} {pays})
                     </Button>
                   )}
@@ -150,7 +152,7 @@ function ContractDetail() {
                     <SubmitWorkDialog milestoneId={m.id} revision={m.revision_count ?? 0} onDone={refresh} />
                   )}
                   {isClient && m.status === "submitted" && (<>
-                    <Button size="sm" onClick={async () => { try { await approveFn({ data: { milestone_id: m.id } }); toast.success("Approved — payment released"); refresh(); } catch (e: any) { toast.error(e.message); } }}>
+                    <Button size="sm" onClick={async () => { try { await approveFn({ data: { milestone_id: m.id } }); toast.success(ui("Approved — payment released")); refresh(); } catch (e: any) { toast.error(e.message); } }}>
                       <CheckCircle2 className="me-1 h-3.5 w-3.5" /> {t("contract.approve")}
                     </Button>
                     <RequestChangesDialog milestoneId={m.id} onDone={refresh} />
@@ -167,13 +169,13 @@ function ContractDetail() {
               </div>
               {(subs ?? []).filter((s: any) => s.milestone_id === m.id).length > 0 && (
                 <div className="mt-4 space-y-2 border-t border-border/60 pt-4">
-                  <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Deliveries</div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{ui("Deliveries")}</div>
                   {(subs ?? []).filter((s: any) => s.milestone_id === m.id).map((s: any) => (
                     <div key={s.id} className="rounded-lg border border-border/60 p-3 text-sm">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold">{s.round > 1 ? `Revision #${s.round - 1}` : "Original delivery"}</span>
+                        <span className="font-semibold">{s.round > 1 ? `Revision #${s.round - 1}` : ui("Original delivery")}</span>
                         <Badge variant={s.status === "approved" ? "default" : s.status === "changes_requested" ? "destructive" : "secondary"}>
-                          {s.status === "approved" ? "Approved" : s.status === "changes_requested" ? "Changes requested" : "Awaiting review"}
+                          {s.status === "approved" ? ui("Approved") : s.status === "changes_requested" ? ui("Changes requested") : ui("Awaiting review")}
                         </Badge>
                         <span className="text-xs text-muted-foreground">{new Date(s.created_at).toLocaleString()}</span>
                       </div>
@@ -184,7 +186,7 @@ function ContractDetail() {
                           {s.files.map((f: any, i: number) => f.url && <a key={i} href={f.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded bg-muted px-2 py-1 text-xs text-primary hover:underline"><FileDown className="h-3 w-3" />{f.name}</a>)}
                         </div>
                       )}
-                      {s.client_feedback && <div className="mt-2 rounded bg-destructive/10 p-2 text-xs"><span className="font-semibold">Client feedback:</span> {s.client_feedback}</div>}
+                      {s.client_feedback && <div className="mt-2 rounded bg-destructive/10 p-2 text-xs"><span className="font-semibold">{ui("Client feedback:")}</span> {s.client_feedback}</div>}
                     </div>
                   ))}
                 </div>
@@ -196,7 +198,7 @@ function ContractDetail() {
             </Card>
           );
         })}
-        {!c.milestones.length && <Card className="p-8 text-center text-muted-foreground">No milestones yet.</Card>}
+        {!c.milestones.length && <Card className="p-8 text-center text-muted-foreground">{ui("No milestones yet.")}</Card>}
       </div>
     </div>
   );
