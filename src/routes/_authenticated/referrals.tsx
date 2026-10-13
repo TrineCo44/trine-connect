@@ -1,6 +1,5 @@
 import { useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -56,7 +55,7 @@ function ReferralsPage() {
   const rows = referrals ?? [];
   const rewarded = rows.filter((r) => r.status === "rewarded");
   const earned = rewarded.reduce((s, r) => s + Number(r.reward_amount ?? 0), 0);
-  const currency = rewarded[0]?.reward_currency ?? ui("USD");
+  const currency = rewarded[0]?.reward_currency ?? "USD";
 
   const copy = async () => {
     await navigator.clipboard.writeText(link || (code ?? ""));

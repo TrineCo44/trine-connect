@@ -118,7 +118,7 @@ function WalletPage() {
         </div>
         <div className="flex items-center gap-2">
           <AddFundsDisclosure
-            initialBalance={wallets.find((w) => w.currency === ui("USD"))?.available ?? 0}
+            initialBalance={wallets.find((w) => w.currency === "USD")?.available ?? 0}
             currency="USD"
             presets={[10, 25, 50, 100]}
             onConfirm={async (amount) => {

@@ -70,7 +70,7 @@ function ProfilePage() {
         bio: me.freelancer?.bio ?? "",
         skills: (me.freelancer?.skills ?? []).join(", "),
         hourly_rate: me.freelancer?.hourly_rate ?? "",
-        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? ui("USD"),
+        hourly_rate_currency: me.freelancer?.hourly_rate_currency ?? "USD",
         portfolio_urls: (me.freelancer?.portfolio_urls ?? []).join("\n"),
         years_experience: me.freelancer?.years_experience ?? "",
         languages: (me.freelancer?.languages ?? []).join(", "),

@@ -97,7 +97,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
             {TIERS.map((tier) => (
               <div key={tier} className="border-e border-border/60 p-3 last:border-e-0">
                 <div className="text-[11px] text-muted-foreground">{t(`gigs.tier.${tier}`)}</div>
-                <div className="mt-1 text-sm font-semibold">{ui("USD")} {gig.packages[tier].price}</div>
+                <div className="mt-1 text-sm font-semibold">{"USD"} {gig.packages[tier].price}</div>
               </div>
             ))}
           </div>
@@ -171,7 +171,7 @@ function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: 
     <div className="bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">{t(`gigs.tier.${tier}`)}</h4>
-        <span className="font-display text-lg font-bold">{ui("USD")} {pkg.price}</span>
+        <span className="font-display text-lg font-bold">{"USD"} {pkg.price}</span>
       </div>
       <p className="mt-2 min-h-10 text-xs text-muted-foreground">{pkg.description}</p>
       <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })}</p>

@@ -114,7 +114,7 @@ function Dashboard() {
         {/* Sidebar */}
         <aside className="min-w-0 space-y-4">
           <SetupAccountCard completion={completion} />
-          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? ui("USD")} />
+          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? "USD"} />
           <MessagesPanel threads={threads ?? []} meId={me?.profile?.id} />
         </aside>
       </div>

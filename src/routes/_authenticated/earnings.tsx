@@ -1,6 +1,5 @@
 import { useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -63,7 +62,7 @@ function EarningsPage() {
   const { data: invoices } = useQuery({ queryKey: ["my-invoices"], queryFn: () => invoicesFn(), retry: false });
   const [open, setOpen] = useState<any | null>(null);
 
-  const cur = e?.currency ?? ui("USD");
+  const cur = e?.currency ?? "USD";
   const max = useMemo(() => Math.max(1, ...(e?.months ?? []).map((m) => m.amount)), [e]);
   const delta = (e?.thisMonth ?? 0) - (e?.lastMonth ?? 0);
 
