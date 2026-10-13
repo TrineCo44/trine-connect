@@ -1,5 +1,4 @@
 import i18n from "i18next";
-import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 import en from "./en.json";
 import ar from "./ar.json";
@@ -11,11 +10,10 @@ export const LANGUAGES = [
 
 export function initI18n() {
   if (i18n.isInitialized) return i18n;
-  const detector = typeof window !== "undefined" ? LanguageDetector : undefined;
-  const chain = detector ? i18n.use(detector) : i18n;
-  chain.use(initReactI18next).init({
+  i18n.use(initReactI18next).init({
     resources: { en: { translation: en }, ar: { translation: ar } },
     fallbackLng: "en",
+    lng: "en",
     supportedLngs: ["en", "ar"],
     interpolation: { escapeValue: false },
     detection: {
@@ -25,6 +23,13 @@ export function initI18n() {
     },
   });
   return i18n;
+}
+
+export function syncClientLanguage() {
+  if (typeof window === "undefined") return;
+  const saved = localStorage.getItem("trine-lang");
+  const lang = saved === "ar" || saved === "en" ? saved : navigator.language.startsWith("ar") ? "ar" : "en";
+  void i18n.changeLanguage(lang);
 }
 
 export function dirFor(lang: string): "ltr" | "rtl" {
