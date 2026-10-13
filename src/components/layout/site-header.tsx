@@ -117,11 +117,13 @@ export function SiteHeader() {
   const nav = user
     ? [
         { to: "/jobs", label: t("nav.browseJobs") },
+        { to: "/gigs", label: t("gigs.title") },
         { to: "/tracker", label: t("dashboard.myJobs") },
         { to: "/messages", label: t("nav.messages") },
       ]
     : [
         { to: "/jobs", label: t("nav.browseJobs") },
+        { to: "/gigs", label: t("gigs.title") },
         { to: "/freelancers", label: t("nav.findFreelancers") },
         { to: "/how-it-works", label: t("nav.howItWorks") },
       ];
