@@ -1,4 +1,5 @@
 import { useUi } from "@/i18n/ui";
+import { notificationCopy } from "@/i18n/notifications";
 import { useEffect, useState, useCallback } from "react";
 import { Bell, CheckCheck } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -96,10 +97,11 @@ export function NotificationBell({ userId }: { userId: string }) {
             <div className="p-6 text-center text-sm text-muted-foreground">{ui("No notifications yet.")}</div>
           ) : (
             items.map((n) => {
+              const copy = notificationCopy(n, ui);
               const body = (
                 <div className={`flex flex-col gap-0.5 px-3 py-2.5 text-start ${n.read_at ? "opacity-60" : "bg-primary/5"}`}>
-                  <span className="text-sm font-medium text-foreground">{n.title}</span>
-                  {n.body && <span className="line-clamp-2 text-xs text-muted-foreground">{n.body}</span>}
+                  <span className="text-sm font-medium text-foreground">{copy.title}</span>
+                  {copy.body && <span className="line-clamp-2 text-xs text-muted-foreground">{copy.body}</span>}
                   <span className="text-[10px] text-muted-foreground">
                     {formatDistanceToNowStrict(new Date(n.created_at))}  {ui("ago")} </span>
                 </div>

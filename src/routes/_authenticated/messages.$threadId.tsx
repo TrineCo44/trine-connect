@@ -13,7 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { Send, ShieldAlert, Paperclip, X, Eye, EyeOff, Loader2, Timer } from "lucide-react";
 import { toast } from "sonner";
 
@@ -144,8 +144,8 @@ function Thread() {
                       {m.viewed_at
                         ? ui("Opened")
                         : mine
-                          ? `View once ${isVideo ? "video" : "photo"} sent`
-                          : `Tap to view ${isVideo ? "video" : "photo"} once`}
+                          ? ui(isVideo ? "View once video sent" : "View once photo sent")
+                          : ui(isVideo ? "Tap to view video once" : "Tap to view photo once")}
                     </button>
                   )}
                   {m.has_attachment && !m.view_once && m.attachment_signed_url && (

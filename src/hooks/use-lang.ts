@@ -13,6 +13,10 @@ export function useLang() {
     document.documentElement.dir = dir;
   }, [lang, dir]);
 
-  const setLang = (code: string) => i18n.changeLanguage(code);
+  const setLang = (code: string) => {
+    const next = code === "ar" ? "ar" : "en";
+    localStorage.setItem("trine-lang", next);
+    return i18n.changeLanguage(next);
+  };
   return { lang, dir, setLang, languages: LANGUAGES };
 }

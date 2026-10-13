@@ -1,9 +1,8 @@
 import { useUi } from "@/i18n/ui";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { getMyProfile, addRole } from "@/lib/marketplace.functions";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { listMyThreads } from "@/lib/messaging.functions";
@@ -25,6 +24,7 @@ import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({ meta: [{"title": "Dashboard — Trine"}, {"name": "description", "content": "Your Trine account, announcements, messages and marketplace activity."}, {"property": "og:title", "content": "Dashboard — Trine"}, {"property": "og:description", "content": "Your Trine account, announcements, messages and marketplace activity."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: Dashboard,
 });
 
@@ -83,7 +83,6 @@ const TRINE_POSTS: Post[] = [
 
 function Dashboard() {
   const ui = useUi();
-  const ui = useUi();
   const { t } = useTranslation();
   const profileFn = useServerFn(getMyProfile);
   const walletFn = useServerFn(getMyWallet);
@@ -116,7 +115,7 @@ function Dashboard() {
         {/* Sidebar */}
         <aside className="min-w-0 space-y-4">
           <SetupAccountCard completion={completion} />
-          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? ui("USD")} />
+          <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? "USD"} />
           <MessagesPanel threads={threads ?? []} meId={me?.profile?.id} />
         </aside>
       </div>
@@ -127,7 +126,6 @@ function Dashboard() {
 /* ─────────────────────────────  Prompt banner  ───────────────────────────── */
 
 function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeof profileCompletion>; idVerified: boolean }) {
-  const ui = useUi();
   const ui = useUi();
   // Pick a single most-relevant prompt.
   const prompt = useMemo(() => {
@@ -184,7 +182,6 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
 /* ────────────────────────────────  Post card  ────────────────────────────── */
 
 function PostCard({ post }: { post: Post }) {
-  const ui = useUi();
   const ui = useUi();
   const [expanded, setExpanded] = useState(false);
   const [reaction, setReaction] = useState<"up" | "down" | null>(null);
@@ -270,7 +267,6 @@ function PostCard({ post }: { post: Post }) {
 
 function SetupAccountCard({ completion }: { completion: ReturnType<typeof profileCompletion> }) {
   const ui = useUi();
-  const ui = useUi();
   const next = completion.items.find((i) => !i.done);
   return (
     <Card className="p-5">
@@ -304,7 +300,6 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
 
 function BalanceCard({ balance, currency }: { balance: number; currency: string }) {
   const ui = useUi();
-  const ui = useUi();
   return (
     <Card className="flex items-center justify-between gap-3 p-5">
       <div className="min-w-0">
@@ -324,7 +319,6 @@ function BalanceCard({ balance, currency }: { balance: number; currency: string 
 /* ───────────────────────────  Messages panel  ─────────────────────────────── */
 
 function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
-  const ui = useUi();
   const ui = useUi();
   const [open, setOpen] = useState(true);
   const [tab, setTab] = useState<"chats" | "requests">("chats");
@@ -363,9 +357,9 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
           </div>
 
           <div className="mt-3 flex gap-1 rounded-md bg-muted/40 p-1">
-            {([ui("chats"), ui("requests")] as const).map((v) => (
+            {(["chats", "requests"] as const).map((v) => (
               <button
-                key={ui(v)}
+                key={v}
                 onClick={() => setTab(v)}
                 className={cn(
                   "flex-1 rounded px-2 py-1 text-xs font-medium capitalize transition",
@@ -460,7 +454,6 @@ function profileCompletion(me: any) {
 
 function OnboardingCards() {
   const ui = useUi();
-  const ui = useUi();
   const { t } = useTranslation();
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -475,7 +468,6 @@ function OnboardingCards() {
 }
 
 function RoleCard({ role }: { role: "client" | "freelancer" }) {
-  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const fn = useServerFn(addRole);

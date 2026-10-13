@@ -1,11 +1,10 @@
 import { useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { listMyInvoices, getMyEarnings } from "@/lib/finance.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -29,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/earnings")({
 });
 
 function money(n: number, c: string) {
-  return `${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
+  return `${Number(n).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
 }
 
 function monthLabel(key: string) {
@@ -40,7 +39,6 @@ function monthLabel(key: string) {
 function StatCard({ label, value, hint, icon: Icon, tone }: {
   label: string; value: string; hint?: string; icon: any; tone?: string;
 }) {
-  const ui = useUi();
   const ui = useUi();
   return (
     <Card className="p-4">
@@ -56,7 +54,6 @@ function StatCard({ label, value, hint, icon: Icon, tone }: {
 
 function EarningsPage() {
   const ui = useUi();
-  const ui = useUi();
   const { t } = useTranslation();
   const earningsFn = useServerFn(getMyEarnings);
   const invoicesFn = useServerFn(listMyInvoices);
@@ -65,7 +62,7 @@ function EarningsPage() {
   const { data: invoices } = useQuery({ queryKey: ["my-invoices"], queryFn: () => invoicesFn(), retry: false });
   const [open, setOpen] = useState<any | null>(null);
 
-  const cur = e?.currency ?? ui("USD");
+  const cur = e?.currency ?? "USD";
   const max = useMemo(() => Math.max(1, ...(e?.months ?? []).map((m) => m.amount)), [e]);
   const delta = (e?.thisMonth ?? 0) - (e?.lastMonth ?? 0);
 
@@ -79,13 +76,13 @@ function EarningsPage() {
            {ui("Earnings are net of the 10% platform commission and generated automatically when a milestone is released.")} </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label={ui("Total earned")} value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} invoices`} icon={Wallet} />
+          <StatCard label={ui("Total earned")} value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} ${ui("Invoices")}`} icon={Wallet} />
           <StatCard label={ui("Pending balance")} value={money(e?.pendingApproved ?? 0, cur)} hint={ui("Approved, not yet released")} icon={Clock} tone="text-amber-500" />
           <StatCard label={ui("In escrow")} value={money(e?.inEscrow ?? 0, cur)} hint={ui("Funded or delivered")} icon={Clock} />
           <StatCard
             label={ui("This month")}
             value={money(e?.thisMonth ?? 0, cur)}
-            hint={`Last month ${money(e?.lastMonth ?? 0, cur)} · ${delta >= 0 ? "+" : ""}${money(delta, cur)}`}
+            hint={`${ui("Last month")} ${money(e?.lastMonth ?? 0, cur)} · ${delta >= 0 ? "+" : ""}${money(delta, cur)}`}
             icon={TrendingUp}
             tone={delta >= 0 ? "text-emerald-500" : "text-destructive"}
           />
@@ -140,13 +137,13 @@ function EarningsPage() {
                       <div className="flex items-center gap-2">
                         <FileText className="h-4 w-4 text-primary" />
                         <span className="font-semibold text-foreground">{inv.invoice_number}</span>
-                        <Badge variant="outline" className="text-[10px] uppercase">{inv.role}</Badge>
+                        <Badge variant="outline" className="text-[10px] uppercase">{ui(inv.role)}</Badge>
                       </div>
                       <div className="mt-1 truncate text-sm text-muted-foreground">
                         {inv.job_title} · {inv.milestone_title}
                       </div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {new Date(inv.issued_at).toLocaleDateString(appLocale())} · {inv.role === "freelancer" ? `Client: ${inv.client_name ?? "—"}` : `Freelancer: ${inv.freelancer_name ?? "—"}`}
+                        {new Date(inv.issued_at).toLocaleDateString(appLocale())} · {inv.role === "freelancer" ? `${ui("Client:")} ${inv.client_name ?? "—"}` : `${ui("Freelancer:")} ${inv.freelancer_name ?? "—"}`}
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
@@ -181,7 +178,6 @@ function EarningsPage() {
 }
 
 function InvoiceDoc({ inv }: { inv: any }) {
-  const ui = useUi();
   const ui = useUi();
   function print() {
     const html = document.getElementById("invoice-doc")?.innerHTML ?? "";

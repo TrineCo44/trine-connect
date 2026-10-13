@@ -3,7 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { createJob } from "@/lib/marketplace.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,7 +73,7 @@ function PostJob() {
             <Label>{t("jobs.fieldCategory")}</Label>
             <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-              <SelectContent>{JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectContent>{JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{ui(c)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
@@ -105,7 +105,7 @@ function PostJob() {
             <Label>{t("jobs.fieldCurrency")}</Label>
             <Select value={form.currency} onValueChange={(v: any) => setForm({ ...form, currency: v })}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-              <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{ui(c)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
         </div>

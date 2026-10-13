@@ -2,7 +2,7 @@ import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { listMyContracts } from "@/lib/contracts.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { ReviewPrompts } from "@/components/reviews/review-prompts";
 
 export const Route = createFileRoute("/_authenticated/contracts/")({
+  head: () => ({ meta: [{"title": "My contracts — Trine"}, {"name": "description", "content": "View your active and completed freelance contracts on Trine."}, {"property": "og:title", "content": "My contracts — Trine"}, {"property": "og:description", "content": "View your active and completed freelance contracts on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: ContractsList,
 });
 
@@ -33,7 +34,7 @@ function ContractsList() {
                   <div className="font-semibold">{other?.display_name ?? "—"}</div>
                   <div className="text-xs text-muted-foreground">{c.currency} {c.total_amount}</div>
                 </div>
-                <Badge variant="secondary">{c.status}</Badge>
+                <Badge variant="secondary">{ui(c.status)}</Badge>
               </Card>
             </Link>
           );

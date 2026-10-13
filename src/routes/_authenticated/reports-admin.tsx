@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import {
   adminListFlaggedMessages,
   adminListReports,
@@ -180,7 +180,7 @@ function ReportRow({ r, onDone }: { r: any; onDone: () => void }) {
           <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
             <Flag className="h-3.5 w-3.5 text-destructive" />
             {t(`report.reasons.${r.reason}`)}
-            <Badge variant={r.status === "open" ? "destructive" : "secondary"} className="capitalize">{r.status}</Badge>
+            <Badge variant={r.status === "open" ? "destructive" : "secondary"} className="capitalize">{ui(r.status)}</Badge>
           </div>
           <div className="mt-1.5 text-xs text-muted-foreground">
             {t("report.reportedBy")}: <span className="text-foreground">{r.reporter?.display_name ?? r.reporter_id.slice(0, 8)}</span>

@@ -1,3 +1,5 @@
+import { ui } from "@/i18n/ui";
+import { appLocale } from "@/i18n/dates";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -92,11 +94,11 @@ export function formatLastSeen(isoTimestamp: string | null): string {
   const diffMs = Date.now() - new Date(isoTimestamp).getTime();
   const diffMin = Math.floor(diffMs / 60000);
 
-  if (diffMin < 1) return "Active just now";
-  if (diffMin < 60) return `Active ${diffMin}m ago`;
+  if (diffMin < 1) return ui("Active just now");
+  if (diffMin < 60) return ui("Active {{count}}m ago", { count: diffMin });
   const diffHr = Math.floor(diffMin / 60);
-  if (diffHr < 24) return `Active ${diffHr}h ago`;
+  if (diffHr < 24) return ui("Active {{count}}h ago", { count: diffHr });
   const diffDay = Math.floor(diffHr / 24);
-  if (diffDay < 7) return `Active ${diffDay}d ago`;
-  return `Last seen ${new Date(isoTimestamp).toLocaleDateString()}`;
+  if (diffDay < 7) return ui("Active {{count}}d ago", { count: diffDay });
+  return ui("Last seen {{date}}", { date: new Date(isoTimestamp).toLocaleDateString(appLocale()) });
 }

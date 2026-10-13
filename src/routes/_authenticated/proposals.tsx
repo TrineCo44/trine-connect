@@ -1,5 +1,4 @@
 import { useUi } from "@/i18n/ui";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -37,7 +36,6 @@ const statusTone: Record<string, string> = {
 };
 
 function ProposalsPage() {
-  const ui = useUi();
   const ui = useUi();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -124,7 +122,7 @@ function ProposalsPage() {
                             <div className="flex items-center gap-3">
                               <div className="text-end">
                                 <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
-                                <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{p.status}</span>
+                                <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
                               </div>
                               {p.status === "pending" && job.status === "open" && (
                                 <Button size="sm" className="shadow-soft" disabled={accept.isPending && acceptingId === p.id} onClick={() => accept.mutate(p.id)}>
@@ -163,7 +161,7 @@ function ProposalsPage() {
                 </div>
                 <div className="text-end">
                   <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{p.status}</span>
+                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
                 </div>
               </Card>
             ))
@@ -175,7 +173,6 @@ function ProposalsPage() {
 }
 
 function EmptyState({ label, cta }: { label: string; cta: { to: string; label: string } }) {
-  const ui = useUi();
   const ui = useUi();
   return (
     <Card className="flex flex-col items-center gap-3 p-12 text-center">

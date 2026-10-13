@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import {
   getContract, addMilestone, fundMilestone, approveMilestone, openDispute,
   requestMutualCancellation, respondMutualCancellation,
@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { Plus, Coins, CheckCircle2, AlertTriangle, FileDown, Link2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/contracts/$id")({
+  head: () => ({ meta: [{"title": "Contract details — Trine"}, {"name": "description", "content": "Manage contract milestones, work submissions, revisions and payments."}, {"property": "og:title", "content": "Contract details — Trine"}, {"property": "og:description", "content": "Manage contract milestones, work submissions, revisions and payments."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: ContractDetail,
 });
 
@@ -59,7 +60,7 @@ function ContractDetail() {
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <div className="mb-1 text-sm text-muted-foreground">{t("contract.title")}</div>
       <h1 className="font-display text-3xl font-bold">{ui("With")} {other?.display_name}</h1>
-      <div className="mt-2 text-sm text-muted-foreground">{c.currency} {c.total_amount} · {c.status}</div>
+      <div className="mt-2 text-sm text-muted-foreground">{c.currency} {c.total_amount} · {ui(c.status)}</div>
       {isClientOrFreelancer(user?.id, c.client_id, c.freelancer_id) && c.status === "active" && (
         <div className="mt-4 rounded-lg border border-border/60 p-4">
           {c.cancellationRequest?.status === "pending" ? (
@@ -173,7 +174,7 @@ function ContractDetail() {
                   {(subs ?? []).filter((s: any) => s.milestone_id === m.id).map((s: any) => (
                     <div key={s.id} className="rounded-lg border border-border/60 p-3 text-sm">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold">{s.round > 1 ? `Revision #${s.round - 1}` : ui("Original delivery")}</span>
+                        <span className="font-semibold">{s.round > 1 ? ui("Revision #{{number}}", { number: s.round - 1 }) : ui("Original delivery")}</span>
                         <Badge variant={s.status === "approved" ? "default" : s.status === "changes_requested" ? "destructive" : "secondary"}>
                           {s.status === "approved" ? ui("Approved") : s.status === "changes_requested" ? ui("Changes requested") : ui("Awaiting review")}
                         </Badge>

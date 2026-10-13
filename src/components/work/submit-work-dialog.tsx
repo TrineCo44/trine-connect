@@ -26,7 +26,7 @@ export function SubmitWorkDialog({ milestoneId, revision, onDone }: { milestoneI
     try {
       const uploaded = [];
       for (const f of files) {
-        if (f.size > 50 * 1024 * 1024) throw new Error(`${f.name} is larger than 50 MB`);
+        if (f.size > 50 * 1024 * 1024) throw new Error(ui("{{name}} is larger than 50 MB", { name: f.name }));
         const { path, token } = await urlFn({ data: { milestone_id: milestoneId, name: f.name } });
         const { error } = await supabase.storage.from("deliverables").uploadToSignedUrl(path, token, f);
         if (error) throw new Error(error.message);
@@ -44,7 +44,7 @@ export function SubmitWorkDialog({ milestoneId, revision, onDone }: { milestoneI
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm"><Upload className="me-1 h-3.5 w-3.5" /> {revision > 0 ? `Submit revision #${revision}` : ui("Submit work")}</Button>
+        <Button size="sm"><Upload className="me-1 h-3.5 w-3.5" /> {revision > 0 ? ui("Submit revision #{{number}}", { number: revision }) : ui("Submit work")}</Button>
       </DialogTrigger>
       <DialogContent className="max-w-lg">
         <DialogHeader>

@@ -1,6 +1,5 @@
 import { useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -13,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/referrals")({
+  head: () => ({ meta: [{"title": "Referrals — Trine"}, {"name": "description", "content": "Track your invitations and referral rewards on Trine."}, {"property": "og:title", "content": "Referrals — Trine"}, {"property": "og:description", "content": "Track your invitations and referral rewards on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: ReferralsPage,
 });
 
@@ -21,7 +21,6 @@ function makeCode(userId: string) {
 }
 
 function ReferralsPage() {
-  const ui = useUi();
   const ui = useUi();
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
@@ -57,7 +56,7 @@ function ReferralsPage() {
   const rows = referrals ?? [];
   const rewarded = rows.filter((r) => r.status === "rewarded");
   const earned = rewarded.reduce((s, r) => s + Number(r.reward_amount ?? 0), 0);
-  const currency = rewarded[0]?.reward_currency ?? ui("USD");
+  const currency = rewarded[0]?.reward_currency ?? "USD";
 
   const copy = async () => {
     await navigator.clipboard.writeText(link || (code ?? ""));
@@ -119,7 +118,7 @@ function ReferralsPage() {
                 <span className="text-sm font-semibold tabular-nums">
                   {Number(r.reward_amount ?? 0) > 0 ? `${r.reward_currency} ${Number(r.reward_amount).toFixed(2)}` : "—"}
                 </span>
-                <Badge variant={r.status === "rewarded" ? "default" : "secondary"}>{r.status}</Badge>
+                <Badge variant={r.status === "rewarded" ? "default" : "secondary"}>{ui(r.status)}</Badge>
               </div>
             </Card>
           ))

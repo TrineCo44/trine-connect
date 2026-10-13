@@ -21,8 +21,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { initI18n, dirFor } from "@/i18n";
-import { useTranslation } from "react-i18next";
+import { initI18n, dirFor, syncClientLanguage } from "@/i18n";
+import { useTranslation } from "@/i18n/use-translation";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { supabase } from "@/integrations/supabase/client";
@@ -117,6 +117,8 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const { i18n } = useTranslation();
   const router = useRouter();
+
+  useEffect(() => { syncClientLanguage(); }, []);
 
   useEffect(() => {
     const lang = (i18n.language || "en").split("-")[0];

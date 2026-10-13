@@ -1,6 +1,5 @@
-import { useUi } from "@/i18n/ui";
+import { ui, useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -33,7 +32,6 @@ export const Route = createFileRoute("/freelancers/$id")({
 });
 
 function FreelancerProfilePage() {
-  const ui = useUi();
   const ui = useUi();
   const { id } = Route.useParams();
   const fn = useServerFn(getFreelancerPublicProfile);
@@ -209,7 +207,6 @@ function FreelancerProfilePage() {
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   const ui = useUi();
-  const ui = useUi();
   return (
     <div className="bg-card p-4">
       <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
@@ -219,7 +216,6 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Row({ label, value }: { label: string; value: string }) {
-  const ui = useUi();
   const ui = useUi();
   return (
     <div className="flex items-center justify-between gap-3">

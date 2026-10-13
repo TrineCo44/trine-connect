@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { useAuth } from "@/hooks/use-auth";
 import { listFreelancerGigs, listMyGigs, saveFreelancerGig } from "@/lib/gigs.functions";
 import { sendInvitation } from "@/lib/work.functions";
@@ -77,7 +77,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
   const ui = useUi();
   const { t } = useTranslation();
   const filtered = gigs.filter((gig) => {
-    const text = `${gig.title} ${gig.description} ${gig.category} ${gig.freelancer?.display_name ?? ""}`.toLowerCase();
+    const text = `${gig.title} ${gig.description} ${ui(gig.category)} ${gig.freelancer?.display_name ?? ""}`.toLowerCase();
     return text.includes(query.trim().toLowerCase());
   });
   if (!filtered.length) return <Card className="p-6 text-center text-sm text-muted-foreground">{t("gigs.catalogEmpty")}</Card>;
@@ -86,7 +86,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
       {filtered.map((gig) => (
         <Card key={gig.id} className="flex flex-col overflow-hidden">
           <Link to="/freelancers/$id" params={{ id: gig.freelancer_id }} className="flex-1 p-5">
-            <Badge variant="secondary">{gig.category}</Badge>
+            <Badge variant="secondary">{ui(gig.category)}</Badge>
             <h3 className="mt-3 font-semibold">{gig.title}</h3>
             <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{gig.description}</p>
             <p className="mt-4 text-xs text-muted-foreground">
@@ -97,7 +97,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
             {TIERS.map((tier) => (
               <div key={tier} className="border-e border-border/60 p-3 last:border-e-0">
                 <div className="text-[11px] text-muted-foreground">{t(`gigs.tier.${tier}`)}</div>
-                <div className="mt-1 text-sm font-semibold">{ui("USD")} {gig.packages[tier].price}</div>
+                <div className="mt-1 text-sm font-semibold">{"USD"} {gig.packages[tier].price}</div>
               </div>
             ))}
           </div>
@@ -121,7 +121,7 @@ function GigCard({ gig, isOwner }: { gig: Gig; isOwner: boolean }) {
               {t(gig.is_active ? "gigs.active" : "gigs.inactive")}
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">{gig.category}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{ui(gig.category)}</p>
           <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground">{gig.description}</p>
         </div>
         {isOwner && <Button size="sm" variant="outline" onClick={() => setEditing((value) => !value)}>
@@ -171,7 +171,7 @@ function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: 
     <div className="bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">{t(`gigs.tier.${tier}`)}</h4>
-        <span className="font-display text-lg font-bold">{ui("USD")} {pkg.price}</span>
+        <span className="font-display text-lg font-bold">{"USD"} {pkg.price}</span>
       </div>
       <p className="mt-2 min-h-10 text-xs text-muted-foreground">{pkg.description}</p>
       <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })}</p>

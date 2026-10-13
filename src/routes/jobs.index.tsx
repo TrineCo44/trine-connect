@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { listOpenJobs } from "@/lib/marketplace.functions";
 import { JOB_CATEGORIES, JOB_SORTS, type JobSort } from "@/lib/categories";
 import { Input } from "@/components/ui/input";
@@ -69,13 +69,13 @@ function JobsPage() {
             <SelectTrigger className="sm:w-64"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">{t("jobs.allCategories")}</SelectItem>
-              {JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+              {JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{ui(c)}</SelectItem>)}
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={(v) => setSort(v as JobSort)}>
             <SelectTrigger className="sm:w-52"><SelectValue /></SelectTrigger>
             <SelectContent>
-              {JOB_SORTS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+              {JOB_SORTS.map((s) => <SelectItem key={s.value} value={s.value}>{ui(s.label)}</SelectItem>)}
             </SelectContent>
           </Select>
         </div>
@@ -113,7 +113,7 @@ function JobsPage() {
                       {t("jobs.postedBy", { name: job.client?.display_name ?? "—" })} · {t("jobs.postedAgo", { when: formatDistanceToNowStrict(new Date(job.created_at)) })}
                     </p>
                   </div>
-                  <Badge variant="secondary" className="shrink-0">{job.category}</Badge>
+                  <Badge variant="secondary" className="shrink-0">{ui(job.category)}</Badge>
                 </div>
                 <p className="line-clamp-3 text-sm text-muted-foreground">{job.description}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-3 text-xs">

@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
@@ -13,6 +13,7 @@ import { motion } from "framer-motion";
 const searchSchema = z.object({ mode: z.enum(["signin", "signup"]).optional() });
 
 export const Route = createFileRoute("/auth")({
+  head: () => ({ meta: [{"title": "Sign in or create an account — Trine"}, {"name": "description", "content": "Access your Trine account to hire, freelance and manage secure payments."}, {"property": "og:title", "content": "Sign in or create an account — Trine"}, {"property": "og:description", "content": "Access your Trine account to hire, freelance and manage secure payments."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   validateSearch: searchSchema,
   beforeLoad: async () => {
     if (typeof window === "undefined") return;

@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Translate platform-owned literal copy through `useUi` / the shared Arabic phrase catalogue, and existing keyed copy through `useTranslation`; never translate user-authored content or machine values, so language switching preserves marketplace data.
+
+- Initialize localization in English for SSR and restore the saved browser language only after hydration; persist language changes explicitly to avoid hydration mismatches.

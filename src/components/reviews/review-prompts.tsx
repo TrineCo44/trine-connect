@@ -1,5 +1,4 @@
 import { useUi } from "@/i18n/ui";
-import { useUi } from "@/i18n/ui";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -13,7 +12,6 @@ import { Star } from "lucide-react";
 import { toast } from "sonner";
 
 export function ReviewPrompts() {
-  const ui = useUi();
   const ui = useUi();
   const qc = useQueryClient();
   const listFn = useServerFn(myPendingReviews);

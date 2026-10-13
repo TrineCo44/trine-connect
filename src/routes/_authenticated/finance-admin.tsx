@@ -1,9 +1,10 @@
+import { appLocale } from "@/i18n/dates";
 import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { adminFinancials, type FinanceRange } from "@/lib/finance.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -31,7 +32,7 @@ const RANGES: { value: FinanceRange; label: string }[] = [
 ];
 
 function money(n: number, c: string) {
-  return `${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
+  return `${Number(n).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
 }
 
 function TotalsCard({ label, totals, icon: Icon, tone }: {
@@ -96,7 +97,7 @@ function FinanceAdmin() {
             variant={range === r.value ? "default" : "outline"}
             onClick={() => setRange(r.value)}
           >
-            {r.label}
+            {ui(r.label)}
           </Button>
         ))}
       </div>

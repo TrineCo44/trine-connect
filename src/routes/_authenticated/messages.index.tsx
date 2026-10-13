@@ -3,10 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { listMyThreads } from "@/lib/messaging.functions";
 import { Card } from "@/components/ui/card";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { formatDistanceToNowStrict } from "@/i18n/dates";
 
 export const Route = createFileRoute("/_authenticated/messages/")({
+  head: () => ({ meta: [{"title": "Messages — Trine"}, {"name": "description", "content": "View your conversations with clients and freelancers on Trine."}, {"property": "og:title", "content": "Messages — Trine"}, {"property": "og:description", "content": "View your conversations with clients and freelancers on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: MessagesIndex,
 });
 

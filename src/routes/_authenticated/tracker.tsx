@@ -4,7 +4,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { useAuth } from "@/hooks/use-auth";
 import {
   listMyJobs, createJob, getMyTrustScore,
@@ -25,6 +25,7 @@ import { DISPUTE_REASONS } from "@/lib/reports";
 
 
 export const Route = createFileRoute("/_authenticated/tracker")({
+  head: () => ({ meta: [{"title": "Payment tracking — Trine"}, {"name": "description", "content": "Track milestones, escrow funding and payment releases on Trine."}, {"property": "og:title", "content": "Payment tracking — Trine"}, {"property": "og:description", "content": "Track milestones, escrow funding and payment releases on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: TrackerPage,
 });
 

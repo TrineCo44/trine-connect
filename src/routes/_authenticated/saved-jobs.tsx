@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { BookmarkButton } from "@/components/bookmarks/bookmark-button";
 
 export const Route = createFileRoute("/_authenticated/saved-jobs")({
+  head: () => ({ meta: [{"title": "Saved jobs — Trine"}, {"name": "description", "content": "Return to your bookmarked freelance projects on Trine."}, {"property": "og:title", "content": "Saved jobs — Trine"}, {"property": "og:description", "content": "Return to your bookmarked freelance projects on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: SavedJobsPage,
 });
 
@@ -57,11 +58,11 @@ function SavedJobsPage() {
                       </span>
                       <span className="text-muted-foreground">
                          {ui("saved")} {formatDistanceToNowStrict(new Date(r.created_at))}  {ui("ago")} </span>
-                      <Badge variant="secondary">{job.status}</Badge>
+                      <Badge variant="secondary">{ui(job.status)}</Badge>
                     </div>
                   </Link>
                   <div className="flex shrink-0 items-center gap-2">
-                    <Badge variant="secondary">{job.category}</Badge>
+                    <Badge variant="secondary">{ui(job.category)}</Badge>
                     <BookmarkButton jobId={job.id} />
                   </div>
                 </div>

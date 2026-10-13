@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { Link } from "@tanstack/react-router";
 import trineLogo from "@/assets/trine-logo.jpg.asset.json";
 
