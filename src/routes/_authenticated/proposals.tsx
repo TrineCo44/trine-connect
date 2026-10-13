@@ -1,5 +1,4 @@
 import { useUi } from "@/i18n/ui";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -37,7 +36,6 @@ const statusTone: Record<string, string> = {
 };
 
 function ProposalsPage() {
-  const ui = useUi();
   const ui = useUi();
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -175,7 +173,6 @@ function ProposalsPage() {
 }
 
 function EmptyState({ label, cta }: { label: string; cta: { to: string; label: string } }) {
-  const ui = useUi();
   const ui = useUi();
   return (
     <Card className="flex flex-col items-center gap-3 p-12 text-center">

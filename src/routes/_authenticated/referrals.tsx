@@ -22,7 +22,6 @@ function makeCode(userId: string) {
 
 function ReferralsPage() {
   const ui = useUi();
-  const ui = useUi();
   const { user } = useAuth();
   const [copied, setCopied] = useState(false);
 

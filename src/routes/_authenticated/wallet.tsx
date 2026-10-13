@@ -1,5 +1,4 @@
 import { useUi } from "@/i18n/ui";
-import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -75,7 +74,6 @@ const STATUS_STYLE: Record<string, { icon: typeof Clock; cls: string; label: str
 const INCOMING = new Set(["deposit", "escrow_release", "escrow_refund"]);
 
 function WalletPage() {
-  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -294,7 +292,6 @@ function WalletPage() {
 
 function StatusTrack({ status }: { status: string }) {
   const ui = useUi();
-  const ui = useUi();
   const steps = ["pending", "processing", "completed"];
   const idx = status === "rejected" ? -1 : steps.indexOf(status);
   return (
@@ -307,7 +304,6 @@ function StatusTrack({ status }: { status: string }) {
 }
 
 function HistoryList({ txs }: { txs: any[] }) {
-  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const [filter, setFilter] = useState<"all" | "in" | "out">("all");
@@ -355,7 +351,6 @@ function HistoryList({ txs }: { txs: any[] }) {
 }
 
 function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpenChange: (o: boolean) => void; onDone: () => void }) {
-  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const addFn = useServerFn(addPayoutMethod);
@@ -449,7 +444,6 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   open: boolean; onOpenChange: (o: boolean) => void; wallets: Array<{ currency: string; available: number }>;
   methods: any[]; fees: Record<string, number>; onDone: () => void;
 }) {
-  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const requestFn = useServerFn(requestWithdrawal);

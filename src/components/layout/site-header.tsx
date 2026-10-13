@@ -1,5 +1,4 @@
 import { useUi } from "@/i18n/ui";
-import { useUi } from "@/i18n/ui";
 /** @jsx React.createElement */
 /** @jsxFrag React.Fragment */
 // React is supplied by the application's runtime; keep the JSX factory import
@@ -86,7 +85,6 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
 ];
 
 export function SiteHeader() {
-  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const { user, signOut } = useAuth();

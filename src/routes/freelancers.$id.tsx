@@ -34,7 +34,6 @@ export const Route = createFileRoute("/freelancers/$id")({
 
 function FreelancerProfilePage() {
   const ui = useUi();
-  const ui = useUi();
   const { id } = Route.useParams();
   const fn = useServerFn(getFreelancerPublicProfile);
   const { data, isLoading } = useQuery({ queryKey: ["freelancer-public", id], queryFn: () => fn({ data: { id } }) });
@@ -209,7 +208,6 @@ function FreelancerProfilePage() {
 
 function Stat({ label, children }: { label: string; children: React.ReactNode }) {
   const ui = useUi();
-  const ui = useUi();
   return (
     <div className="bg-card p-4">
       <div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
@@ -219,7 +217,6 @@ function Stat({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Row({ label, value }: { label: string; value: string }) {
-  const ui = useUi();
   const ui = useUi();
   return (
     <div className="flex items-center justify-between gap-3">

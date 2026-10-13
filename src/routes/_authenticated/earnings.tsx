@@ -41,7 +41,6 @@ function StatCard({ label, value, hint, icon: Icon, tone }: {
   label: string; value: string; hint?: string; icon: any; tone?: string;
 }) {
   const ui = useUi();
-  const ui = useUi();
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between">
@@ -55,7 +54,6 @@ function StatCard({ label, value, hint, icon: Icon, tone }: {
 }
 
 function EarningsPage() {
-  const ui = useUi();
   const ui = useUi();
   const { t } = useTranslation();
   const earningsFn = useServerFn(getMyEarnings);
@@ -181,7 +179,6 @@ function EarningsPage() {
 }
 
 function InvoiceDoc({ inv }: { inv: any }) {
-  const ui = useUi();
   const ui = useUi();
   function print() {
     const html = document.getElementById("invoice-doc")?.innerHTML ?? "";
