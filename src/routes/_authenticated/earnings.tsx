@@ -76,13 +76,13 @@ function EarningsPage() {
            {ui("Earnings are net of the 10% platform commission and generated automatically when a milestone is released.")} </p>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label={ui("Total earned")} value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} invoices`} icon={Wallet} />
+          <StatCard label={ui("Total earned")} value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} ${ui("Invoices")}`} icon={Wallet} />
           <StatCard label={ui("Pending balance")} value={money(e?.pendingApproved ?? 0, cur)} hint={ui("Approved, not yet released")} icon={Clock} tone="text-amber-500" />
           <StatCard label={ui("In escrow")} value={money(e?.inEscrow ?? 0, cur)} hint={ui("Funded or delivered")} icon={Clock} />
           <StatCard
             label={ui("This month")}
             value={money(e?.thisMonth ?? 0, cur)}
-            hint={`Last month ${money(e?.lastMonth ?? 0, cur)} · ${delta >= 0 ? "+" : ""}${money(delta, cur)}`}
+            hint={`${ui("Last month")} ${money(e?.lastMonth ?? 0, cur)} · ${delta >= 0 ? "+" : ""}${money(delta, cur)}`}
             icon={TrendingUp}
             tone={delta >= 0 ? "text-emerald-500" : "text-destructive"}
           />
@@ -137,13 +137,13 @@ function EarningsPage() {
                       <div className="flex items-center gap-2">
                         <FileText className="h-4 w-4 text-primary" />
                         <span className="font-semibold text-foreground">{inv.invoice_number}</span>
-                        <Badge variant="outline" className="text-[10px] uppercase">{inv.role}</Badge>
+                        <Badge variant="outline" className="text-[10px] uppercase">{ui(inv.role)}</Badge>
                       </div>
                       <div className="mt-1 truncate text-sm text-muted-foreground">
                         {inv.job_title} · {inv.milestone_title}
                       </div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {new Date(inv.issued_at).toLocaleDateString(appLocale())} · {inv.role === "freelancer" ? `Client: ${inv.client_name ?? "—"}` : `Freelancer: ${inv.freelancer_name ?? "—"}`}
+                        {new Date(inv.issued_at).toLocaleDateString(appLocale())} · {inv.role === "freelancer" ? `${ui("Client:")} ${inv.client_name ?? "—"}` : `${ui("Freelancer:")} ${inv.freelancer_name ?? "—"}`}
                       </div>
                     </div>
                     <div className="flex items-center gap-4">

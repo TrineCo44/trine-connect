@@ -1,4 +1,4 @@
-import { useUi } from "@/i18n/ui";
+import { ui, useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";

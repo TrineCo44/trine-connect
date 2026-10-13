@@ -39,7 +39,7 @@ export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId
           to="/freelancers/$id"
           params={{ id: profileId }}
           className="flex min-w-0 items-center gap-3 rounded-lg"
-          aria-label={`Open ${name}'s profile`}
+          aria-label={ui("Open {{name}}'s profile", { name })}
         >
           {avatar}
           <div className="flex min-w-0 flex-col">

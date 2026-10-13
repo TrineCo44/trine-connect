@@ -934,5 +934,19 @@
   "What is a trust score?": "ما درجة الثقة؟",
   "A 0–100 score that rises when you complete milestones and verify your identity, and falls when disputes are resolved against you. Clients see it next to every proposal.": "درجة من 0 إلى 100 ترتفع بإكمال المراحل وتوثيق الهوية وتنخفض عند الفصل في النزاعات ضدك. تظهر للعملاء بجوار كل عرض.",
   "How do I report a fake profile or a scam?": "كيف أبلّغ عن ملف مزيف أو احتيال؟",
-  "Use the Report button on any profile or job. Reports go to our moderation queue and we act on confirmed abuse.": "استخدم زر الإبلاغ في أي ملف أو مشروع. تصل البلاغات إلى فريق الإشراف لاتخاذ إجراء عند تأكيد المخالفة."
+  "Use the Report button on any profile or job. Reports go to our moderation queue and we act on confirmed abuse.": "استخدم زر الإبلاغ في أي ملف أو مشروع. تصل البلاغات إلى فريق الإشراف لاتخاذ إجراء عند تأكيد المخالفة.",
+  "pending": "قيد الانتظار",
+  "accepted": "مقبول",
+  "declined": "مرفوض",
+  "withdrawn": "تم سحب العرض",
+  "expired": "منتهي الصلاحية",
+  "active": "نشط",
+  "completed": "مكتمل",
+  "cancelled": "ملغى",
+  "client": "عميل",
+  "freelancer": "مستقل",
+  "Active {{count}}m ago": "كان متصلًا منذ {{count}} دقيقة",
+  "Active {{count}}h ago": "كان متصلًا منذ {{count}} ساعة",
+  "Active {{count}}d ago": "كان متصلًا منذ {{count}} يوم",
+  "Last seen {{date}}": "آخر ظهور {{date}}"
 }

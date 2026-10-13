@@ -60,7 +60,7 @@ function InvitationsPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <Badge variant={r.kind === "offer" ? "default" : "secondary"}>{r.kind === "offer" ? ui("Direct offer") : ui("Job invite")}</Badge>
-                  <Badge variant="outline">{r.status}</Badge>
+                  <Badge variant="outline">{ui(r.status)}</Badge>
                 </div>
                 <div className="mt-2 font-semibold">{r.title}</div>
                 <div className="text-sm text-muted-foreground">

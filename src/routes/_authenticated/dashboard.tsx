@@ -356,9 +356,9 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
           </div>
 
           <div className="mt-3 flex gap-1 rounded-md bg-muted/40 p-1">
-            {([ui("chats"), ui("requests")] as const).map((v) => (
+            {(["chats", "requests"] as const).map((v) => (
               <button
-                key={ui(v)}
+                key={v}
                 onClick={() => setTab(v)}
                 className={cn(
                   "flex-1 rounded px-2 py-1 text-xs font-medium capitalize transition",
