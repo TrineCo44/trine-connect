@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslation } from '@/i18n/use-translation';
 import { motion, AnimatePresence, MotionConfig } from 'motion/react';
 import { Plus, X, Wallet, Check, Loader2 } from 'lucide-react';
 

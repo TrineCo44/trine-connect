@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { getMyProfile, updateProfile, addRole } from "@/lib/marketplace.functions";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,7 @@ import { toast } from "sonner";
 const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"];
 
 export const Route = createFileRoute("/_authenticated/profile")({
+  head: () => ({ meta: [{"title": "Account settings — Trine"}, {"name": "description", "content": "Manage your Trine profile, preferences, security and verification."}, {"property": "og:title", "content": "Account settings — Trine"}, {"property": "og:description", "content": "Manage your Trine profile, preferences, security and verification."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: ProfilePage,
 });
 

@@ -2,7 +2,7 @@ import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { getMyProfile, addRole } from "@/lib/marketplace.functions";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { listMyThreads } from "@/lib/messaging.functions";
@@ -24,6 +24,7 @@ import { useEffect, useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
+  head: () => ({ meta: [{"title": "Dashboard — Trine"}, {"name": "description", "content": "Your Trine account, announcements, messages and marketplace activity."}, {"property": "og:title", "content": "Dashboard — Trine"}, {"property": "og:description", "content": "Your Trine account, announcements, messages and marketplace activity."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: Dashboard,
 });
 

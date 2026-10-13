@@ -1,6 +1,6 @@
 import { useUi } from "@/i18n/ui";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { useServerFn } from "@tanstack/react-start";
 import { createReport } from "@/lib/reports.functions";
 import { REPORT_REASONS } from "@/lib/reports";

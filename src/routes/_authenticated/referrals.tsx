@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/_authenticated/referrals")({
+  head: () => ({ meta: [{"title": "Referrals — Trine"}, {"name": "description", "content": "Track your invitations and referral rewards on Trine."}, {"property": "og:title", "content": "Referrals — Trine"}, {"property": "og:description", "content": "Track your invitations and referral rewards on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: ReferralsPage,
 });
 

@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { useAuth } from "@/hooks/use-auth";
 import { listFreelancerGigs, listMyGigs, saveFreelancerGig } from "@/lib/gigs.functions";
 import { sendInvitation } from "@/lib/work.functions";

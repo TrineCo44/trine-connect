@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { listFreelancers } from "@/lib/marketplace.functions";
 import { listActiveGigs } from "@/lib/gigs.functions";
 import { GigCatalog, type Gig } from "@/components/gigs/freelancer-gigs";

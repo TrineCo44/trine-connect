@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { listMyInvoices, getMyEarnings } from "@/lib/finance.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";

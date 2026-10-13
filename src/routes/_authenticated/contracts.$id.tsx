@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import {
   getContract, addMilestone, fundMilestone, approveMilestone, openDispute,
   requestMutualCancellation, respondMutualCancellation,
@@ -22,6 +22,7 @@ import { toast } from "sonner";
 import { Plus, Coins, CheckCircle2, AlertTriangle, FileDown, Link2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/contracts/$id")({
+  head: () => ({ meta: [{"title": "Contract details — Trine"}, {"name": "description", "content": "Manage contract milestones, work submissions, revisions and payments."}, {"property": "og:title", "content": "Contract details — Trine"}, {"property": "og:description", "content": "Manage contract milestones, work submissions, revisions and payments."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: ContractDetail,
 });
 

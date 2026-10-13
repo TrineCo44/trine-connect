@@ -4,7 +4,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import { getJob, submitProposal } from "@/lib/marketplace.functions";
 import { getOrCreateThread } from "@/lib/messaging.functions";
 import { useAuth } from "@/hooks/use-auth";
@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import { MessageCircle, Calendar, Coins, MapPin, BadgeCheck } from "lucide-react";
 
 export const Route = createFileRoute("/jobs/$jobId")({
+  head: () => ({ meta: [{"title": "Job details — Trine"}, {"name": "description", "content": "View freelance project details and submit your proposal on Trine."}, {"property": "og:title", "content": "Job details — Trine"}, {"property": "og:description", "content": "View freelance project details and submit your proposal on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: JobDetail,
 });
 

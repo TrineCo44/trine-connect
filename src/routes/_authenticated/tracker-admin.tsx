@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "@/i18n/use-translation";
 import {
   adminListStage, adminListDisputes, adminReconciliation,
   adminConfirmFunded, adminConfirmReleased, adminResolveDispute,
@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import { Coins, Send, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/tracker-admin")({
+  head: () => ({ meta: [{"title": "Payment administration — Trine"}, {"name": "description", "content": "Review escrow milestones, disputes and platform payments on Trine."}, {"property": "og:title", "content": "Payment administration — Trine"}, {"property": "og:description", "content": "Review escrow milestones, disputes and platform payments on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: TrackerAdmin,
 });
 

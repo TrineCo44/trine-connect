@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { BookmarkButton } from "@/components/bookmarks/bookmark-button";
 
 export const Route = createFileRoute("/_authenticated/saved-jobs")({
+  head: () => ({ meta: [{"title": "Saved jobs — Trine"}, {"name": "description", "content": "Return to your bookmarked freelance projects on Trine."}, {"property": "og:title", "content": "Saved jobs — Trine"}, {"property": "og:description", "content": "Return to your bookmarked freelance projects on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: SavedJobsPage,
 });
 
