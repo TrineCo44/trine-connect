@@ -122,7 +122,7 @@ function ProposalsPage() {
                             <div className="flex items-center gap-3">
                               <div className="text-end">
                                 <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
-                                <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{p.status}</span>
+                                <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
                               </div>
                               {p.status === "pending" && job.status === "open" && (
                                 <Button size="sm" className="shadow-soft" disabled={accept.isPending && acceptingId === p.id} onClick={() => accept.mutate(p.id)}>
@@ -161,7 +161,7 @@ function ProposalsPage() {
                 </div>
                 <div className="text-end">
                   <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{p.status}</span>
+                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
                 </div>
               </Card>
             ))

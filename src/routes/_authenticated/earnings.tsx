@@ -28,7 +28,7 @@ export const Route = createFileRoute("/_authenticated/earnings")({
 });
 
 function money(n: number, c: string) {
-  return `${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
+  return `${Number(n).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
 }
 
 function monthLabel(key: string) {

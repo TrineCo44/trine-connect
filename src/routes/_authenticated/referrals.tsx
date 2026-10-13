@@ -117,7 +117,7 @@ function ReferralsPage() {
                 <span className="text-sm font-semibold tabular-nums">
                   {Number(r.reward_amount ?? 0) > 0 ? `${r.reward_currency} ${Number(r.reward_amount).toFixed(2)}` : "—"}
                 </span>
-                <Badge variant={r.status === "rewarded" ? "default" : "secondary"}>{r.status}</Badge>
+                <Badge variant={r.status === "rewarded" ? "default" : "secondary"}>{ui(r.status)}</Badge>
               </div>
             </Card>
           ))

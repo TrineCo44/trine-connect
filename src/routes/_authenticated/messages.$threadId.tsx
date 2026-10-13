@@ -144,8 +144,8 @@ function Thread() {
                       {m.viewed_at
                         ? ui("Opened")
                         : mine
-                          ? `View once ${isVideo ? "video" : "photo"} sent`
-                          : `Tap to view ${isVideo ? "video" : "photo"} once`}
+                          ? ui(isVideo ? "View once video sent" : "View once photo sent")
+                          : ui(isVideo ? "Tap to view video once" : "Tap to view photo once")}
                     </button>
                   )}
                   {m.has_attachment && !m.view_once && m.attachment_signed_url && (

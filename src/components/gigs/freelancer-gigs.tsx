@@ -77,7 +77,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
   const ui = useUi();
   const { t } = useTranslation();
   const filtered = gigs.filter((gig) => {
-    const text = `${gig.title} ${gig.description} ${gig.category} ${gig.freelancer?.display_name ?? ""}`.toLowerCase();
+    const text = `${gig.title} ${gig.description} ${ui(gig.category)} ${gig.freelancer?.display_name ?? ""}`.toLowerCase();
     return text.includes(query.trim().toLowerCase());
   });
   if (!filtered.length) return <Card className="p-6 text-center text-sm text-muted-foreground">{t("gigs.catalogEmpty")}</Card>;
@@ -86,7 +86,7 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
       {filtered.map((gig) => (
         <Card key={gig.id} className="flex flex-col overflow-hidden">
           <Link to="/freelancers/$id" params={{ id: gig.freelancer_id }} className="flex-1 p-5">
-            <Badge variant="secondary">{gig.category}</Badge>
+            <Badge variant="secondary">{ui(gig.category)}</Badge>
             <h3 className="mt-3 font-semibold">{gig.title}</h3>
             <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{gig.description}</p>
             <p className="mt-4 text-xs text-muted-foreground">
@@ -121,7 +121,7 @@ function GigCard({ gig, isOwner }: { gig: Gig; isOwner: boolean }) {
               {t(gig.is_active ? "gigs.active" : "gigs.inactive")}
             </Badge>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">{gig.category}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{ui(gig.category)}</p>
           <p className="mt-3 whitespace-pre-line text-sm text-muted-foreground">{gig.description}</p>
         </div>
         {isOwner && <Button size="sm" variant="outline" onClick={() => setEditing((value) => !value)}>

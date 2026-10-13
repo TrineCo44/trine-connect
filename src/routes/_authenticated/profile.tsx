@@ -125,7 +125,7 @@ function ProfilePage() {
                         ${active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                     >
                       <tt.icon className="h-4 w-4" />
-                      {tt.label}
+                      {ui(tt.label)}
                     </button>
                   </li>
                 );

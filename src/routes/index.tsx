@@ -90,12 +90,12 @@ function LandingPage() {
                   { label: ui("Design & build"), amount: "$650", status: "In escrow", tone: "text-primary" },
                   { label: ui("Launch + handoff"), amount: "$250", status: "Pending", tone: "text-muted-foreground" },
                 ].map((m) => (
-                  <div key={m.label} className="flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
+                  <div key={ui(m.label)} className="flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
                     <div>
-                      <div className="text-sm font-medium">{m.label}</div>
+                      <div className="text-sm font-medium">{ui(m.label)}</div>
                       <div className="text-xs text-muted-foreground">{m.amount}</div>
                     </div>
-                    <span className={`text-xs font-semibold ${m.tone}`}>{m.status}</span>
+                    <span className={`text-xs font-semibold ${m.tone}`}>{ui(m.status)}</span>
                   </div>
                 ))}
               </div>

@@ -57,11 +57,11 @@ function SavedJobsPage() {
                       </span>
                       <span className="text-muted-foreground">
                          {ui("saved")} {formatDistanceToNowStrict(new Date(r.created_at))}  {ui("ago")} </span>
-                      <Badge variant="secondary">{job.status}</Badge>
+                      <Badge variant="secondary">{ui(job.status)}</Badge>
                     </div>
                   </Link>
                   <div className="flex shrink-0 items-center gap-2">
-                    <Badge variant="secondary">{job.category}</Badge>
+                    <Badge variant="secondary">{ui(job.category)}</Badge>
                     <BookmarkButton jobId={job.id} />
                   </div>
                 </div>

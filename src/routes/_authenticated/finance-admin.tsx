@@ -1,3 +1,4 @@
+import { appLocale } from "@/i18n/dates";
 import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -31,7 +32,7 @@ const RANGES: { value: FinanceRange; label: string }[] = [
 ];
 
 function money(n: number, c: string) {
-  return `${Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
+  return `${Number(n).toLocaleString(appLocale(), { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${c}`;
 }
 
 function TotalsCard({ label, totals, icon: Icon, tone }: {
@@ -96,7 +97,7 @@ function FinanceAdmin() {
             variant={range === r.value ? "default" : "outline"}
             onClick={() => setRange(r.value)}
           >
-            {r.label}
+            {ui(r.label)}
           </Button>
         ))}
       </div>

@@ -73,7 +73,7 @@ function PostJob() {
             <Label>{t("jobs.fieldCategory")}</Label>
             <Select value={form.category} onValueChange={(v) => setForm({ ...form, category: v })}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-              <SelectContent>{JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectContent>{JOB_CATEGORIES.map((c) => <SelectItem key={c} value={c}>{ui(c)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
           <div>
@@ -105,7 +105,7 @@ function PostJob() {
             <Label>{t("jobs.fieldCurrency")}</Label>
             <Select value={form.currency} onValueChange={(v: any) => setForm({ ...form, currency: v })}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-              <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
+              <SelectContent>{CURRENCIES.map((c) => <SelectItem key={c} value={c}>{ui(c)}</SelectItem>)}</SelectContent>
             </Select>
           </div>
         </div>

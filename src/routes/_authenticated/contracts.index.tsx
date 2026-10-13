@@ -33,7 +33,7 @@ function ContractsList() {
                   <div className="font-semibold">{other?.display_name ?? "—"}</div>
                   <div className="text-xs text-muted-foreground">{c.currency} {c.total_amount}</div>
                 </div>
-                <Badge variant="secondary">{c.status}</Badge>
+                <Badge variant="secondary">{ui(c.status)}</Badge>
               </Card>
             </Link>
           );
