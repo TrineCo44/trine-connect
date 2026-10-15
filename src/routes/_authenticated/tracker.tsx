@@ -18,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Trash2, Upload, CheckCircle2, AlertTriangle, ShieldCheck, ShieldAlert } from "lucide-react";
+import { Plus, Trash2, Upload, CheckCircle2, AlertTriangle, ShieldCheck, ShieldAlert, Clock } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { DISPUTE_REASONS } from "@/lib/reports";
@@ -33,6 +33,13 @@ const STAGES = ["pending", "funded", "delivered", "approved", "released"] as con
 type Stage = (typeof STAGES)[number];
 
 function stageIndex(s: Stage) { return STAGES.indexOf(s); }
+
+function daysLeft(autoApproveAt: string | null | undefined): number | null {
+  if (!autoApproveAt) return null;
+  const ms = new Date(autoApproveAt).getTime() - Date.now();
+  if (ms <= 0) return 0;
+  return Math.ceil(ms / (1000 * 60 * 60 * 24));
+}
 
 function TrustBadge({ score, verified }: { score: number; verified: boolean }) {
   const ui = useUi();
@@ -70,7 +77,7 @@ function StageChain({ current, disputed }: { current: Stage; disputed: boolean }
         {STAGES.map((s, i) => {
           const done = i < idx;
           const active = i === idx;
-          const isReleased = s === ui("released") && active;
+          const isReleased = s === "released" && active;
           const color = disputed
             ? (i <= idx ? "bg-destructive border-destructive text-destructive-foreground" : "bg-muted border-border text-muted-foreground")
             : isReleased
@@ -81,7 +88,7 @@ function StageChain({ current, disputed }: { current: Stage; disputed: boolean }
                   ? "bg-amber-500/30 border-amber-500 text-amber-500"
                   : "bg-muted border-border text-muted-foreground";
           const line = i === 0 ? "" : (i <= idx
-            ? (disputed ? "bg-destructive" : (isReleased || s === ui("released") ? "bg-emerald-500" : "bg-amber-500"))
+            ? (disputed ? "bg-destructive" : (isReleased || s === "released" ? "bg-emerald-500" : "bg-amber-500"))
             : "bg-border");
           return (
             <div key={s} className="flex flex-1 items-center first:flex-none">
@@ -147,12 +154,11 @@ function JobCard({ job, meId, onDone }: { job: any; meId?: string; onDone: () =>
   const ui = useUi();
   const { t } = useTranslation();
   const releasedSum = job.milestones
-    .filter((m: any) => m.stage === ui("released"))
+    .filter((m: any) => m.stage === "released")
     .reduce((s: number, m: any) => s + Number(m.amount), 0);
   const pct = Number(job.total_amount) > 0 ? Math.round((releasedSum / Number(job.total_amount)) * 100) : 0;
   const isClient = job.client_id === meId;
   const isFreelancer = job.freelancer_id === meId;
-  const other = isClient ? job.freelancer : job.client;
 
   return (
     <Card className="p-5">
@@ -202,6 +208,7 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
     && !m.dispute_flag
     && ["pending", "funded", "delivered", "approved"].includes(m.stage);
 
+  const remaining = daysLeft(m.auto_approve_at);
 
   async function run(fn: () => Promise<any>, msg: string) {
     try { await fn(); toast.success(msg); onDone(); }
@@ -222,6 +229,16 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
       </div>
 
       <StageChain current={m.stage as Stage} disputed={m.dispute_flag} />
+
+      {/* Auto-approve countdown */}
+      {m.stage === "delivered" && !m.dispute_flag && remaining !== null && (
+        <div className="mt-3 flex items-center gap-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
+          <Clock className="h-3.5 w-3.5 shrink-0" />
+          {remaining === 0
+            ? t("tracker.autoApproveReady")
+            : t("tracker.autoApproveCountdown", { days: remaining })}
+        </div>
+      )}
 
       {m.dispute_flag && m.dispute_reason && (
         <div className="mt-3 rounded border border-destructive/40 bg-destructive/10 p-2 text-xs text-destructive">
