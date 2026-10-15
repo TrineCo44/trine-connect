@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
 const STAGES = ["pending", "funded", "delivered", "approved", "released"] as const;
+const AUTO_APPROVE_DAYS = 7;
 
 async function assertAdmin(context: any) {
   const { data } = await context.supabase.rpc("has_role", {
@@ -21,6 +22,14 @@ async function admin() {
 export const listMyJobs = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    // Run auto-approve for any expired delivered milestones before returning data
+    try {
+      const db = await admin();
+      await db.rpc("auto_approve_payment_milestones");
+    } catch {
+      // non-blocking – table/function may not be migrated yet on all environments
+    }
+
     const { data: jobs, error } = await context.supabase
       .from("payment_jobs")
       .select("*")
@@ -110,11 +119,19 @@ export const markDelivered = createServerFn({ method: "POST" })
     if (m.job.freelancer_id !== context.userId) throw new Error("Only the freelancer can mark delivered");
     if (m.dispute_flag) throw new Error("Milestone is under dispute");
     if (m.stage !== "funded") throw new Error("Milestone must be funded first");
+
+    const autoApproveAt = new Date();
+    autoApproveAt.setDate(autoApproveAt.getDate() + AUTO_APPROVE_DAYS);
+
     const { error } = await context.supabase.from("payment_milestones")
-      .update({ stage: "delivered", delivered_at: new Date().toISOString() })
+      .update({
+        stage: "delivered",
+        delivered_at: new Date().toISOString(),
+        auto_approve_at: autoApproveAt.toISOString(),
+      })
       .eq("id", data.milestone_id);
     if (error) throw new Error(error.message);
-    return { ok: true };
+    return { ok: true, auto_approve_at: autoApproveAt.toISOString() };
   });
 
 export const approveMilestone = createServerFn({ method: "POST" })
@@ -128,7 +145,11 @@ export const approveMilestone = createServerFn({ method: "POST" })
     if (m.dispute_flag) throw new Error("Milestone is under dispute");
     if (m.stage !== "delivered") throw new Error("Milestone must be delivered first");
     const { error } = await context.supabase.from("payment_milestones")
-      .update({ stage: "approved", approved_at: new Date().toISOString() })
+      .update({
+        stage: "approved",
+        approved_at: new Date().toISOString(),
+        auto_approve_at: null, // clear timer once manually approved
+      })
       .eq("id", data.milestone_id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -160,6 +181,7 @@ export const flagDispute = createServerFn({ method: "POST" })
       dispute_resolution_note: null,
       dispute_resolved_in_favor: null,
       dispute_resolved_at: null,
+      auto_approve_at: null, // cancel timer on dispute
     }).eq("id", data.milestone_id);
     await db.from("payment_jobs").update({ status: "disputed" }).eq("id", m.job_id);
     return { ok: true };
