@@ -1,4 +1,4 @@
-import { ui, useUi } from "@/i18n/ui";
+import { ui as translateUi, useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -27,8 +27,8 @@ export const Route = createFileRoute("/freelancers/$id")({
     ],
   }),
   component: FreelancerProfilePage,
-  errorComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">{ui("Could not load this profile.")}</div>,
-  notFoundComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">{ui("Freelancer not found.")}</div>,
+  errorComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">{translateUi("Could not load this profile.")}</div>,
+  notFoundComponent: () => <div className="mx-auto max-w-3xl p-10 text-muted-foreground">{translateUi("Freelancer not found.")}</div>,
 });
 
 function FreelancerProfilePage() {
