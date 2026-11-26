@@ -1,9 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 
 const STAGES = ["pending", "funded", "delivered", "approved", "released"] as const;
 const AUTO_APPROVE_DAYS = 7;
+// This migrated column is not present in the currently generated database types.
+type PaymentMilestoneUpdate = Database["public"]["Tables"]["payment_milestones"]["Update"] & {
+  auto_approve_at?: string | null;
+};
 
 async function assertAdmin(context: any) {
   const { data } = await context.supabase.rpc("has_role", {
@@ -123,12 +128,13 @@ export const markDelivered = createServerFn({ method: "POST" })
     const autoApproveAt = new Date();
     autoApproveAt.setDate(autoApproveAt.getDate() + AUTO_APPROVE_DAYS);
 
+    const update: PaymentMilestoneUpdate = {
+      stage: "delivered",
+      delivered_at: new Date().toISOString(),
+      auto_approve_at: autoApproveAt.toISOString(),
+    };
     const { error } = await context.supabase.from("payment_milestones")
-      .update({
-        stage: "delivered",
-        delivered_at: new Date().toISOString(),
-        auto_approve_at: autoApproveAt.toISOString(),
-      })
+      .update(update as Database["public"]["Tables"]["payment_milestones"]["Update"])
       .eq("id", data.milestone_id);
     if (error) throw new Error(error.message);
     return { ok: true, auto_approve_at: autoApproveAt.toISOString() };
@@ -144,12 +150,13 @@ export const approveMilestone = createServerFn({ method: "POST" })
     if (m.job.client_id !== context.userId) throw new Error("Only the client can approve");
     if (m.dispute_flag) throw new Error("Milestone is under dispute");
     if (m.stage !== "delivered") throw new Error("Milestone must be delivered first");
+    const update: PaymentMilestoneUpdate = {
+      stage: "approved",
+      approved_at: new Date().toISOString(),
+      auto_approve_at: null, // clear timer once manually approved
+    };
     const { error } = await context.supabase.from("payment_milestones")
-      .update({
-        stage: "approved",
-        approved_at: new Date().toISOString(),
-        auto_approve_at: null, // clear timer once manually approved
-      })
+      .update(update as Database["public"]["Tables"]["payment_milestones"]["Update"])
       .eq("id", data.milestone_id);
     if (error) throw new Error(error.message);
     return { ok: true };
