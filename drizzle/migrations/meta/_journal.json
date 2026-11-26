@@ -15,6 +15,13 @@
       "when": 1791508335955,
       "tag": "0001_cancellations_and_moderation",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795726689735,
+      "tag": "0002_require_signin_for_profile_reads",
+      "breakpoints": true
     }
   ]
 }
