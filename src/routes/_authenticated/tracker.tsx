@@ -81,14 +81,14 @@ function StageChain({ current, disputed }: { current: Stage; disputed: boolean }
           const color = disputed
             ? (i <= idx ? "bg-destructive border-destructive text-destructive-foreground" : "bg-muted border-border text-muted-foreground")
             : isReleased
-              ? "bg-emerald-500 border-emerald-500 text-white"
+              ? "bg-success border-success text-success-foreground"
               : done
-                ? "bg-amber-500 border-amber-500 text-white"
+                ? "bg-warning border-warning text-warning-foreground"
                 : active
-                  ? "bg-amber-500/30 border-amber-500 text-amber-500"
+                  ? "bg-warning/30 border-warning text-warning"
                   : "bg-muted border-border text-muted-foreground";
           const line = i === 0 ? "" : (i <= idx
-            ? (disputed ? "bg-destructive" : (isReleased || s === "released" ? "bg-emerald-500" : "bg-amber-500"))
+            ? (disputed ? "bg-destructive" : (isReleased || s === "released" ? "bg-success" : "bg-warning"))
             : "bg-border");
           return (
             <div key={s} className="flex flex-1 items-center first:flex-none">

@@ -141,8 +141,8 @@ export function SiteHeader() {
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
             <span className="select-none font-sans text-2xl font-bold tracking-tight leading-none">
-              <span className="text-[#D4A657]">T</span>
-              <span className="text-[#F2EFE6]">rine</span>
+              <span className="text-primary">T</span>
+              <span className="text-foreground">rine</span>
             </span>
           </Link>
           <nav className="hidden items-center gap-6 md:flex">
@@ -173,31 +173,31 @@ export function SiteHeader() {
                     <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 bg-[#0F1C13] border border-[#1E3524] rounded-xl p-0 overflow-hidden font-sans">
+                <DropdownMenuContent align="end" className="w-80 overflow-hidden rounded-xl border border-border bg-popover p-0 font-sans">
   {/* Profile Header */}
-  <div className="bg-gradient-to-br from-[#122318] to-[#16301E] p-4">
+  <div className="bg-gradient-to-br from-sand to-background p-4">
     <div className="flex items-center gap-3">
-      <div className="w-11 h-11 rounded-full bg-[#D4A657] flex items-center justify-center text-[#0A120D] font-bold text-sm shrink-0">
+      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
         {user?.email?.substring(0, 2).toUpperCase() ?? "JP"}
       </div>
       <div>
-        <p className="text-[#E8E6E1] font-semibold text-sm">
+        <p className="text-sm font-semibold text-foreground">
           {handle ?? "Justin @justin_paulo"}
         </p>
         <div className="flex items-center gap-1 mt-0.5">
           {[1, 2, 3, 4, 5].map((i) => (
-            <Star key={i} size={11} className="text-[#D4A657] fill-[#D4A657]" />
+            <Star key={i} size={11} className="fill-primary text-primary" />
           ))}
-          <span className="text-[10px] text-[#8FA396] ml-1">
+          <span className="ml-1 text-[10px] text-muted-foreground">
             {typeof rating === "number" ? rating.toFixed(1) : "0.0"}
           </span>
-          <ShieldCheck size={11} className="text-emerald-500 ml-1" />
+          <ShieldCheck size={11} className="ml-1 text-success" />
         </div>
       </div>
     </div>
-    <div className="mt-3 pt-3 border-t border-[#1E3524] flex items-center justify-between">
-      <span className="text-xs text-[#8FA396] font-medium">{ui("Balance")}</span>
-      <span className="text-[#D4A657] font-semibold text-sm">
+    <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+      <span className="text-xs font-medium text-muted-foreground">{ui("Balance")}</span>
+      <span className="text-sm font-semibold text-primary">
         {balance} {currency ?? "USD"}
       </span>
     </div>
@@ -206,10 +206,10 @@ export function SiteHeader() {
 
   {/* Money Actions */}
   {/* Financial Options */}
-        <div className="py-1 border-b border-[#1E3524]">
-          <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]" asChild>
+        <div className="border-b border-border py-1">
+          <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
             <Link to="/wallet">
-              <ArrowDownToLine size={16} className="text-[#8FA396]" />
+              <ArrowDownToLine size={16} className="text-muted-foreground" />
                <span>{ui("Financial dashboard")}</span>
             </Link>
           </DropdownMenuItem>
@@ -218,34 +218,34 @@ export function SiteHeader() {
 
 {/* Support, Settings & Logout Section */}
         <div className="py-1">
-          <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]" asChild>
+          <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
             <Link to="/support">
-              <Headphones size={16} className="text-[#8FA396]" />
+              <Headphones size={16} className="text-muted-foreground" />
               <span>{ui("Support")}</span>
             </Link>
           </DropdownMenuItem>
 
-          <DropdownMenuItem className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]" asChild>
+          <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
             <Link to="/profile">
-              <Settings size={16} className="text-[#8FA396]" />
+              <Settings size={16} className="text-muted-foreground" />
               <span>{ui("Settings")}</span>
             </Link>
           </DropdownMenuItem>
 
           <DropdownMenuItem 
-            className="flex items-center gap-3 px-4 py-2 cursor-pointer hover:bg-[#1A3323]"
+            className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent"
             onClick={async () => {
               await signOut();
               window.location.href = "/auth";
             }}
           >
-            <LogOut size={16} className="text-[#8FA396]" />
+            <LogOut size={16} className="text-muted-foreground" />
             <span>{ui("Logout")}</span>
           </DropdownMenuItem>
         </div>
 
-        <div className="px-4 py-2 border-t border-[#1E3524]">
-          <p className="text-[9px] text-[#4A5C50]">{ui("Trine v1.0 - Pilot build")}</p>
+        <div className="border-t border-border px-4 py-2">
+          <p className="text-[9px] text-muted-foreground">{ui("Trine v1.0 - Pilot build")}</p>
         </div>
       </DropdownMenuContent>
     </DropdownMenu>
