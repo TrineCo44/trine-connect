@@ -167,7 +167,7 @@ function Thread() {
 
         {(warning || willFilter) && (
           <div className="flex items-start gap-2 border-t border-border bg-muted/60 px-4 py-2 text-xs text-muted-foreground">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
+            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
             <span>
               {warning ??
                 ui("Contact details and off-platform payment info are hidden until a contract is funded. Keeping payments in Trine escrow is what protects you.")}

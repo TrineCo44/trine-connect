@@ -100,22 +100,47 @@ function Dashboard() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+      <div className="mb-5">
+        <h1 className="font-display text-2xl font-bold text-primary sm:text-3xl">
+          {ui("Welcome back, {{name}}", { name: me?.profile?.display_name ?? ui("there") })}
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">{ui("Your workspace at a glance.")}</p>
+      </div>
       <PromptBanner completion={completion} idVerified={!!me?.profile?.id_verified} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        {/* Feed */}
-        <section className="min-w-0 space-y-4">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+        <section className="min-w-0 space-y-5">
+          <div className="grid gap-3 min-[480px]:grid-cols-3">
+            <Card className="p-4">
+              <div className="text-xs font-medium text-muted-foreground">{ui("Complete your profile")}</div>
+              <div className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">{completion.percent}%</div>
+              <Progress value={completion.percent} className="mt-2 h-1.5" />
+            </Card>
+            <Card className="p-4">
+              <div className="text-xs font-medium text-muted-foreground">{ui("Messages")}</div>
+              <div className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">{threads?.length ?? 0}</div>
+              <div className="mt-1 text-xs text-muted-foreground">{ui("Open inbox")}</div>
+            </Card>
+            <Card className="p-4">
+              <div className="text-xs font-medium text-muted-foreground">{ui("In escrow")}</div>
+              <div className="mt-1 font-display text-xl font-bold text-primary tabular-nums">
+                {primary?.currency ?? "USD"} {Number(primary?.in_escrow ?? 0).toFixed(2)}
+              </div>
+              <div className="mt-1 text-xs text-muted-foreground">{ui("Held for active work")}</div>
+            </Card>
+          </div>
+
           <div className="flex items-center justify-between">
-            <h1 className="font-display text-xl font-bold sm:text-2xl">{ui("Announcements & updates")}</h1>
+            <h2 className="font-display text-xl font-bold text-primary sm:text-2xl">{ui("Recent activity")}</h2>
             <Badge variant="secondary" className="text-[10px]">{TRINE_POSTS.length}</Badge>
           </div>
           {TRINE_POSTS.map((p) => <PostCard key={p.id} post={p} />)}
         </section>
 
-        {/* Sidebar */}
         <aside className="min-w-0 space-y-4">
-          <SetupAccountCard completion={completion} />
           <BalanceCard balance={Number(primary?.available ?? 0)} currency={primary?.currency ?? "USD"} />
+          <SetupAccountCard completion={completion} />
+          <TrustScoreCard score={Number((me?.profile as any)?.trust_score ?? 50)} />
           <MessagesPanel threads={threads ?? []} meId={me?.profile?.id} />
         </aside>
       </div>
@@ -159,11 +184,11 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
   if (!prompt || dismissed) return null;
 
   return (
-    <div className="mb-5 flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm shadow-soft">
+    <div className="mb-5 flex items-start gap-3 rounded-lg border border-notice-border bg-notice px-4 py-3 text-sm text-notice-foreground shadow-soft">
       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
-        <div className="font-semibold text-foreground">{ui(prompt.title)}</div>
-        <div className="mt-0.5 text-muted-foreground">{ui(prompt.body)}</div>
+        <div className="font-semibold text-notice-foreground">{ui(prompt.title)}</div>
+        <div className="mt-0.5 text-notice-foreground">{ui(prompt.body)}</div>
       </div>
       <Button asChild size="sm" variant="default" className="shrink-0">
         <Link to={prompt.cta.to}>{ui(prompt.cta.label)} <ArrowRight className="ms-1 h-3.5 w-3.5" /></Link>
@@ -271,7 +296,7 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
   return (
     <Card className="p-5">
       <div className="flex items-center justify-between">
-        <h3 className="font-display font-semibold">{ui("Set up your account")}</h3>
+        <h3 className="font-display font-semibold text-primary">{ui("Complete your profile")}</h3>
         <span className="text-sm font-bold tabular-nums text-primary">{completion.percent}%</span>
       </div>
       <Progress value={completion.percent} className="mt-3 h-2" />
@@ -300,18 +325,39 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
 
 function BalanceCard({ balance, currency }: { balance: number; currency: string }) {
   const ui = useUi();
+  const { t } = useTranslation();
   return (
-    <Card className="flex items-center justify-between gap-3 p-5">
-      <div className="min-w-0">
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-muted-foreground">
-          <Wallet className="h-3.5 w-3.5 text-primary" />  {ui("Balance")} </div>
-        <div className="mt-1 font-display text-2xl font-bold tabular-nums">
-          {balance.toFixed(2)} <span className="text-sm font-medium text-muted-foreground">{currency}</span>
+    <Card className="space-y-4 border-primary bg-primary p-5 text-primary-foreground shadow-soft">
+      <div>
+        <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-foreground/80">
+          <Wallet className="h-3.5 w-3.5" /> {ui("Balance")}
+        </div>
+        <div className="mt-2 font-display text-3xl font-bold tabular-nums">
+          {balance.toFixed(2)} <span className="text-sm font-medium text-primary-foreground/85">{currency}</span>
         </div>
       </div>
-      <Button asChild size="sm" className="shrink-0 shadow-soft">
-        <Link to="/wallet"><Plus className="me-1 h-3.5 w-3.5" />{ui("Add funds")}</Link>
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button asChild size="sm" className="bg-gold-action text-gold-action-foreground hover:bg-gold-action/90">
+          <Link to="/wallet"><Plus className="me-1 h-3.5 w-3.5" />{ui("Add funds")}</Link>
+        </Button>
+        <Button asChild size="sm" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+          <Link to="/wallet">{t("withdraw.cta")}</Link>
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
+function TrustScoreCard({ score }: { score: number }) {
+  const ui = useUi();
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="font-display font-semibold text-primary">{ui("Trust score")}</h3>
+        <span className="font-display text-xl font-bold tabular-nums text-primary">{score}/100</span>
+      </div>
+      <Progress value={score} className="mt-3 h-2" />
+      <p className="mt-3 text-xs text-muted-foreground">{ui("Your Trine trust score and identity status.")}</p>
     </Card>
   );
 }

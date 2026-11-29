@@ -27,7 +27,7 @@ export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId
         <AvatarFallback>{(name || "?").slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>
       {status.isOnline && (
-        <span className="absolute bottom-0 end-0 h-3 w-3 rounded-full border-2 border-card bg-emerald-500" />
+        <span className="absolute bottom-0 end-0 h-3 w-3 rounded-full border-2 border-card bg-success" />
       )}
     </div>
   );
@@ -44,7 +44,7 @@ export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId
           {avatar}
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-sm font-semibold text-foreground hover:underline">{name}</span>
-            <span className={`text-xs ${status.isTyping ? "font-medium text-emerald-500" : "text-muted-foreground"}`}>
+            <span className={`text-xs ${status.isTyping ? "font-medium text-success" : "text-muted-foreground"}`}>
               {statusText}
             </span>
           </div>
@@ -60,7 +60,7 @@ export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId
       )}
       {escrowProtected && (
         <span className="ms-auto inline-flex items-center gap-1 rounded-full border border-border px-2 py-1 text-[10px] font-medium text-muted-foreground">
-          <ShieldCheck className="h-3 w-3 text-emerald-500" />
+          <ShieldCheck className="h-3 w-3 text-success" />
            {ui("Escrow active")} </span>
       )}
     </div>

@@ -89,6 +89,7 @@
   "Get started": "ابدأ الآن",
   "Sign out": "تسجيل الخروج",
   "Dashboard": "لوحة التحكم",
+  "Welcome back, {{name}}": "مرحباً بعودتك، {{name}}",
   "Messages": "الرسائل",
   "Contracts": "العقود",
   "Wallet": "المحفظة",

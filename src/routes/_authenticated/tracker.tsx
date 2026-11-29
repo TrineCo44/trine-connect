@@ -45,7 +45,7 @@ function TrustBadge({ score, verified }: { score: number; verified: boolean }) {
   const ui = useUi();
   const { t } = useTranslation();
   const tier = score >= 70 ? "high" : score < 30 ? "low" : "mid";
-  const tone = tier === "high" ? "text-emerald-500" : tier === "low" ? "text-destructive" : "text-amber-500";
+  const tone = tier === "high" ? "text-success" : tier === "low" ? "text-destructive" : "text-warning";
   return (
     <Card className="flex items-center justify-between gap-3 p-4">
       <div>
@@ -54,7 +54,7 @@ function TrustBadge({ score, verified }: { score: number; verified: boolean }) {
       </div>
       <div className="flex flex-col items-end gap-1 text-xs">
         {verified ? (
-          <Badge variant="outline" className="gap-1"><ShieldCheck className="h-3 w-3 text-emerald-500" />{t("tracker.verified")}</Badge>
+          <Badge variant="outline" className="gap-1"><ShieldCheck className="h-3 w-3 text-success" />{t("tracker.verified")}</Badge>
         ) : (
           <Badge variant="secondary" className="gap-1"><ShieldAlert className="h-3 w-3" />{t("tracker.unverified")}</Badge>
         )}
@@ -232,7 +232,7 @@ function MilestoneRow({ m, job, isClient, isFreelancer, onDone }:
 
       {/* Auto-approve countdown */}
       {m.stage === "delivered" && !m.dispute_flag && remaining !== null && (
-        <div className="mt-3 flex items-center gap-2 rounded border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-400">
+        <div className="mt-3 flex items-center gap-2 rounded border border-notice-border bg-notice p-2 text-xs text-notice-foreground">
           <Clock className="h-3.5 w-3.5 shrink-0" />
           {remaining === 0
             ? t("tracker.autoApproveReady")

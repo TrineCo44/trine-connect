@@ -104,8 +104,8 @@ function FinanceAdmin() {
 
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <TotalsCard label={ui("Total GMV (released)")} totals={data?.gmv ?? {}} icon={Coins} />
-        <TotalsCard label={ui("Commission collected")} totals={data?.commission ?? {}} icon={Percent} tone="text-emerald-500" />
-        <TotalsCard label={ui("Pending payouts")} totals={data?.pendingPayouts ?? {}} icon={Clock} tone="text-amber-500" />
+        <TotalsCard label={ui("Commission collected")} totals={data?.commission ?? {}} icon={Percent} tone="text-success" />
+        <TotalsCard label={ui("Pending payouts")} totals={data?.pendingPayouts ?? {}} icon={Clock} tone="text-warning" />
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <div className="text-xs uppercase tracking-wide text-muted-foreground">{ui("Invoices")}</div>
@@ -137,7 +137,7 @@ function FinanceAdmin() {
               <div className="mt-3 grid gap-2 text-sm sm:grid-cols-3">
                 <div className="rounded-md border border-border/60 p-3">
                   <div className="text-xs text-muted-foreground">{ui("Confirmed deposits in")}</div>
-                  <div className="mt-1 font-semibold tabular-nums text-emerald-500">+{money(r.deposits, cur)}</div>
+                  <div className="mt-1 font-semibold tabular-nums text-success">+{money(r.deposits, cur)}</div>
                 </div>
                 <div className="rounded-md border border-border/60 p-3">
                   <div className="text-xs text-muted-foreground">{ui("Confirmed payouts out")}</div>

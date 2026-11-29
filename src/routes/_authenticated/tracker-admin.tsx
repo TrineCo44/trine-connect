@@ -80,7 +80,7 @@ function TrackerAdmin() {
             <div className="mt-2 space-y-0.5 text-xs text-muted-foreground">
               <div>{t("trackerAdmin.deposits")}: <span className="font-mono text-foreground">+{v.deposits.toFixed(2)}</span></div>
               <div>{t("trackerAdmin.payouts")}: <span className="font-mono text-foreground">-{v.payouts.toFixed(2)}</span></div>
-              <div>{t("trackerAdmin.commission")}: <span className="font-mono text-emerald-500">{v.commission.toFixed(2)}</span></div>
+              <div>{t("trackerAdmin.commission")}: <span className="font-mono text-success">{v.commission.toFixed(2)}</span></div>
             </div>
           </Card>
         ))}
@@ -210,7 +210,7 @@ function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
     onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
   return (
-    <MilestoneAdminRow m={m} tone="text-amber-500" action={
+    <MilestoneAdminRow m={m} tone="text-warning" action={
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
           <Button size="sm"><Send className="me-1 h-3.5 w-3.5" />{t("trackerAdmin.confirmPayout")}</Button>
@@ -219,7 +219,7 @@ function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
           <DialogHeader><DialogTitle>{t("trackerAdmin.confirmPayout")}</DialogTitle></DialogHeader>
           <div className="space-y-2 text-sm">
             <div>{t("trackerAdmin.freelancerReceives")}: <span className="font-mono font-semibold">{m.job?.currency} {payout.toFixed(2)}</span></div>
-            <div>{t("trackerAdmin.platformCut")}: <span className="font-mono font-semibold text-emerald-500">{m.job?.currency} {commission.toFixed(2)}</span></div>
+            <div>{t("trackerAdmin.platformCut")}: <span className="font-mono font-semibold text-success">{m.job?.currency} {commission.toFixed(2)}</span></div>
             {m.freelancer?.wallet_number && <div className="text-xs text-muted-foreground">{ui("Send to:")} <span className="font-mono">{m.freelancer.wallet_number}</span></div>}
             <div className="pt-2">
               <Label>{t("trackerAdmin.walletReference")}</Label>

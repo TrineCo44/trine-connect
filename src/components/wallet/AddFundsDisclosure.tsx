@@ -129,7 +129,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                       <motion.span layoutId="wallet-balance" className="text-sm font-semibold text-foreground sm:text-base">{formatCurrency(displayBalance)}</motion.span>
                     </div>
                   </div>
-                  <button title={t('wallet.close')} onClick={handleClose} className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground sm:h-8 sm:w-8">
+                  <button title={t('wallet.close')} onClick={handleClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground">
                     <X className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={3} />
                   </button>
                 </div>

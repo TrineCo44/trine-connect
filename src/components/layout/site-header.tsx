@@ -39,7 +39,6 @@ import {
   Wallet as WalletIcon,
   Plus,
   Search,
-  ChevronDown,
   ArrowDownToLine, 
   ArrowUpFromLine, 
   Receipt, 
@@ -79,7 +78,6 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/tracker", label: "My Jobs" },
   { to: "/proposals", label: "Proposals" },
   { to: "/contracts", label: "Contracts" },
-  { to: "/invitations", label: "Invitations" },
   { to: "/messages", label: "Messages" },
   { to: "/earnings", label: "Earnings" },
 ];
@@ -114,19 +112,11 @@ export function SiteHeader() {
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
   const PrimaryCtaIcon = primaryCta.icon;
 
-  const nav = user
-    ? [
-        { to: "/jobs", label: t("nav.browseJobs") },
-        { to: "/gigs", label: t("gigs.title") },
-        { to: "/tracker", label: t("dashboard.myJobs") },
-        { to: "/messages", label: t("nav.messages") },
-      ]
-    : [
-        { to: "/jobs", label: t("nav.browseJobs") },
-        { to: "/gigs", label: t("gigs.title") },
-        { to: "/freelancers", label: t("nav.findFreelancers") },
-        { to: "/how-it-works", label: t("nav.howItWorks") },
-      ];
+  const nav = [
+    { to: "/jobs", label: t("nav.browseJobs") },
+    { to: "/freelancers", label: t("nav.findFreelancers") },
+    { to: "/how-it-works", label: t("nav.howItWorks") },
+  ];
 
   const handleSignOut = async () => {
     await queryClient.cancelQueries();
@@ -136,41 +126,43 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 w-full border-b border-primary-foreground/20 bg-primary text-primary-foreground shadow-soft">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
             <span className="select-none font-sans text-2xl font-bold tracking-tight leading-none">
-              <span className="text-primary">T</span>
-              <span className="text-foreground">rine</span>
+              <span className="text-primary-foreground">Trine</span>
             </span>
           </Link>
           <nav className="hidden items-center gap-6 md:flex">
             {nav.map((n) => (
-              <Link key={n.to} to={n.to as any} className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
+              <Link key={n.to} to={n.to as any} className="text-sm font-medium text-primary-foreground/90 transition-colors hover:text-primary-foreground">
                 {n.label}
               </Link>
             ))}
           </nav>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <LangToggle />
           {user ? (
             <React.Fragment>
               <NotificationBell userId={user.id} />
 
-              <Button asChild size="sm" className="hidden shadow-soft sm:inline-flex">
+              <Link to="/wallet" className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-foreground/55 px-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-foreground/10" aria-label={`${ui("Balance")}: ${balance} ${currency}`}>
+                <WalletIcon className="h-3.5 w-3.5" />
+                <span className="tabular-nums">{balance}</span>
+                <span className="text-xs text-primary-foreground/85">{currency}</span>
+              </Link>
+
+              <Button asChild size="sm" className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 sm:inline-flex">
                 <Link to={primaryCta.to as any}><PrimaryCtaIcon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
               </Button>
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button className="flex items-center gap-1.5 rounded-full border border-border/70 bg-sand/60 px-3 py-1.5 text-sm font-semibold text-foreground shadow-soft transition hover:border-primary/60 hover:bg-sand">
-                    <WalletIcon className="h-3.5 w-3.5 text-primary" />
-                    <span className="tabular-nums">{balance}</span>
-                    <span className="text-xs text-muted-foreground">{currency}</span>
-                    <ChevronDown className="h-3.5 w-3.5 opacity-60" />
+                  <button aria-label={ui("Profile")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-foreground text-sm font-bold text-primary shadow-soft transition hover:opacity-90">
+                    {initials}
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-80 overflow-hidden rounded-xl border border-border bg-popover p-0 font-sans">
@@ -253,10 +245,10 @@ export function SiteHeader() {
             </React.Fragment>
           ) : (
             <React.Fragment>
-              <Button variant="ghost" size="sm" asChild className="hidden sm:inline-flex">
+              <Button variant="ghost" size="sm" asChild className="hidden text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:inline-flex">
                 <Link to="/auth">{t("nav.signIn")}</Link>
               </Button>
-              <Button size="sm" asChild className="hidden shadow-soft sm:inline-flex">
+              <Button size="sm" asChild className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 sm:inline-flex">
                 <Link to="/auth" search={{ mode: "signup" as const }}>{t("nav.signUp")}</Link>
               </Button>
             </React.Fragment>
@@ -265,17 +257,17 @@ export function SiteHeader() {
       </div>
 
       {user && (
-        <div className="border-t border-border/60 bg-background/70">
+        <div className="border-t border-border bg-secondary text-foreground">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
             {SECONDARY_TABS.map((tab) => (
               <Link
                 key={ui(tab.label)}
                 to={tab.to as any}
                 activeOptions={{ exact: true }}
-                className="group relative shrink-0 px-3 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
+                className="group relative flex min-h-11 shrink-0 items-center px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
               >
                 {ui(tab.label)}
-                <span className="pointer-events-none absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100" />
+                <span className="pointer-events-none absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100" />
               </Link>
             ))}
           </div>

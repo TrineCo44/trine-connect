@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Printer, TrendingUp, Wallet, Clock, FileText } from "lucide-react";
+import appCss from "@/styles.css?url";
 
 export const Route = createFileRoute("/_authenticated/earnings")({
   component: EarningsPage,
@@ -77,14 +78,14 @@ function EarningsPage() {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label={ui("Total earned")} value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} ${ui("Invoices")}`} icon={Wallet} />
-          <StatCard label={ui("Pending balance")} value={money(e?.pendingApproved ?? 0, cur)} hint={ui("Approved, not yet released")} icon={Clock} tone="text-amber-500" />
+          <StatCard label={ui("Pending balance")} value={money(e?.pendingApproved ?? 0, cur)} hint={ui("Approved, not yet released")} icon={Clock} tone="text-warning" />
           <StatCard label={ui("In escrow")} value={money(e?.inEscrow ?? 0, cur)} hint={ui("Funded or delivered")} icon={Clock} />
           <StatCard
             label={ui("This month")}
             value={money(e?.thisMonth ?? 0, cur)}
             hint={`${ui("Last month")} ${money(e?.lastMonth ?? 0, cur)} · ${delta >= 0 ? "+" : ""}${money(delta, cur)}`}
             icon={TrendingUp}
-            tone={delta >= 0 ? "text-emerald-500" : "text-destructive"}
+            tone={delta >= 0 ? "text-success" : "text-destructive"}
           />
         </div>
 
@@ -183,12 +184,12 @@ function InvoiceDoc({ inv }: { inv: any }) {
     const html = document.getElementById("invoice-doc")?.innerHTML ?? "";
     const w = window.open("", "_blank", "width=800,height=900");
     if (!w) return;
-    w.document.write(`<!doctype html><html><head><title>${inv.invoice_number}</title>
-      <style>body{font-family:ui-sans-serif,system-ui,sans-serif;padding:40px;color:#111}
+    w.document.write(`<!doctype html><html><head><title>${inv.invoice_number}</title><link rel="stylesheet" href="${appCss}">
+      <style>body{font-family:var(--font-sans),ui-sans-serif,system-ui,sans-serif;padding:40px;background:var(--background);color:var(--foreground)}
       table{width:100%;border-collapse:collapse;margin-top:16px}
-      td,th{padding:8px 0;text-align:start;border-bottom:1px solid #ddd;font-size:14px}
+      td,th{padding:8px 0;text-align:start;border-bottom:1px solid var(--border);font-size:14px}
       .tot{font-weight:700;font-size:16px;border-bottom:none}
-      h1{font-size:20px;margin:0 0 4px} .muted{color:#666;font-size:12px}</style>
+      h1{font-size:20px;margin:0 0 4px} .muted{color:var(--muted-foreground);font-size:12px}</style>
       </head><body>${html}</body></html>`);
     w.document.close();
     w.focus();
