@@ -6,7 +6,7 @@
 
 /* ============================================================
  * TRINE — Design System
- * Ink navy surfaces · warm gold primary · soft cream typography
+ * Oat surfaces · forest green primary · gold button accents
  * Cairo (display / AR) · Inter (body / EN)
  * ============================================================ */
 
@@ -125,8 +125,8 @@
   --google-yellow: #FBBC05;
   --google-red: #EA4335;
 
-  --gradient-hero: linear-gradient(135deg, #1D4A35 0%, #1D4A35 100%);
-  --gradient-warm: linear-gradient(180deg, #EDE6D6 0%, #E7DFCB 100%);
+  --gradient-hero: linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%);
+  --gradient-warm: linear-gradient(180deg, var(--background) 0%, var(--secondary) 100%);
   --shadow-soft: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent), 0 8px 24px -8px color-mix(in srgb, var(--foreground) 14%, transparent);
   --shadow-elevated: 0 2px 4px color-mix(in srgb, var(--foreground) 10%, transparent), 0 20px 40px -12px color-mix(in srgb, var(--foreground) 18%, transparent);
   --shadow-coral: 0 8px 28px -10px color-mix(in srgb, var(--primary) 32%, transparent);
@@ -144,7 +144,7 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   button, [role="button"] { min-height: 44px; }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.01em; }
+  h1, h2, h3, h4 { color: var(--primary); font-family: var(--font-display); letter-spacing: 0; }
 }
 
 @utility gradient-hero { background-image: var(--gradient-hero); }

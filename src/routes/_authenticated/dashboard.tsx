@@ -102,9 +102,10 @@ function Dashboard() {
     <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <div className="mb-5">
         <h1 className="font-display text-2xl font-bold text-primary sm:text-3xl">
-          {ui("Welcome back, {{name}}", { name: me?.profile?.display_name ?? ui("there") })}
+          {me?.profile?.display_name
+            ? ui("Welcome back, {{name}}", { name: me.profile.display_name })
+            : ui("Welcome back")}
         </h1>
-        <p className="mt-1 text-sm text-muted-foreground">{ui("Your workspace at a glance.")}</p>
       </div>
       <PromptBanner completion={completion} idVerified={!!me?.profile?.id_verified} />
 
@@ -126,7 +127,6 @@ function Dashboard() {
               <div className="mt-1 font-display text-xl font-bold text-primary tabular-nums">
                 {primary?.currency ?? "USD"} {Number(primary?.in_escrow ?? 0).toFixed(2)}
               </div>
-              <div className="mt-1 text-xs text-muted-foreground">{ui("Held for active work")}</div>
             </Card>
           </div>
 

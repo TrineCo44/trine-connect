@@ -181,7 +181,7 @@ function FreelancerProfilePage() {
 
         <aside className="space-y-6">
           <Card className="p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Skills")}</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{ui("Skills")}</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {(freelancer?.skills ?? []).length
                 ? freelancer!.skills.map((s) => <Badge key={s} variant="secondary">{s}</Badge>)
@@ -189,7 +189,7 @@ function FreelancerProfilePage() {
             </div>
           </Card>
           <Card className="p-6">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Details")}</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{ui("Details")}</h2>
             <dl className="mt-3 space-y-2 text-sm">
               <Row label="Experience" value={freelancer?.years_experience ? `${freelancer.years_experience} years` : "—"} />
               <Row label={ui("Languages")} value={(freelancer?.languages ?? []).join(", ") || "—"} />

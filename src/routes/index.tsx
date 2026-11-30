@@ -54,7 +54,7 @@ function LandingPage() {
             <span className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
               <Sparkles className="h-3 w-3" /> {t("landing.eyebrow")}
             </span>
-            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink text-balance sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.05] tracking-tight text-primary text-balance sm:text-5xl lg:text-6xl">
               {t("landing.heroTitle")}
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted-foreground text-balance">

@@ -77,7 +77,7 @@ function TermsPage() {
       <div className="mt-10 space-y-8">
         {SECTIONS.map((s) => (
           <section key={ui(s.h)}>
-            <h2 className="font-display text-lg font-semibold text-foreground">{ui(s.h)}</h2>
+            <h2 className="font-display text-lg font-semibold text-primary">{ui(s.h)}</h2>
             {s.p.map((para) => (
               <p key={ui(para)} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para)}</p>
             ))}

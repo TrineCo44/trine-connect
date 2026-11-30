@@ -72,7 +72,7 @@ function EarningsPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="print:hidden">
-        <h1 className="font-display text-3xl font-bold text-foreground">{ui("My Earnings")}</h1>
+        <h1 className="font-display text-3xl font-bold text-primary">{ui("My Earnings")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
            {ui("Earnings are net of the 10% platform commission and generated automatically when a milestone is released.")} </p>
 
@@ -201,7 +201,7 @@ function InvoiceDoc({ inv }: { inv: any }) {
       <div id="invoice-doc" className="rounded-lg border border-border/60 bg-card p-5 text-sm">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="font-display text-lg font-bold text-foreground">Trine</h1>
+            <h1 className="font-display text-lg font-bold text-primary">Trine</h1>
             <div className="muted text-xs text-muted-foreground">{ui("Milestone payment invoice")}</div>
           </div>
           <div className="text-end text-xs text-muted-foreground">

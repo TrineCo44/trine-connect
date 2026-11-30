@@ -158,7 +158,7 @@ function ProfilePage() {
               <Field label={ui("Headline")}><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={ui("e.g. Senior brand designer")} /></Field>
 
               <div className="pt-2">
-                <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Address")}</h3>
+                <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">{ui("Address")}</h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <Field label={ui("Street address")}><Input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
                   <Field label={ui("City")}><Input value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} /></Field>
@@ -204,7 +204,7 @@ function ProfilePage() {
 
               {isFreelancer && (
                 <div className="border-t border-border/60 pt-5">
-                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{ui("Freelancer profile")}</h3>
+                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">{ui("Freelancer profile")}</h3>
                   <div className="space-y-3">
                     <Field label={ui("Bio")}><Textarea rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Field>
                     <Field label={ui("Skills (comma separated)")}><Input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} /></Field>

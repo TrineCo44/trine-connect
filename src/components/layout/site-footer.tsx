@@ -16,7 +16,7 @@ export function SiteFooter() {
           <p className="mt-3 text-sm text-muted-foreground">{t("footer.tagline")}</p>
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-foreground">{t("footer.product")}</h4>
+          <h4 className="text-sm font-semibold text-primary">{t("footer.product")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/jobs" className="hover:text-foreground">{t("nav.browseJobs")}</Link></li>
             <li><Link to="/freelancers" className="hover:text-foreground">{t("nav.findFreelancers")}</Link></li>
@@ -24,13 +24,13 @@ export function SiteFooter() {
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-foreground">{t("footer.resources")}</h4>
+          <h4 className="text-sm font-semibold text-primary">{t("footer.resources")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/auth" className="hover:text-foreground">{t("nav.signIn")}</Link></li>
           </ul>
         </div>
         <div>
-          <h4 className="text-sm font-semibold text-foreground">{t("footer.legal")}</h4>
+          <h4 className="text-sm font-semibold text-primary">{t("footer.legal")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li>{t("footer.terms")}</li>
             <li>{t("footer.privacy")}</li>

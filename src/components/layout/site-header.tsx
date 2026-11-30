@@ -155,7 +155,7 @@ export function SiteHeader() {
                 <span className="text-xs text-primary-foreground/85">{currency}</span>
               </Link>
 
-              <Button asChild size="sm" className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 sm:inline-flex">
+              <Button asChild size="sm" className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 min-[480px]:inline-flex">
                 <Link to={primaryCta.to as any}><PrimaryCtaIcon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
               </Button>
 
@@ -245,10 +245,10 @@ export function SiteHeader() {
             </React.Fragment>
           ) : (
             <React.Fragment>
-              <Button variant="ghost" size="sm" asChild className="hidden text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground sm:inline-flex">
+              <Button variant="ghost" size="sm" asChild className="hidden text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground min-[480px]:inline-flex">
                 <Link to="/auth">{t("nav.signIn")}</Link>
               </Button>
-              <Button size="sm" asChild className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 sm:inline-flex">
+              <Button size="sm" asChild className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 min-[480px]:inline-flex">
                 <Link to="/auth" search={{ mode: "signup" as const }}>{t("nav.signUp")}</Link>
               </Button>
             </React.Fragment>
@@ -257,7 +257,7 @@ export function SiteHeader() {
       </div>
 
       {user && (
-        <div className="border-t border-border bg-secondary text-foreground">
+        <div className="border-t border-input bg-secondary text-foreground">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
             {SECONDARY_TABS.map((tab) => (
               <Link

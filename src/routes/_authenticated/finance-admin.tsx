@@ -79,7 +79,7 @@ function FinanceAdmin() {
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-3xl font-bold text-foreground">{ui("Financial reporting")}</h1>
+          <h1 className="font-display text-3xl font-bold text-primary">{ui("Financial reporting")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
              {ui("Released milestone volume, commission earned and wallet reconciliation.")} </p>
         </div>
@@ -118,7 +118,7 @@ function FinanceAdmin() {
         </Card>
       </div>
 
-      <h2 className="mt-10 font-display text-xl font-semibold text-foreground">{ui("Wallet reconciliation")}</h2>
+      <h2 className="mt-10 font-display text-xl font-semibold text-primary">{ui("Wallet reconciliation")}</h2>
       <p className="mt-1 text-sm text-muted-foreground">
          {ui("Confirmed deposits minus confirmed payouts — this is the balance the platform wallet should currently show.")} </p>
       <Card className="mt-3 divide-y divide-border/60">
@@ -153,7 +153,7 @@ function FinanceAdmin() {
         )}
       </Card>
 
-      <h2 className="mt-10 font-display text-xl font-semibold text-foreground">{ui("Recent invoices")}</h2>
+      <h2 className="mt-10 font-display text-xl font-semibold text-primary">{ui("Recent invoices")}</h2>
       <Card className="mt-3 divide-y divide-border/60">
         {(data?.invoices ?? []).length === 0 ? (
           <div className="p-8 text-center text-sm text-muted-foreground">{ui("No invoices in this range.")}</div>
