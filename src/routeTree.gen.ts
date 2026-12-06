@@ -232,7 +232,6 @@ export interface FileRoutesByFullPath {
   '/wallet': typeof AuthenticatedWalletRoute
   '/freelancers/$id': typeof FreelancersIdRoute
   '/clients/$id': typeof ClientsIdRoute
-  '/clients/$id': typeof ClientsIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/freelancers/': typeof FreelancersIndexRoute
   '/gigs/': typeof GigsIndexRoute
@@ -335,8 +334,6 @@ export interface FileRouteTypes {
     | '/tracker-admin'
     | '/wallet'
     | '/freelancers/$id'
-    | '/clients/$id'
-    | '/clients/$id'
     | '/clients/$id'
     | '/jobs/$jobId'
     | '/freelancers/'
