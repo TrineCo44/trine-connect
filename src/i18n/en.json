@@ -587,6 +587,7 @@
     "entriesClosed": "Entries closed — choose a winner",
     "signInToEnter": "Sign in to submit your design.",
     "signInToViewEntries": "Sign in to see designer submissions and contest results.",
-    "noMyEntry": "You haven't submitted an entry yet."
+    "noMyEntry": "You haven't submitted an entry yet.",
+    "fundingBreakdown": "Prize: USD {{prize}} + 5% client fee: USD {{fee}} = total charged: USD {{total}}"
   }
 }
