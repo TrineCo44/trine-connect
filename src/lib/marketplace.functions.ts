@@ -121,7 +121,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
     const [{ data: profile }, { data: freelancer }, { data: roles }] = await Promise.all([
       context.supabase
         .from("profiles")
-        .select("id, display_name, avatar_url, headline, country, language, verification, id_verified, trust_score, referral_code, created_at, updated_at")
+        .select("id, display_name, avatar_url, cover_url, headline, country, language, verification, id_verified, trust_score, rating_avg, rating_count, referral_code, created_at, updated_at")
         .eq("id", context.userId)
         .maybeSingle(),
       context.supabase.from("freelancer_profiles").select("*").eq("user_id", context.userId).maybeSingle(),
@@ -135,6 +135,7 @@ export const updateProfile = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({
     display_name: z.string().min(1).max(100),
     headline: z.string().max(200).optional().nullable(),
+    cover_url: z.string().trim().url().max(1000).optional().nullable().or(z.literal("")),
     country: z.string().max(80).optional().nullable(),
     language: z.string().max(8).optional(),
     bio: z.string().max(2000).optional().nullable(),
@@ -149,6 +150,7 @@ export const updateProfile = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("profiles").update({
       display_name: data.display_name,
       headline: data.headline ?? null,
+      cover_url: data.cover_url === undefined ? undefined : (data.cover_url || null),
       country: data.country ?? null,
       language: data.language ?? undefined,
     }).eq("id", context.userId);
