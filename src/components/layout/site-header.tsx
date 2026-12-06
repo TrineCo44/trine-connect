@@ -77,6 +77,8 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/dashboard", label: "Dashboard" },
   { to: "/profile", label: "Profile" },
   { to: "/tracker", label: "My Jobs" },
+  { to: "/gigs", label: "Services" },
+  { to: "/contests", label: "Design contests" },
   { to: "/proposals", label: "Proposals" },
   { to: "/contracts", label: "Contracts" },
   { to: "/messages", label: "Messages" },
@@ -115,6 +117,8 @@ export function SiteHeader() {
 
   const nav = [
     { to: "/jobs", label: t("nav.browseJobs") },
+    { to: "/gigs", label: t("nav.services") },
+    { to: "/contests", label: t("nav.contests") },
     { to: "/freelancers", label: t("nav.findFreelancers") },
     { to: "/how-it-works", label: t("nav.howItWorks") },
   ];
