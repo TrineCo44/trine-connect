@@ -195,7 +195,12 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
         fee_amount: fee,
         reference,
       }).select().single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      await db.from("wallets").update({ available })
+        .eq("user_id", context.userId).eq("currency", data.currency)
+        .eq("available", available - data.amount);
+      throw new Error(error.message);
+    }
 
     await db.from("transactions").insert({
       user_id: context.userId,
