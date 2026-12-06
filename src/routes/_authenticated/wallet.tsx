@@ -1,5 +1,5 @@
 import { useUi } from "@/i18n/ui";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import {
   Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock, Send, Search, Download,
 } from "lucide-react";
 import { getMyWallet } from "@/lib/contracts.functions";
+import { getMyProfile } from "@/lib/marketplace.functions";
 import {
   listMyPayoutMethods, addPayoutMethod, setDefaultPayoutMethod, deletePayoutMethod,
   listMyWithdrawals, requestWithdrawal, getWithdrawalFeeRates,
@@ -79,6 +80,9 @@ function WalletPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const walletFn = useServerFn(getMyWallet);
+  const profileFn = useServerFn(getMyProfile);
+  const { data: myProfile } = useQuery({ queryKey: ["me"], queryFn: () => profileFn(), enabled: !!user });
+  const identityVerified = myProfile?.profile?.id_verified === true;
   const methodsFn = useServerFn(listMyPayoutMethods);
   const withdrawalsFn = useServerFn(listMyWithdrawals);
   const feesFn = useServerFn(getWithdrawalFeeRates);
@@ -132,12 +136,19 @@ function WalletPage() {
             }}
           />
           </div>
-          <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!wallets.some((w) => w.currency === "USD") || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
+          <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!identityVerified || !wallets.some((w) => w.currency === "USD") || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
             <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
           </Button>
           <Button className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => setSendOpen(true)}><Send className="h-4 w-4" /> {ui("Send")}</Button>
         </div>
       </div>
+
+      {!identityVerified && (
+        <Card role="status" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-primary/20 bg-primary/5 p-4">
+          <p className="text-sm text-foreground">{t("withdraw.verifiedRequired")}</p>
+          <Button asChild size="sm" variant="outline"><Link to="/profile">{t("withdraw.verifyAction")}</Link></Button>
+        </Card>
+      )}
 
       {walletError && (
         <Card role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-destructive/30 bg-destructive/5 p-4">
