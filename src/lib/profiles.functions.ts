@@ -38,10 +38,7 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
 
     const reviewerIds = [...new Set((reviews ?? []).map((r) => r.reviewer_id))];
     const contractIds = [...new Set((reviews ?? []).map((r) => r.contract_id))];
-    const [
-      { data: reviewers, error: reviewersError },
-      { data: contracts, error: contractsError },
-    ] = await Promise.all([
+    const [{ data: reviewers }, { data: contracts }] = await Promise.all([
       reviewerIds.length
         ? sb.from("profiles").select("id, display_name, avatar_url").in("id", reviewerIds)
         : Promise.resolve({ data: [] as { id: string; display_name: string; avatar_url: string | null }[] }),
