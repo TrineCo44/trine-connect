@@ -78,23 +78,26 @@ export const getOrCreateThread = createServerFn({ method: "POST" })
       .maybeSingle();
     if (jobError) throw new Error(jobError.message);
     if (!job) throw new Error("Job not found");
-
-    const client_id = job.client_id;
-    const freelancer_id = client_id === context.userId ? data.other_user_id : context.userId;
-    if (client_id !== context.userId && data.other_user_id !== client_id) {
+    if (job.client_id === context.userId) {
+      throw new Error("You cannot message yourself about your own job");
+    }
+    if (data.other_user_id !== job.client_id) {
       throw new Error("You can only contact the client who posted this job");
     }
 
-    // A conversation must be tied to a real job and a freelancer who applied to it.
-    const { data: proposal, error: proposalError } = await context.supabase
-      .from("proposals")
-      .select("id")
-      .eq("job_id", data.job_id)
-      .eq("freelancer_id", freelancer_id)
+    // Messaging a client from a job is available to users with the freelancer role,
+    // even before they submit a proposal.
+    const { data: role, error: roleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "freelancer")
       .maybeSingle();
-    if (proposalError) throw new Error(proposalError.message);
-    if (!proposal) throw new Error("A proposal is required before starting this conversation");
+    if (roleError) throw new Error(roleError.message);
+    if (!role) throw new Error("A freelancer account is required to contact this client");
 
+    const client_id = job.client_id;
+    const freelancer_id = context.userId;
     const { data: existing, error: existingError } = await context.supabase
       .from("message_threads")
       .select("id")
