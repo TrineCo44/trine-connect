@@ -74,8 +74,8 @@ function ContestDetailPage() {
 
   const isOpen = contest.status === "open";
   const acceptingEntries = isOpen && new Date(contest.deadline).getTime() > Date.now();
-  const myEntry = contest.submissions?.find((s: any) => s.freelancer_id === user.id);
-  const isWinner = contest.submissions?.some((s: any) => s.status === "winner" && s.freelancer_id === user.id);
+  const myEntry = contest.submissions?.find((s: any) => s.freelancer_id === user?.id);
+  const isWinner = contest.submissions?.some((s: any) => s.status === "winner" && s.freelancer_id === user?.id);
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
