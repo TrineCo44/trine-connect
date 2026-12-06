@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 
 type Tier = "basic" | "standard" | "premium";
-type GigPackage = { price: number; delivery_days: number; description: string };
+type GigPackage = { price: number; delivery_days: number; revisions: number; description: string };
 export type Gig = {
   id: string;
   freelancer_id: string;
@@ -30,9 +30,9 @@ export type Gig = {
 
 const TIERS: Tier[] = ["basic", "standard", "premium"];
 const EMPTY_PACKAGES: Record<Tier, GigPackage> = {
-  basic: { price: 5, delivery_days: 7, description: "" },
-  standard: { price: 10, delivery_days: 7, description: "" },
-  premium: { price: 20, delivery_days: 7, description: "" },
+  basic: { price: 5, delivery_days: 7, revisions: 2, description: "" },
+  standard: { price: 10, delivery_days: 7, revisions: 2, description: "" },
+  premium: { price: 20, delivery_days: 7, revisions: 2, description: "" },
 };
 
 export function FreelancerGigs({ freelancerId }: { freelancerId: string }) {
@@ -175,7 +175,7 @@ function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: 
         <span className="font-display text-lg font-bold">USD {pkg.price}</span>
       </div>
       <p className="mt-2 min-h-10 text-xs text-muted-foreground">{pkg.description}</p>
-      <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })}</p>
+      <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })} · {t("gigs.revisions", { count: pkg.revisions ?? 1 })}</p>
       <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-xs text-muted-foreground">
         <div className="flex justify-between"><span>{t("gigs.clientFee")}</span><span>USD {clientFee.toFixed(2)}</span></div>
         <div className="flex justify-between font-semibold text-foreground"><span>{t("gigs.total")}</span><span>USD {total.toFixed(2)}</span></div>
@@ -197,7 +197,9 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
   const [title, setTitle] = useState(gig?.title ?? "");
   const [description, setDescription] = useState(gig?.description ?? "");
   const [category, setCategory] = useState(gig?.category ?? "");
-  const [packages, setPackages] = useState<Record<Tier, GigPackage>>(gig?.packages ?? EMPTY_PACKAGES);
+  const [packages, setPackages] = useState<Record<Tier, GigPackage>>(() => gig
+    ? Object.fromEntries(TIERS.map((tier) => [tier, { ...EMPTY_PACKAGES[tier], ...gig.packages[tier], revisions: gig.packages[tier]?.revisions ?? 1 }])) as Record<Tier, GigPackage>
+    : EMPTY_PACKAGES);
   const [isActive, setIsActive] = useState(gig?.is_active ?? true);
   const [open, setOpen] = useState(!!gig);
   const save = useMutation({
@@ -236,7 +238,7 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
           <Input className="mt-1.5" maxLength={100} value={category} onChange={(e) => setCategory(e.target.value)} />
         </div>
         {TIERS.map((tier) => (
-          <fieldset key={tier} className="grid gap-3 rounded-md border border-border/60 p-3 sm:grid-cols-[1fr_110px_110px]">
+          <fieldset key={tier} className="grid gap-3 rounded-md border border-border/60 p-3 sm:grid-cols-[1fr_100px_100px_100px]">
             <legend className="px-1 text-sm font-semibold">{t(`gigs.tier.${tier}`)}</legend>
             <div>
               <Label>{t("gigs.packageDescription")}</Label>
@@ -249,6 +251,10 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
             <div>
               <Label>{t("gigs.deliveryDays")}</Label>
               <Input type="number" min={1} max={365} className="mt-1.5" value={packages[tier].delivery_days} onChange={(e) => setPackages({ ...packages, [tier]: { ...packages[tier], delivery_days: Number(e.target.value) } })} />
+            </div>
+            <div>
+              <Label>{t("gigs.revisionsIncluded")}</Label>
+              <Input type="number" min={0} max={20} className="mt-1.5" value={packages[tier].revisions} onChange={(e) => setPackages({ ...packages, [tier]: { ...packages[tier], revisions: Number(e.target.value) } })} />
             </div>
           </fieldset>
         ))}
