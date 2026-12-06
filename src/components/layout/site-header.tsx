@@ -222,7 +222,7 @@ export function SiteHeader() {
           </DropdownMenuItem>
 
           <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
-            <Link to="/profile">
+            <Link to="/settings">
               <Settings size={16} className="text-muted-foreground" />
               <span>{ui("Settings")}</span>
             </Link>
