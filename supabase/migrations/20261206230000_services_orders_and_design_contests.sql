@@ -81,6 +81,7 @@ CREATE TABLE IF NOT EXISTS public.design_contests (
 CREATE INDEX IF NOT EXISTS design_contests_open_idx ON public.design_contests(status, deadline ASC);
 CREATE INDEX IF NOT EXISTS design_contests_client_idx ON public.design_contests(client_id, created_at DESC);
 ALTER TABLE public.design_contests ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.design_contests FROM anon, authenticated;
 GRANT SELECT ON public.design_contests TO anon, authenticated;
 GRANT ALL ON public.design_contests TO service_role;
 CREATE POLICY "Open contests are public" ON public.design_contests
@@ -100,6 +101,7 @@ CREATE TABLE IF NOT EXISTS public.contest_submissions (
 );
 CREATE INDEX IF NOT EXISTS contest_submissions_contest_idx ON public.contest_submissions(contest_id, created_at ASC);
 ALTER TABLE public.contest_submissions ENABLE ROW LEVEL SECURITY;
+REVOKE ALL ON public.contest_submissions FROM anon, authenticated;
 GRANT SELECT ON public.contest_submissions TO authenticated;
 GRANT ALL ON public.contest_submissions TO service_role;
 CREATE POLICY "Contest client and submitter can view entries" ON public.contest_submissions
