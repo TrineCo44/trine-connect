@@ -104,7 +104,8 @@
     "clientFee": "رسوم العميل (5٪)",
     "total": "الإجمالي المستحق",
     "revisions": "{{count}} تعديلات",
-    "revisionsIncluded": "عدد التعديلات"
+    "revisionsIncluded": "عدد التعديلات",
+    "titlePlaceholder": "سأصمم شعاراً لعلامتك التجارية"
   },
   "brand": {
     "name": "ترين",
