@@ -105,7 +105,6 @@ export function SiteHeader() {
   const rating = Math.max(1, Math.min(5, Math.round((trust / 100) * 5 * 10) / 10));
 
   const roles: string[] = (me?.roles as string[] | undefined) ?? [];
-  const isClient = roles.includes("client");
   const isFreelancer = roles.includes("freelancer");
   // A freelancer who also has a client role should still see the work-discovery action.
   const primaryCta = isFreelancer
