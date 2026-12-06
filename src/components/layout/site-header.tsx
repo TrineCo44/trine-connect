@@ -137,7 +137,7 @@ export function SiteHeader() {
           </Link>
           <nav className="hidden items-center gap-2 md:flex">
             {nav.filter((n) => !n.requiresAuth || !!user).map((n) => (
-              <Link key={n.to} to={n.to as any} className="rounded-full px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-accent hover:text-primary">
+              <Link key={n.to} to={n.to as any} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
                 {n.label}
               </Link>
             ))}
