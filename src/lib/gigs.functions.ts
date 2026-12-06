@@ -150,10 +150,12 @@ export const createPackageOrder = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin();
-    const { error: roleError } = await db.from("user_roles").upsert(
-      { user_id: context.userId, role: "client" }, { onConflict: "user_id,role" },
-    );
+    const { data: hasClientRole, error: roleError } = await db.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "client",
+    });
     if (roleError) throw new Error(roleError.message);
+    if (!hasClientRole) throw new Error("Switch to Client mode before buying a service.");
     const { data: result, error } = await db.rpc("create_gig_order", {
       _client_id: context.userId,
       _gig_id: data.gig_id,
