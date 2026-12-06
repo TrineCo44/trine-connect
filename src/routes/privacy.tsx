@@ -27,6 +27,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: "2. How we use it",
     p: [
       "To match clients with freelancers, hold and release escrow funds, calculate commission and trust scores, deliver notifications, prevent fraud, and comply with legal obligations.",
+      "Withdrawal eligibility is checked against your verified identity status. Withdrawal requests use USD, range from $25 to $500, and include a uniform 5% processing fee regardless of payout method.",
     ],
   },
   {

@@ -39,7 +39,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: "4. Escrow, milestones and commission",
     p: [
       "Work is paid through milestones. A client funds a milestone before work begins and the amount is held in escrow. Funds are released to the freelancer after the client approves the delivery.",
-      "Trine charges a 10% platform commission on released milestone amounts. The commission is shown on every invoice before release.",
+      "The client pays a 5% platform fee when funding a milestone. The freelancer pays a separate 5% platform fee when the milestone is released. The combined platform fee is 10%, and both fees are shown before the relevant payment is confirmed.",
     ],
   },
   {
@@ -51,7 +51,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "6. Withdrawals",
     p: [
-      "Freelancers withdraw available balance to a supported payout method. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.",
+      "Withdrawal requests are available in USD only, from $25 to $500 per request, and carry one 5% processing fee across all payout methods. Identity verification is required before a withdrawal can be submitted. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.",
     ],
   },
   {

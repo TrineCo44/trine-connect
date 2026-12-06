@@ -1,5 +1,5 @@
 import { useUi } from "@/i18n/ui";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
@@ -11,6 +11,7 @@ import {
   Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock, Send, Search, Download,
 } from "lucide-react";
 import { getMyWallet } from "@/lib/contracts.functions";
+import { getMyProfile } from "@/lib/marketplace.functions";
 import {
   listMyPayoutMethods, addPayoutMethod, setDefaultPayoutMethod, deletePayoutMethod,
   listMyWithdrawals, requestWithdrawal, getWithdrawalFeeRates,
@@ -79,6 +80,9 @@ function WalletPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
   const walletFn = useServerFn(getMyWallet);
+  const profileFn = useServerFn(getMyProfile);
+  const { data: myProfile } = useQuery({ queryKey: ["me"], queryFn: () => profileFn(), enabled: !!user });
+  const identityVerified = myProfile?.profile?.id_verified === true;
   const methodsFn = useServerFn(listMyPayoutMethods);
   const withdrawalsFn = useServerFn(listMyWithdrawals);
   const feesFn = useServerFn(getWithdrawalFeeRates);
@@ -132,12 +136,19 @@ function WalletPage() {
             }}
           />
           </div>
-          <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
+          <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!identityVerified || !wallets.some((w) => w.currency === "USD") || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
             <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
           </Button>
           <Button className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => setSendOpen(true)}><Send className="h-4 w-4" /> {ui("Send")}</Button>
         </div>
       </div>
+
+      {!identityVerified && (
+        <Card role="status" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-primary/20 bg-primary/5 p-4">
+          <p className="text-sm text-foreground">{t("withdraw.verifiedRequired")}</p>
+          <Button asChild size="sm" variant="outline"><Link to="/profile">{t("withdraw.verifyAction")}</Link></Button>
+        </Card>
+      )}
 
       {walletError && (
         <Card role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-destructive/30 bg-destructive/5 p-4">
@@ -561,16 +572,18 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const ui = useUi();
   const { t } = useTranslation();
   const requestFn = useServerFn(requestWithdrawal);
-  const [currency, setCurrency] = useState("");
+  const [currency, setCurrency] = useState("USD");
   const [amount, setAmount] = useState("");
   const [methodId, setMethodId] = useState("");
-  const cur = currency || wallets[0]?.currency || "";
+  const cur = currency || "USD";
   const mid = methodId || methods.find((m) => m.is_default)?.id || methods[0]?.id || "";
   const w = wallets.find((x) => x.currency === cur);
   const method = methods.find((m) => m.id === mid);
   const amt = Number(amount) || 0;
-  const fee = useMemo(() => Math.round(amt * (fees[method?.method_type] ?? 0) * 100) / 100, [amt, fees, method]);
+  const fee = useMemo(() => Math.round(amt * (fees[method?.method_type] ?? 0.05) * 100) / 100, [amt, fees, method]);
   const tooMuch = !!w && amt > Number(w.available);
+  const tooLittle = amt > 0 && amt < 25;
+  const tooHigh = amt > 500;
 
   const mut = useMutation({
     mutationFn: () => requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid } }),
@@ -591,17 +604,19 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
               <Label>{t("withdraw.currency")}</Label>
               <Select value={cur} onValueChange={setCurrency}>
                 <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
-                <SelectContent>{wallets.map((x) => <SelectItem key={x.currency} value={x.currency}>{x.currency}</SelectItem>)}</SelectContent>
+                <SelectContent><SelectItem value="USD">USD ($)</SelectItem></SelectContent>
               </Select>
             </div>
             <div>
               <Label>{t("withdraw.amount")}</Label>
-              <Input type="number" min="1" step="0.01" className="mt-1.5" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input type="number" min="25" max="500" step="0.01" className="mt-1.5" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
           </div>
+          <p className="text-xs leading-5 text-muted-foreground">{t("withdraw.limitsHint")}</p>
+          {!w && <p className="text-xs text-destructive">{t("withdraw.usdOnly")}</p>}
           {w && (
-            <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => setAmount(String(w.available))}>
-              {t("withdraw.withdrawAll", { amount: money(w.currency, w.available) })}
+            <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => setAmount(String(Math.min(Number(w.available), 500).toFixed(2)))}>
+              {t("withdraw.withdrawAll", { amount: money(w.currency, Math.min(Number(w.available), 500)) })}
             </button>
           )}
           <div>
@@ -624,11 +639,13 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
               <div className="flex justify-between border-t border-border pt-1 font-semibold"><span>{t("withdraw.youReceive")}</span><span>{money(cur, amt - fee)}</span></div>
             </Card>
           )}
+          {tooLittle && <p className="text-xs text-destructive">{t("withdraw.belowMinimum")}</p>}
+          {tooHigh && <p className="text-xs text-destructive">{t("withdraw.aboveMaximum")}</p>}
           {tooMuch && <p className="text-xs text-destructive">{t("withdraw.moreThanAvailable")}</p>}
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t("withdraw.cancel")}</Button>
-          <Button disabled={mut.isPending || amt <= 0 || !cur || !mid || tooMuch} onClick={() => mut.mutate()}>
+          <Button disabled={mut.isPending || !w || amt < 25 || amt > 500 || !mid || tooMuch} onClick={() => mut.mutate()}>
             {mut.isPending ? t("withdraw.confirming") : t("withdraw.confirmWithdrawal")}
           </Button>
         </DialogFooter>

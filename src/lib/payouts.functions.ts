@@ -4,11 +4,11 @@ import { z } from "zod";
 
 const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "paypal", "payoneer"] as const;
 const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
-// Flat fee (in the withdrawal currency) shown before confirming.
-const FEE_RATE: Record<string, number> = {
-  vodafone_cash: 0.01, instapay: 0, we_pay: 0.01, fawry: 0.015,
-  bank_account: 0.005, paypal: 0.03, payoneer: 0.02,
-};
+// One withdrawal processing fee for every payout method.
+const WITHDRAWAL_FEE_RATE = 0.05;
+const FEE_RATE: Record<string, number> = Object.fromEntries(
+  METHODS.map((method) => [method, WITHDRAWAL_FEE_RATE]),
+);
 
 async function assertAdmin(context: any) {
   const { data } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
@@ -139,15 +139,26 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      amount: z.number().positive().max(1_000_000),
-      currency: z.string().min(3).max(6),
+      amount: z.number().min(25).max(500),
+      currency: z.literal("USD"),
       payout_method_id: z.string().uuid(),
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
-    const { data: method } = await (context.supabase as any)
+    const { data: profile, error: profileError } = await context.supabase
+      .from("profiles").select("id_verified").eq("id", context.userId).maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    if (profile?.id_verified !== true) {
+      throw new Error("Identity verification is required before you can withdraw");
+    }
+    if (data.currency !== "USD") throw new Error("Withdrawals are currently available in USD only");
+    if (data.amount < 25) throw new Error("The minimum withdrawal is $25");
+    if (data.amount > 500) throw new Error("The maximum withdrawal is $500");
+
+    const { data: method, error: methodError } = await (context.supabase as any)
       .from("payout_methods").select("*")
       .eq("id", data.payout_method_id).eq("user_id", context.userId).maybeSingle();
+    if (methodError) throw new Error(methodError.message);
     if (!method) throw new Error("Payout method not found");
     if (method.method_type === "card" || !method.account_identifier) {
       throw new Error("Card withdrawals are unavailable until secure gateway tokenization is connected");
@@ -165,10 +176,12 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const fee = Math.round(data.amount * (FEE_RATE[method.method_type] ?? 0) * 100) / 100;
     const reference = `WD-${Date.now().toString(36).toUpperCase()}`;
 
-    const { error: wErr } = await db
+    const { data: updatedWallet, error: wErr } = await db
       .from("wallets").update({ available: available - data.amount })
-      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available);
+      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available)
+      .select("available").maybeSingle();
     if (wErr) throw new Error(wErr.message);
+    if (!updatedWallet) throw new Error("Your wallet balance changed. Refresh and try again.");
 
     const { data: inserted, error } = await db
       .from("withdrawal_requests").insert({
@@ -182,7 +195,12 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
         fee_amount: fee,
         reference,
       }).select().single();
-    if (error) throw new Error(error.message);
+    if (error) {
+      await db.from("wallets").update({ available })
+        .eq("user_id", context.userId).eq("currency", data.currency)
+        .eq("available", available - data.amount);
+      throw new Error(error.message);
+    }
 
     await db.from("transactions").insert({
       user_id: context.userId,

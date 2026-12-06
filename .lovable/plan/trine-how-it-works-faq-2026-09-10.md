@@ -8,7 +8,7 @@ Add a distinctive, professional question-and-answer experience immediately below
 - Add a concise FAQ introduction followed by topic filters and a polished accordion list.
 - Organize questions around getting started, trust and verification, payments, disputes, and support.
 - Add useful interactions: topic filtering, one-open-answer-at-a-time behavior, clear expanded states, and a final link to Help for anything not covered.
-- Use the latest decision document where the files conflict, including the 200 EGP minimum and 5,000 EGP maximum withdrawal limits.
+- Use one consistent USD withdrawal policy everywhere: $25 minimum, $500 maximum, a uniform 5% processing fee for every payout method, and verified identity required before requesting a withdrawal.
 - Provide full English and Arabic copy with correct right-to-left behavior.
 - Add route-specific page metadata for the How It Works page.
 
