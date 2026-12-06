@@ -18,14 +18,14 @@ export function ReviewPrompts() {
   const submitFn = useServerFn(submitReview);
   const { data } = useQuery({ queryKey: ["pending-reviews"], queryFn: () => listFn() });
   const [open, setOpen] = useState<string | null>(null);
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
 
   const mut = useMutation({
     mutationFn: (contractId: string) => submitFn({ data: { contract_id: contractId, rating, comment: comment || null } }),
     onSuccess: () => {
       toast.success(ui("Review submitted — thanks!"));
-      setOpen(null); setComment(""); setRating(5);
+      setOpen(null); setComment(""); setRating(0);
       qc.invalidateQueries({ queryKey: ["pending-reviews"] });
       qc.invalidateQueries({ queryKey: ["freelancers"] });
     },
@@ -67,8 +67,8 @@ export function ReviewPrompts() {
                     onChange={(e) => setComment(e.target.value)}
                     placeholder={r.role === "client" ? ui("Were requirements clear? Was payment prompt? How was communication?") : ui("How was the quality, speed and communication?")} />
                 </div>
-                <Button disabled={mut.isPending} onClick={() => mut.mutate(r.contract_id)}>
-                  {mut.isPending ? "Submitting…" : ui("Submit review")}
+                <Button disabled={mut.isPending || rating < 1} onClick={() => mut.mutate(r.contract_id)}>
+                  {mut.isPending ? ui("Submitting…") : ui("Submit review")}
                 </Button>
               </div>
             )}
