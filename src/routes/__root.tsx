@@ -128,10 +128,17 @@ function RootComponent() {
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY") {
+        void router.navigate({ to: "/auth", search: { mode: "reset" } });
+        return;
+      }
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
       router.invalidate();
       if (event !== "SIGNED_OUT") queryClient.invalidateQueries();
     });
+    if (typeof window !== "undefined" && window.location.hash.includes("type=recovery")) {
+      void router.navigate({ to: "/auth", search: { mode: "reset" } });
+    }
     return () => sub.subscription.unsubscribe();
   }, [queryClient, router]);
 
