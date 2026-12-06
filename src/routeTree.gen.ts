@@ -31,6 +31,7 @@ import { Route as AuthenticatedTrackerAdminRouteImport } from './routes/_authent
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as FreelancersIndexRouteImport } from './routes/freelancers.index'
 import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
+import { Route as ClientsIdRouteImport } from './routes/clients.$id'
 import { Route as GigsIndexRouteImport } from './routes/gigs.index'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
@@ -154,6 +155,11 @@ const FreelancersIdRoute = FreelancersIdRouteImport.update({
   path: '/freelancers/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ClientsIdRoute = ClientsIdRouteImport.update({
+  id: '/clients/$id',
+  path: '/clients/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GigsIndexRoute = GigsIndexRouteImport.update({
   id: '/gigs/',
   path: '/gigs/',
@@ -225,6 +231,8 @@ export interface FileRoutesByFullPath {
   '/tracker-admin': typeof AuthenticatedTrackerAdminRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/freelancers/$id': typeof FreelancersIdRoute
+  '/clients/$id': typeof ClientsIdRoute
+  '/clients/$id': typeof ClientsIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/freelancers/': typeof FreelancersIndexRoute
   '/gigs/': typeof GigsIndexRoute
@@ -325,6 +333,9 @@ export interface FileRouteTypes {
     | '/tracker-admin'
     | '/wallet'
     | '/freelancers/$id'
+    | '/clients/$id'
+    | '/clients/$id'
+    | '/clients/$id'
     | '/jobs/$jobId'
     | '/freelancers/'
     | '/gigs/'
@@ -411,6 +422,7 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
   FreelancersIdRoute: typeof FreelancersIdRoute
+  ClientsIdRoute: typeof ClientsIdRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
   FreelancersIndexRoute: typeof FreelancersIndexRoute
   GigsIndexRoute: typeof GigsIndexRoute
@@ -574,6 +586,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FreelancersIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/clients/$id': {
+      id: '/clients/$id'
+      path: '/clients/$id'
+      fullPath: '/clients/$id'
+      preLoaderRoute: typeof ClientsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gigs/': {
       id: '/gigs/'
       path: '/gigs'
@@ -694,6 +713,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
   FreelancersIdRoute: FreelancersIdRoute,
+  ClientsIdRoute: ClientsIdRoute,
   JobsJobIdRoute: JobsJobIdRoute,
   FreelancersIndexRoute: FreelancersIndexRoute,
   GigsIndexRoute: GigsIndexRoute,
