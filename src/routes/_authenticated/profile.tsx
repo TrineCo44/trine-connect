@@ -64,6 +64,10 @@ function ProfilePage() {
   const [tab, setTab] = useState<TabKey>("profile");
   const [form, setForm] = useState<any>(null);
   const [coverUploading, setCoverUploading] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newAccountPassword, setNewAccountPassword] = useState("");
+  const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
 
   useEffect(() => {
     if (me && !form) {
@@ -75,7 +79,11 @@ function ProfilePage() {
         cover_url: me.profile?.cover_url ?? "",
         address: "", city: "", zip: "", state: "",
         country: me.profile?.country ?? "",
-        company: "", timezone: "Africa/Cairo",
+        company_name: me.profile?.company_name ?? "",
+        company_website: me.profile?.company_website ?? "",
+        company_size: me.profile?.company_size ?? "",
+        company_description: me.profile?.company_description ?? "",
+        timezone: "Africa/Cairo",
         language: me.profile?.language ?? "en",
         bio: me.freelancer?.bio ?? "",
         skills: (me.freelancer?.skills ?? []).join(", "),
@@ -99,6 +107,10 @@ function ProfilePage() {
       headline: form.headline || null,
       cover_url: form.cover_url || null,
       country: idVerified ? (form.country || null) : (me?.profile?.country ?? null),
+      company_name: form.company_name || null,
+      company_website: form.company_website || null,
+      company_size: form.company_size || null,
+      company_description: form.company_description || null,
       language: form.language,
       bio: form.bio || null,
       skills: form.skills ? form.skills.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
@@ -143,18 +155,19 @@ function ProfilePage() {
         <p className="mt-1 text-sm text-muted-foreground">{ui("Manage your profile, security, and financial preferences.")}</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+      <div className="grid min-w-0 gap-4 md:grid-cols-[220px_minmax(0,1fr)] md:gap-6">
         {/* Vertical tab menu */}
-        <nav className="md:sticky md:top-20 md:self-start">
+        <nav className="min-w-0 md:sticky md:top-20 md:self-start">
           <Card className="p-2">
-            <ul className="flex flex-row gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+            <ul className="grid grid-flow-col auto-cols-max gap-1 overflow-x-auto pb-1 md:flex md:flex-col md:overflow-visible md:pb-0">
               {TABS.map((tt) => {
                 const active = tab === tt.key;
                 return (
                   <li key={tt.key}>
                     <button
                       onClick={() => setTab(tt.key)}
-                      className={`flex w-full items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-10 w-max items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm md:w-full
                         ${active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                     >
                       <tt.icon className="h-4 w-4" />
@@ -166,7 +179,7 @@ function ProfilePage() {
             </ul>
           </Card>
 
-          <div className="mt-4 hidden md:block">
+          <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
             <div className="flex flex-wrap gap-2">
               {!isFreelancer && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "freelancer" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeFreelancer")}</Button>}
               {!isClient && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "client" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeClient")}</Button>}
@@ -177,7 +190,7 @@ function ProfilePage() {
         {/* Right panel */}
         <div>
           {tab === "profile" && (
-            <Card className="space-y-5 p-6">
+            <Card className="min-w-0 space-y-5 p-4 sm:p-6">
               <div>
                 <h2 className="font-display text-xl font-semibold">{ui("Profile")}</h2>
                 <p className="text-sm text-muted-foreground">{ui("Your public identity on Trine.")}</p>
@@ -242,8 +255,26 @@ function ProfilePage() {
                 </div>
               </div>
 
+              {isClient && (
+                <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
+                  <div><h3 className="text-sm font-semibold">{ui("Company details")}</h3><p className="mt-1 text-xs text-muted-foreground">{ui("Share information about the company you hire for.")}</p></div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label={ui("Company name")}><Input value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} maxLength={120} /></Field>
+                    <Field label={ui("Company website")}><Input type="url" placeholder="https://example.com" value={form.company_website} onChange={(e) => setForm({ ...form, company_website: e.target.value })} maxLength={500} /></Field>
+                    <Field label={ui("Company size")}>
+                      <Select value={form.company_size || "not-shared"} onValueChange={(v) => setForm({ ...form, company_size: v === "not-shared" ? "" : v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                          <SelectItem value="not-shared">{ui("Prefer not to say")}</SelectItem>
+                          <SelectItem value="1-10">1–10</SelectItem><SelectItem value="11-50">11–50</SelectItem><SelectItem value="51-200">51–200</SelectItem><SelectItem value="201-500">201–500</SelectItem><SelectItem value="501-1000">501–1,000</SelectItem><SelectItem value="1000+">1,000+</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <div className="sm:col-span-2"><Field label={ui("Company description")}><Textarea rows={3} maxLength={1000} value={form.company_description} onChange={(e) => setForm({ ...form, company_description: e.target.value })} /></Field></div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label={ui("Company")}><Input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></Field>
                 <Field label={ui("Time zone")}>
                   <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
@@ -349,10 +380,18 @@ function ProfilePage() {
 
           {tab === "password" && (
             <SectionCard title={ui("Password")} desc={ui("Update the password used to sign in.")}>
-              <Field label={ui("Current password")}><Input type="password" /></Field>
-              <Field label={ui("New password")}><Input type="password" /></Field>
-              <Field label={ui("Confirm new password")}><Input type="password" /></Field>
-              <Button className="mt-2" disabled>{ui("Change password")}</Button>
+              <Field label={ui("Current password")}><Input type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></Field>
+              <Field label={ui("New password")}><Input type="password" autoComplete="new-password" minLength={8} value={newAccountPassword} onChange={(e) => setNewAccountPassword(e.target.value)} /></Field>
+              <Field label={ui("Confirm new password")}><Input type="password" autoComplete="new-password" minLength={8} value={confirmAccountPassword} onChange={(e) => setConfirmAccountPassword(e.target.value)} /></Field>
+              <Button className="mt-2 w-full sm:w-auto" disabled={passwordBusy || !currentPassword || !newAccountPassword || !confirmAccountPassword} onClick={async () => {
+                if (newAccountPassword.length < 8) { toast.error(ui("Password must be at least 8 characters.")); return; }
+                if (newAccountPassword !== confirmAccountPassword) { toast.error(ui("Passwords do not match.")); return; }
+                setPasswordBusy(true);
+                try { const { error } = await supabase.auth.updateUser({ password: newAccountPassword, currentPassword }); if (error) throw error; setCurrentPassword(""); setNewAccountPassword(""); setConfirmAccountPassword(""); toast.success(ui("Password updated successfully.")); }
+                catch (error: any) { toast.error(error?.message ?? ui("Could not update password.")); }
+                finally { setPasswordBusy(false); }
+              }}>{passwordBusy ? ui("Saving…") : ui("Change password")}</Button>
+              <p className="text-xs text-muted-foreground">{ui("Forgot your current password? Sign out and use the Forgot password link on the sign-in page.")}</p>
             </SectionCard>
           )}
 
