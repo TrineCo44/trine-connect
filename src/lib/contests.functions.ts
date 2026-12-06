@@ -77,6 +77,10 @@ export const createDesignContest = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin();
+    const { error: roleError } = await db.from("user_roles").upsert(
+      { user_id: context.userId, role: "client" }, { onConflict: "user_id,role" },
+    );
+    if (roleError) throw new Error(roleError.message);
     const { data: id, error } = await db.rpc("create_design_contest", {
       _client_id: context.userId,
       _title: data.title,
@@ -99,6 +103,14 @@ export const submitDesignContestEntry = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin();
+    const { error: roleError } = await db.from("user_roles").upsert(
+      { user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" },
+    );
+    if (roleError) throw new Error(roleError.message);
+    const { error: profileError } = await db.from("freelancer_profiles").upsert(
+      { user_id: context.userId }, { onConflict: "user_id" },
+    );
+    if (profileError) throw new Error(profileError.message);
     const { data: id, error } = await db.rpc("submit_design_contest_entry", {
       _freelancer_id: context.userId,
       _contest_id: data.contest_id,
