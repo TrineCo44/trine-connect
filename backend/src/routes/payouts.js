@@ -4,6 +4,11 @@ const paypalPayout = require('../services/payouts/paypal');
 const payoneerPayout = require('../services/payouts/payoneer');
 const localPayout = require('../services/payouts/localPayout');
 const requireAuth = require('../middleware/require-auth');
+const supabase = require('../config/supabase');
+
+const MIN_WITHDRAWAL_USD = 25;
+const MAX_WITHDRAWAL_USD = 500;
+const WITHDRAWAL_FEE_RATE = 0.05;
 
 const router = express.Router();
 
@@ -51,18 +56,29 @@ router.post('/request', requireAuth, async (req, res) => {
   const userId = req.user.id;
 
   try {
-    if (!Number.isFinite(Number(amountUsd)) || Number(amountUsd) <= 0) {
-      return res.status(400).json({ error: 'amountUsd must be greater than zero' });
+    const requestedAmountUsd = Number(amountUsd);
+    if (!Number.isFinite(requestedAmountUsd) || requestedAmountUsd < MIN_WITHDRAWAL_USD || requestedAmountUsd > MAX_WITHDRAWAL_USD) {
+      return res.status(400).json({ error: 'Withdrawals must be between $25 and $500' });
+    }
+    if (String(currency).toUpperCase() !== 'USD') {
+      return res.status(400).json({ error: 'Withdrawals are currently available in USD only' });
+    }
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles').select('id_verified').eq('id', userId).maybeSingle();
+    if (profileError) throw profileError;
+    if (profile?.id_verified !== true) {
+      return res.status(403).json({ error: 'Identity verification is required before you can withdraw' });
     }
     if (!destination || typeof destination !== 'object') {
       return res.status(400).json({ error: 'A payout destination is required' });
     }
-    const account = await ledger.getBalance(userId, currency);
-
-    if (account.available < amountUsd) {
+    const account = await ledger.getBalance(userId, 'USD');
+    if (account.available < requestedAmountUsd) {
       return res.status(400).json({ error: 'Insufficient balance' });
     }
 
+    const feeUsd = Math.round(requestedAmountUsd * WITHDRAWAL_FEE_RATE * 100) / 100;
+    const payoutAmountUsd = Math.round((requestedAmountUsd - feeUsd) * 100) / 100;
     let result;
 
     switch (method) {
@@ -70,7 +86,7 @@ router.post('/request', requireAuth, async (req, res) => {
         result = await paypalPayout.sendPayout({
           freelancerId: userId,
           email: destination.email,
-          amountUsd,
+          amountUsd: payoutAmountUsd,
           countryCode,
         });
         break;
@@ -79,7 +95,7 @@ router.post('/request', requireAuth, async (req, res) => {
         result = await payoneerPayout.requestPayout({
           freelancerId: userId,
           payoneerId: destination.payoneerId,
-          amountUsd,
+          amountUsd: payoutAmountUsd,
         });
         break;
 
@@ -88,7 +104,7 @@ router.post('/request', requireAuth, async (req, res) => {
       case 'fawry':
         result = await localPayout.requestPayout({
           freelancerId: userId,
-          amountUsd,
+          amountUsd: payoutAmountUsd,
           method,
           phoneOrIban: destination.phoneOrIban,
           egpRate,
@@ -101,9 +117,9 @@ router.post('/request', requireAuth, async (req, res) => {
 
     // Only debit the ledger after the payout call succeeded (or was
     // successfully queued) — never debit first and hope the call works.
-    await ledger.debit(userId, currency, amountUsd, `Payout via ${method}`);
+    await ledger.debit(userId, "USD", requestedAmountUsd, `Payout via ${method} (5% fee: ${feeUsd.toFixed(2)})`);
 
-    res.json({ status: 'ok', result });
+    res.json({ status: 'ok', result, requestedAmountUsd, feeUsd, payoutAmountUsd });
   } catch (err) {
     if (err.code === 'PAYPAL_COUNTRY_NOT_ELIGIBLE') {
       return res.status(400).json({ error: err.message });
