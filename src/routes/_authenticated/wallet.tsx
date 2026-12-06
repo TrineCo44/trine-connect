@@ -110,14 +110,14 @@ function WalletPage() {
   const [sendOpen, setSendOpen] = useState(false);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
+      <div className="relative overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/70 p-6 shadow-soft sm:p-8">
         <div>
-          <p className="text-xs uppercase tracking-[0.2em] text-primary">{t("wallet.paymentsLabel")}</p>
-          <h1 className="mt-1 font-display text-3xl font-bold">{t("wallet.title")}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t("wallet.subtitle")}</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/75">{t("wallet.paymentsLabel")}</p>
+          <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t("wallet.title")}</h1>
+          <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground sm:text-base">{t("wallet.subtitle")}</p>
         </div>
-        <div className="grid w-full grid-cols-2 items-stretch gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+        <div className="mt-6 grid w-full grid-cols-2 items-stretch gap-2 sm:mt-0 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
           <div className="col-span-2 min-w-0 sm:col-span-1 sm:w-64">
           <AddFundsDisclosure
             initialBalance={wallets.find((w) => w.currency === "USD")?.available ?? 0}
@@ -147,7 +147,7 @@ function WalletPage() {
       )}
 
       {/* Balance cards */}
-      <div className="mt-8 grid gap-3 sm:grid-cols-3">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {walletLoading ? (
           <Card className="p-5 sm:col-span-1" aria-label={ui("Loading wallet balance")}>
             <div className="h-3 w-28 animate-pulse rounded bg-muted" />
@@ -155,7 +155,7 @@ function WalletPage() {
             <div className="mt-3 h-3 w-40 animate-pulse rounded bg-muted" />
           </Card>
         ) : wallets.length ? wallets.map((w) => (
-          <Card key={w.currency} className="relative overflow-hidden p-5 sm:col-span-1">
+          <Card key={w.currency} className="group relative overflow-hidden rounded-2xl border-border/70 bg-card p-6 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elevated sm:col-span-1">
             <WalletIcon className="absolute -end-3 -top-3 h-20 w-20 text-primary/10" />
             <div className="text-xs uppercase tracking-wide text-muted-foreground">{t("wallet.availableLabel", { currency: w.currency })}</div>
             <div className="mt-1 font-display text-3xl font-bold">{Number(w.available).toFixed(2)}</div>
@@ -192,18 +192,18 @@ function WalletPage() {
         </Card>
       </div>
 
-      <Tabs defaultValue="history" className="mt-10">
-        <TabsList>
-          <TabsTrigger value="history">{t("wallet.paymentHistory")}</TabsTrigger>
-          <TabsTrigger value="withdrawals">{ui("Withdrawals")}</TabsTrigger>
-          <TabsTrigger value="methods">{t("withdraw.payoutMethods")}</TabsTrigger>
+      <Tabs defaultValue="history" className="mt-10 rounded-3xl border border-border/60 bg-card/60 p-3 shadow-soft sm:p-5">
+        <TabsList className="grid h-auto w-full grid-cols-3 rounded-xl bg-muted/70 p-1">
+          <TabsTrigger className="rounded-lg py-2.5 text-xs sm:text-sm" value="history">{t("wallet.paymentHistory")}</TabsTrigger>
+          <TabsTrigger className="rounded-lg py-2.5 text-xs sm:text-sm" value="withdrawals">{ui("Withdrawals")}</TabsTrigger>
+          <TabsTrigger className="rounded-lg py-2.5 text-xs sm:text-sm" value="methods">{t("withdraw.payoutMethods")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="history" className="mt-4">
           <HistoryList txs={txs} />
         </TabsContent>
 
-        <TabsContent value="withdrawals" className="mt-4 space-y-2">
+        <TabsContent value="withdrawals" className="mt-5 space-y-3">
           {withdrawalsError ? (
             <Card role="alert" className="flex flex-wrap items-center justify-between gap-3 border-destructive/30 p-4">
               <span className="text-sm text-destructive">{ui("Withdrawal history could not be loaded.")}</span>
@@ -270,7 +270,7 @@ function WalletPage() {
               const Meta = METHOD_META[m.method_type as MethodType];
               const Icon = Meta?.icon ?? Banknote;
               return (
-                <Card key={m.id} className="flex flex-col justify-between gap-4 p-5">
+                <Card key={m.id} className="flex flex-col justify-between gap-4 rounded-2xl border-border/70 bg-background/80 p-5 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-soft">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-3">
                       <div className="rounded-lg bg-secondary p-2"><Icon className="h-5 w-5 text-primary" /></div>
