@@ -277,6 +277,7 @@ export interface FileRoutesByTo {
   '/finance-admin': typeof AuthenticatedFinanceAdminRoute
   '/invitations': typeof AuthenticatedInvitationsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/proposals': typeof AuthenticatedProposalsRoute
   '/referrals': typeof AuthenticatedReferralsRoute
   '/reports-admin': typeof AuthenticatedReportsAdminRoute
@@ -352,6 +353,7 @@ export interface FileRouteTypes {
     | '/finance-admin'
     | '/invitations'
     | '/profile'
+    | '/settings'
     | '/settings'
     | '/proposals'
     | '/referrals'
