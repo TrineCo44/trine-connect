@@ -86,8 +86,8 @@ function WalletPage() {
   const delMethodFn = useServerFn(deletePayoutMethod);
 
   const { data: wallet, isLoading: walletLoading, isError: walletError, refetch: refetchWallet } = useQuery({ queryKey: ["my-wallet"], queryFn: () => walletFn() });
-  const { data: methods } = useQuery({ queryKey: ["payout-methods"], queryFn: () => methodsFn() });
-  const { data: withdrawals } = useQuery({ queryKey: ["my-withdrawals"], queryFn: () => withdrawalsFn() });
+  const { data: methods, isLoading: methodsLoading, isError: methodsError, refetch: refetchMethods } = useQuery({ queryKey: ["payout-methods"], queryFn: () => methodsFn() });
+  const { data: withdrawals, isLoading: withdrawalsLoading, isError: withdrawalsError, refetch: refetchWithdrawals } = useQuery({ queryKey: ["my-withdrawals"], queryFn: () => withdrawalsFn() });
   const { data: fees } = useQuery({ queryKey: ["withdraw-fees"], queryFn: () => feesFn(), staleTime: Infinity });
 
   const invalidate = () => {
@@ -204,7 +204,14 @@ function WalletPage() {
         </TabsContent>
 
         <TabsContent value="withdrawals" className="mt-4 space-y-2">
-          {wds.map((w) => {
+          {withdrawalsError ? (
+            <Card role="alert" className="flex flex-wrap items-center justify-between gap-3 border-destructive/30 p-4">
+              <span className="text-sm text-destructive">{ui("Withdrawal history could not be loaded.")}</span>
+              <Button size="sm" variant="outline" onClick={() => void refetchWithdrawals()}>{ui("Try again")}</Button>
+            </Card>
+          ) : withdrawalsLoading ? (
+            <Card className="p-6 text-sm text-muted-foreground">{t("common.loading")}</Card>
+          ) : wds.map((w) => {
             const st = STATUS_STYLE[w.status] ?? STATUS_STYLE.pending;
             const Meta = METHOD_META[w.method_type as MethodType];
             const Icon = Meta?.icon ?? Banknote;
@@ -241,14 +248,23 @@ function WalletPage() {
               </Card>
             );
           })}
-          {!wds.length && <Card className="p-6 text-sm text-muted-foreground">{t("withdraw.noHistory")}</Card>}
+          {!withdrawalsError && !withdrawalsLoading && !wds.length && <Card className="p-6 text-sm text-muted-foreground">{t("withdraw.noHistory")}</Card>}
         </TabsContent>
 
         <TabsContent value="methods" className="mt-4">
+          {methodsError && (
+            <Card role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-3 border-destructive/30 p-4">
+              <span className="text-sm text-destructive">{ui("Payout methods could not be loaded.")}</span>
+              <Button size="sm" variant="outline" onClick={() => void refetchMethods()}>{ui("Try again")}</Button>
+            </Card>
+          )}
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm text-muted-foreground">{t("withdraw.whereFundsGo")}</p>
             <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> {t("withdraw.addMethodButton")}</Button>
           </div>
+          {methodsLoading ? (
+            <Card className="p-6 text-sm text-muted-foreground">{t("common.loading")}</Card>
+          ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {(methods ?? []).map((m: any) => {
               const Meta = METHOD_META[m.method_type as MethodType];
@@ -291,12 +307,13 @@ function WalletPage() {
                 </Card>
               );
             })}
-            {!methods?.length && (
+            {!methodsError && !methods?.length && (
               <Card className="p-6 text-sm text-muted-foreground sm:col-span-2">
                 {t("withdraw.noMethodsHint")}
               </Card>
             )}
           </div>
+          )}
         </TabsContent>
       </Tabs>
 
