@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { PortfolioManager } from "@/components/profile/portfolio-manager";
+import { FreelancerLevelCard } from "@/components/freelancers/freelancer-level-card";
 import { VerificationModal } from "@/components/profile/verification-modal";
 import { toast } from "sonner";
 
@@ -154,6 +155,16 @@ function ProfilePage() {
         <h1 className="font-display text-2xl font-bold sm:text-3xl">{ui("Account settings")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{ui("Manage your profile, security, and financial preferences.")}</p>
       </div>
+
+      {isFreelancer && me?.freelancer && (
+        <FreelancerLevelCard
+          completedContracts={Number(me.freelancer.completed_contracts ?? 0)}
+          ratingAverage={Number(me.freelancer.rating_avg ?? me.profile?.rating_avg ?? 0)}
+          reviewCount={Number(me.freelancer.rating_count ?? me.profile?.rating_count ?? 0)}
+          trustScore={Number(me.profile?.trust_score ?? 0)}
+          idVerified={idVerified}
+        />
+      )}
 
       <div className="grid min-w-0 gap-4 md:grid-cols-[220px_minmax(0,1fr)] md:gap-6">
         {/* Vertical tab menu */}
