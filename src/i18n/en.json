@@ -73,7 +73,7 @@
     "subtitle": "Fixed-price packages available to order directly.",
     "empty": "No services listed yet.",
     "catalogTitle": "Ready-to-order services",
-    "catalogSubtitle": "Choose a package and send a direct offer to the freelancer.",
+    "catalogSubtitle": "Choose a fixed-price package and buy instantly. No interview or proposal needed.",
     "catalogEmpty": "No matching services found.",
     "by": "By",
     "freelancer": "Freelancer",
@@ -95,10 +95,17 @@
     "delivery": "{{count}} day delivery",
     "publish": "Publish this service",
     "saved": "Service saved.",
-    "order": "Send offer",
+    "order": "Buy now",
     "signInToOrder": "Sign in to order",
     "orderNote": "Please send me your project requirements.",
-    "offerSent": "Direct offer sent to the freelancer."
+    "offerSent": "Direct offer sent to the freelancer.",
+    "buyNow": "Buy now",
+    "orderCreated": "Order created. The freelancer can start work.",
+    "clientFee": "Client fee (5%)",
+    "total": "Total charged",
+    "revisions": "{{count}} revisions",
+    "revisionsIncluded": "Revisions included",
+    "titlePlaceholder": "I will design a logo for your brand"
   },
   "brand": {
     "name": "Trine",
@@ -119,7 +126,9 @@
     "profile": "Profile",
     "admin": "Admin",
     "tracker": "Payment tracker",
-    "trackerAdmin": "Tracker admin"
+    "trackerAdmin": "Tracker admin",
+    "services": "Services",
+    "contests": "Design contests"
   },
   "tracker": {
     "title": "Payment tracker",
@@ -505,10 +514,80 @@
       "crossBorder": {
         "q": "Can I work with people in other countries?",
         "a": "Yes. Clients and freelancers can work across supported countries, subject to available payment methods and local requirements."
+      },
+      "servicePackages": {
+        "q": "Can I buy a freelancer's service without an interview?",
+        "a": "Yes. Browse Services, choose a Basic, Standard or Premium package, and click Buy now. The package price and 5% client fee are charged from your USD wallet, and the order starts as a funded contract with the listed delivery time and revisions."
+      },
+      "designContests": {
+        "q": "How do design contests work?",
+        "a": "A client posts a design brief and funds a USD prize. Freelancers submit a link to their work before the deadline. The client reviews the entries and selects one winner; the prize is released to the winner's wallet after the 5% freelancer fee."
       }
     },
     "moreTitle": "Still need help?",
     "moreText": "Contact our support team if your question is not covered here.",
     "visitHelp": "Visit Help"
+  },
+  "contests": {
+    "eyebrow": "Funded prize · Open to designers",
+    "title": "Design contests",
+    "subtitle": "Post a funded prize, invite designers to submit their best work, and choose the winner.",
+    "postContest": "Post a contest",
+    "createTitle": "Launch a design contest",
+    "createHint": "The prize is reserved from your USD wallet before the contest is published.",
+    "fieldTitle": "Contest title",
+    "titlePlaceholder": "Design a logo for my new brand",
+    "fieldBrief": "Design brief",
+    "briefPlaceholder": "Describe the brand, audience, style, required files, and anything designers should know.",
+    "fieldCategory": "Category",
+    "fieldPrize": "Prize (USD)",
+    "prizeHint": "Prize must be $5–$100,000. A 5% client fee is added at funding.",
+    "fieldDeadline": "Submission deadline",
+    "fundAndPublish": "Fund prize & publish",
+    "feeNote": "The prize is held in escrow. The winner receives the prize minus the 5% freelancer fee.",
+    "signInToPost": "Sign in to post a contest",
+    "openTitle": "Contests and recent results",
+    "empty": "No open contests yet. Be the first to post a funded prize.",
+    "entries": "{{count}} entries",
+    "deadline": "Deadline: {{date}}",
+    "postedBy": "Posted by {{name}}",
+    "client": "Client",
+    "freelancer": "Freelancer",
+    "created": "Contest funded and published.",
+    "status": {
+      "open": "Open for entries",
+      "awarded": "Winner selected",
+      "cancelled": "Cancelled"
+    },
+    "signInToView": "Sign in to view contest details",
+    "backToContests": "All contests",
+    "prize": "Funded prize",
+    "fundedPrize": "Prize is held in escrow",
+    "briefTitle": "Design brief",
+    "submitTitle": "Submit your design",
+    "submitHint": "Share a link to your design file or portfolio entry. Only the contest owner can see every submission; you can view your own entry.",
+    "entryTitle": "Entry title",
+    "entryDescription": "Describe your concept",
+    "entryUrl": "Link to your design (https://)",
+    "submitEntry": "Submit entry",
+    "entrySubmitted": "Your design has been submitted.",
+    "alreadySubmitted": "You've already submitted to this contest.",
+    "viewWork": "View design",
+    "entriesTitle": "Designer submissions",
+    "noEntries": "No designs have been submitted yet.",
+    "submittedBy": "Submitted by {{name}}",
+    "chooseWinner": "Choose winner",
+    "winner": "Winner",
+    "winnerSelected": "Winner selected and prize released to their wallet.",
+    "prizeReleased": "Prize released",
+    "youWon": "Congratulations! You won this design contest. The prize has been credited to your wallet after the 5% freelancer fee.",
+    "cancelContest": "Cancel contest & refund prize",
+    "cancelHint": "You can cancel only before any designer submits. The 5% client fee is not refunded.",
+    "cancelled": "Contest cancelled and prize refunded.",
+    "entriesClosed": "Entries closed — choose a winner",
+    "signInToEnter": "Sign in to submit your design.",
+    "signInToViewEntries": "Sign in to see designer submissions and contest results.",
+    "noMyEntry": "You haven't submitted an entry yet.",
+    "fundingBreakdown": "Prize: USD {{prize}} + 5% client fee: USD {{fee}} = total charged: USD {{total}}"
   }
 }

@@ -1,11 +1,11 @@
 import { useUi } from "@/i18n/ui";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { useAuth } from "@/hooks/use-auth";
-import { listFreelancerGigs, listMyGigs, saveFreelancerGig } from "@/lib/gigs.functions";
+import { listFreelancerGigs, listMyGigs, saveFreelancerGig, createPackageOrder } from "@/lib/gigs.functions";
 import { sendInvitation } from "@/lib/work.functions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 
 type Tier = "basic" | "standard" | "premium";
-type GigPackage = { price: number; delivery_days: number; description: string };
+type GigPackage = { price: number; delivery_days: number; revisions: number; description: string };
 export type Gig = {
   id: string;
   freelancer_id: string;
@@ -30,9 +30,9 @@ export type Gig = {
 
 const TIERS: Tier[] = ["basic", "standard", "premium"];
 const EMPTY_PACKAGES: Record<Tier, GigPackage> = {
-  basic: { price: 5, delivery_days: 7, description: "" },
-  standard: { price: 10, delivery_days: 7, description: "" },
-  premium: { price: 20, delivery_days: 7, description: "" },
+  basic: { price: 5, delivery_days: 7, revisions: 2, description: "" },
+  standard: { price: 10, delivery_days: 7, revisions: 2, description: "" },
+  premium: { price: 20, delivery_days: 7, revisions: 2, description: "" },
 };
 
 export function FreelancerGigs({ freelancerId }: { freelancerId: string }) {
@@ -76,29 +76,27 @@ export function FreelancerGigs({ freelancerId }: { freelancerId: string }) {
 export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
   const ui = useUi();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const filtered = gigs.filter((gig) => {
     const text = `${gig.title} ${gig.description} ${ui(gig.category)} ${gig.freelancer?.display_name ?? ""}`.toLowerCase();
     return text.includes(query.trim().toLowerCase());
   });
   if (!filtered.length) return <Card className="p-6 text-center text-sm text-muted-foreground">{t("gigs.catalogEmpty")}</Card>;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-2">
       {filtered.map((gig) => (
-        <Card key={gig.id} className="flex flex-col overflow-hidden">
-          <Link to="/freelancers/$id" params={{ id: gig.freelancer_id }} className="flex-1 p-5">
+        <Card key={gig.id} className="overflow-hidden">
+          <Link to="/freelancers/$id" params={{ id: gig.freelancer_id }} className="block p-5 pb-4">
             <Badge variant="secondary">{ui(gig.category)}</Badge>
             <h3 className="mt-3 font-semibold">{gig.title}</h3>
-            <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{gig.description}</p>
-            <p className="mt-4 text-xs text-muted-foreground">
+            <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{gig.description}</p>
+            <p className="mt-3 text-xs text-muted-foreground">
               {t("gigs.by")} {gig.freelancer?.display_name ?? t("gigs.freelancer")}
             </p>
           </Link>
-          <div className="grid grid-cols-3 border-t border-border/60">
+          <div className="grid gap-px border-t border-border/60 bg-border/60 sm:grid-cols-3">
             {TIERS.map((tier) => (
-              <div key={tier} className="border-e border-border/60 p-3 last:border-e-0">
-                <div className="text-[11px] text-muted-foreground">{t(`gigs.tier.${tier}`)}</div>
-                <div className="mt-1 text-sm font-semibold">{"USD"} {gig.packages[tier].price}</div>
-              </div>
+              <PackageCard key={tier} gig={gig} tier={tier} disabled={user?.id === gig.freelancer_id} />
             ))}
           </div>
         </Card>
@@ -142,46 +140,49 @@ function GigCard({ gig, isOwner }: { gig: Gig; isOwner: boolean }) {
 }
 
 function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: boolean }) {
-  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const sendFn = useServerFn(sendInvitation);
+  const orderFn = useServerFn(createPackageOrder);
   const pkg = gig.packages[tier];
+  const clientFee = Math.round(pkg.price * 0.05 * 100) / 100;
+  const total = pkg.price + clientFee;
+
   const buy = async () => {
-    if (!user) return;
+    if (!user) {
+      navigate({ to: "/auth" });
+      return;
+    }
     setBusy(true);
     try {
-      await sendFn({ data: {
-        kind: "offer",
-        freelancer_id: gig.freelancer_id,
-        title: `${gig.title} - ${t(`gigs.tier.${tier}`)}`,
-        amount: pkg.price,
-        delivery_days: pkg.delivery_days,
-        message: `${pkg.description}\n\n${t("gigs.orderNote")}`,
-      } });
-      toast.success(t("gigs.offerSent"));
+      const result = await orderFn({ data: { gig_id: gig.id, tier } });
+      toast.success(t("gigs.orderCreated"));
+      navigate({ to: "/contracts/$id", params: { id: result.contract_id } });
     } catch (error: any) {
       toast.error(error?.message ?? t("common.error"));
     } finally {
       setBusy(false);
     }
   };
+
   return (
     <div className="bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">{t(`gigs.tier.${tier}`)}</h4>
-        <span className="font-display text-lg font-bold">{"USD"} {pkg.price}</span>
+        <span className="font-display text-lg font-bold">USD {pkg.price}</span>
       </div>
       <p className="mt-2 min-h-10 text-xs text-muted-foreground">{pkg.description}</p>
-      <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })}</p>
-      {!disabled && (user ? (
+      <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })} · {t("gigs.revisions", { count: pkg.revisions ?? 1 })}</p>
+      <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+        <div className="flex justify-between"><span>{t("gigs.clientFee")}</span><span>USD {clientFee.toFixed(2)}</span></div>
+        <div className="flex justify-between font-semibold text-foreground"><span>{t("gigs.total")}</span><span>USD {total.toFixed(2)}</span></div>
+      </div>
+      {!disabled && (
         <Button className="mt-4 w-full" size="sm" disabled={busy || !gig.is_active} onClick={buy}>
-          {busy ? t("common.loading") : t("gigs.order")}
+          {busy ? t("common.loading") : t("gigs.buyNow")}
         </Button>
-      ) : (
-        <Button asChild className="mt-4 w-full" size="sm"><Link to="/auth">{t("gigs.signInToOrder")}</Link></Button>
-      ))}
+      )}
     </div>
   );
 }
@@ -194,7 +195,9 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
   const [title, setTitle] = useState(gig?.title ?? "");
   const [description, setDescription] = useState(gig?.description ?? "");
   const [category, setCategory] = useState(gig?.category ?? "");
-  const [packages, setPackages] = useState<Record<Tier, GigPackage>>(gig?.packages ?? EMPTY_PACKAGES);
+  const [packages, setPackages] = useState<Record<Tier, GigPackage>>(() => gig
+    ? Object.fromEntries(TIERS.map((tier) => [tier, { ...EMPTY_PACKAGES[tier], ...gig.packages[tier], revisions: gig.packages[tier]?.revisions ?? 1 }])) as Record<Tier, GigPackage>
+    : EMPTY_PACKAGES);
   const [isActive, setIsActive] = useState(gig?.is_active ?? true);
   const [open, setOpen] = useState(!!gig);
   const save = useMutation({
@@ -222,7 +225,7 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
       {open && <div className="space-y-4">
         <div>
           <Label>{t("gigs.name")}</Label>
-          <Input className="mt-1.5" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Input className="mt-1.5" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("gigs.titlePlaceholder")} />
         </div>
         <div>
           <Label>{t("gigs.description")}</Label>
@@ -233,7 +236,7 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
           <Input className="mt-1.5" maxLength={100} value={category} onChange={(e) => setCategory(e.target.value)} />
         </div>
         {TIERS.map((tier) => (
-          <fieldset key={tier} className="grid gap-3 rounded-md border border-border/60 p-3 sm:grid-cols-[1fr_110px_110px]">
+          <fieldset key={tier} className="grid gap-3 rounded-md border border-border/60 p-3 sm:grid-cols-[1fr_100px_100px_100px]">
             <legend className="px-1 text-sm font-semibold">{t(`gigs.tier.${tier}`)}</legend>
             <div>
               <Label>{t("gigs.packageDescription")}</Label>
@@ -246,6 +249,10 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
             <div>
               <Label>{t("gigs.deliveryDays")}</Label>
               <Input type="number" min={1} max={365} className="mt-1.5" value={packages[tier].delivery_days} onChange={(e) => setPackages({ ...packages, [tier]: { ...packages[tier], delivery_days: Number(e.target.value) } })} />
+            </div>
+            <div>
+              <Label>{t("gigs.revisionsIncluded")}</Label>
+              <Input type="number" min={0} max={20} className="mt-1.5" value={packages[tier].revisions} onChange={(e) => setPackages({ ...packages, [tier]: { ...packages[tier], revisions: Number(e.target.value) } })} />
             </div>
           </fieldset>
         ))}

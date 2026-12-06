@@ -5,6 +5,7 @@ import { z } from "zod";
 const packageSchema = z.object({
   price: z.number().min(5).max(100000),
   delivery_days: z.number().int().min(1).max(365),
+  revisions: z.number().int().min(0).max(20).default(1),
   description: z.string().trim().min(5).max(500),
 });
 
@@ -30,18 +31,19 @@ export const listActiveGigs = createServerFn({ method: "GET" })
   .handler(async () => {
     const db = await admin();
     const { data: gigs, error } = await db.from("freelancer_gigs")
-      .select("id, freelancer_id, title, description, category, packages, created_at")
+      .select("id, freelancer_id, title, description, category, packages, is_active, created_at")
       .eq("is_active", true)
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
     const ids = [...new Set((gigs ?? []).map((gig: any) => gig.freelancer_id))];
     const { data: profiles, error: profilesError } = ids.length
-      ? await db.from("profiles").select("id, display_name, avatar_url, headline").in("id", ids)
+      ? await db.from("profiles").select("id, display_name, avatar_url, headline, account_frozen").in("id", ids)
       : { data: [], error: null };
     if (profilesError) throw new Error(profilesError.message);
     const byId = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
-    return (gigs ?? []).map((gig: any) => ({ ...gig, freelancer: byId.get(gig.freelancer_id) ?? null }));
+    return (gigs ?? []).filter((gig: any) => byId.get(gig.freelancer_id)?.account_frozen !== true)
+      .map((gig: any) => ({ ...gig, freelancer: byId.get(gig.freelancer_id) ?? null }));
   });
 
 export const listFreelancerGigs = createServerFn({ method: "GET" })
@@ -54,7 +56,10 @@ export const listFreelancerGigs = createServerFn({ method: "GET" })
       .eq("is_active", true)
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
-    return gigs ?? [];
+    const { data: profile, error: profileError } = await db.from("profiles")
+      .select("account_frozen").eq("id", data.freelancer_id).maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    return profile?.account_frozen ? [] : (gigs ?? []);
   });
 
 export const listMyGigs = createServerFn({ method: "GET" })
@@ -81,6 +86,10 @@ export const saveFreelancerGig = createServerFn({ method: "POST" })
     if (!role) throw new Error("Freelancer account required");
 
     const db = await admin();
+    const { data: profile, error: profileError } = await db.from("profiles")
+      .select("account_frozen").eq("id", context.userId).maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    if (profile?.account_frozen) throw new Error("Your account is frozen and cannot publish or edit services");
     if (data.id) {
       const { data: existing, error } = await db.from("freelancer_gigs")
         .select("id, freelancer_id").eq("id", data.id).maybeSingle();
@@ -102,4 +111,38 @@ export const saveFreelancerGig = createServerFn({ method: "POST" })
     const { data: saved, error } = await query.select("id").single();
     if (error) throw new Error(error.message);
     return { id: saved.id };
+  });
+
+
+export const createPackageOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    gig_id: z.string().uuid(),
+    tier: z.enum(["basic", "standard", "premium"]),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { error: roleError } = await db.from("user_roles").upsert(
+      { user_id: context.userId, role: "client" }, { onConflict: "user_id,role" },
+    );
+    if (roleError) throw new Error(roleError.message);
+    const { data: result, error } = await db.rpc("create_gig_order", {
+      _client_id: context.userId,
+      _gig_id: data.gig_id,
+      _tier: data.tier,
+    });
+    if (error) throw new Error(error.message);
+    return result as { order_id: string; contract_id: string; milestone_id: string; amount: number; client_fee: number };
+  });
+
+export const getMyGigOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin();
+    const { data, error } = await db.from("gig_orders")
+      .select("id, gig_id, client_id, freelancer_id, contract_id, tier, amount, currency, delivery_days, status, created_at")
+      .or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
   });

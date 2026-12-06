@@ -19,21 +19,21 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "1. Data we collect",
     p: [
-      "Account data (name, email, country, language), profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews), and payment records (wallet balances, deposits, payouts, invoices).",
+      "Account data (name, email, country, language), profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews, service packages, package orders, design contest briefs and contest submissions), and payment records (wallet balances, deposits, payouts, invoices).",
       "Verification data such as an ID document reference or wallet number is stored only to confirm identity and process payouts.",
     ],
   },
   {
     h: "2. How we use it",
     p: [
-      "To match clients with freelancers, hold and release escrow funds, calculate commission and trust scores, deliver notifications, prevent fraud, and comply with legal obligations.",
+      "To match clients with freelancers, create direct service orders, manage funded design contests, hold and release escrow funds, calculate commission and trust scores, deliver notifications, prevent fraud, and comply with legal obligations.",
       "Withdrawal eligibility is checked against your verified identity status. Withdrawal requests use USD, range from $25 to $500, and include a uniform 5% processing fee regardless of payout method.",
     ],
   },
   {
     h: "3. What others can see",
     p: [
-      "Freelancer profiles, ratings, reviews and portfolio items are public. Your email, wallet details, private messages, invoices and dispute notes are never public.",
+      "Freelancer profiles, published service packages, ratings, reviews and portfolio items are public. Contest entries are visible only to the contest owner and the freelancer who submitted them. Your email, wallet details, private messages, invoices and dispute notes are never public.",
     ],
   },
   {
