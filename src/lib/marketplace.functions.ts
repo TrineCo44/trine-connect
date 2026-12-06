@@ -29,7 +29,7 @@ export const listOpenJobs = createServerFn({ method: "GET" })
     const sort = data.sort ?? "newest";
     let q = sb
       .from("jobs")
-      .select("id, title, description, category, skills_required, budget_type, budget_min, budget_max, currency, deadline, status, proposal_count, created_at, client_id")
+      .select("id, title, description, category, skills_required, budget_type, budget_min, budget_max, currency, deadline, status, proposal_count, created_at, client_id, company_name, company_website, company_size, company_description")
       .eq("status", "open")
       .limit(60);
     if (sort === "newest") q = q.order("created_at", { ascending: false });
@@ -211,14 +211,19 @@ export const createJob = createServerFn({ method: "POST" })
     budget_max: z.number().min(0),
     currency: z.enum(CURRENCIES),
     deadline: z.string().nullable().optional(),
+    company_name: z.string().trim().max(120).optional().nullable(),
+    company_website: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
+    company_size: z.string().trim().max(40).optional().nullable(),
+    company_description: z.string().trim().max(1000).optional().nullable(),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    // Ensure user has client role (issued server-side; users cannot self-assign roles)
-    {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error: roleError } = await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "client" }, { onConflict: "user_id,role" });
-      if (roleError) throw new Error(roleError.message);
-    }
+    const { data: hasClientRole, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "client",
+    });
+    if (roleError) throw new Error(roleError.message);
+    if (!hasClientRole) throw new Error("Switch to Client mode before posting a job.");
+
     const { data: row, error } = await context.supabase.from("jobs").insert({
       client_id: context.userId,
       title: data.title,
@@ -230,6 +235,10 @@ export const createJob = createServerFn({ method: "POST" })
       budget_max: data.budget_max,
       currency: data.currency,
       deadline: data.deadline || null,
+      company_name: data.company_name?.trim() || null,
+      company_website: data.company_website?.trim() || null,
+      company_size: data.company_size?.trim() || null,
+      company_description: data.company_description?.trim() || null,
     }).select("id").single();
     if (error) throw new Error(error.message);
     return { id: row.id };
@@ -258,11 +267,12 @@ export const submitProposal = createServerFn({ method: "POST" })
     delivery_days: z.number().int().min(1).max(365),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error: roleError } = await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" });
-      if (roleError) throw new Error(roleError.message);
-    }
+    const { data: hasFreelancerRole, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "freelancer",
+    });
+    if (roleError) throw new Error(roleError.message);
+    if (!hasFreelancerRole) throw new Error("Switch to Freelancer mode before submitting a proposal.");
     const { error: profileError } = await context.supabase.from("freelancer_profiles").upsert({ user_id: context.userId }, { onConflict: "user_id" });
     if (profileError) throw new Error(profileError.message);
     const { data: job, error: jobError } = await context.supabase.from("jobs")

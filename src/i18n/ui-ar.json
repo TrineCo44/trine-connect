@@ -1042,5 +1042,19 @@
   "Back to profile": "العودة إلى الملف الشخصي",
   "Manage your public profile and portfolio.": "إدارة ملفك الشخصي العام ومعرض أعمالك.",
   "Manage your account preferences, security, payments, and verification.": "إدارة تفضيلات حسابك وأمانه ومدفوعاتك والتحقق من هويتك.",
-  "Find jobs": "ابحث عن وظائف"
+  "Find jobs": "ابحث عن وظائف",
+  "Account mode": "وضع الحساب",
+  "Post a Service": "انشر خدمة",
+  "Browse Services": "تصفح الخدمات",
+  "My Services": "خدماتي",
+  "Find Talent": "ابحث عن المواهب",
+  "Company details (optional)": "بيانات الشركة (اختياري)",
+  "Add your company information to this job post, or leave every field blank.": "أضف معلومات شركتك إلى إعلان الوظيفة أو اترك جميع الحقول فارغة.",
+  "About the company": "نبذة عن الشركة",
+  "e.g. Acme Studio": "مثال: استوديو أكمي",
+  "e.g. 1–10 employees": "مثال: من 1 إلى 10 موظفين",
+  "A short introduction to your company": "نبذة قصيرة عن شركتك",
+  "Visit company website": "زيارة موقع الشركة",
+  "Post a Job": "أضف وظيفة",
+  "Could not switch account mode": "تعذر تغيير وضع الحساب"
 }

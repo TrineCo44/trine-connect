@@ -80,6 +80,20 @@ function JobDetail() {
         {job.client?.country && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" /> {job.client.country}</span>}
       </div>
 
+      {(job.company_name || job.company_description || job.company_website || job.company_size) && (
+        <Card className="mt-6 p-5">
+          <h2 className="font-display text-lg font-semibold">{ui("About the company")}</h2>
+          {job.company_name && <p className="mt-2 font-medium">{job.company_name}</p>}
+          {job.company_size && <p className="mt-1 text-sm text-muted-foreground">{job.company_size}</p>}
+          {job.company_description && <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{job.company_description}</p>}
+          {job.company_website && (
+            <a href={job.company_website} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm font-medium text-primary underline underline-offset-4">
+              {ui("Visit company website")}
+            </a>
+          )}
+        </Card>
+      )}
+
       <Card className="mt-6 p-6">
         <h2 className="font-display text-lg font-semibold">{ui("Description")}</h2>
         <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">{job.description}</p>

@@ -39,7 +39,6 @@ import {
   Bell,
   Wallet as WalletIcon,
   Plus,
-  Search,
   ArrowDownToLine, 
   ArrowUpFromLine, 
   Receipt, 
@@ -64,7 +63,8 @@ import {
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyWallet } from "@/lib/contracts.functions";
-import { getMyProfile } from "@/lib/marketplace.functions";
+import { getMyProfile, addRole } from "@/lib/marketplace.functions";
+import { toast } from "sonner";
 
 declare global {
   namespace JSX {
@@ -74,23 +74,15 @@ declare global {
   }
 }
 
-const SECONDARY_TABS: { to: string; label: string }[] = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/tracker", label: "My Jobs" },
-  { to: "/gigs", label: "Services" },
-  { to: "/contests", label: "Design contests" },
-  { to: "/proposals", label: "Proposals" },
-  { to: "/contracts", label: "Contracts" },
-  { to: "/earnings", label: "Earnings" },
-];
-
 export function SiteHeader() {
   const ui = useUi();
   const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const addRoleFn = useServerFn(addRole);
   const [unreadMessages, setUnreadMessages] = React.useState(0);
+  const [activeRole, setActiveRole] = React.useState<"client" | "freelancer">("client");
 
   const { data: wallet } = useQuery({
     queryKey: ["my-wallet"], queryFn: () => getMyWallet(), enabled: !!user,
@@ -136,18 +128,70 @@ export function SiteHeader() {
   const rating = Math.max(1, Math.min(5, Math.round((trust / 100) * 5 * 10) / 10));
 
   const roles: string[] = (me?.roles as string[] | undefined) ?? [];
-  const isFreelancer = roles.includes("freelancer");
-  // A freelancer who also has a client role should still see the work-discovery action.
+  const isFreelancer = activeRole === "freelancer";
+
+  React.useEffect(() => {
+    if (!user) return;
+    const saved = typeof window !== "undefined"
+      ? window.localStorage.getItem(`trine-active-role-${user.id}`)
+      : null;
+    const preferred = saved || (user as any)?.user_metadata?.active_role;
+    if ((preferred === "client" || preferred === "freelancer") && roles.includes(preferred)) {
+      setActiveRole(preferred);
+    } else if (roles.includes("freelancer") && !roles.includes("client")) {
+      setActiveRole("freelancer");
+    } else {
+      setActiveRole("client");
+    }
+  }, [user?.id, (user as any)?.user_metadata?.active_role, roles.join(",")]);
+
+  const switchRole = async (role: "client" | "freelancer") => {
+    try {
+      await addRoleFn({ data: { role } });
+      const { error } = await supabase.auth.updateUser({ data: { active_role: role } });
+      if (error) throw error;
+      if (typeof window !== "undefined" && user) {
+        window.localStorage.setItem(`trine-active-role-${user.id}`, role);
+      }
+      setActiveRole(role);
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+    } catch (error: any) {
+      console.error("Could not switch Trine account mode", error);
+      toast.error(error?.message ?? ui("Could not switch account mode"));
+    }
+  };
+
   const primaryCta = isFreelancer
-    ? { to: "/jobs", label: ui("Find jobs"), icon: Search }
+    ? { to: "/gigs", label: ui("Post a Service"), icon: Plus }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
   const PrimaryCtaIcon = primaryCta.icon;
 
   const nav = [
-    { to: "/jobs", label: t("nav.browseJobs") },
-    { to: "/freelancers", label: t("nav.findFreelancers") },
+    ...(isFreelancer
+      ? [{ to: "/jobs", label: t("nav.browseJobs") }, { to: "/gigs", label: ui("My Services") }]
+      : [{ to: "/freelancers", label: t("nav.findFreelancers") }, { to: "/gigs", label: ui("Browse Services") }]),
     { to: "/messages", label: ui("Messages"), requiresAuth: true },
   ];
+
+  const secondaryTabs = isFreelancer
+    ? [
+        { to: "/dashboard", label: "Dashboard" },
+        { to: "/jobs", label: "Find jobs" },
+        { to: "/gigs", label: "My Services" },
+        { to: "/contests", label: "Design contests" },
+        { to: "/proposals", label: "Proposals" },
+        { to: "/contracts", label: "Contracts" },
+        { to: "/earnings", label: "Earnings" },
+      ]
+    : [
+        { to: "/dashboard", label: "Dashboard" },
+        { to: "/jobs/new", label: "Post a Job" },
+        { to: "/tracker", label: "My Jobs" },
+        { to: "/freelancers", label: "Find Talent" },
+        { to: "/contests", label: "Design contests" },
+        { to: "/contracts", label: "Contracts" },
+        { to: "/earnings", label: "Earnings" },
+      ];
 
   const handleSignOut = async () => {
     await queryClient.cancelQueries();
@@ -232,6 +276,18 @@ export function SiteHeader() {
   </div>
   
 
+  <div className="border-b border-border px-4 py-3">
+    <DropdownMenuLabel className="px-0 text-xs text-muted-foreground">{ui("Account mode")}</DropdownMenuLabel>
+    <div className="mt-1 grid grid-cols-2 gap-2">
+      <DropdownMenuItem onSelect={() => { void switchRole("client"); }} className={`cursor-pointer justify-center rounded-md ${!isFreelancer ? "bg-primary/10 font-semibold text-primary" : ""}`}>
+        {ui("Client")}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => { void switchRole("freelancer"); }} className={`cursor-pointer justify-center rounded-md ${isFreelancer ? "bg-primary/10 font-semibold text-primary" : ""}`}>
+        {ui("Freelancer")}
+      </DropdownMenuItem>
+    </div>
+  </div>
+
   {/* Money Actions */}
   {/* Financial Options */}
         <div className="border-b border-border py-1">
@@ -295,7 +351,7 @@ export function SiteHeader() {
       {user && (
         <div className="border-t border-border/70 bg-background/85 text-foreground backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
-            {SECONDARY_TABS.map((tab) => (
+            {secondaryTabs.map((tab) => (
               <Link
                 key={ui(tab.label)}
                 to={tab.to as any}

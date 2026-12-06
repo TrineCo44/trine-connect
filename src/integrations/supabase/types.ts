@@ -540,6 +540,10 @@ export type Database = {
           category: string
           client_id: string
           created_at: string
+          company_name: string | null
+          company_website: string | null
+          company_size: string | null
+          company_description: string | null
           currency: Database["public"]["Enums"]["currency_code"]
           deadline: string | null
           description: string
@@ -558,6 +562,10 @@ export type Database = {
           category: string
           client_id: string
           created_at?: string
+          company_name?: string | null
+          company_website?: string | null
+          company_size?: string | null
+          company_description?: string | null
           currency?: Database["public"]["Enums"]["currency_code"]
           deadline?: string | null
           description: string
@@ -573,6 +581,10 @@ export type Database = {
           budget_min?: number | null
           budget_type?: Database["public"]["Enums"]["budget_type"]
           category?: string
+          company_name?: string | null
+          company_website?: string | null
+          company_size?: string | null
+          company_description?: string | null
           client_id?: string
           created_at?: string
           currency?: Database["public"]["Enums"]["currency_code"]

@@ -41,6 +41,7 @@ function PostJob() {
     title: "", description: "", category: JOB_CATEGORIES[0] as string,
     skills_required: "", budget_type: "fixed" as "fixed" | "milestone",
     budget_min: 0, budget_max: 0, currency: "USD" as (typeof CURRENCIES)[number], deadline: "",
+    company_name: "", company_website: "", company_size: "", company_description: "",
   });
 
   const mut = useMutation({
@@ -49,6 +50,10 @@ function PostJob() {
       skills_required: form.skills_required.split(",").map((s) => s.trim()).filter(Boolean),
       budget_type: form.budget_type, budget_min: Number(form.budget_min), budget_max: Number(form.budget_max),
       currency: form.currency, deadline: form.deadline || null,
+      company_name: form.company_name.trim() || null,
+      company_website: form.company_website.trim() || null,
+      company_size: form.company_size.trim() || null,
+      company_description: form.company_description.trim() || null,
     } }),
     onSuccess: (r) => { toast.success(t("proposal.success")); navigate({ to: "/jobs/$jobId", params: { jobId: r.id } }); },
     onError: (e: any) => toast.error(e?.message ?? t("common.error")),
@@ -113,6 +118,32 @@ function PostJob() {
           <Label htmlFor="deadline">{t("jobs.fieldDeadline")}</Label>
           <Input id="deadline" type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="mt-1.5" />
         </div>
+
+        <div className="space-y-4 rounded-xl border border-border/70 bg-muted/20 p-4">
+          <div>
+            <h2 className="font-semibold">{ui("Company details (optional)")}</h2>
+            <p className="mt-1 text-xs text-muted-foreground">{ui("Add your company information to this job post, or leave every field blank.")}</p>
+          </div>
+          <div>
+            <Label htmlFor="company-name">{ui("Company name")}</Label>
+            <Input id="company-name" maxLength={120} value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} placeholder={ui("e.g. Acme Studio")} className="mt-1.5" />
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="company-website">{ui("Company website")}</Label>
+              <Input id="company-website" type="url" maxLength={500} value={form.company_website} onChange={(e) => setForm({ ...form, company_website: e.target.value })} placeholder="https://" className="mt-1.5" />
+            </div>
+            <div>
+              <Label htmlFor="company-size">{ui("Company size")}</Label>
+              <Input id="company-size" maxLength={40} value={form.company_size} onChange={(e) => setForm({ ...form, company_size: e.target.value })} placeholder={ui("e.g. 1–10 employees")} className="mt-1.5" />
+            </div>
+          </div>
+          <div>
+            <Label htmlFor="company-description">{ui("About the company")}</Label>
+            <Textarea id="company-description" rows={3} maxLength={1000} value={form.company_description} onChange={(e) => setForm({ ...form, company_description: e.target.value })} placeholder={ui("A short introduction to your company")} className="mt-1.5" />
+          </div>
+        </div>
+
         <Button className="w-full shadow-soft" disabled={mut.isPending || !form.title || !form.description} onClick={() => mut.mutate()}>
           {mut.isPending ? t("jobs.publishing") : t("jobs.publish")}
         </Button>

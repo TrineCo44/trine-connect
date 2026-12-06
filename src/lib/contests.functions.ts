@@ -93,10 +93,12 @@ export const createDesignContest = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin();
-    const { error: roleError } = await db.from("user_roles").upsert(
-      { user_id: context.userId, role: "client" }, { onConflict: "user_id,role" },
-    );
+    const { data: hasClientRole, error: roleError } = await db.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "client",
+    });
     if (roleError) throw new Error(roleError.message);
+    if (!hasClientRole) throw new Error("Switch to Client mode before publishing a design contest.");
     const { data: id, error } = await db.rpc("create_design_contest", {
       _client_id: context.userId,
       _title: data.title,
@@ -119,10 +121,12 @@ export const submitDesignContestEntry = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin();
-    const { error: roleError } = await db.from("user_roles").upsert(
-      { user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" },
-    );
+    const { data: hasFreelancerRole, error: roleError } = await db.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "freelancer",
+    });
     if (roleError) throw new Error(roleError.message);
+    if (!hasFreelancerRole) throw new Error("Switch to Freelancer mode before submitting a contest entry.");
     const { error: profileError } = await db.from("freelancer_profiles").upsert(
       { user_id: context.userId }, { onConflict: "user_id" },
     );

@@ -112,6 +112,11 @@ function JobsPage() {
                     <p className="mt-1 text-xs text-muted-foreground">
                       {t("jobs.postedBy", { name: job.client?.display_name ?? "—" })} · {t("jobs.postedAgo", { when: formatDistanceToNowStrict(new Date(job.created_at)) })}
                     </p>
+                    {job.company_name && (
+                      <p className="mt-1 text-xs font-medium text-primary">
+                        {job.company_name}{job.company_size ? ` · ${job.company_size}` : ""}
+                      </p>
+                    )}
                   </div>
                   <Badge variant="secondary" className="shrink-0">{ui(job.category)}</Badge>
                 </div>

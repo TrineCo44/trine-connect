@@ -5,7 +5,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { listActiveGigs } from "@/lib/gigs.functions";
-import { GigCatalog, type Gig } from "@/components/gigs/freelancer-gigs";
+import { getMyProfile } from "@/lib/marketplace.functions";
+import { useAuth } from "@/hooks/use-auth";
+import { GigCatalog, FreelancerGigs, type Gig } from "@/components/gigs/freelancer-gigs";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Search } from "lucide-react";
@@ -28,6 +30,9 @@ function GigsPage() {
   const ui = useUi();
   const { t } = useTranslation();
   const [q, setQ] = useState("");
+  const { user } = useAuth();
+  const profileFn = useServerFn(getMyProfile);
+  const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => profileFn(), enabled: !!user });
   const gigsFn = useServerFn(listActiveGigs);
   const { data: gigs, isLoading } = useQuery({
     queryKey: ["active-gigs"],
@@ -40,6 +45,12 @@ function GigsPage() {
         <h1 className="font-display text-3xl font-bold sm:text-4xl">{t("gigs.catalogTitle")}</h1>
         <p className="mt-2 text-muted-foreground">{t("gigs.catalogSubtitle")}</p>
       </div>
+
+      {user && me?.roles?.includes("freelancer") && me.profile?.id && (
+        <div className="mb-8 rounded-2xl border border-primary/15 bg-card p-5 shadow-soft">
+          <FreelancerGigs freelancerId={me.profile.id} />
+        </div>
+      )}
 
       <div className="relative mb-8 max-w-md">
         <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
