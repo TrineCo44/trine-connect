@@ -111,7 +111,7 @@ function WalletPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-10">
-      <div className="relative overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/70 p-6 shadow-soft sm:p-8">
+      <div className="relative flex flex-col gap-6 overflow-hidden rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/70 p-6 shadow-soft sm:flex-row sm:items-end sm:justify-between sm:p-8">
         <div>
           <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/75">{t("wallet.paymentsLabel")}</p>
           <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t("wallet.title")}</h1>
