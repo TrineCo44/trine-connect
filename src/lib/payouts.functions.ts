@@ -176,10 +176,12 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const fee = Math.round(data.amount * (FEE_RATE[method.method_type] ?? 0) * 100) / 100;
     const reference = `WD-${Date.now().toString(36).toUpperCase()}`;
 
-    const { error: wErr } = await db
+    const { data: updatedWallet, error: wErr } = await db
       .from("wallets").update({ available: available - data.amount })
-      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available);
+      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available)
+      .select("available").maybeSingle();
     if (wErr) throw new Error(wErr.message);
+    if (!updatedWallet) throw new Error("Your wallet balance changed. Refresh and try again.");
 
     const { data: inserted, error } = await db
       .from("withdrawal_requests").insert({
