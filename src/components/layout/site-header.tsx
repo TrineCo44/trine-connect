@@ -107,8 +107,9 @@ export function SiteHeader() {
   const roles: string[] = (me?.roles as string[] | undefined) ?? [];
   const isClient = roles.includes("client");
   const isFreelancer = roles.includes("freelancer");
-  const primaryCta = isFreelancer && !isClient
-    ? { to: "/jobs", label: t("nav.browseJobs"), icon: Search }
+  // A freelancer who also has a client role should still see the work-discovery action.
+  const primaryCta = isFreelancer
+    ? { to: "/jobs", label: ui("Find a job"), icon: Search }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
   const PrimaryCtaIcon = primaryCta.icon;
 
