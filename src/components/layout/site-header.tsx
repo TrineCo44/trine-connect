@@ -171,7 +171,7 @@ export function SiteHeader() {
   };
 
   const primaryCta = isFreelancer
-    ? { to: "/profile", label: ui("Post a Service"), icon: Plus }
+    ? { to: "/gigs", label: ui("Post a Service"), icon: Plus }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
   const PrimaryCtaIcon = primaryCta.icon;
 
@@ -186,7 +186,7 @@ export function SiteHeader() {
     ? [
         { to: "/dashboard", label: "Dashboard" },
         { to: "/jobs", label: "Find jobs" },
-        { to: "/profile", label: "My Services" },
+        { to: "/gigs", label: "My Services" },
         { to: "/proposals", label: "Proposals" },
         { to: "/contracts", label: "Contracts" },
         { to: "/earnings", label: "Earnings" },
