@@ -186,7 +186,7 @@ export const submitReview = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: contract, error: cErr } = await context.supabase
-       .from("contracts").select("id, client_id, freelancer_id, status").eq("id", data.contract_id).maybeSingle();
+      .from("contracts").select("id, client_id, freelancer_id, status").eq("id", data.contract_id).maybeSingle();
     if (cErr) throw new Error(cErr.message);
     if (!contract) throw new Error("Contract not found");
     const isClient = contract.client_id === context.userId;
