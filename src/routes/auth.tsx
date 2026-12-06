@@ -33,7 +33,12 @@ function AuthPage() {
   const [mode, setMode] = useState<AuthMode>(search.mode ?? "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [age, setAge] = useState("");
+  const [country, setCountry] = useState("");
+  const [region, setRegion] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -105,7 +110,7 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { display_name: displayName } },
+          options: { emailRedirectTo: window.location.origin, data: { first_name: firstName.trim(), last_name: lastName.trim(), display_name: `${firstName.trim()} ${lastName.trim()}`.trim(), age: Number(age), country: country.trim(), state_region: region.trim(), phone_number: phoneNumber.trim() } },
         });
         if (error) throw error;
         setNotice({ kind: "check-email", text: t("auth.checkEmail") });
@@ -165,7 +170,20 @@ function AuthPage() {
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-4">
-                  {mode === "signup" && <div><Label htmlFor="name">{t("auth.displayName")}</Label><Input id="name" required value={displayName} onChange={(e) => setDisplayName(e.target.value)} className="mt-1.5" /></div>}
+                  {mode === "signup" && <>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div><Label htmlFor="first-name">{t("auth.firstName")}</Label><Input id="first-name" name="given-name" autoComplete="given-name" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1.5" /></div>
+                      <div><Label htmlFor="last-name">{t("auth.lastName")}</Label><Input id="last-name" name="family-name" autoComplete="family-name" required value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1.5" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div><Label htmlFor="age">{t("auth.age")}</Label><Input id="age" name="age" type="number" inputMode="numeric" min="13" max="120" required value={age} onChange={(e) => setAge(e.target.value)} className="mt-1.5" /></div>
+                      <div><Label htmlFor="phone-number">{t("auth.phoneNumber")}</Label><Input id="phone-number" name="tel" type="tel" autoComplete="tel" required value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className="mt-1.5" /></div>
+                    </div>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <div><Label htmlFor="country">{t("auth.country")}</Label><Input id="country" name="country-name" autoComplete="country-name" required value={country} onChange={(e) => setCountry(e.target.value)} className="mt-1.5" /></div>
+                      <div><Label htmlFor="state-region">{t("auth.stateRegion")}</Label><Input id="state-region" name="address-level1" autoComplete="address-level1" required value={region} onChange={(e) => setRegion(e.target.value)} className="mt-1.5" /></div>
+                    </div>
+                  </>}
                   {(mode === "signin" || mode === "signup" || mode === "forgot") && <div><Label htmlFor="email">{t("auth.email")}</Label><Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5" /></div>}
                   {(mode === "signin" || mode === "signup") && <div><Label htmlFor="password">{t("auth.password")}</Label><Input id="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5" /></div>}
                   {mode === "reset" && <>
