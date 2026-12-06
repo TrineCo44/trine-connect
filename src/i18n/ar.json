@@ -430,7 +430,13 @@
     "sendResetLink": "إرسال رابط إعادة التعيين",
     "pleaseWait": "يرجى الانتظار…",
     "forgotPassword": "هل نسيت كلمة المرور؟",
-    "backToSignIn": "العودة إلى تسجيل الدخول"
+    "backToSignIn": "العودة إلى تسجيل الدخول",
+    "firstName": "الاسم الأول",
+    "lastName": "اسم العائلة",
+    "age": "العمر",
+    "country": "الدولة",
+    "stateRegion": "المحافظة / الولاية",
+    "phoneNumber": "رقم الهاتف"
   },
   "howPage": {
     "eyebrow": "قواعد واضحة ومدفوعات أكثر أماناً",
