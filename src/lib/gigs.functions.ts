@@ -103,3 +103,33 @@ export const saveFreelancerGig = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { id: saved.id };
   });
+
+
+export const createPackageOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    gig_id: z.string().uuid(),
+    tier: z.enum(["basic", "standard", "premium"]),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { data: result, error } = await db.rpc("create_gig_order", {
+      _client_id: context.userId,
+      _gig_id: data.gig_id,
+      _tier: data.tier,
+    });
+    if (error) throw new Error(error.message);
+    return result as { order_id: string; contract_id: string; milestone_id: string; amount: number; client_fee: number };
+  });
+
+export const getMyGigOrders = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin();
+    const { data, error } = await db.from("gig_orders")
+      .select("id, gig_id, client_id, freelancer_id, contract_id, tier, amount, currency, delivery_days, status, created_at")
+      .or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
