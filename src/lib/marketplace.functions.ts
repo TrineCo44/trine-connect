@@ -185,7 +185,8 @@ export const createJob = createServerFn({ method: "POST" })
     // Ensure user has client role (issued server-side; users cannot self-assign roles)
     {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "client" }, { onConflict: "user_id,role" });
+      const { error: roleError } = await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "client" }, { onConflict: "user_id,role" });
+      if (roleError) throw new Error(roleError.message);
     }
     const { data: row, error } = await context.supabase.from("jobs").insert({
       client_id: context.userId,
@@ -228,9 +229,18 @@ export const submitProposal = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" });
+      const { error: roleError } = await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" });
+      if (roleError) throw new Error(roleError.message);
     }
-    await context.supabase.from("freelancer_profiles").upsert({ user_id: context.userId }, { onConflict: "user_id" });
+    const { error: profileError } = await context.supabase.from("freelancer_profiles").upsert({ user_id: context.userId }, { onConflict: "user_id" });
+    if (profileError) throw new Error(profileError.message);
+    const { data: job, error: jobError } = await context.supabase.from("jobs")
+      .select("client_id, status, currency").eq("id", data.job_id).maybeSingle();
+    if (jobError) throw new Error(jobError.message);
+    if (!job) throw new Error("Job not found");
+    if (job.client_id === context.userId) throw new Error("You cannot apply to your own job");
+    if (job.status !== "open") throw new Error("This job is no longer accepting proposals");
+    if (job.currency !== data.currency) throw new Error("Proposal currency must match the job currency");
     const { error } = await context.supabase.from("proposals").insert({
       job_id: data.job_id,
       freelancer_id: context.userId,
@@ -282,40 +292,53 @@ export const acceptProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ proposal_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    // Load proposal + job
-    const { data: proposal, error: pErr } = await context.supabase
-      .from("proposals").select("*").eq("id", data.proposal_id).single();
-    if (pErr) throw new Error(pErr.message);
-    const { data: job, error: jErr } = await context.supabase
-      .from("jobs").select("*").eq("id", proposal.job_id).single();
-    if (jErr) throw new Error(jErr.message);
+    const { data: proposal, error: proposalError } = await context.supabase
+      .from("proposals")
+      .select("id, job_id, freelancer_id, bid_amount, currency, delivery_days, status")
+      .eq("id", data.proposal_id).maybeSingle();
+    if (proposalError) throw new Error(proposalError.message);
+    if (!proposal) throw new Error("Proposal not found");
+    if (proposal.status !== "pending") throw new Error("This proposal has already been processed");
+
+    const { data: job, error: jobError } = await context.supabase
+      .from("jobs").select("id, title, client_id, status").eq("id", proposal.job_id).maybeSingle();
+    if (jobError) throw new Error(jobError.message);
+    if (!job) throw new Error("Job not found");
     if (job.client_id !== context.userId) throw new Error("Not authorized");
+    if (job.status !== "open") throw new Error("This job is no longer accepting proposals");
 
-    // Create contract with one initial milestone equal to bid
-    const { data: contract, error: cErr } = await context.supabase.from("contracts").insert({
-      job_id: job.id,
-      proposal_id: proposal.id,
-      client_id: job.client_id,
-      freelancer_id: proposal.freelancer_id,
-      total_amount: proposal.bid_amount,
-      currency: proposal.currency,
-      terms: `Delivery in ${proposal.delivery_days} days`,
+    // Claim the proposal before creating a contract so repeat requests fail safely.
+    const { data: claimed, error: claimError } = await context.supabase.from("proposals")
+      .update({ status: "accepted" }).eq("id", proposal.id).eq("status", "pending").select("id").maybeSingle();
+    if (claimError) throw new Error(claimError.message);
+    if (!claimed) throw new Error("This proposal has already been processed");
+
+    const { data: contract, error: contractError } = await context.supabase.from("contracts").insert({
+      job_id: job.id, proposal_id: proposal.id, client_id: job.client_id,
+      freelancer_id: proposal.freelancer_id, total_amount: proposal.bid_amount,
+      currency: proposal.currency, terms: `Delivery in ${proposal.delivery_days} days`,
     }).select("id").single();
-    if (cErr) throw new Error(cErr.message);
+    if (contractError || !contract) {
+      const { error: rollbackError } = await context.supabase.from("proposals")
+        .update({ status: "pending" }).eq("id", proposal.id).eq("status", "accepted");
+      if (rollbackError) throw new Error(`Contract creation failed: ${contractError?.message ?? "Unknown error"}. Proposal rollback failed: ${rollbackError.message}`);
+      throw new Error(contractError?.message ?? "Could not create contract");
+    }
 
-    await context.supabase.from("milestones").insert({
-      contract_id: contract.id,
-      title: job.title,
-      description: "Full project delivery",
-      amount: proposal.bid_amount,
-      currency: proposal.currency,
-      position: 1,
+    const { error: milestoneError } = await context.supabase.from("milestones").insert({
+      contract_id: contract.id, title: job.title, description: "Full project delivery",
+      amount: proposal.bid_amount, currency: proposal.currency, position: 1,
     });
+    if (milestoneError) throw new Error(`Contract created, but its initial milestone could not be created: ${milestoneError.message}`);
 
-    // Update proposal + job statuses
-    await context.supabase.from("proposals").update({ status: "accepted" }).eq("id", proposal.id);
-    await context.supabase.from("proposals").update({ status: "declined" }).eq("job_id", job.id).neq("id", proposal.id);
-    await context.supabase.from("jobs").update({ status: "in_progress" }).eq("id", job.id);
+    const { error: declinedError } = await context.supabase.from("proposals").update({ status: "declined" })
+      .eq("job_id", job.id).neq("id", proposal.id).eq("status", "pending");
+    if (declinedError) throw new Error(`Contract created, but other proposals could not be closed: ${declinedError.message}`);
+
+    const { error: jobUpdateError } = await context.supabase.from("jobs").update({ status: "in_progress" })
+      .eq("id", job.id).eq("status", "open");
+    if (jobUpdateError) throw new Error(`Contract created, but job status could not be updated: ${jobUpdateError.message}`);
+
     return { contract_id: contract.id };
   });
 
