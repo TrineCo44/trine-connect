@@ -39,7 +39,7 @@ export const getPublicDesignContest = createServerFn({ method: "GET" })
     const db = await admin();
     const { data: contest, error } = await db.from("design_contests")
       .select("id, client_id, title, brief, category, prize_amount, currency, deadline, status, created_at")
-      .eq("id", data.id).maybeSingle();
+      .eq("id", data.id).in("status", ["open", "awarded"]).maybeSingle();
     if (error) throw new Error(error.message);
     if (!contest) return null;
     const { data: client, error: clientError } = await db.from("profiles")
