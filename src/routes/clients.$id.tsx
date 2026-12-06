@@ -52,7 +52,7 @@ function ClientProfilePage() {
           {profile.id_verified && <Badge variant="secondary" className="w-fit gap-1"><ShieldCheck className="h-3.5 w-3.5" />{ui("ID verified")}</Badge>}
         </div>
         <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
-          <div className="bg-card p-4"><div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{ui("Rating")}</div>{stats.ratingCount ? <><div className="mt-1 flex items-center gap-2"><span className="text-xl font-bold text-primary">{stats.ratingAverage.toFixed(2)}</span><StarRating value={stats.ratingAverage} /></div><div className="text-xs text-muted-foreground">{ui("{{count}} reviews", { count: stats.ratingCount })}</div></> : <div className="mt-1 text-sm text-muted-foreground">{ui("No reviews yet.")}</div>}</div>
+          <div className="bg-card p-4"><div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{ui("Rating")}</div>{stats.ratingCount ? <><div className="mt-1 flex items-center gap-2"><span className="text-xl font-bold text-primary">{stats.ratingAverage.toFixed(1)}</span><StarRating value={stats.ratingAverage} /></div><div className="text-xs text-muted-foreground">{ui("{{count}} reviews", { count: stats.ratingCount })}</div></> : <div className="mt-1 text-sm text-muted-foreground">{ui("No reviews yet.")}</div>}</div>
           <Stat label={ui("Trust score")} value={String(profile.trust_score ?? 0)} detail={ui("out of 100")} />
           <Stat label={ui("Jobs posted")} value={String(stats.jobsPosted)} />
           <Stat label={ui("Completed projects")} value={String(stats.completed)} />
