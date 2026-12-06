@@ -28,6 +28,9 @@ export function ReviewPrompts() {
       setOpen(null); setComment(""); setRating(0);
       qc.invalidateQueries({ queryKey: ["pending-reviews"] });
       qc.invalidateQueries({ queryKey: ["freelancers"] });
+      qc.invalidateQueries({ queryKey: ["freelancer-public"] });
+      qc.invalidateQueries({ queryKey: ["client-public"] });
+      qc.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (e: any) => toast.error(e?.message ?? ui("Could not submit review")),
   });
