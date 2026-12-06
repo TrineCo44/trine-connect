@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
 const PLATFORM_FEE_CLIENT = 0.05;   // 5%
-const PLATFORM_FEE_FREELANCER = 0.05; // 5%
+const PLATFORM_FEE_FREELANCER = 0; // Freelancer commission is 0%; clients pay the 5% platform fee.
 
 async function bumpWallet(
   supabase: any,
@@ -238,10 +238,10 @@ export const approveMilestone = createServerFn({ method: "POST" })
     const amount = Number(m.amount);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const db = supabaseAdmin as any;
-    const { data: feeRate, error: feeRateError } = await db.rpc("get_freelancer_fee_rate", { _user_id: contract.freelancer_id });
-    if (feeRateError) throw new Error(`Could not calculate freelancer level fee: ${feeRateError.message}`);
-    const freelancerFee = +(amount * Number(feeRate ?? PLATFORM_FEE_FREELANCER)).toFixed(2);
-    const payout = +(amount - freelancerFee).toFixed(2);
+    // TRINE charges the 5% platform fee to the client at funding.
+    // The freelancer receives the full milestone amount at release.
+    const freelancerFee = 0;
+    const payout = amount;
 
     const now = new Date().toISOString();
     await context.supabase.from("milestones").update({
@@ -257,7 +257,7 @@ export const approveMilestone = createServerFn({ method: "POST" })
 
     await db.from("transactions").insert([
       { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "escrow_release", amount: payout, currency: m.currency, note: "Milestone released" },
-      { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_freelancer", amount: freelancerFee, currency: m.currency, note: freelancerFee === 0 ? "0% freelancer fee — Top Rated benefit" : "5% freelancer fee" },
+      { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_freelancer", amount: 0, currency: m.currency, note: "0% freelancer platform commission — client pays 5% platform fee" },
     ]);
     return { ok: true, payout };
   });
