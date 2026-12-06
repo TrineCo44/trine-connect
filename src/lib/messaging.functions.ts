@@ -32,7 +32,7 @@ export const getThread = createServerFn({ method: "GET" })
         .maybeSingle();
       escrowProtected = !!contract;
     }
-    return { ...th, other: other ?? null, otherId, escrowProtected };
+    return { ...th, other: other ?? null, otherId, otherRole: th.client_id === context.userId ? "freelancer" as const : "client" as const, escrowProtected };
   });
 
 
