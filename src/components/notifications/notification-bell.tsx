@@ -44,8 +44,16 @@ export function NotificationBell({ userId }: { userId: string }) {
       .channel(`notifications-${userId}`)
       .on(
         "postgres_changes",
-        { event: "INSERT", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
-        (payload) => setItems((prev) => [payload.new as Notification, ...prev].slice(0, 20)),
+        { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` },
+        (payload) => {
+          if (payload.eventType === "INSERT") {
+            setItems((prev) => [payload.new as Notification, ...prev].slice(0, 20));
+          } else if (payload.eventType === "UPDATE") {
+            setItems((prev) => prev.map((item) => item.id === (payload.new as Notification).id ? payload.new as Notification : item));
+          } else if (payload.eventType === "DELETE") {
+            setItems((prev) => prev.filter((item) => item.id !== (payload.old as Notification).id));
+          }
+        },
       )
       .subscribe();
     return () => {
@@ -71,10 +79,10 @@ export function NotificationBell({ userId }: { userId: string }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative rounded-full border border-primary/30 bg-primary/10 text-primary shadow-sm hover:bg-primary/20 hover:text-primary" aria-label={ui("Notifications")}>
+        <Button variant="ghost" size="icon" className="relative rounded-full border border-primary-foreground/60 bg-primary-foreground/15 text-primary-foreground shadow-sm hover:bg-primary-foreground/25 hover:text-primary-foreground" aria-label={ui("Notifications")}>
           <Bell className="h-4 w-4" />
           {unread > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary-foreground px-1 text-[10px] font-bold text-primary">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-background px-1 text-[10px] font-bold text-primary ring-2 ring-primary">
               {unread > 9 ? "9+" : unread}
             </span>
           )}

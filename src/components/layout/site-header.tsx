@@ -1,4 +1,5 @@
 import { useUi } from "@/i18n/ui";
+import { supabase } from "@/integrations/supabase/client";
 /** @jsx React.createElement */
 /** @jsxFrag React.Fragment */
 // React is supplied by the application's runtime; keep the JSX factory import
@@ -89,6 +90,7 @@ export function SiteHeader() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [unreadMessages, setUnreadMessages] = React.useState(0);
 
   const { data: wallet } = useQuery({
     queryKey: ["my-wallet"], queryFn: () => getMyWallet(), enabled: !!user,
@@ -96,6 +98,34 @@ export function SiteHeader() {
   const { data: me } = useQuery({
     queryKey: ["me"], queryFn: () => getMyProfile(), enabled: !!user,
   });
+
+  React.useEffect(() => {
+    if (!user) {
+      setUnreadMessages(0);
+      return;
+    }
+    let active = true;
+    const refreshUnread = async () => {
+      const { count, error } = await supabase
+        .from("notifications")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user.id)
+        .eq("kind", "message")
+        .is("read_at", null);
+      if (active && !error) setUnreadMessages(count ?? 0);
+    };
+    refreshUnread();
+    const channel = supabase
+      .channel(`header-unread-messages-${user.id}`)
+      .on("postgres_changes", {
+        event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${user.id}`,
+      }, refreshUnread)
+      .subscribe();
+    return () => {
+      active = false;
+      supabase.removeChannel(channel);
+    };
+  }, [user?.id]);
 
   const primary = wallet?.wallets?.[0];
   const balance = Number(primary?.available ?? 0).toFixed(2);
@@ -137,8 +167,13 @@ export function SiteHeader() {
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {nav.filter((n) => !n.requiresAuth || !!user).map((n) => (
-              <Link key={n.to} to={n.to as any} className="rounded-full px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70">
+              <Link key={n.to} to={n.to as any} className="relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70">
                 {n.label}
+                {n.to === "/messages" && unreadMessages > 0 && (
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground px-1.5 text-[11px] font-bold leading-none text-primary" aria-label={`${unreadMessages} unread messages`}>
+                    {unreadMessages > 99 ? "99+" : unreadMessages}
+                  </span>
+                )}
               </Link>
             ))}
           </nav>
