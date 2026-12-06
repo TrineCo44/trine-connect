@@ -1,5 +1,4 @@
 import { useUi } from "@/i18n/ui";
-import trineHeaderLogo from "@/assets/trine-header-logo.svg";
 import { supabase } from "@/integrations/supabase/client";
 /** @jsx React.createElement */
 /** @jsxFrag React.Fragment */
@@ -206,7 +205,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
-            <img src={trineHeaderLogo} alt="TrineWork" className="h-10 w-auto" />
+            <span className="text-2xl font-extrabold tracking-tight text-primary-foreground">TrineWork</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {nav.filter((n) => !n.requiresAuth || !!user).map((n) => (
