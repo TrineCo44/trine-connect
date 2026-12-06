@@ -43,7 +43,9 @@ function ContestDetailPage() {
     queryFn: () => getFn({ data: { id: contestId } }),
     enabled: !!user,
   });
-  const contest = privateContest ?? (publicContest ? { ...publicContest, is_client: false, submissions: [] as any[] } : null);
+  const contest = user
+    ? privateContest
+    : publicContest ? { ...publicContest, is_client: false, submissions: [] as any[] } : null;
   const isLoading = publicLoading || (!!user && privateLoading);
   const error = publicError || (user ? privateError : null);
 
