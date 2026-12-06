@@ -1,11 +1,11 @@
 import { useUi } from "@/i18n/ui";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { useAuth } from "@/hooks/use-auth";
-import { listFreelancerGigs, listMyGigs, saveFreelancerGig } from "@/lib/gigs.functions";
+import { listFreelancerGigs, listMyGigs, saveFreelancerGig, createPackageOrder } from "@/lib/gigs.functions";
 import { sendInvitation } from "@/lib/work.functions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -142,46 +142,49 @@ function GigCard({ gig, isOwner }: { gig: Gig; isOwner: boolean }) {
 }
 
 function PackageCard({ gig, tier, disabled }: { gig: Gig; tier: Tier; disabled: boolean }) {
-  const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
-  const sendFn = useServerFn(sendInvitation);
+  const orderFn = useServerFn(createPackageOrder);
   const pkg = gig.packages[tier];
+  const clientFee = Math.round(pkg.price * 0.05 * 100) / 100;
+  const total = pkg.price + clientFee;
+
   const buy = async () => {
-    if (!user) return;
+    if (!user) {
+      navigate({ to: "/auth" });
+      return;
+    }
     setBusy(true);
     try {
-      await sendFn({ data: {
-        kind: "offer",
-        freelancer_id: gig.freelancer_id,
-        title: `${gig.title} - ${t(`gigs.tier.${tier}`)}`,
-        amount: pkg.price,
-        delivery_days: pkg.delivery_days,
-        message: `${pkg.description}\n\n${t("gigs.orderNote")}`,
-      } });
-      toast.success(t("gigs.offerSent"));
+      const result = await orderFn({ data: { gig_id: gig.id, tier } });
+      toast.success(t("gigs.orderCreated"));
+      navigate({ to: "/contracts/$id", params: { id: result.contract_id } });
     } catch (error: any) {
       toast.error(error?.message ?? t("common.error"));
     } finally {
       setBusy(false);
     }
   };
+
   return (
     <div className="bg-card p-4">
       <div className="flex items-center justify-between gap-2">
         <h4 className="font-semibold">{t(`gigs.tier.${tier}`)}</h4>
-        <span className="font-display text-lg font-bold">{"USD"} {pkg.price}</span>
+        <span className="font-display text-lg font-bold">USD {pkg.price}</span>
       </div>
       <p className="mt-2 min-h-10 text-xs text-muted-foreground">{pkg.description}</p>
       <p className="mt-2 text-xs">{t("gigs.delivery", { count: pkg.delivery_days })}</p>
-      {!disabled && (user ? (
+      <div className="mt-3 space-y-1 border-t border-border/60 pt-3 text-xs text-muted-foreground">
+        <div className="flex justify-between"><span>{t("gigs.clientFee")}</span><span>USD {clientFee.toFixed(2)}</span></div>
+        <div className="flex justify-between font-semibold text-foreground"><span>{t("gigs.total")}</span><span>USD {total.toFixed(2)}</span></div>
+      </div>
+      {!disabled && (
         <Button className="mt-4 w-full" size="sm" disabled={busy || !gig.is_active} onClick={buy}>
-          {busy ? t("common.loading") : t("gigs.order")}
+          {busy ? t("common.loading") : t("gigs.buyNow")}
         </Button>
-      ) : (
-        <Button asChild className="mt-4 w-full" size="sm"><Link to="/auth">{t("gigs.signInToOrder")}</Link></Button>
-      ))}
+      )}
     </div>
   );
 }
