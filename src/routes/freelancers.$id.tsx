@@ -38,9 +38,21 @@ function FreelancerProfilePage() {
   const { t } = useTranslation();
   const { id } = Route.useParams();
   const fn = useServerFn(getFreelancerPublicProfile);
-  const { data, isLoading } = useQuery({ queryKey: ["freelancer-public", id], queryFn: () => fn({ data: { id } }) });
+  const { data, isLoading, isError, error, refetch } = useQuery({
+    queryKey: ["freelancer-public", id],
+    queryFn: () => fn({ data: { id } }),
+  });
 
   if (isLoading) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">{ui("Loading…")}</div>;
+  if (isError) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-3 p-10 text-muted-foreground">
+        <p>{ui("Could not load this profile.")}</p>
+        <p className="text-xs">{error instanceof Error ? error.message : ui("Please try again.")}</p>
+        <Button variant="outline" onClick={() => refetch()}>{ui("Try again")}</Button>
+      </div>
+    );
+  }
   if (!data) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">{ui("Freelancer not found.")}</div>;
 
   const { profile, freelancer, portfolio, reviews } = data;
