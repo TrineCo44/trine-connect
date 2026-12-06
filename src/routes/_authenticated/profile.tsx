@@ -68,10 +68,6 @@ function ProfilePage() {
   const [newAccountPassword, setNewAccountPassword] = useState("");
   const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newAccountPassword, setNewAccountPassword] = useState("");
-  const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
-  const [passwordBusy, setPasswordBusy] = useState(false);
 
   useEffect(() => {
     if (me && !form) {
