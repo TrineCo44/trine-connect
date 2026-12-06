@@ -54,7 +54,10 @@ export function ReviewPrompts() {
                 </div>
               </div>
               <Button size="sm" variant={open === r.contract_id ? "secondary" : "default"}
-                onClick={() => setOpen(open === r.contract_id ? null : r.contract_id)}>
+                onClick={() => {
+                  if (open === r.contract_id) setOpen(null);
+                  else { setRating(0); setComment(""); setOpen(r.contract_id); }
+                }}>
                 {open === r.contract_id ? ui("Cancel") : ui("Write review")}
               </Button>
             </div>
