@@ -101,8 +101,8 @@ export const listFreelancers = createServerFn({ method: "GET" })
       if (completed >= 5 && rating >= 4.5 && reviews >= 3) return 1;
       return 0;
     };
-    return out.sort((a: any, b: any) =>
-      levelFor(b) - levelFor(a) ||
+    return out.map((f: any) => ({ ...f, freelancer_level: levelFor(f) })).sort((a: any, b: any) =>
+      b.freelancer_level - a.freelancer_level ||
       Number(b.rating_avg ?? 0) - Number(a.rating_avg ?? 0) ||
       Number(b.completed_contracts ?? 0) - Number(a.completed_contracts ?? 0)
     );
