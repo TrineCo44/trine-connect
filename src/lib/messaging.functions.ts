@@ -211,7 +211,7 @@ export const sendMessage = createServerFn({ method: "POST" })
 
     let escrowProtected = !!th.contract_id;
     if (!escrowProtected && th.job_id) {
-      const { data: contract } = await context.supabase
+      const { data: contract, error: contractError } = await context.supabase
         .from("contracts")
         .select("id")
         .eq("job_id", th.job_id)
@@ -219,6 +219,7 @@ export const sendMessage = createServerFn({ method: "POST" })
         .eq("freelancer_id", th.freelancer_id)
         .limit(1)
         .maybeSingle();
+      if (contractError) throw new Error(contractError.message);
       escrowProtected = !!contract;
     }
 
