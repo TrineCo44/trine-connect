@@ -198,7 +198,7 @@
   "Visit Help": "زيارة المساعدة",
   "All": "الكل",
   "Getting started": "البداية",
-  "Verification": "التوثيق",
+  "Verification": "التحقق",
   "Payments": "المدفوعات",
   "Trust & safety": "الثقة والأمان",
   "Support": "الدعم",
@@ -980,5 +980,15 @@
   "View once video sent": "تم إرسال فيديو للعرض مرة واحدة",
   "View once photo sent": "تم إرسال صورة للعرض مرة واحدة",
   "Tap to view video once": "اضغط لعرض الفيديو مرة واحدة",
-  "Tap to view photo once": "اضغط لعرض الصورة مرة واحدة"
+  "Tap to view photo once": "اضغط لعرض الصورة مرة واحدة",
+  "Client not found.": "لم يتم العثور على العميل.",
+  "Client on Trine": "عميل على ترين",
+  "Jobs posted": "المشاريع المنشورة",
+  "Completed projects": "المشاريع المكتملة",
+  "Hiring activity": "نشاط التوظيف",
+  "No public jobs posted yet.": "لا توجد مشاريع عامة منشورة بعد.",
+  "Client details": "تفاصيل العميل",
+  "Not verified": "غير موثّق",
+  "Elsewhere online": "حساباتك المهنية على الإنترنت",
+  "in progress": "قيد التنفيذ"
 }
