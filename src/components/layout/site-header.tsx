@@ -126,7 +126,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-primary-foreground/20 bg-card text-foreground shadow-soft">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-card text-foreground shadow-soft">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
