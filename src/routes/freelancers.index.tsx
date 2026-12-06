@@ -66,9 +66,14 @@ function FreelancersPage() {
               </div>
               )}
               <div className="flex-1">
-                <div className="flex items-center gap-1.5 font-semibold">
+                <div className="flex flex-wrap items-center gap-1.5 font-semibold">
                   {f.profile?.display_name}
                   {f.profile?.verification === "verified" && <BadgeCheck className="h-4 w-4 text-primary" />}
+                  {f.freelancer_level >= 3 && (
+                    <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                      {t(f.freelancer_level >= 4 ? "freelancerLevels.trinePro" : "freelancerLevels.topRated")}
+                    </span>
+                  )}
                 </div>
                 <div className="text-xs text-muted-foreground">{f.profile?.headline || "—"}</div>
               </div>
