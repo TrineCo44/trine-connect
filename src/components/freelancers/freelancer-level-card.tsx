@@ -96,13 +96,15 @@ export function FreelancerLevelCard(props: Props) {
       )}
 
       {benefits && (
-        <div className="grid gap-2 rounded-lg border border-emerald-500/30 p-3 text-sm sm:grid-cols-3">
-          <span>{t("freelancerLevels.priorityPlacement")}</span>
-          <span>{t("freelancerLevels.premiumPositioning")}</span>
-          <span className="font-semibold text-emerald-700 dark:text-emerald-400">{t("freelancerLevels.zeroFee")}</span>
-        </div>
-        <p className="text-xs text-muted-foreground">{t("freelancerLevels.chargeMore")}</p>
-        <p className="text-xs text-emerald-700 dark:text-emerald-400">{t("freelancerLevels.noFeeBenefit")}</p>
+        <>
+          <div className="grid gap-2 rounded-lg border border-emerald-500/30 p-3 text-sm sm:grid-cols-3">
+            <span>{t("freelancerLevels.priorityPlacement")}</span>
+            <span>{t("freelancerLevels.premiumPositioning")}</span>
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400">{t("freelancerLevels.zeroFee")}</span>
+          </div>
+          <p className="text-xs text-muted-foreground">{t("freelancerLevels.chargeMore")}</p>
+          <p className="text-xs text-emerald-700 dark:text-emerald-400">{t("freelancerLevels.noFeeBenefit")}</p>
+        </>
       )}
     </Card>
   );
