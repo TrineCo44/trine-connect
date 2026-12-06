@@ -513,6 +513,14 @@
       "crossBorder": {
         "q": "Can I work with people in other countries?",
         "a": "Yes. Clients and freelancers can work across supported countries, subject to available payment methods and local requirements."
+      },
+      "servicePackages": {
+        "q": "Can I buy a freelancer's service without an interview?",
+        "a": "Yes. Browse Services, choose a Basic, Standard or Premium package, and click Buy now. The package price and 5% client fee are charged from your USD wallet, and the order starts as a funded contract with the listed delivery time and revisions."
+      },
+      "designContests": {
+        "q": "How do design contests work?",
+        "a": "A client posts a design brief and funds a USD prize. Freelancers submit a link to their work before the deadline. The client reviews the entries and selects one winner; the prize is released to the winner's wallet after the 5% freelancer fee."
       }
     },
     "moreTitle": "Still need help?",
