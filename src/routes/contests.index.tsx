@@ -42,6 +42,9 @@ function ContestsPage() {
   const [form, setForm] = useState({
     title: "", brief: "", category: "Logo & Brand Design", prize_amount: "50", deadline: localDateTime(),
   });
+  const prizeAmount = Number(form.prize_amount) || 0;
+  const clientFee = Math.round(prizeAmount * 0.05 * 100) / 100;
+  const totalFunding = prizeAmount + clientFee;
   const create = useMutation({
     mutationFn: () => createFn({ data: {
       title: form.title, brief: form.brief, category: form.category,
@@ -89,6 +92,7 @@ function ContestsPage() {
             <Label htmlFor="contest-prize">{t("contests.fieldPrize")}</Label>
             <Input id="contest-prize" type="number" min={5} max={100000} step="0.01" className="mt-1.5" value={form.prize_amount} onChange={(e) => setForm({ ...form, prize_amount: e.target.value })} />
             <p className="mt-1 text-xs text-muted-foreground">{t("contests.prizeHint")}</p>
+            <p className="mt-1 text-xs font-medium text-foreground">{t("contests.fundingBreakdown", { prize: prizeAmount.toFixed(2), fee: clientFee.toFixed(2), total: totalFunding.toFixed(2) })}</p>
           </div>
           <div>
             <Label htmlFor="contest-deadline">{t("contests.fieldDeadline")}</Label>
