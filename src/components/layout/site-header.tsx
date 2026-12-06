@@ -216,7 +216,7 @@ export function SiteHeader() {
 {/* Support, Settings & Logout Section */}
         <div className="py-1">
           <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
-            <Link to="/support">
+            <Link to="/help">
               <Headphones size={16} className="text-muted-foreground" />
               <span>{ui("Support")}</span>
             </Link>
