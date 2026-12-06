@@ -12,7 +12,7 @@ export const listOpenContests = createServerFn({ method: "GET" })
     const db = await admin();
     const { data: contests, error } = await db.from("design_contests")
       .select("id, client_id, title, brief, category, prize_amount, currency, deadline, status, created_at")
-      .eq("status", "open").gt("deadline", new Date().toISOString())
+      .in("status", ["open", "awarded"])
       .order("deadline", { ascending: true }).limit(100);
     if (error) throw new Error(error.message);
     const clientIds = [...new Set((contests ?? []).map((contest: any) => contest.client_id))];
@@ -29,6 +29,7 @@ export const listOpenContests = createServerFn({ method: "GET" })
       ...contest,
       client: profileById.get(contest.client_id) ?? null,
       submission_count: countByContest.get(contest.id) ?? 0,
+      entries_closed: contest.status !== "open" || new Date(contest.deadline).getTime() <= Date.now(),
     }));
   });
 
