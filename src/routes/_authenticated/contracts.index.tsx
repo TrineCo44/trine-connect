@@ -21,15 +21,15 @@ function ContractsList() {
   const fn = useServerFn(listMyContracts);
   const { data } = useQuery({ queryKey: ["my-contracts"], queryFn: () => fn() });
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">{t("nav.contracts")}</h1>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
+      <div className="rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 p-6 shadow-soft sm:p-8"><p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/70">TRINE WORKSPACE</p><h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t("nav.contracts")}</h1><p className="mt-2 text-sm leading-6 text-muted-foreground">Track active projects, milestones, and completed work in one place.</p></div>
       <div className="mt-6"><ReviewPrompts /></div>
       <div className="mt-6 grid gap-3">
         {(data ?? []).map((c) => {
           const other = user?.id === c.client_id ? c.freelancer : c.client;
           return (
             <Link to="/contracts/$id" params={{ id: c.id }} key={c.id}>
-              <Card className="flex items-center justify-between p-5 hover:bg-muted/50">
+              <Card className="flex items-center justify-between rounded-2xl border-border/70 bg-card/90 p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-elevated">
                 <div>
                   <div className="font-semibold">{other?.display_name ?? "—"}</div>
                   <div className="text-xs text-muted-foreground">{c.currency} {c.total_amount}</div>
@@ -39,7 +39,7 @@ function ContractsList() {
             </Link>
           );
         })}
-        {!data?.length && <Card className="p-8 text-center text-muted-foreground">{ui("No contracts yet.")}</Card>}
+        {!data?.length && <Card className="rounded-2xl border-dashed bg-card/70 p-10 text-center text-muted-foreground shadow-none">{ui("No contracts yet.")}</Card>}
       </div>
     </div>
   );
