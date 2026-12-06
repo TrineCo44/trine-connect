@@ -33,6 +33,21 @@ export const listOpenContests = createServerFn({ method: "GET" })
     }));
   });
 
+export const getPublicDesignContest = createServerFn({ method: "GET" })
+  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data }) => {
+    const db = await admin();
+    const { data: contest, error } = await db.from("design_contests")
+      .select("id, client_id, title, brief, category, prize_amount, currency, deadline, status, created_at")
+      .eq("id", data.id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!contest) return null;
+    const { data: client, error: clientError } = await db.from("profiles")
+      .select("id, display_name, avatar_url").eq("id", contest.client_id).maybeSingle();
+    if (clientError) throw new Error(clientError.message);
+    return { ...contest, client };
+  });
+
 export const getDesignContest = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
