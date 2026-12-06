@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useUi } from "@/i18n/ui";
 import { appLocale } from "@/i18n/dates";
 import { createFileRoute, Link } from "@tanstack/react-router";
@@ -87,6 +88,6 @@ function Stat({ label, value, detail }: { label: string; value: string; detail?:
   return <div className="bg-card p-4"><div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{label}</div><div className="mt-1 text-xl font-bold text-primary">{value}</div>{detail && <div className="text-xs text-muted-foreground">{detail}</div>}</div>;
 }
 
-function Detail({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
+function Detail({ icon, label, value }: { icon: ReactNode; label: string; value: string }) {
   return <div className="flex items-center gap-2"><span className="text-muted-foreground">{icon}</span><div className="min-w-0 flex-1"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="font-medium">{value}</dd></div></div>;
 }
