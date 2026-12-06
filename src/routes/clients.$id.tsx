@@ -7,7 +7,7 @@ import { getClientPublicProfile } from "@/lib/profiles.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BadgeCheck, BriefcaseBusiness, MapPin, ShieldCheck, CalendarDays } from "lucide-react";
+import { BadgeCheck, MapPin, ShieldCheck, CalendarDays } from "lucide-react";
 
 export const Route = createFileRoute("/clients/$id")({
   head: () => ({ meta: [
@@ -49,11 +49,10 @@ function ClientProfilePage() {
           </div>
           {profile.id_verified && <Badge variant="secondary" className="w-fit gap-1"><ShieldCheck className="h-3.5 w-3.5" />{ui("ID verified")}</Badge>}
         </div>
-        <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-5">
+        <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
           <Stat label={ui("Rating")} value={stats.ratingCount ? stats.ratingAverage.toFixed(1) : "—"} detail={ui("{{count}} reviews", { count: stats.ratingCount })} />
           <Stat label={ui("Trust score")} value={String(profile.trust_score ?? 0)} detail={ui("out of 100")} />
           <Stat label={ui("Jobs posted")} value={String(stats.jobsPosted)} />
-          <Stat label={ui("Contracts")} value={String(stats.contracts)} />
           <Stat label={ui("Completed projects")} value={String(stats.completed)} />
         </div>
       </Card>
@@ -74,7 +73,6 @@ function ClientProfilePage() {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{ui("Client details")}</h2>
             <dl className="mt-3 space-y-3 text-sm">
               <Detail icon={<CalendarDays className="h-4 w-4" />} label={ui("Member since")} value={new Date(profile.created_at).toLocaleDateString(appLocale())} />
-              <Detail icon={<BriefcaseBusiness className="h-4 w-4" />} label={ui("Completed projects")} value={String(stats.completed)} />
               <Detail icon={<ShieldCheck className="h-4 w-4" />} label={ui("Verification")} value={profile.id_verified ? ui("ID verified") : ui("Not verified")} />
             </dl>
           </Card>
