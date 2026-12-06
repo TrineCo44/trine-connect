@@ -1,5 +1,6 @@
 import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
+import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -67,7 +68,7 @@ function PrivacyPage() {
           <section key={ui(s.h)}>
             <h2 className="font-display text-lg font-semibold text-primary">{ui(s.h)}</h2>
             {s.p.map((para) => (
-              <p key={ui(para)} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para)}</p>
+              <p key={ui(para)} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para, { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</p>
             ))}
           </section>
         ))}
