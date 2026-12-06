@@ -1,23 +1,19 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
-import type { Database } from "@/integrations/supabase/types";
-
-function serverPublicClient() {
-  return createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    { auth: { storage: undefined, persistSession: false, autoRefreshToken: false } },
-  );
-}
-
 // ============ PUBLIC FREELANCER PROFILE ============
 export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
-  .handler(async ({ data }) => {
-    const sb = serverPublicClient();
-    const [{ data: profile }, { data: freelancer }, { data: portfolio }, { data: reviews }] = await Promise.all([
+  .handler(async ({ data, context }) => {
+    // Profile tables require an authenticated session under the current RLS policies.
+    const sb = context.supabase;
+    const [
+      { data: profile, error: profileError },
+      { data: freelancer, error: freelancerError },
+      { data: portfolio, error: portfolioError },
+      { data: reviews, error: reviewsError },
+    ] = await Promise.all([
       sb.from("profiles")
         .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")
         .eq("id", data.id).maybeSingle(),
@@ -35,6 +31,9 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
         .limit(50),
     ]);
 
+    for (const error of [profileError, freelancerError, portfolioError, reviewsError]) {
+      if (error) throw new Error(error.message);
+    }
     if (!profile) return null;
 
     const reviewerIds = [...new Set((reviews ?? []).map((r) => r.reviewer_id))];
@@ -204,10 +203,11 @@ export const submitReview = createServerFn({ method: "POST" })
 
 // ============ PUBLIC CLIENT PROFILE ============
 export const getClientPublicProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
-  .handler(async ({ data }) => {
-    // Match the freelancer public-profile access model: expose only fields protected by public RLS.
-    const sb = serverPublicClient();
+  .handler(async ({ data, context }) => {
+    // These profile tables require an authenticated session under the current RLS policies.
+    const sb = context.supabase;
     const [{ data: profile }, { data: jobs, count: jobsCount }, { count: completedCount }, { data: reviews, error: reviewsError }] = await Promise.all([
       sb.from("profiles")
         .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")

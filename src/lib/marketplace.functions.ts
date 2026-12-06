@@ -64,9 +64,11 @@ export const getJob = createServerFn({ method: "GET" })
   });
 
 export const listFreelancers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ q: z.string().optional() }).parse(i ?? {}))
-  .handler(async ({ data }) => {
-    const sb = serverPublicClient();
+  .handler(async ({ data, context }) => {
+    // Freelancer and profile rows are readable by authenticated users, not the anon role.
+    const sb = context.supabase;
     const { data: rows, error } = await sb
       .from("freelancer_profiles")
       .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts")
