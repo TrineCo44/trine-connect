@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { getFreelancerLevelIndex } from "@/lib/freelancer-levels";
 
 const packageSchema = z.object({
   price: z.number().min(5).max(100000),
@@ -52,16 +53,13 @@ export const listActiveGigs = createServerFn({ method: "GET" })
     const levelFor = (id: string) => {
       const s: any = statsById.get(id) ?? {};
       const p: any = byId.get(id) ?? {};
-      const completed = Number(s.completed_contracts ?? 0);
-      const rating = Number(s.rating_avg ?? 0);
-      const reviews = Number(s.rating_count ?? 0);
-      const trust = Number(p.trust_score ?? 0);
-      const verified = !!p.id_verified;
-      if (completed >= 75 && rating >= 4.9 && reviews >= 30 && trust >= 95 && verified) return 4;
-      if (completed >= 30 && rating >= 4.8 && reviews >= 15 && trust >= 90 && verified) return 3;
-      if (completed >= 15 && rating >= 4.7 && reviews >= 8) return 2;
-      if (completed >= 5 && rating >= 4.5 && reviews >= 3) return 1;
-      return 0;
+      return getFreelancerLevelIndex({
+        completedContracts: Number(s.completed_contracts ?? 0),
+        ratingAverage: Number(s.rating_avg ?? 0),
+        reviewCount: Number(s.rating_count ?? 0),
+        trustScore: Number(p.trust_score ?? 0),
+        idVerified: !!p.id_verified,
+      });
     };
     return (gigs ?? [])
       .filter((gig: any) => byId.get(gig.freelancer_id)?.account_frozen !== true)
