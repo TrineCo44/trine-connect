@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useTranslation } from "@/i18n/use-translation";
-import { getDesignContest, submitDesignContestEntry, chooseDesignContestWinner, cancelDesignContest } from "@/lib/contests.functions";
+import { getPublicDesignContest, getDesignContest, submitDesignContestEntry, chooseDesignContestWinner, cancelDesignContest } from "@/lib/contests.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -27,17 +27,25 @@ function ContestDetailPage() {
   const { t } = useTranslation();
   const { user } = useAuth();
   const qc = useQueryClient();
+  const publicFn = useServerFn(getPublicDesignContest);
   const getFn = useServerFn(getDesignContest);
   const submitFn = useServerFn(submitDesignContestEntry);
   const chooseFn = useServerFn(chooseDesignContestWinner);
   const cancelFn = useServerFn(cancelDesignContest);
   const [form, setForm] = useState({ title: "", description: "", work_url: "" });
   const queryKey = ["design-contest", contestId];
-  const { data: contest, isLoading, error } = useQuery({
+  const { data: publicContest, isLoading: publicLoading, error: publicError } = useQuery({
+    queryKey: ["public-design-contest", contestId],
+    queryFn: () => publicFn({ data: { id: contestId } }),
+  });
+  const { data: privateContest, isLoading: privateLoading, error: privateError } = useQuery({
     queryKey,
     queryFn: () => getFn({ data: { id: contestId } }),
     enabled: !!user,
   });
+  const contest = privateContest ?? (publicContest ? { ...publicContest, is_client: false, submissions: [] as any[] } : null);
+  const isLoading = publicLoading || (!!user && privateLoading);
+  const error = publicError || (user ? privateError : null);
 
   const refresh = async () => {
     await qc.invalidateQueries({ queryKey });
@@ -59,14 +67,6 @@ function ContestDetailPage() {
     onError: (e: any) => toast.error(e?.message ?? t("common.error")),
   });
 
-  if (!user) return (
-    <main className="mx-auto max-w-3xl px-4 py-12">
-      <Card className="p-8 text-center">
-        <h1 className="font-display text-2xl font-bold">{t("contests.signInToView")}</h1>
-        <Button asChild className="mt-5"><Link to="/auth">{t("nav.signIn")}</Link></Button>
-      </Card>
-    </main>
-  );
   if (isLoading) return <div className="mx-auto max-w-4xl p-10 text-muted-foreground">{t("common.loading")}</div>;
   if (error || !contest) return <div className="mx-auto max-w-4xl p-10 text-muted-foreground">{t("common.notFound")}</div>;
 
@@ -106,7 +106,14 @@ function ContestDetailPage() {
         )}
       </Card>
 
-      {acceptingEntries && !contest.is_client && (
+      {acceptingEntries && !user && (
+        <Card className="mt-5 p-5 text-center">
+          <p className="text-sm text-muted-foreground">{t("contests.signInToEnter")}</p>
+          <Button asChild className="mt-3"><Link to="/auth">{t("nav.signIn")}</Link></Button>
+        </Card>
+      )}
+
+      {acceptingEntries && user && !contest.is_client && (
         <Card className="mt-5 p-5 sm:p-6">
           <h2 className="font-display text-xl font-semibold">{t("contests.submitTitle")}</h2>
           {myEntry ? (
@@ -134,7 +141,9 @@ function ContestDetailPage() {
           <h2 className="font-display text-xl font-semibold">{t("contests.entriesTitle")}</h2>
           <span className="text-sm text-muted-foreground">{contest.submissions.length}</span>
         </div>
-        {!contest.submissions.length ? (
+        {!user ? (
+          <Card className="p-7 text-center text-sm text-muted-foreground">{t("contests.signInToViewEntries")}</Card>
+        ) : !contest.submissions.length ? (
           <Card className="p-7 text-center text-sm text-muted-foreground">{t("contests.noEntries")}</Card>
         ) : (
           <div className="grid gap-4 sm:grid-cols-2">
