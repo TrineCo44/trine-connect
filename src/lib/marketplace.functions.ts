@@ -117,12 +117,20 @@ export const addRole = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ role: z.enum(["client", "freelancer"]) }).parse(i))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+    // Role writes are intentionally blocked for the authenticated database role.
+    // Perform this narrowly-scoped self-assignment on the server after auth middleware
+    // has verified the caller; never accept a user_id from the client.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { error } = await db
       .from("user_roles")
       .upsert({ user_id: context.userId, role: data.role }, { onConflict: "user_id,role" });
     if (error) throw new Error(error.message);
     if (data.role === "freelancer") {
-      await context.supabase.from("freelancer_profiles").upsert({ user_id: context.userId }, { onConflict: "user_id" });
+      const { error: profileError } = await db
+        .from("freelancer_profiles")
+        .upsert({ user_id: context.userId }, { onConflict: "user_id" });
+      if (profileError) throw new Error(profileError.message);
     }
     return { ok: true };
   });
