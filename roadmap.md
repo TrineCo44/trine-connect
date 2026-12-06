@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Restyle the app with the requested oat and forest green light theme, including the dashboard, header, sign-in, marketplace, settings, and footer
+- [x] Apply the oat and forest green light theme through shared design tokens across the dashboard, sign-in, marketplace, settings, and footer; align the main header and language selector
 - [x] Add the Trine-style FAQ below the How It Works video
 - [x] Add topic filters and accessible expandable answers
 - [x] Add English and Arabic FAQ content from the supplied decisions
