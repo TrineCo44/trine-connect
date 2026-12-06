@@ -31,7 +31,7 @@ export const listActiveGigs = createServerFn({ method: "GET" })
   .handler(async () => {
     const db = await admin();
     const { data: gigs, error } = await db.from("freelancer_gigs")
-      .select("id, freelancer_id, title, description, category, packages, created_at")
+      .select("id, freelancer_id, title, description, category, packages, is_active, created_at")
       .eq("is_active", true)
       .order("created_at", { ascending: false })
       .limit(100);
