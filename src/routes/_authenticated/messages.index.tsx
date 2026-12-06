@@ -17,7 +17,11 @@ function MessagesIndex() {
   const { data } = useQuery({ queryKey: ["threads"], queryFn: () => fn() });
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:py-12">
-      <div className="rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 p-6 shadow-soft sm:p-8">\n        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/70">TRINE INBOX</p>\n        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t("messages.title")}</h1>\n        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Keep your project conversations, updates, and decisions in one place.</p>\n      </div>
+      <div className="rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 p-6 shadow-soft sm:p-8">
+        <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/70">TRINE INBOX</p>
+        <h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t("messages.title")}</h1>
+        <p className="mt-2 max-w-xl text-sm leading-6 text-muted-foreground">Keep your project conversations, updates, and decisions in one place.</p>
+      </div>
       <div className="mt-6 space-y-3">
         {(data ?? []).map((th) => (
           <Link key={th.id} to="/messages/$threadId" params={{ threadId: th.id }}>
