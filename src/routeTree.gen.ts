@@ -249,8 +249,6 @@ export interface FileRoutesByFullPath {
   '/gigs/': typeof GigsIndexRoute
   '/contests/': typeof ContestsIndexRoute
   '/contests/$contestId': typeof ContestsContestIdRoute
-  '/contests/': typeof ContestsIndexRoute
-  '/contests/$contestId': typeof ContestsContestIdRoute
   '/jobs/': typeof JobsIndexRoute
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -321,6 +319,8 @@ export interface FileRoutesById {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/freelancers/': typeof FreelancersIndexRoute
   '/gigs/': typeof GigsIndexRoute
+  '/contests/': typeof ContestsIndexRoute
+  '/contests/$contestId': typeof ContestsContestIdRoute
   '/jobs/': typeof JobsIndexRoute
   '/_authenticated/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/_authenticated/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -356,6 +356,8 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/freelancers/'
     | '/gigs/'
+    | '/contests/'
+    | '/contests/$contestId'
     | '/jobs/'
     | '/contracts/$id'
     | '/jobs/new'
@@ -388,6 +390,8 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/freelancers'
     | '/gigs'
+    | '/contests'
+    | '/contests/$contestId'
     | '/jobs'
     | '/contracts/$id'
     | '/jobs/new'
@@ -421,6 +425,8 @@ export interface FileRouteTypes {
     | '/jobs/$jobId'
     | '/freelancers/'
     | '/gigs/'
+    | '/contests/'
+    | '/contests/$contestId'
     | '/jobs/'
     | '/_authenticated/contracts/$id'
     | '/_authenticated/jobs/new'
