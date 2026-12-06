@@ -619,7 +619,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
           {!w && <p className="text-xs text-destructive">{t("withdraw.usdOnly")}</p>}
           {w && (
             <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => setAmount(String(Math.min(Number(w.available), WITHDRAWAL_MAX_USD).toFixed(2)))}>
-              {t("withdraw.withdrawAll", { amount: money(w.currency, Math.min(Number(w.available), 500)) })}
+              {t("withdraw.withdrawAll", { amount: money(w.currency, Math.min(Number(w.available), WITHDRAWAL_MAX_USD)) })}
             </button>
           )}
           <div>
@@ -642,8 +642,8 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
               <div className="flex justify-between border-t border-border pt-1 font-semibold"><span>{t("withdraw.youReceive")}</span><span>{money(cur, amt - fee)}</span></div>
             </Card>
           )}
-          {tooLittle && <p className="text-xs text-destructive">{t("withdraw.belowMinimum")}</p>}
-          {tooHigh && <p className="text-xs text-destructive">{t("withdraw.aboveMaximum")}</p>}
+          {tooLittle && <p className="text-xs text-destructive">{t("withdraw.belowMinimum", { min: WITHDRAWAL_MIN_USD })}</p>}
+          {tooHigh && <p className="text-xs text-destructive">{t("withdraw.aboveMaximum", { max: WITHDRAWAL_MAX_USD })}</p>}
           {tooMuch && <p className="text-xs text-destructive">{t("withdraw.moreThanAvailable")}</p>}
         </div>
         <DialogFooter>
