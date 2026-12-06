@@ -583,6 +583,8 @@
     "cancelContest": "Cancel contest & refund prize",
     "cancelHint": "You can cancel only before any designer submits. The 5% client fee is not refunded.",
     "cancelled": "Contest cancelled and prize refunded.",
-    "entriesClosed": "Entries closed — choose a winner"
+    "entriesClosed": "Entries closed — choose a winner",
+    "signInToEnter": "Sign in to submit your design.",
+    "signInToViewEntries": "Sign in to see designer submissions and contest results."
   }
 }
