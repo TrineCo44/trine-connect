@@ -5,6 +5,7 @@ import { ArrowUpRight, CircleHelp, ShieldCheck } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
 export const Route = createFileRoute("/how-it-works")({
   head: () => ({
@@ -131,7 +132,7 @@ function HowItWorks() {
                     </span>
                   </AccordionTrigger>
                   <AccordionContent className="pb-7 ps-9 pe-10 text-sm leading-7 text-muted-foreground sm:ps-12 sm:pe-14">
-                    <div className={cn("border-s-2 border-primary/40 ps-4", "max-w-2xl")}>{t(`howPage.questions.${faq.question}.a`)}</div>
+                    <div className={cn("border-s-2 border-primary/40 ps-4", "max-w-2xl")}>{t(`howPage.questions.${faq.question}.a`, faq.question === "withdrawalLimits" ? { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD } : undefined)}</div>
                   </AccordionContent>
                 </AccordionItem>
               ))}
