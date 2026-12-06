@@ -89,7 +89,7 @@ function FreelancerProfilePage() {
             {ratingCount > 0 ? <>
               <span className="flex items-center gap-2">
                 <StarRating value={rating} />
-                <span className="text-sm font-semibold">{rating.toFixed(2)}</span>
+                <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
               </span>
               <span className="text-xs text-muted-foreground">{ratingCount}  {ui("reviews")}</span>
             </> : <span className="text-sm font-medium text-muted-foreground">{ui("No reviews yet.")}</span>}
