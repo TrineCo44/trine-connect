@@ -962,6 +962,9 @@ export type Database = {
         Insert: {
           account_frozen?: boolean
           avatar_url?: string | null
+          cover_url?: string | null
+          rating_avg?: number
+          rating_count?: number
           country?: string | null
           created_at?: string
           display_name: string
@@ -978,6 +981,9 @@ export type Database = {
         Update: {
           account_frozen?: boolean
           avatar_url?: string | null
+          cover_url?: string | null
+          rating_avg?: number
+          rating_count?: number
           country?: string | null
           created_at?: string
           display_name?: string
