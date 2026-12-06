@@ -39,7 +39,6 @@ import {
   Bell,
   Wallet as WalletIcon,
   Plus,
-  Search,
   ArrowDownToLine, 
   ArrowUpFromLine, 
   Receipt, 
@@ -73,16 +72,6 @@ declare global {
     }
   }
 }
-
-const SECONDARY_TABS: { to: string; label: string }[] = [
-  { to: "/dashboard", label: "Dashboard" },
-  { to: "/tracker", label: "My Jobs" },
-  { to: "/gigs", label: "Services" },
-  { to: "/contests", label: "Design contests" },
-  { to: "/proposals", label: "Proposals" },
-  { to: "/contracts", label: "Contracts" },
-  { to: "/earnings", label: "Earnings" },
-];
 
 export function SiteHeader() {
   const ui = useUi();
@@ -177,7 +166,7 @@ export function SiteHeader() {
 
   const nav = [
     ...(isFreelancer
-      ? [{ to: "/jobs", label: t("nav.browseJobs") }, { to: "/gigs", label: ui("Services") }]
+      ? [{ to: "/jobs", label: t("nav.browseJobs") }, { to: "/gigs", label: ui("My Services") }]
       : [{ to: "/freelancers", label: t("nav.findFreelancers") }, { to: "/gigs", label: ui("Browse Services") }]),
     { to: "/messages", label: ui("Messages"), requiresAuth: true },
   ];
@@ -193,6 +182,7 @@ export function SiteHeader() {
       ]
     : [
         { to: "/dashboard", label: "Dashboard" },
+        { to: "/jobs/new", label: "Post a Job" },
         { to: "/tracker", label: "My Jobs" },
         { to: "/freelancers", label: "Find Talent" },
         { to: "/contests", label: "Design contests" },
