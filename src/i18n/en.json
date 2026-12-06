@@ -224,7 +224,8 @@
   },
   "messages": {
     "title": "Messages",
-    "empty": "No conversations yet. When you connect with a client or freelancer, your conversations will appear here."
+    "empty": "No conversations yet. When you connect with a client or freelancer, your conversations will appear here.",
+    "placeholder": "Write a message…"
   },
   "wallet": {
     "title": "Wallet",
