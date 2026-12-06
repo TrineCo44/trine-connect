@@ -82,6 +82,10 @@ export const saveFreelancerGig = createServerFn({ method: "POST" })
     if (!role) throw new Error("Freelancer account required");
 
     const db = await admin();
+    const { data: profile, error: profileError } = await db.from("profiles")
+      .select("account_frozen").eq("id", context.userId).maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    if (profile?.account_frozen) throw new Error("Your account is frozen and cannot publish or edit services");
     if (data.id) {
       const { data: existing, error } = await db.from("freelancer_gigs")
         .select("id, freelancer_id").eq("id", data.id).maybeSingle();
