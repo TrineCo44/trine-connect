@@ -68,6 +68,10 @@ function ProfilePage() {
   const [newAccountPassword, setNewAccountPassword] = useState("");
   const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newAccountPassword, setNewAccountPassword] = useState("");
+  const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
 
   useEffect(() => {
     if (me && !form) {
@@ -255,8 +259,26 @@ function ProfilePage() {
                 </div>
               </div>
 
+              {isClient && (
+                <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
+                  <div><h3 className="text-sm font-semibold">{ui("Company details")}</h3><p className="mt-1 text-xs text-muted-foreground">{ui("Share information about the company you hire for.")}</p></div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <Field label={ui("Company name")}><Input value={form.company_name} onChange={(e) => setForm({ ...form, company_name: e.target.value })} maxLength={120} /></Field>
+                    <Field label={ui("Company website")}><Input type="url" placeholder="https://example.com" value={form.company_website} onChange={(e) => setForm({ ...form, company_website: e.target.value })} maxLength={500} /></Field>
+                    <Field label={ui("Company size")}>
+                      <Select value={form.company_size || "not-shared"} onValueChange={(v) => setForm({ ...form, company_size: v === "not-shared" ? "" : v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger><SelectContent>
+                          <SelectItem value="not-shared">{ui("Prefer not to say")}</SelectItem>
+                          <SelectItem value="1-10">1–10</SelectItem><SelectItem value="11-50">11–50</SelectItem><SelectItem value="51-200">51–200</SelectItem><SelectItem value="201-500">201–500</SelectItem><SelectItem value="501-1000">501–1,000</SelectItem><SelectItem value="1000+">1,000+</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <div className="sm:col-span-2"><Field label={ui("Company description")}><Textarea rows={3} maxLength={1000} value={form.company_description} onChange={(e) => setForm({ ...form, company_description: e.target.value })} /></Field></div>
+                  </div>
+                </div>
+              )}
+
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <Field label={ui("Company")}><Input value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} /></Field>
                 <Field label={ui("Time zone")}>
                   <Select value={form.timezone} onValueChange={(v) => setForm({ ...form, timezone: v })}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
@@ -362,10 +384,18 @@ function ProfilePage() {
 
           {tab === "password" && (
             <SectionCard title={ui("Password")} desc={ui("Update the password used to sign in.")}>
-              <Field label={ui("Current password")}><Input type="password" /></Field>
-              <Field label={ui("New password")}><Input type="password" /></Field>
-              <Field label={ui("Confirm new password")}><Input type="password" /></Field>
-              <Button className="mt-2" disabled>{ui("Change password")}</Button>
+              <Field label={ui("Current password")}><Input type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} /></Field>
+              <Field label={ui("New password")}><Input type="password" autoComplete="new-password" minLength={8} value={newAccountPassword} onChange={(e) => setNewAccountPassword(e.target.value)} /></Field>
+              <Field label={ui("Confirm new password")}><Input type="password" autoComplete="new-password" minLength={8} value={confirmAccountPassword} onChange={(e) => setConfirmAccountPassword(e.target.value)} /></Field>
+              <Button className="mt-2 w-full sm:w-auto" disabled={passwordBusy || !currentPassword || !newAccountPassword || !confirmAccountPassword} onClick={async () => {
+                if (newAccountPassword.length < 8) { toast.error(ui("Password must be at least 8 characters.")); return; }
+                if (newAccountPassword !== confirmAccountPassword) { toast.error(ui("Passwords do not match.")); return; }
+                setPasswordBusy(true);
+                try { const { error } = await supabase.auth.updateUser({ password: newAccountPassword, currentPassword }); if (error) throw error; setCurrentPassword(""); setNewAccountPassword(""); setConfirmAccountPassword(""); toast.success(ui("Password updated successfully.")); }
+                catch (error: any) { toast.error(error?.message ?? ui("Could not update password.")); }
+                finally { setPasswordBusy(false); }
+              }}>{passwordBusy ? ui("Saving…") : ui("Change password")}</Button>
+              <p className="text-xs text-muted-foreground">{ui("Forgot your current password? Sign out and use the Forgot password link on the sign-in page.")}</p>
             </SectionCard>
           )}
 
