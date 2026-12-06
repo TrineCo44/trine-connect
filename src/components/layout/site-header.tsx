@@ -64,6 +64,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { getMyProfile, addRole } from "@/lib/marketplace.functions";
+import { toast } from "sonner";
 
 declare global {
   namespace JSX {
@@ -156,6 +157,7 @@ export function SiteHeader() {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
     } catch (error: any) {
       console.error("Could not switch Trine account mode", error);
+      toast.error(error?.message ?? ui("Could not switch account mode"));
     }
   };
 
