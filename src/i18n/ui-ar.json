@@ -1008,5 +1008,14 @@
   "of": "من",
   "transactions": "معاملة",
   "Your earnings summary could not be loaded. Please try again.": "تعذر تحميل ملخص أرباحك. يُرجى المحاولة مرة أخرى.",
-  "Invoices could not be loaded. Please try again.": "تعذر تحميل الفواتير. يُرجى المحاولة مرة أخرى."
+  "Invoices could not be loaded. Please try again.": "تعذر تحميل الفواتير. يُرجى المحاولة مرة أخرى.",
+  "Profile cover image": "صورة غلاف الملف الشخصي",
+  "Profile cover preview": "معاينة غلاف الملف الشخصي",
+  "JPG, PNG, or WebP · maximum 5 MB": "JPG أو PNG أو WebP · بحد أقصى 5 ميجابايت",
+  "Choose a JPG, PNG, or WebP image under 5 MB.": "اختر صورة JPG أو PNG أو WebP بحجم أقل من 5 ميجابايت.",
+  "Cover image uploaded. Save changes to publish it.": "تم رفع صورة الغلاف. احفظ التغييرات لنشرها.",
+  "Could not upload cover image.": "تعذر رفع صورة الغلاف.",
+  "Reviews": "التقييمات",
+  "Only people on this contract can leave a review": "يمكن لأطراف هذا العقد فقط كتابة تقييم.",
+  "Reviews are available after a project is completed or a payment is released": "تتوفر التقييمات بعد اكتمال المشروع أو تحرير دفعة."
 }

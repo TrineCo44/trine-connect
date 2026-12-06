@@ -41,13 +41,14 @@ function FreelancerProfilePage() {
   if (!data) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">{ui("Freelancer not found.")}</div>;
 
   const { profile, freelancer, portfolio, reviews } = data;
-  const rating = Number(freelancer?.rating_avg ?? 0);
+  const rating = Number(profile.rating_avg ?? 0);
+  const ratingCount = Number(profile.rating_count ?? 0);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       {/* Header */}
       <Card className="overflow-hidden">
-        <div className="h-24 bg-gradient-to-r from-primary/25 via-primary/10 to-transparent" />
+        <div className="relative h-32 bg-gradient-to-r from-primary/25 via-primary/10 to-transparent bg-cover bg-center" style={profile.cover_url ? { backgroundImage: `linear-gradient(90deg, rgba(20,35,29,.48), rgba(20,35,29,.08)), url("${profile.cover_url}")` } : undefined} />
         <div className="-mt-10 flex flex-col gap-4 p-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-end gap-4">
             {profile.avatar_url ? (
@@ -85,11 +86,13 @@ function FreelancerProfilePage() {
 
         <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
           <Stat label={ui("Rating")}>
-            <span className="flex items-center gap-2">
-              <StarRating value={rating} />
-              <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
-            </span>
-            <span className="text-xs text-muted-foreground">{freelancer?.rating_count ?? 0}  {ui("reviews")}</span>
+            {ratingCount > 0 ? <>
+              <span className="flex items-center gap-2">
+                <StarRating value={rating} />
+                <span className="text-sm font-semibold">{rating.toFixed(1)}</span>
+              </span>
+              <span className="text-xs text-muted-foreground">{ratingCount}  {ui("reviews")}</span>
+            </> : <span className="text-sm font-medium text-muted-foreground">{ui("No reviews yet.")}</span>}
           </Stat>
           <Stat label={ui("Trust score")}>
             <span className="text-lg font-bold text-primary">{profile.trust_score}</span>
@@ -145,7 +148,7 @@ function FreelancerProfilePage() {
           <FreelancerGigs freelancerId={profile.id} />
 
           <Card className="p-6">
-            <h2 className="font-display text-lg font-semibold">{ui("Client reviews")}</h2>
+            <h2 className="font-display text-lg font-semibold">{ui("Reviews")}</h2>
             {reviews.length ? (
               <ul className="mt-4 space-y-4">
                 {reviews.map((r) => (

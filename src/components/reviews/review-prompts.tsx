@@ -18,16 +18,19 @@ export function ReviewPrompts() {
   const submitFn = useServerFn(submitReview);
   const { data } = useQuery({ queryKey: ["pending-reviews"], queryFn: () => listFn() });
   const [open, setOpen] = useState<string | null>(null);
-  const [rating, setRating] = useState(5);
+  const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
 
   const mut = useMutation({
     mutationFn: (contractId: string) => submitFn({ data: { contract_id: contractId, rating, comment: comment || null } }),
     onSuccess: () => {
       toast.success(ui("Review submitted — thanks!"));
-      setOpen(null); setComment(""); setRating(5);
+      setOpen(null); setComment(""); setRating(0);
       qc.invalidateQueries({ queryKey: ["pending-reviews"] });
       qc.invalidateQueries({ queryKey: ["freelancers"] });
+      qc.invalidateQueries({ queryKey: ["freelancer-public"] });
+      qc.invalidateQueries({ queryKey: ["client-public"] });
+      qc.invalidateQueries({ queryKey: ["me"] });
     },
     onError: (e: any) => toast.error(e?.message ?? ui("Could not submit review")),
   });
@@ -51,7 +54,10 @@ export function ReviewPrompts() {
                 </div>
               </div>
               <Button size="sm" variant={open === r.contract_id ? "secondary" : "default"}
-                onClick={() => setOpen(open === r.contract_id ? null : r.contract_id)}>
+                onClick={() => {
+                  if (open === r.contract_id) setOpen(null);
+                  else { setRating(0); setComment(""); setOpen(r.contract_id); }
+                }}>
                 {open === r.contract_id ? ui("Cancel") : ui("Write review")}
               </Button>
             </div>
@@ -67,8 +73,8 @@ export function ReviewPrompts() {
                     onChange={(e) => setComment(e.target.value)}
                     placeholder={r.role === "client" ? ui("Were requirements clear? Was payment prompt? How was communication?") : ui("How was the quality, speed and communication?")} />
                 </div>
-                <Button disabled={mut.isPending} onClick={() => mut.mutate(r.contract_id)}>
-                  {mut.isPending ? "Submitting…" : ui("Submit review")}
+                <Button disabled={mut.isPending || rating < 1} onClick={() => mut.mutate(r.contract_id)}>
+                  {mut.isPending ? ui("Submitting…") : ui("Submit review")}
                 </Button>
               </div>
             )}

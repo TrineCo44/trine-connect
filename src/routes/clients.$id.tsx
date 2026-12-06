@@ -9,6 +9,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { BadgeCheck, MapPin, ShieldCheck, CalendarDays } from "lucide-react";
+import { StarRating } from "@/components/reviews/star-rating";
 
 export const Route = createFileRoute("/clients/$id")({
   head: () => ({ meta: [
@@ -38,7 +39,7 @@ function ClientProfilePage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
       <Card className="overflow-hidden">
-        <div className="h-28 bg-gradient-to-r from-primary/25 via-accent to-transparent" />
+        <div className="relative h-32 bg-gradient-to-r from-primary/25 via-accent to-transparent bg-cover bg-center" style={profile.cover_url ? { backgroundImage: `linear-gradient(90deg, rgba(20,35,29,.48), rgba(20,35,29,.08)), url("${profile.cover_url}")` } : undefined} />
         <div className="-mt-11 flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
           <div className="flex items-end gap-4">
             {profile.avatar_url ? <img src={profile.avatar_url} alt={profile.display_name} className="h-20 w-20 rounded-full border-4 border-card object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-primary/15 text-2xl font-bold text-primary">{initials}</div>}
@@ -51,14 +52,28 @@ function ClientProfilePage() {
           {profile.id_verified && <Badge variant="secondary" className="w-fit gap-1"><ShieldCheck className="h-3.5 w-3.5" />{ui("ID verified")}</Badge>}
         </div>
         <div className="grid grid-cols-2 gap-px border-t border-border/60 bg-border/60 sm:grid-cols-4">
-          <Stat label={ui("Rating")} value={stats.ratingCount ? stats.ratingAverage.toFixed(1) : "—"} detail={ui("{{count}} reviews", { count: stats.ratingCount })} />
+          <div className="bg-card p-4"><div className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{ui("Rating")}</div>{stats.ratingCount ? <><div className="mt-1 flex items-center gap-2"><span className="text-xl font-bold text-primary">{stats.ratingAverage.toFixed(1)}</span><StarRating value={stats.ratingAverage} /></div><div className="text-xs text-muted-foreground">{ui("{{count}} reviews", { count: stats.ratingCount })}</div></> : <div className="mt-1 text-sm text-muted-foreground">{ui("No reviews yet.")}</div>}</div>
           <Stat label={ui("Trust score")} value={String(profile.trust_score ?? 0)} detail={ui("out of 100")} />
           <Stat label={ui("Jobs posted")} value={String(stats.jobsPosted)} />
           <Stat label={ui("Completed projects")} value={String(stats.completed)} />
         </div>
       </Card>
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <section>
+        <section className="space-y-6">
+          <Card className="p-6">
+            <h2 className="font-display text-lg font-semibold">{ui("Reviews")}</h2>
+            {data.reviews.length ? <ul className="mt-4 space-y-4">{data.reviews.map((review) => (
+              <li key={review.id} className="border-t border-border/60 pt-4 first:border-t-0 first:pt-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-sm font-semibold">{review.reviewer?.display_name ?? ui("User")}</span>
+                  <StarRating value={review.rating} />
+                  <span className="text-xs text-muted-foreground">{new Date(review.created_at).toLocaleDateString(appLocale())}</span>
+                </div>
+                {review.job_title && <div className="mt-1 text-xs text-primary">{review.job_title}</div>}
+                {review.comment && <p className="mt-2 text-sm text-muted-foreground">{review.comment}</p>}
+              </li>
+            ))}</ul> : <p className="mt-2 text-sm text-muted-foreground">{ui("No reviews yet.")}</p>}
+          </Card>
           <Card className="p-6">
             <h2 className="font-display text-lg font-semibold">{ui("Hiring activity")}</h2>
             {jobs.length ? <div className="mt-4 divide-y divide-border">{jobs.map((job) => (

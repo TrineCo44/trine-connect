@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { getMyProfile, updateProfile, addRole } from "@/lib/marketplace.functions";
+import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -56,6 +57,7 @@ function ProfilePage() {
 
   const [tab, setTab] = useState<TabKey>("profile");
   const [form, setForm] = useState<any>(null);
+  const [coverUploading, setCoverUploading] = useState(false);
 
   useEffect(() => {
     if (me && !form) {
@@ -64,6 +66,7 @@ function ProfilePage() {
         first_name: first,
         last_name: rest.join(" "),
         headline: me.profile?.headline ?? "",
+        cover_url: me.profile?.cover_url ?? "",
         address: "", city: "", zip: "", state: "",
         country: me.profile?.country ?? "",
         company: "", timezone: "Africa/Cairo",
@@ -88,6 +91,7 @@ function ProfilePage() {
     mutationFn: async () => saveFn({ data: {
       display_name: [form.first_name, form.last_name].filter(Boolean).join(" ") || form.first_name || ui("User"),
       headline: form.headline || null,
+      cover_url: form.cover_url || null,
       country: idVerified ? (form.country || null) : (me?.profile?.country ?? null),
       language: form.language,
       bio: form.bio || null,
@@ -156,6 +160,34 @@ function ProfilePage() {
                 <Field label={ui("Last name")}><Input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} /></Field>
               </div>
               <Field label={ui("Headline")}><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={ui("e.g. Senior brand designer")} /></Field>
+              <Field label={ui("Profile cover image")}>
+                <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={coverUploading} onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file || !me?.profile?.id) return;
+                  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+                    toast.error(ui("Choose a JPG, PNG, or WebP image under 5 MB."));
+                    e.target.value = "";
+                    return;
+                  }
+                  setCoverUploading(true);
+                  try {
+                    const ext = file.type === "image/jpeg" ? "jpg" : file.type === "image/png" ? "png" : "webp";
+                    const path = `${me.profile.id}/${crypto.randomUUID()}.${ext}`;
+                    const { error } = await supabase.storage.from("profile-covers").upload(path, file, { contentType: file.type, upsert: true });
+                    if (error) throw new Error(error.message);
+                    const { data } = supabase.storage.from("profile-covers").getPublicUrl(path);
+                    setForm((current: any) => ({ ...current, cover_url: data.publicUrl }));
+                    toast.success(ui("Cover image uploaded. Save changes to publish it."));
+                  } catch (error: any) {
+                    toast.error(error?.message ?? ui("Could not upload cover image."));
+                  } finally {
+                    setCoverUploading(false);
+                    e.target.value = "";
+                  }
+                }} />
+                <p className="mt-1 text-xs text-muted-foreground">{coverUploading ? ui("Uploading…") : ui("JPG, PNG, or WebP · maximum 5 MB")}</p>
+              </Field>
+              {form.cover_url && <img src={form.cover_url} alt={ui("Profile cover preview")} className="h-28 w-full rounded-xl border border-border/60 object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
 
               <div className="pt-2">
                 <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">{ui("Address")}</h3>

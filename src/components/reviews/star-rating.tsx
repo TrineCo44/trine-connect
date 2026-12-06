@@ -24,9 +24,10 @@ export function StarInput({ value, onChange }: { value: number; onChange: (v: nu
           type="button"
           aria-label={`${i} star${i > 1 ? "s" : ""}`}
           onClick={() => onChange(i)}
-          className="rounded p-0.5 text-primary transition hover:scale-110"
+          aria-pressed={value === i}
+          className="rounded p-1 text-primary transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
-          <Star className={`h-6 w-6 ${value >= i ? "fill-current" : "opacity-30"}`} />
+          <Star className={`h-7 w-7 ${value >= i ? "fill-current" : "opacity-30"}`} />
         </button>
       ))}
     </div>
