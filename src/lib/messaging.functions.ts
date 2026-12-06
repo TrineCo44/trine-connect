@@ -113,6 +113,18 @@ export const getOrCreateThread = createServerFn({ method: "POST" })
       freelancer_id,
       job_id: data.job_id,
     }).select("id").single();
+    if (error?.code === "23505") {
+      // Another request may have created the unique job/client/freelancer thread first.
+      const { data: racedThread, error: racedError } = await context.supabase
+        .from("message_threads")
+        .select("id")
+        .eq("client_id", client_id)
+        .eq("freelancer_id", freelancer_id)
+        .eq("job_id", data.job_id)
+        .maybeSingle();
+      if (racedError) throw new Error(racedError.message);
+      if (racedThread) return { id: racedThread.id };
+    }
     if (error) throw new Error(error.message);
     return { id: row.id };
   });
