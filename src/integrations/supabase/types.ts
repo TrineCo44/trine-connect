@@ -409,6 +409,7 @@ export type Database = {
           freelancer_id: string
           gig_id: string
           id: string
+          revisions: number
           status: string
           tier: string
         }
@@ -423,6 +424,7 @@ export type Database = {
           freelancer_id: string
           gig_id: string
           id?: string
+          revisions?: number
           status?: string
           tier: string
         }
@@ -436,6 +438,7 @@ export type Database = {
           freelancer_id?: string
           gig_id?: string
           id?: string
+          revisions?: number
           status?: string
           tier?: string
         }
