@@ -211,14 +211,29 @@ export const createJob = createServerFn({ method: "POST" })
     budget_max: z.number().min(0),
     currency: z.enum(CURRENCIES),
     deadline: z.string().nullable().optional(),
+    company_name: z.string().trim().max(120).optional().nullable(),
+    company_website: z.string().trim().max(500).optional().nullable(),
+    company_size: z.string().trim().max(40).optional().nullable(),
+    company_description: z.string().trim().max(1000).optional().nullable(),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    // Ensure user has client role (issued server-side; users cannot self-assign roles)
-    {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error: roleError } = await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "client" }, { onConflict: "user_id,role" });
-      if (roleError) throw new Error(roleError.message);
+    const { data: hasClientRole, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "client",
+    });
+    if (roleError) throw new Error(roleError.message);
+    if (!hasClientRole) throw new Error("Switch to Client mode before posting a job.");
+
+    const companyUpdate: Record<string, string> = {};
+    if (data.company_name?.trim()) companyUpdate.company_name = data.company_name.trim();
+    if (data.company_website?.trim()) companyUpdate.company_website = data.company_website.trim();
+    if (data.company_size?.trim()) companyUpdate.company_size = data.company_size.trim();
+    if (data.company_description?.trim()) companyUpdate.company_description = data.company_description.trim();
+    if (Object.keys(companyUpdate).length) {
+      const { error: companyError } = await context.supabase.from("profiles").update(companyUpdate as any).eq("id", context.userId);
+      if (companyError) throw new Error(`Could not save company details: ${companyError.message}`);
     }
+
     const { data: row, error } = await context.supabase.from("jobs").insert({
       client_id: context.userId,
       title: data.title,
