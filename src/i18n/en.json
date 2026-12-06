@@ -585,6 +585,7 @@
     "cancelled": "Contest cancelled and prize refunded.",
     "entriesClosed": "Entries closed — choose a winner",
     "signInToEnter": "Sign in to submit your design.",
-    "signInToViewEntries": "Sign in to see designer submissions and contest results."
+    "signInToViewEntries": "Sign in to see designer submissions and contest results.",
+    "noMyEntry": "You haven't submitted an entry yet."
   }
 }
