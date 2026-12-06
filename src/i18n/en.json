@@ -353,7 +353,10 @@
     "verifyAction": "Verify identity"
   },
   "common": {
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "error": "Something went wrong. Please try again.",
+    "notFound": "This item could not be found.",
+    "cancel": "Cancel"
   },
   "contract": {
     "title": "Contract details",
@@ -618,5 +621,44 @@
     "levelsTitle": "Earn your place on Trine",
     "levelsDescription": "Levels are calculated automatically from completed contracts, verified client ratings, trust score and identity verification. New accounts always start at New Seller.",
     "chargeMore": "Build a stronger reputation to confidently position your services at higher prices."
+  },
+  "jobs": {
+    "title": "Browse jobs",
+    "subtitle": "Find freelance projects that match your skills.",
+    "search": "Search jobs...",
+    "allCategories": "All categories",
+    "empty": "No jobs match your filters yet.",
+    "postedBy": "Posted by {{name}}",
+    "postedAgo": "{{when}} ago",
+    "proposalCount": "{{count}} proposals",
+    "applyCta": "Submit a proposal",
+    "signInToApply": "Sign in to apply",
+    "postJobTitle": "Post a job",
+    "postJobSubtitle": "Describe the work, set your budget and deadline, and find the right freelancer.",
+    "fieldTitle": "Job title",
+    "fieldTitlePh": "e.g. Build a website for my business",
+    "fieldDescription": "Project description",
+    "fieldDescriptionPh": "Describe the work, requirements, and expected results...",
+    "fieldCategory": "Category",
+    "fieldBudgetType": "Budget type",
+    "fieldBudgetTypeFixed": "Fixed price",
+    "fieldSkills": "Required skills",
+    "fieldSkillsPh": "e.g. React, writing, translation",
+    "fieldBudgetMin": "Minimum budget",
+    "fieldBudgetMax": "Maximum budget",
+    "fieldCurrency": "Currency",
+    "fieldDeadline": "Deadline",
+    "publishing": "Publishing...",
+    "publish": "Publish job"
+  },
+  "proposal": {
+    "title": "Submit a proposal",
+    "coverLetter": "Cover letter",
+    "coverLetterPh": "Explain why you're a good fit for this project...",
+    "bidAmount": "Your bid",
+    "deliveryDays": "Delivery time (days)",
+    "submitting": "Submitting...",
+    "submit": "Submit proposal",
+    "success": "Your action was completed successfully."
   }
 }
