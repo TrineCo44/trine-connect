@@ -225,7 +225,7 @@ function GigEditor({ gig, onSaved }: { gig?: Gig; onSaved: () => void }) {
       {open && <div className="space-y-4">
         <div>
           <Label>{t("gigs.name")}</Label>
-          <Input className="mt-1.5" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} />
+          <Input className="mt-1.5" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("gigs.titlePlaceholder")} />
         </div>
         <div>
           <Label>{t("gigs.description")}</Label>
