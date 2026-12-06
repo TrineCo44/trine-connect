@@ -125,7 +125,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
     ] = await Promise.all([
       context.supabase
         .from("profiles")
-        .select("id, display_name, avatar_url, cover_url, headline, country, language, verification, id_verified, trust_score, rating_avg, rating_count, referral_code, created_at, updated_at")
+        .select("id, display_name, avatar_url, cover_url, headline, country, language, verification, id_verified, trust_score, rating_avg, rating_count, referral_code, company_name, company_website, company_size, company_description, created_at, updated_at")
         .eq("id", context.userId)
         .maybeSingle(),
       context.supabase.from("freelancer_profiles").select("*").eq("user_id", context.userId).maybeSingle(),
