@@ -179,7 +179,7 @@ BEGIN
   IF _deadline <= now() OR _deadline > now() + interval '90 days' THEN RAISE EXCEPTION 'Choose a deadline within the next 90 days'; END IF;
   fee := round(_prize * 0.05,2);
   SELECT * INTO w FROM public.wallets WHERE user_id = _client_id AND currency = 'USD' FOR UPDATE;
-  IF NOT FOUND OR w.available < _prize + fee THEN RAISE EXCEPTION 'Insufficient USD wallet balance. The prize and 5% client fee must be available.'; END IF;
+  IF NOT FOUND OR w.available < _prize + fee THEN RAISE EXCEPTION 'Insufficient USD wallet balance. The prize and 5%% client fee must be available.'; END IF;
   UPDATE public.wallets SET available = available - _prize - fee, in_escrow = in_escrow + _prize, updated_at = now()
     WHERE user_id = _client_id AND currency = 'USD';
   INSERT INTO public.design_contests(client_id,title,brief,category,prize_amount,currency,deadline)
