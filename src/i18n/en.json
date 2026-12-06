@@ -340,7 +340,8 @@
     "verifiedRequired": "Verify your identity before withdrawing.",
     "belowMinimum": "The minimum withdrawal is $25.",
     "aboveMaximum": "The maximum withdrawal is $500.",
-    "usdOnly": "Withdrawals are currently available in USD only."
+    "usdOnly": "Withdrawals are currently available in USD only.",
+    "verifyAction": "Verify identity"
   },
   "common": {
     "loading": "Loading…"
