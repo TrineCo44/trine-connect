@@ -39,28 +39,28 @@ function LandingPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <section className="relative overflow-hidden">
+      <section className="relative isolate overflow-hidden">
         <div className="absolute inset-0 -z-10 gradient-warm" />
         <div className="absolute -top-40 right-1/4 -z-10 h-[500px] w-[500px] rounded-full bg-primary/10 blur-3xl" />
         <div className="absolute -bottom-40 left-1/4 -z-10 h-[400px] w-[400px] rounded-full bg-coral/15 blur-3xl" />
 
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-2 md:py-24 lg:py-32">
+        <div className="mx-auto grid max-w-7xl gap-14 px-6 py-20 md:grid-cols-2 md:py-28 lg:py-32">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             className="flex flex-col justify-center"
           >
-            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-xs font-medium text-primary">
+            <span className="inline-flex w-fit items-center gap-2 rounded-full border border-primary/15 bg-card/80 px-4 py-2 text-xs font-semibold tracking-wide text-primary shadow-soft backdrop-blur">
               <Sparkles className="h-3 w-3" /> {t("landing.eyebrow")}
             </span>
-            <h1 className="mt-5 font-display text-4xl font-bold leading-[1.05] tracking-tight text-primary text-balance sm:text-5xl lg:text-6xl">
+            <h1 className="mt-6 max-w-2xl font-display text-4xl font-bold leading-[1.04] tracking-tight text-primary text-balance sm:text-5xl lg:text-6xl">
               {t("landing.heroTitle")}
             </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted-foreground text-balance">
+            <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground text-balance sm:text-lg">
               {t("landing.heroSubtitle")}
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap gap-3">
               <Button size="lg" asChild className="shadow-coral">
                 <Link to="/jobs/new"><span>{t("landing.ctaClient")}</span> <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></Link>
               </Button>
@@ -91,7 +91,7 @@ function LandingPage() {
                   { label: ui("Design & build"), amount: "$650", status: "In escrow", tone: "text-primary" },
                   { label: ui("Launch + handoff"), amount: "$250", status: "Pending", tone: "text-muted-foreground" },
                 ].map((m) => (
-                  <div key={ui(m.label)} className="flex items-center justify-between rounded-xl bg-muted/60 px-4 py-3">
+                  <div key={ui(m.label)} className="flex items-center justify-between rounded-2xl border border-border/50 bg-background/75 px-4 py-3.5 transition-colors hover:bg-accent/50">
                     <div>
                       <div className="text-sm font-medium">{ui(m.label)}</div>
                       <div className="text-xs text-muted-foreground">{m.amount}</div>
@@ -100,18 +100,18 @@ function LandingPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-4 rounded-xl border border-dashed border-primary/30 bg-primary/5 p-3 text-xs text-primary">
+              <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/5 p-4 text-xs leading-relaxed text-primary">
                 <span className="font-semibold">$650</span>  {ui("held in escrow. Released to freelancer on approval.")} </div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-20">
+      <section className="mx-auto max-w-7xl px-6 py-24 sm:py-28">
         <div className="max-w-2xl">
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.featuresTitle")}</h2>
         </div>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((f, i) => (
             <motion.div
               key={f.title}
@@ -119,7 +119,7 @@ function LandingPage() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-50px" }}
               transition={{ duration: 0.4, delay: i * 0.05 }}
-              className="group rounded-2xl border border-border/60 bg-card p-6 shadow-soft transition-all hover:-translate-y-0.5 hover:shadow-elevated"
+              className="group rounded-3xl border border-border/60 bg-card/90 p-7 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:border-primary/20 hover:shadow-elevated"
             >
               <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                 <f.icon className="h-5 w-5" />
@@ -136,7 +136,7 @@ function LandingPage() {
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.howItWorksTitle")}</h2>
           <div className="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
-              <div key={s.title} className="relative rounded-2xl border border-border/60 bg-card p-6">
+              <div key={s.title} className="relative rounded-3xl border border-border/60 bg-card p-7 shadow-soft transition-all duration-300 hover:-translate-y-1 hover:shadow-elevated">
                 <div className="absolute -top-3 start-6 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground shadow-soft">
                   {String(i + 1).padStart(2, "0")}
                 </div>
@@ -149,7 +149,7 @@ function LandingPage() {
       </section>
 
       <section className="mx-auto max-w-7xl px-6 py-24">
-        <div className="relative overflow-hidden rounded-3xl border border-border/60 gradient-hero p-10 text-primary-foreground shadow-elevated sm:p-16">
+        <div className="relative overflow-hidden rounded-[2rem] border border-primary/20 gradient-hero p-10 text-primary-foreground shadow-elevated sm:p-16 lg:p-20">
           <div className="absolute inset-0 opacity-20 [background-image:radial-gradient(circle_at_20%_20%,white_1px,transparent_1px)] [background-size:24px_24px]" />
           <div className="relative">
             <h2 className="font-display text-3xl font-bold sm:text-4xl">{t("landing.finalCta")}</h2>
