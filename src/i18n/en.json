@@ -365,4 +365,22 @@
       "request": "Request cancellation"
     }
   }
+  ,"dashboard": {
+    "postAJob": "Post a job"
+  },
+  "onboarding": {
+    "title": "Welcome to Trine",
+    "subtitle": "Choose how you want to use Trine. You can add the other role later.",
+    "continue": "Continue",
+    "client": "Hire talent",
+    "clientDesc": "Post projects, review proposals, and work with freelancers.",
+    "freelancer": "Find freelance work",
+    "freelancerDesc": "Build your profile, apply to projects, and work with clients."
+  },
+  "profile": {
+    "saved": "Your profile has been saved.",
+    "becomeFreelancer": "Become a freelancer",
+    "becomeClient": "Become a client"
+  }
+
 }
