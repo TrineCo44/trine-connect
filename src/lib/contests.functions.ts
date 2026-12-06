@@ -72,7 +72,7 @@ export const createDesignContest = createServerFn({ method: "POST" })
     title: z.string().trim().min(5).max(140),
     brief: z.string().trim().min(30).max(5000),
     category: z.string().trim().min(1).max(100),
-    prize_amount: z.number().min(25).max(500),
+    prize_amount: z.number().min(5).max(100000),
     deadline: z.string().datetime(),
   }).parse(i))
   .handler(async ({ data, context }) => {
