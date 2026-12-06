@@ -332,7 +332,8 @@
       "processing": "Processing",
       "completed": "Completed",
       "rejected": "Rejected"
-    }
+    },
+    "holderName": "Account holder"
   },
   "common": {
     "loading": "Loading…"
