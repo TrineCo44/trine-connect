@@ -83,7 +83,9 @@ function ContestDetailPage() {
       <Card className="mt-5 p-5 sm:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-2">
-            <Badge variant={isOpen ? "secondary" : "outline"}>{t(`contests.status.${contest.status}`)}</Badge>
+            <Badge variant={acceptingEntries ? "secondary" : "outline"}>
+              {acceptingEntries ? t("contests.status.open") : isOpen ? t("contests.entriesClosed") : t(`contests.status.${contest.status}`)}
+            </Badge>
             <h1 className="font-display text-3xl font-bold">{contest.title}</h1>
             <p className="text-sm text-muted-foreground">{contest.category}</p>
           </div>
