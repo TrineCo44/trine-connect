@@ -64,6 +64,7 @@ function ProfilePage() {
         first_name: first,
         last_name: rest.join(" "),
         headline: me.profile?.headline ?? "",
+        cover_url: me.profile?.cover_url ?? "",
         address: "", city: "", zip: "", state: "",
         country: me.profile?.country ?? "",
         company: "", timezone: "Africa/Cairo",
@@ -88,6 +89,7 @@ function ProfilePage() {
     mutationFn: async () => saveFn({ data: {
       display_name: [form.first_name, form.last_name].filter(Boolean).join(" ") || form.first_name || ui("User"),
       headline: form.headline || null,
+      cover_url: form.cover_url || null,
       country: idVerified ? (form.country || null) : (me?.profile?.country ?? null),
       language: form.language,
       bio: form.bio || null,
@@ -156,6 +158,10 @@ function ProfilePage() {
                 <Field label={ui("Last name")}><Input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} /></Field>
               </div>
               <Field label={ui("Headline")}><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={ui("e.g. Senior brand designer")} /></Field>
+              <Field label={ui("Profile cover image URL")}>
+                <Input value={form.cover_url} onChange={(e) => setForm({ ...form, cover_url: e.target.value })} placeholder="https://example.com/cover.jpg" />
+              </Field>
+              {form.cover_url && <img src={form.cover_url} alt={ui("Profile cover preview")} className="h-28 w-full rounded-xl border border-border/60 object-cover" onError={(e) => { e.currentTarget.style.display = "none"; }} />}
 
               <div className="pt-2">
                 <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-primary">{ui("Address")}</h3>
