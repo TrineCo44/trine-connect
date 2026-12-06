@@ -102,7 +102,10 @@ BEGIN
     SET rating_avg = avg_rating, rating_count = review_count
     WHERE user_id = target_id;
 
-  RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
+  IF TG_OP = 'DELETE' THEN
+    RETURN OLD;
+  END IF;
+  RETURN NEW;
 END;
 $$;
 
