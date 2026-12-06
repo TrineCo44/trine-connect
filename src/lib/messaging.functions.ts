@@ -62,28 +62,69 @@ export const listMyThreads = createServerFn({ method: "GET" })
 
 export const getOrCreateThread = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ other_user_id: z.string().uuid(), job_id: z.string().uuid().optional() }).parse(i))
+  .inputValidator((i) => z.object({
+    other_user_id: z.string().uuid(),
+    job_id: z.string().uuid(),
+  }).parse(i))
   .handler(async ({ data, context }) => {
-    // Determine who is client and who is freelancer via job, else caller as client fallback.
-    let client_id = context.userId;
-    let freelancer_id = data.other_user_id;
-    if (data.job_id) {
-      const { data: job } = await context.supabase.from("jobs").select("client_id").eq("id", data.job_id).maybeSingle();
-      if (job) {
-        client_id = job.client_id;
-        freelancer_id = job.client_id === context.userId ? data.other_user_id : context.userId;
-      }
+    if (data.other_user_id === context.userId) {
+      throw new Error("You cannot start a conversation with yourself");
     }
-    const { data: existing } = await context.supabase
+
+    const { data: job, error: jobError } = await context.supabase
+      .from("jobs")
+      .select("id, client_id")
+      .eq("id", data.job_id)
+      .maybeSingle();
+    if (jobError) throw new Error(jobError.message);
+    if (!job) throw new Error("Job not found");
+    if (job.client_id === context.userId) {
+      throw new Error("You cannot message yourself about your own job");
+    }
+    if (data.other_user_id !== job.client_id) {
+      throw new Error("You can only contact the client who posted this job");
+    }
+
+    // Messaging a client from a job is available to users with the freelancer role,
+    // even before they submit a proposal.
+    const { data: role, error: roleError } = await context.supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "freelancer")
+      .maybeSingle();
+    if (roleError) throw new Error(roleError.message);
+    if (!role) throw new Error("A freelancer account is required to contact this client");
+
+    const client_id = job.client_id;
+    const freelancer_id = context.userId;
+    const { data: existing, error: existingError } = await context.supabase
       .from("message_threads")
       .select("id")
-      .eq("client_id", client_id).eq("freelancer_id", freelancer_id)
-      .eq("job_id", data.job_id ?? null as any)
+      .eq("client_id", client_id)
+      .eq("freelancer_id", freelancer_id)
+      .eq("job_id", data.job_id)
       .maybeSingle();
+    if (existingError) throw new Error(existingError.message);
     if (existing) return { id: existing.id };
+
     const { data: row, error } = await context.supabase.from("message_threads").insert({
-      client_id, freelancer_id, job_id: data.job_id ?? null,
+      client_id,
+      freelancer_id,
+      job_id: data.job_id,
     }).select("id").single();
+    if (error?.code === "23505") {
+      // Another request may have created the unique job/client/freelancer thread first.
+      const { data: racedThread, error: racedError } = await context.supabase
+        .from("message_threads")
+        .select("id")
+        .eq("client_id", client_id)
+        .eq("freelancer_id", freelancer_id)
+        .eq("job_id", data.job_id)
+        .maybeSingle();
+      if (racedError) throw new Error(racedError.message);
+      if (racedThread) return { id: racedThread.id };
+    }
     if (error) throw new Error(error.message);
     return { id: row.id };
   });
