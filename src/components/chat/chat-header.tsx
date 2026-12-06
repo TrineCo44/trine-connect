@@ -10,9 +10,10 @@ export interface ChatHeaderProps {
   status: PresenceState;
   escrowProtected?: boolean;
   profileId?: string | null;
+  profileRole?: "client" | "freelancer";
 }
 
-export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId }: ChatHeaderProps) {
+export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId, profileRole }: ChatHeaderProps) {
   const ui = useUi();
   const statusText = status.isTyping
     ? ui("Typing…")
@@ -36,7 +37,7 @@ export function ChatHeader({ name, avatarUrl, status, escrowProtected, profileId
     <div className="flex items-center gap-3 border-b border-border bg-card px-4 py-3">
       {profileId ? (
         <Link
-          to="/freelancers/$id"
+          to={profileRole === "client" ? "/clients/$id" : "/freelancers/$id"}
           params={{ id: profileId }}
           className="flex min-w-0 items-center gap-3 rounded-lg"
           aria-label={ui("Open {{name}}'s profile", { name })}
