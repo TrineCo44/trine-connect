@@ -364,8 +364,8 @@
       "sent": "Cancellation request sent.",
       "request": "Request cancellation"
     }
-  }
-  ,"dashboard": {
+  },
+  "dashboard": {
     "postAJob": "Post a job"
   },
   "onboarding": {
@@ -382,5 +382,4 @@
     "becomeFreelancer": "Become a freelancer",
     "becomeClient": "Become a client"
   }
-
 }
