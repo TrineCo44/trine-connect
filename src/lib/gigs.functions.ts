@@ -113,6 +113,10 @@ export const createPackageOrder = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const db = await admin();
+    const { error: roleError } = await db.from("user_roles").upsert(
+      { user_id: context.userId, role: "client" }, { onConflict: "user_id,role" },
+    );
+    if (roleError) throw new Error(roleError.message);
     const { data: result, error } = await db.rpc("create_gig_order", {
       _client_id: context.userId,
       _gig_id: data.gig_id,
