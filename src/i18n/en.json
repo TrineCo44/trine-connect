@@ -343,8 +343,8 @@
       "rejected": "Rejected"
     },
     "holderName": "Account holder",
-    "minAmount": "Minimum: $25",
-    "maxAmount": "Maximum: $500",
+    "minAmount": "Minimum: ${{min}}",
+    "maxAmount": "Maximum: ${{max}}",
     "limitsHint": "USD withdrawals only · ${{min}} minimum · ${{max}} maximum · 5% fee on every method",
     "verifiedRequired": "Identity verification is required before you can withdraw. Verify your ID to continue.",
     "belowMinimum": "The minimum withdrawal is ${{min}}.",
