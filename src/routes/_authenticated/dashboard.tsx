@@ -99,9 +99,9 @@ function Dashboard() {
   if (isNew) return <OnboardingCards />;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="mb-5">
-        <h1 className="font-display text-2xl font-bold text-primary sm:text-3xl">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
+      <div className="mb-7 rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 px-6 py-7 shadow-soft sm:px-8">
+        <h1 className="font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">
           {me?.profile?.display_name
             ? ui("Welcome back, {{name}}", { name: me.profile.display_name })
             : ui("Welcome back")}
@@ -111,8 +111,8 @@ function Dashboard() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
         <section className="min-w-0 space-y-5">
-          <div className="grid gap-3 min-[480px]:grid-cols-3">
-            <Card className="p-4">
+          <div className="grid gap-4 min-[480px]:grid-cols-3">
+            <Card className="rounded-2xl border-border/70 bg-card/90 p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elevated">
               <div className="text-xs font-medium text-muted-foreground">{ui("Complete your profile")}</div>
               <div className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">{completion.percent}%</div>
               <Progress value={completion.percent} className="mt-2 h-1.5" />
@@ -215,7 +215,7 @@ function PostCard({ post }: { post: Post }) {
   const shown = expanded || !long ? body : body.slice(0, 240).trimEnd() + "…";
 
   return (
-    <Card className="p-4 sm:p-5">
+    <Card className="rounded-2xl border-border/70 bg-card/90 p-5 shadow-soft transition-all hover:shadow-elevated">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <Avatar className="h-10 w-10 shrink-0">
@@ -294,7 +294,7 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
   const ui = useUi();
   const next = completion.items.find((i) => !i.done);
   return (
-    <Card className="p-5">
+    <Card className="rounded-2xl border-border/70 bg-card/90 p-5 shadow-soft">
       <div className="flex items-center justify-between">
         <h3 className="font-display font-semibold text-primary">{ui("Complete your profile")}</h3>
         <span className="text-sm font-bold tabular-nums text-primary">{completion.percent}%</span>
