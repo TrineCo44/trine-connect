@@ -75,7 +75,6 @@ declare global {
 
 const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/dashboard", label: "Dashboard" },
-  { to: "/profile", label: "Profile" },
   { to: "/tracker", label: "My Jobs" },
   { to: "/gigs", label: "Services" },
   { to: "/contests", label: "Design contests" },
@@ -174,13 +173,13 @@ export function SiteHeader() {
   {/* Profile Header */}
   <div className="bg-gradient-to-br from-sand to-background p-4">
     <div className="flex items-center gap-3">
-      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-        {user?.email?.substring(0, 2).toUpperCase() ?? "JP"}
-      </div>
+      <Link to="/profile" aria-label={ui("Open profile")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground transition hover:opacity-90">
+        {initials}
+      </Link>
       <div>
-        <p className="text-sm font-semibold text-foreground">
-          {handle ?? "Justin @justin_paulo"}
-        </p>
+        <Link to="/profile" className="text-sm font-semibold text-foreground hover:text-primary hover:underline">
+          {handle}
+        </Link>
         <div className="flex items-center gap-1 mt-0.5">
           {[1, 2, 3, 4, 5].map((i) => (
             <Star key={i} size={11} className="fill-primary text-primary" />
