@@ -40,7 +40,7 @@ function ClientProfilePage() {
         <div className="h-28 bg-gradient-to-r from-primary/25 via-accent to-transparent" />
         <div className="-mt-11 flex flex-col gap-4 p-5 sm:flex-row sm:items-end sm:justify-between sm:p-6">
           <div className="flex items-end gap-4">
-            {profile.avatar_url ? <img src={profile.avatar_url} alt={profile.display_name} className="h-22 w-22 rounded-full border-4 border-card object-cover" /> : <div className="flex h-22 w-22 items-center justify-center rounded-full border-4 border-card bg-primary/15 text-2xl font-bold text-primary">{initials}</div>}
+            {profile.avatar_url ? <img src={profile.avatar_url} alt={profile.display_name} className="h-20 w-20 rounded-full border-4 border-card object-cover" /> : <div className="flex h-20 w-20 items-center justify-center rounded-full border-4 border-card bg-primary/15 text-2xl font-bold text-primary">{initials}</div>}
             <div className="pb-1">
               <h1 className="flex flex-wrap items-center gap-2 font-display text-2xl font-bold">{profile.display_name}{profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" aria-label={ui("ID verified")} />}</h1>
               <p className="text-sm text-muted-foreground">{profile.headline || ui("Client on Trine")}</p>
