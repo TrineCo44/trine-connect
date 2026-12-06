@@ -102,7 +102,9 @@
     "buyNow": "Buy now",
     "orderCreated": "Order created. The freelancer can start work.",
     "clientFee": "Client fee (5%)",
-    "total": "Total charged"
+    "total": "Total charged",
+    "revisions": "{{count}} revisions",
+    "revisionsIncluded": "Revisions included"
   },
   "brand": {
     "name": "Trine",
