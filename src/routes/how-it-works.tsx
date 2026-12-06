@@ -23,7 +23,7 @@ export const Route = createFileRoute("/how-it-works")({
 const FAQ_IDS = [
   { id: "account", questions: ["register", "verificationRequired", "languages"] },
   { id: "verification", questions: ["verifyHow", "verifyBenefits", "verifyRejected"] },
-  { id: "payments", questions: ["singleMilestone", "withdrawalLimits", "walletCap", "clearance"] },
+  { id: "payments", questions: ["singleMilestone", "withdrawalLimits", "walletCap", "clearance", "servicePackages", "designContests"] },
   { id: "safety", questions: ["reviews", "dispute", "deleteDuringDispute", "privateMessages"] },
   { id: "support", questions: ["supportTime", "crossBorder"] },
 ] as const;
