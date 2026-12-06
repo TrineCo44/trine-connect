@@ -178,6 +178,7 @@ export function SiteHeader() {
         { to: "/dashboard", label: "Dashboard" },
         { to: "/jobs", label: "Find jobs" },
         { to: "/gigs", label: "My Services" },
+        { to: "/contests", label: "Design contests" },
         { to: "/proposals", label: "Proposals" },
         { to: "/contracts", label: "Contracts" },
         { to: "/earnings", label: "Earnings" },
