@@ -156,7 +156,6 @@
   "Trine is the escrow-first freelance marketplace built for Egypt and beyond. Post work, agree milestones, and let us hold the funds until everyone's happy.": "ترين منصة عمل حر مبنية على نظام الضمان — مصممة لمصر وما بعدها. انشر مشروعك، اتفق على المراحل، ونحن نحتفظ بالمبلغ حتى يرضى الطرفان.",
   "Post a job — it's free": "أضف مشروعك — مجاناً",
   "Find work": "ابحث عن عمل",
-  "Find a job": "ابحث عن وظيفة",
   "Built for the way MENA freelancers actually work": "مبنية بفهم حقيقي لطريقة عمل المستقلين في المنطقة",
   "A safer way to freelance": "طريقة أكثر أماناً للعمل الحر",
   "Milestone escrow": "ضمان بالمراحل",
@@ -1042,5 +1041,6 @@
   "Freelancer profiles, published service packages, ratings, reviews and portfolio items are public. Contest entries are visible only to the contest owner and the freelancer who submitted them. Your email, wallet details, private messages, invoices and dispute notes are never public.": "تكون ملفات المستقلين وباقات الخدمات المنشورة والتقييمات والمراجعات وأعمال المعرض عامة. ولا تظهر مشاركات المسابقة إلا لصاحب المسابقة والمستقل الذي أرسلها. ولا يكون بريدك الإلكتروني أو بيانات محفظتك أو رسائلك الخاصة أو فواتيرك أو ملاحظات النزاعات متاحاً للعامة.",
   "Back to profile": "العودة إلى الملف الشخصي",
   "Manage your public profile and portfolio.": "إدارة ملفك الشخصي العام ومعرض أعمالك.",
-  "Manage your account preferences, security, payments, and verification.": "إدارة تفضيلات حسابك وأمانه ومدفوعاتك والتحقق من هويتك."
+  "Manage your account preferences, security, payments, and verification.": "إدارة تفضيلات حسابك وأمانه ومدفوعاتك والتحقق من هويتك.",
+  "Find jobs": "ابحث عن وظائف"
 }
