@@ -75,6 +75,7 @@ declare global {
 
 const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/dashboard", label: "Dashboard" },
+  { to: "/profile", label: "Profile" },
   { to: "/tracker", label: "My Jobs" },
   { to: "/proposals", label: "Proposals" },
   { to: "/contracts", label: "Contracts" },
