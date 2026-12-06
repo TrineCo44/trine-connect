@@ -273,11 +273,12 @@ export const submitProposal = createServerFn({ method: "POST" })
     delivery_days: z.number().int().min(1).max(365),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    {
-      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error: roleError } = await supabaseAdmin.from("user_roles").upsert({ user_id: context.userId, role: "freelancer" }, { onConflict: "user_id,role" });
-      if (roleError) throw new Error(roleError.message);
-    }
+    const { data: hasFreelancerRole, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "freelancer",
+    });
+    if (roleError) throw new Error(roleError.message);
+    if (!hasFreelancerRole) throw new Error("Switch to Freelancer mode before submitting a proposal.");
     const { error: profileError } = await context.supabase.from("freelancer_profiles").upsert({ user_id: context.userId }, { onConflict: "user_id" });
     if (profileError) throw new Error(profileError.message);
     const { data: job, error: jobError } = await context.supabase.from("jobs")
