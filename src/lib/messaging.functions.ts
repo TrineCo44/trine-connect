@@ -14,6 +14,9 @@ export const getThread = createServerFn({ method: "GET" })
       .maybeSingle();
     if (error) throw new Error(error.message);
     if (!th) return null;
+    if (th.client_id !== context.userId && th.freelancer_id !== context.userId) {
+      throw new Error("You are not a participant in this conversation");
+    }
     const otherId = th.client_id === context.userId ? th.freelancer_id : th.client_id;
     const { data: other } = await context.supabase
       .from("profiles")
@@ -32,7 +35,7 @@ export const getThread = createServerFn({ method: "GET" })
         .maybeSingle();
       escrowProtected = !!contract;
     }
-    return { ...th, other: other ?? null, otherId, otherRole: th.client_id === context.userId ? "freelancer" as const : "client" as const, escrowProtected };
+    return { ...th, other: other ?? null, otherId, otherRole: th.freelancer_id === context.userId ? "client" as const : "freelancer" as const, escrowProtected };
   });
 
 
