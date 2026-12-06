@@ -87,7 +87,7 @@ function ContestsPage() {
           </div>
           <div>
             <Label htmlFor="contest-prize">{t("contests.fieldPrize")}</Label>
-            <Input id="contest-prize" type="number" min={25} max={500} step="0.01" className="mt-1.5" value={form.prize_amount} onChange={(e) => setForm({ ...form, prize_amount: e.target.value })} />
+            <Input id="contest-prize" type="number" min={5} max={100000} step="0.01" className="mt-1.5" value={form.prize_amount} onChange={(e) => setForm({ ...form, prize_amount: e.target.value })} />
             <p className="mt-1 text-xs text-muted-foreground">{t("contests.prizeHint")}</p>
           </div>
           <div>
@@ -96,7 +96,7 @@ function ContestsPage() {
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center gap-3">
-          <Button disabled={!user || create.isPending || form.title.trim().length < 5 || form.brief.trim().length < 30 || Number(form.prize_amount) < 25 || Number(form.prize_amount) > 500 || !form.deadline} onClick={() => create.mutate()}>
+          <Button disabled={!user || create.isPending || form.title.trim().length < 5 || form.brief.trim().length < 30 || Number(form.prize_amount) < 5 || Number(form.prize_amount) > 100000 || !form.deadline} onClick={() => create.mutate()}>
             {create.isPending ? t("common.loading") : t("contests.fundAndPublish")}
           </Button>
           {!user && <Link className="text-sm text-primary underline" to="/auth">{t("contests.signInToPost")}</Link>}
