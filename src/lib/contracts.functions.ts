@@ -55,10 +55,12 @@ export const getContract = createServerFn({ method: "GET" })
     const { data: c, error } = await context.supabase.from("contracts").select("*").eq("id", data.id).maybeSingle();
     if (error) throw new Error(error.message);
     if (!c) return null;
-    const { data: milestones } = await context.supabase
-      .from("milestones").select("*").eq("contract_id", c.id).order("position", { ascending: true });
-    const { data: profiles } = await context.supabase.from("profiles")
-      .select("id, display_name, avatar_url").in("id", [c.client_id, c.freelancer_id]);
+    const [{ data: milestones, error: milestonesError }, { data: profiles, error: profilesError }] = await Promise.all([
+      context.supabase.from("milestones").select("*").eq("contract_id", c.id).order("position", { ascending: true }),
+      context.supabase.from("profiles").select("id, display_name, avatar_url").in("id", [c.client_id, c.freelancer_id]),
+    ]);
+    if (milestonesError) throw new Error(milestonesError.message);
+    if (profilesError) throw new Error(profilesError.message);
     const { data: cancellationRequest, error: cancellationError } = await context.supabase
       .from("contract_cancellation_requests").select("*").eq("contract_id", c.id).maybeSingle();
     if (cancellationError) throw new Error(cancellationError.message);
@@ -276,7 +278,7 @@ export const getMyWallet = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = context.supabase as any;
-    const [{ data: wallets }, { data: txs }] = await Promise.all([
+    const [{ data: wallets, error: walletsError }, { data: txs, error: transactionsError }] = await Promise.all([
       db.from("wallets").select("user_id, currency, available, in_escrow, updated_at").eq("user_id", context.userId),
       db.from("transactions")
         .select("id, user_id, kind, amount, currency, note, payment_method, reference, created_at")
@@ -284,6 +286,8 @@ export const getMyWallet = createServerFn({ method: "GET" })
         .order("created_at", { ascending: false })
         .limit(50),
     ]);
+    if (walletsError) throw new Error(walletsError.message);
+    if (transactionsError) throw new Error(transactionsError.message);
     return {
       wallets: (wallets ?? []).map((w: any) => ({ ...w, available: Number(w.available), in_escrow: Number(w.in_escrow) })),
       transactions: (txs ?? []).map((tx: any) => ({ ...tx, amount: Number(tx.amount) })),
