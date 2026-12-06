@@ -14,6 +14,48 @@ export type Database = {
   }
   public: {
     Tables: {
+      contest_submissions: {
+        Row: {
+          contest_id: string
+          created_at: string
+          description: string
+          freelancer_id: string
+          id: string
+          status: string
+          title: string
+          work_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          contest_id: string
+          created_at?: string
+          description: string
+          freelancer_id: string
+          id?: string
+          status?: string
+          title: string
+          work_url: string
+        }
+        Update: {
+          contest_id?: string
+          created_at?: string
+          description?: string
+          freelancer_id?: string
+          id?: string
+          status?: string
+          title?: string
+          work_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contest_submissions_contest_id_fkey"
+            columns: ["contest_id"]
+            isOneToOne: false
+            referencedRelation: "design_contests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contract_cancellation_requests: {
         Row: {
           contract_id: string
@@ -117,6 +159,60 @@ export type Database = {
           },
         ]
       }
+      design_contests: {
+        Row: {
+          brief: string
+          category: string
+          client_id: string
+          created_at: string
+          currency: Database["public"]["Enums"]["currency_code"]
+          deadline: string
+          id: string
+          prize_amount: number
+          status: string
+          title: string
+          updated_at: string
+          winner_submission_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          brief: string
+          category: string
+          client_id: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          deadline: string
+          id?: string
+          prize_amount: number
+          status?: string
+          title: string
+          updated_at?: string
+          winner_submission_id?: string | null
+        }
+        Update: {
+          brief?: string
+          category?: string
+          client_id?: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          deadline?: string
+          id?: string
+          prize_amount?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          winner_submission_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "design_contests_winner_submission_fk"
+            columns: ["winner_submission_id"]
+            isOneToOne: false
+            referencedRelation: "contest_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       disputes: {
         Row: {
           created_at: string
@@ -216,6 +312,43 @@ export type Database = {
           },
         ]
       }
+      freelancer_gigs: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          freelancer_id: string
+          id: string
+          is_active: boolean
+          packages: NonNullable<Json>
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          freelancer_id: string
+          id?: string
+          is_active?: boolean
+          packages: NonNullable<Json>
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          freelancer_id?: string
+          id?: string
+          is_active?: boolean
+          packages?: NonNullable<Json>
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       freelancer_profiles: {
         Row: {
           bio: string | null
@@ -264,6 +397,64 @@ export type Database = {
           years_experience?: number | null
         }
         Relationships: []
+      }
+      gig_orders: {
+        Row: {
+          amount: number
+          client_id: string
+          contract_id: string
+          created_at: string
+          currency: Database["public"]["Enums"]["currency_code"]
+          delivery_days: number
+          freelancer_id: string
+          gig_id: string
+          id: string
+          status: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_id: string
+          contract_id: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          delivery_days: number
+          freelancer_id: string
+          gig_id: string
+          id?: string
+          status?: string
+          tier: string
+        }
+        Update: {
+          amount?: number
+          client_id?: string
+          contract_id?: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          delivery_days?: number
+          freelancer_id?: string
+          gig_id?: string
+          id?: string
+          status?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gig_orders_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: true
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gig_orders_gig_id_fkey"
+            columns: ["gig_id"]
+            isOneToOne: false
+            referencedRelation: "freelancer_gigs"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoices: {
         Row: {
@@ -947,6 +1138,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          account_frozen: boolean
           avatar_url: string | null
           company_description: string | null
           company_name: string | null
@@ -970,6 +1162,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          account_frozen?: boolean
           avatar_url?: string | null
           company_description?: string | null
           company_name?: string | null
@@ -992,6 +1185,7 @@ export type Database = {
           wallet_number?: string | null
         }
         Update: {
+          account_frozen?: boolean
           avatar_url?: string | null
           company_description?: string | null
           company_name?: string | null
@@ -1402,6 +1596,18 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      cancel_design_contest: {
+        Args: { _client_id: string; _contest_id: string }
+        Returns: undefined
+      }
+      choose_design_contest_winner: {
+        Args: {
+          _client_id: string
+          _contest_id: string
+          _submission_id: string
+        }
+        Returns: Json
+      }
       claim_transactional_emails: {
         Args: { _batch_size?: number }
         Returns: {
@@ -1438,6 +1644,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      create_design_contest: {
+        Args: {
+          _brief: string
+          _category: string
+          _client_id: string
+          _deadline: string
+          _prize: number
+          _title: string
+        }
+        Returns: string
+      }
+      create_gig_order: {
+        Args: { _client_id: string; _gig_id: string; _tier: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1454,6 +1675,16 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      submit_design_contest_entry: {
+        Args: {
+          _contest_id: string
+          _description: string
+          _freelancer_id: string
+          _title: string
+          _work_url: string
+        }
+        Returns: string
       }
     }
     Enums: {
