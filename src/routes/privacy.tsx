@@ -1,5 +1,6 @@
 import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
+import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -27,7 +28,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: "2. How we use it",
     p: [
       "To match clients with freelancers, create direct service orders, manage funded design contests, hold and release escrow funds, calculate commission and trust scores, deliver notifications, prevent fraud, and comply with legal obligations.",
-      "Withdrawal eligibility is checked against your verified identity status. Withdrawal requests use USD, range from $25 to $500, and include a uniform 5% processing fee regardless of payout method.",
+      "Withdrawal eligibility is checked against your verified identity status. Withdrawal requests use USD, range from ${{min}} to ${{max}} per request. Amounts above ${{max}} must be split into multiple requests, and a uniform 5% processing fee applies regardless of payout method.",
     ],
   },
   {
@@ -67,7 +68,7 @@ function PrivacyPage() {
           <section key={ui(s.h)}>
             <h2 className="font-display text-lg font-semibold text-primary">{ui(s.h)}</h2>
             {s.p.map((para) => (
-              <p key={ui(para)} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para)}</p>
+              <p key={ui(para)} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para, { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</p>
             ))}
           </section>
         ))}

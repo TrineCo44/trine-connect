@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
 const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "paypal", "payoneer"] as const;
 const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
@@ -139,7 +140,9 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) =>
     z.object({
-      amount: z.number().min(25).max(500),
+      amount: z.number()
+        .min(WITHDRAWAL_MIN_USD, { message: `The minimum withdrawal is USD ${WITHDRAWAL_MIN_USD}.` })
+        .max(WITHDRAWAL_MAX_USD, { message: `The maximum withdrawal is USD ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.` }),
       currency: z.literal("USD"),
       payout_method_id: z.string().uuid(),
     }).parse(i),
@@ -152,8 +155,8 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
       throw new Error("Identity verification is required before you can withdraw");
     }
     if (data.currency !== "USD") throw new Error("Withdrawals are currently available in USD only");
-    if (data.amount < 25) throw new Error("The minimum withdrawal is $25");
-    if (data.amount > 500) throw new Error("The maximum withdrawal is $500");
+    if (data.amount < WITHDRAWAL_MIN_USD) throw new Error(`The minimum withdrawal is ${WITHDRAWAL_MIN_USD}.`);
+    if (data.amount > WITHDRAWAL_MAX_USD) throw new Error(`The maximum withdrawal is ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.`);
 
     const { data: method, error: methodError } = await (context.supabase as any)
       .from("payout_methods").select("*")

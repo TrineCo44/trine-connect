@@ -343,14 +343,17 @@
       "rejected": "Rejected"
     },
     "holderName": "Account holder",
-    "minAmount": "Minimum: $25",
-    "maxAmount": "Maximum: $500",
-    "limitsHint": "USD withdrawals only · $25 minimum · $500 maximum · 5% fee on every method",
-    "verifiedRequired": "Verify your identity before withdrawing.",
-    "belowMinimum": "The minimum withdrawal is $25.",
-    "aboveMaximum": "The maximum withdrawal is $500.",
+    "minAmount": "Minimum: ${{min}}",
+    "maxAmount": "Maximum: ${{max}}",
+    "limitsHint": "USD withdrawals only · ${{min}} minimum · ${{max}} maximum · 5% fee on every method",
+    "verifiedRequired": "Identity verification is required before you can withdraw. Verify your ID to continue.",
+    "belowMinimum": "The minimum withdrawal is ${{min}}.",
+    "aboveMaximum": "The maximum withdrawal is ${{max}} per request. Split larger amounts into smaller requests.",
     "usdOnly": "Withdrawals are currently available in USD only.",
-    "verifyAction": "Verify identity"
+    "verifyAction": "Verify identity",
+    "splitAboveMaximum": "For amounts above ${{max}}, submit multiple withdrawal requests.",
+    "amountRangeHint": "Enter an amount from ${{min}} to ${{max}} USD per request.",
+    "verifyNow": "Verify ID now"
   },
   "common": {
     "loading": "Loading…",
@@ -490,7 +493,7 @@
       },
       "withdrawalLimits": {
         "q": "What are the withdrawal limits and fees?",
-        "a": "Withdrawals are available in USD only. The minimum request is $25 and the maximum request is $500 per withdrawal. A single 5% processing fee applies to every payout method. You must have a verified identity before requesting a withdrawal."
+        "a": "Withdrawals are available in USD only. The minimum request is ${{min}} and the maximum request is ${{max}} per withdrawal. Amounts above ${{max}} must be split into multiple requests. A single 5% processing fee applies to every payout method. You must have a verified identity before requesting a withdrawal."
       },
       "walletCap": {
         "q": "Can I withdraw more than my available balance?",

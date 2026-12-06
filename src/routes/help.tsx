@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { LifeBuoy, Mail, ShieldCheck, Wallet } from "lucide-react";
+import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
 export const Route = createFileRoute("/help")({
   head: () => ({
@@ -23,6 +24,7 @@ const FAQS: { q: string; a: string }[] = [
   { q: "What does Trine charge?", a: "A flat 10% platform commission is deducted from each released milestone. Every invoice shows the gross amount, commission and net payout." },
   { q: "When do I get paid?", a: "Once the client approves your delivery, the milestone is released and the net amount lands in your available balance. You can then request a withdrawal to Vodafone Cash, InstaPay, WE Pay or Fawry." },
   { q: "How long do withdrawals take?", a: "Withdrawal requests are reviewed manually, usually within one business day. If a request is rejected, the amount returns to your available balance." },
+  { q: "What are the withdrawal limits and fees?", a: "Withdrawals are available in USD only. The minimum request is ${{min}} and the maximum request is ${{max}} per withdrawal. Amounts above ${{max}} must be split into multiple requests. A single 5% processing fee applies to every payout method. You must have a verified identity before requesting a withdrawal." },
   { q: "What if the work is not delivered or is poor quality?", a: "Raise a dispute on the milestone and choose a reason. The milestone is frozen while we review it, and we resolve in favour of the client or the freelancer based on the evidence." },
   { q: "What is a trust score?", a: "A 0–100 score that rises when you complete milestones and verify your identity, and falls when disputes are resolved against you. Clients see it next to every proposal." },
   { q: "How do I report a fake profile or a scam?", a: "Use the Report button on any profile or job. Reports go to our moderation queue and we act on confirmed abuse." },
@@ -58,7 +60,7 @@ function HelpPage() {
         {FAQS.map((f, i) => (
           <AccordionItem key={ui(f.q)} value={`i${i}`}>
             <AccordionTrigger className="text-start text-sm">{ui(f.q)}</AccordionTrigger>
-            <AccordionContent className="text-sm text-muted-foreground">{ui(f.a)}</AccordionContent>
+            <AccordionContent className="text-sm text-muted-foreground">{ui(f.a, { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
