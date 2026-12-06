@@ -8,7 +8,7 @@ import { getClientPublicProfile } from "@/lib/profiles.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BadgeCheck, MapPin, ShieldCheck, CalendarDays } from "lucide-react";
+import { BadgeCheck, MapPin, ShieldCheck, CalendarDays, Building2, Users, Globe } from "lucide-react";
 import { StarRating } from "@/components/reviews/star-rating";
 
 export const Route = createFileRoute("/clients/$id")({
@@ -92,6 +92,17 @@ function ClientProfilePage() {
               <Detail icon={<ShieldCheck className="h-4 w-4" />} label={ui("Verification")} value={profile.id_verified ? ui("ID verified") : ui("Not verified")} />
             </dl>
           </Card>
+          {(profile.company_name || profile.company_size || profile.company_website || profile.company_description) && (
+            <Card className="min-w-0 p-5">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{ui("Company details")}</h2>
+              <dl className="mt-3 space-y-3 text-sm">
+                {profile.company_name && <Detail icon={<Building2 className="h-4 w-4" />} label={ui("Company name")} value={profile.company_name} />}
+                {profile.company_size && <Detail icon={<Users className="h-4 w-4" />} label={ui("Company size")} value={profile.company_size} />}
+                {profile.company_website && <div className="flex items-center gap-2"><Globe className="h-4 w-4 shrink-0 text-muted-foreground" /><div className="min-w-0"><div className="text-xs text-muted-foreground">{ui("Company website")}</div><a href={profile.company_website} target="_blank" rel="noopener noreferrer" className="break-all font-medium text-primary underline-offset-4 hover:underline">{profile.company_website}</a></div></div>}
+              </dl>
+              {profile.company_description && <p className="mt-4 whitespace-pre-line break-words text-sm leading-relaxed text-muted-foreground">{profile.company_description}</p>}
+            </Card>
+          )}
           <Button asChild variant="outline" className="w-full"><Link to="/jobs">{ui("Browse jobs")}</Link></Button>
         </aside>
       </div>
