@@ -29,7 +29,7 @@ export const listOpenJobs = createServerFn({ method: "GET" })
     const sort = data.sort ?? "newest";
     let q = sb
       .from("jobs")
-      .select("id, title, description, category, skills_required, budget_type, budget_min, budget_max, currency, deadline, status, proposal_count, created_at, client_id")
+      .select("id, title, description, category, skills_required, budget_type, budget_min, budget_max, currency, deadline, status, proposal_count, created_at, client_id, company_name, company_website, company_size, company_description")
       .eq("status", "open")
       .limit(60);
     if (sort === "newest") q = q.order("created_at", { ascending: false });
@@ -224,16 +224,6 @@ export const createJob = createServerFn({ method: "POST" })
     if (roleError) throw new Error(roleError.message);
     if (!hasClientRole) throw new Error("Switch to Client mode before posting a job.");
 
-    const companyUpdate: Record<string, string> = {};
-    if (data.company_name?.trim()) companyUpdate.company_name = data.company_name.trim();
-    if (data.company_website?.trim()) companyUpdate.company_website = data.company_website.trim();
-    if (data.company_size?.trim()) companyUpdate.company_size = data.company_size.trim();
-    if (data.company_description?.trim()) companyUpdate.company_description = data.company_description.trim();
-    if (Object.keys(companyUpdate).length) {
-      const { error: companyError } = await context.supabase.from("profiles").update(companyUpdate as any).eq("id", context.userId);
-      if (companyError) throw new Error(`Could not save company details: ${companyError.message}`);
-    }
-
     const { data: row, error } = await context.supabase.from("jobs").insert({
       client_id: context.userId,
       title: data.title,
@@ -245,6 +235,10 @@ export const createJob = createServerFn({ method: "POST" })
       budget_max: data.budget_max,
       currency: data.currency,
       deadline: data.deadline || null,
+      company_name: data.company_name?.trim() || null,
+      company_website: data.company_website?.trim() || null,
+      company_size: data.company_size?.trim() || null,
+      company_description: data.company_description?.trim() || null,
     }).select("id").single();
     if (error) throw new Error(error.message);
     return { id: row.id };
