@@ -4,9 +4,9 @@
 - [x] Add the Trine-style FAQ below the How It Works video
 - [x] Add topic filters and accessible expandable answers
 - [x] Add English and Arabic FAQ content from the supplied decisions
-- [ ] Complete Arabic coverage across platform pages, menus, and financial screens
+- [x] Complete Arabic coverage across platform routes, menus, and financial screens; audit literal UI strings and match all English translation keys
 - [x] Verify language preference persistence and document RTL/LTR direction handling in the language hook and root shell
-- [ ] Complete page-by-page Arabic translation coverage and browser-level RTL visual verification
+- [ ] Browser-level RTL visual verification across representative pages and mobile layouts
 - [x] Add public client profiles with reputation and hiring history
 - [x] Open the correct client or freelancer profile from chat
 - [x] Display existing freelancer portfolio and external profile links
