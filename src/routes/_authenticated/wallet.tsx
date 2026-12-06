@@ -8,7 +8,7 @@ import { format } from "@/i18n/dates";
 import { toast } from "sonner";
 import {
   ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Landmark, Smartphone, Wallet as WalletIcon,
-  Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock, Send,
+  Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock, Send, Search, Download,
 } from "lucide-react";
 import { getMyWallet } from "@/lib/contracts.functions";
 import {
@@ -86,8 +86,8 @@ function WalletPage() {
   const delMethodFn = useServerFn(deletePayoutMethod);
 
   const { data: wallet, isLoading: walletLoading, isError: walletError, refetch: refetchWallet } = useQuery({ queryKey: ["my-wallet"], queryFn: () => walletFn() });
-  const { data: methods } = useQuery({ queryKey: ["payout-methods"], queryFn: () => methodsFn() });
-  const { data: withdrawals } = useQuery({ queryKey: ["my-withdrawals"], queryFn: () => withdrawalsFn() });
+  const { data: methods, isLoading: methodsLoading, isError: methodsError, refetch: refetchMethods } = useQuery({ queryKey: ["payout-methods"], queryFn: () => methodsFn() });
+  const { data: withdrawals, isLoading: withdrawalsLoading, isError: withdrawalsError, refetch: refetchWithdrawals } = useQuery({ queryKey: ["my-withdrawals"], queryFn: () => withdrawalsFn() });
   const { data: fees } = useQuery({ queryKey: ["withdraw-fees"], queryFn: () => feesFn(), staleTime: Infinity });
 
   const invalidate = () => {
@@ -204,7 +204,14 @@ function WalletPage() {
         </TabsContent>
 
         <TabsContent value="withdrawals" className="mt-4 space-y-2">
-          {wds.map((w) => {
+          {withdrawalsError ? (
+            <Card role="alert" className="flex flex-wrap items-center justify-between gap-3 border-destructive/30 p-4">
+              <span className="text-sm text-destructive">{ui("Withdrawal history could not be loaded.")}</span>
+              <Button size="sm" variant="outline" onClick={() => void refetchWithdrawals()}>{ui("Try again")}</Button>
+            </Card>
+          ) : withdrawalsLoading ? (
+            <Card className="p-6 text-sm text-muted-foreground">{t("common.loading")}</Card>
+          ) : wds.map((w) => {
             const st = STATUS_STYLE[w.status] ?? STATUS_STYLE.pending;
             const Meta = METHOD_META[w.method_type as MethodType];
             const Icon = Meta?.icon ?? Banknote;
@@ -241,14 +248,23 @@ function WalletPage() {
               </Card>
             );
           })}
-          {!wds.length && <Card className="p-6 text-sm text-muted-foreground">{t("withdraw.noHistory")}</Card>}
+          {!withdrawalsError && !withdrawalsLoading && !wds.length && <Card className="p-6 text-sm text-muted-foreground">{t("withdraw.noHistory")}</Card>}
         </TabsContent>
 
         <TabsContent value="methods" className="mt-4">
+          {methodsError && (
+            <Card role="alert" className="mb-3 flex flex-wrap items-center justify-between gap-3 border-destructive/30 p-4">
+              <span className="text-sm text-destructive">{ui("Payout methods could not be loaded.")}</span>
+              <Button size="sm" variant="outline" onClick={() => void refetchMethods()}>{ui("Try again")}</Button>
+            </Card>
+          )}
           <div className="mb-3 flex items-center justify-between">
             <p className="text-sm text-muted-foreground">{t("withdraw.whereFundsGo")}</p>
             <Button size="sm" variant="outline" onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> {t("withdraw.addMethodButton")}</Button>
           </div>
+          {methodsLoading ? (
+            <Card className="p-6 text-sm text-muted-foreground">{t("common.loading")}</Card>
+          ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {(methods ?? []).map((m: any) => {
               const Meta = METHOD_META[m.method_type as MethodType];
@@ -291,12 +307,13 @@ function WalletPage() {
                 </Card>
               );
             })}
-            {!methods?.length && (
+            {!methodsError && !methods?.length && (
               <Card className="p-6 text-sm text-muted-foreground sm:col-span-2">
                 {t("withdraw.noMethodsHint")}
               </Card>
             )}
           </div>
+          )}
         </TabsContent>
       </Tabs>
 
@@ -350,15 +367,69 @@ function HistoryList({ txs }: { txs: any[] }) {
   const ui = useUi();
   const { t } = useTranslation();
   const [filter, setFilter] = useState<"all" | "in" | "out">("all");
-  const rows = txs.filter((x) => filter === "all" || (filter === "in" ? INCOMING.has(x.kind) : !INCOMING.has(x.kind)));
+  const [search, setSearch] = useState("");
+  const rows = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase();
+    return txs
+      .filter((x) => filter === "all" || (filter === "in" ? INCOMING.has(x.kind) : !INCOMING.has(x.kind)))
+      .filter((x) => {
+        if (!query) return true;
+        const searchable = [
+          x.kind, x.currency, x.payment_method, x.reference, x.note, x.amount,
+        ].filter(Boolean).join(" ").toLocaleLowerCase();
+        return searchable.includes(query);
+      })
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+  }, [txs, filter, search]);
+
+  const exportCsv = () => {
+    const escapeCell = (value: unknown) => {
+      const text = String(value ?? "");
+      return `"${text.replace(/"/g, '""')}"`;
+    };
+    const csv = [
+      ["Date", "Type", "Amount", "Currency", "Payment method", "Reference", "Note"],
+      ...rows.map((tx) => [
+        tx.created_at, tx.kind, tx.amount, tx.currency, tx.payment_method, tx.reference, tx.note,
+      ]),
+    ].map((line) => line.map(escapeCell).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `trine-transactions-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div>
-      <div className="mb-3 flex gap-2">
-        {(["all", "in", "out"] as const).map((f) => (
-          <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
-            {f === "all" ? t("wallet.all") : f === "in" ? t("wallet.moneyIn") : t("wallet.moneyOut")}
+      <div className="mb-3 flex flex-col gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap gap-2">
+            {(["all", "in", "out"] as const).map((f) => (
+              <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>
+                {f === "all" ? t("wallet.all") : f === "in" ? t("wallet.moneyIn") : t("wallet.moneyOut")}
+              </Button>
+            ))}
+          </div>
+          <Button size="sm" variant="outline" onClick={exportCsv} disabled={!rows.length}>
+            <Download className="h-4 w-4" /> {ui("Export CSV")}
           </Button>
-        ))}
+        </div>
+        <div className="relative">
+          <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder={ui("Search transactions by type, amount, method or reference")}
+            aria-label={ui("Search transactions")}
+            className="ps-9"
+          />
+        </div>
+        <p className="text-xs text-muted-foreground">{ui("Showing")} {rows.length} {ui("of")} {txs.length} {ui("transactions")}</p>
       </div>
       <Card className="divide-y divide-border">
         {rows.map((tx) => {

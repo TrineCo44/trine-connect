@@ -16,6 +16,11 @@ dist-ssr
 .nitro
 *.local
 
+# Environment secrets (keep only the documented example templates)
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

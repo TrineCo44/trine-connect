@@ -59,8 +59,8 @@ function EarningsPage() {
   const earningsFn = useServerFn(getMyEarnings);
   const invoicesFn = useServerFn(listMyInvoices);
 
-  const { data: e, isLoading } = useQuery({ queryKey: ["my-earnings"], queryFn: () => earningsFn(), retry: false });
-  const { data: invoices } = useQuery({ queryKey: ["my-invoices"], queryFn: () => invoicesFn(), retry: false });
+  const { data: e, isLoading, isError: earningsError, refetch: refetchEarnings } = useQuery({ queryKey: ["my-earnings"], queryFn: () => earningsFn(), retry: false });
+  const { data: invoices, isError: invoicesError, refetch: refetchInvoices } = useQuery({ queryKey: ["my-invoices"], queryFn: () => invoicesFn(), retry: false });
   const [open, setOpen] = useState<any | null>(null);
 
   const cur = e?.currency ?? "USD";
@@ -75,6 +75,13 @@ function EarningsPage() {
         <h1 className="font-display text-3xl font-bold text-primary">{ui("My Earnings")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
            {ui("Earnings are net of the 10% platform commission and generated automatically when a milestone is released.")} </p>
+
+        {earningsError && (
+          <Card role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 border-destructive/30 bg-destructive/5 p-4">
+            <p className="text-sm text-destructive">{ui("Your earnings summary could not be loaded. Please try again.")}</p>
+            <Button size="sm" variant="outline" onClick={() => void refetchEarnings()}>{ui("Try again")}</Button>
+          </Card>
+        )}
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label={ui("Total earned")} value={money(e?.totalNet ?? 0, cur)} hint={`${e?.invoiceCount ?? 0} ${ui("Invoices")}`} icon={Wallet} />
@@ -129,7 +136,12 @@ function EarningsPage() {
 
           <TabsContent value="invoices" className="mt-4">
             <Card className="divide-y divide-border/60">
-              {(invoices ?? []).length === 0 ? (
+              {invoicesError ? (
+                <div role="alert" className="flex flex-wrap items-center justify-between gap-3 p-6">
+                  <span className="text-sm text-destructive">{ui("Invoices could not be loaded. Please try again.")}</span>
+                  <Button size="sm" variant="outline" onClick={() => void refetchInvoices()}>{ui("Try again")}</Button>
+                </div>
+              ) : (invoices ?? []).length === 0 ? (
                 <div className="p-10 text-center text-sm text-muted-foreground">{ui("No invoices yet.")}</div>
               ) : (
                 (invoices ?? []).map((inv: any) => (
