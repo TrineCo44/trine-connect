@@ -204,9 +204,10 @@ export const submitReview = createServerFn({ method: "POST" })
 
 // ============ PUBLIC CLIENT PROFILE ============
 export const getClientPublicProfile = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
-  .handler(async ({ data }) => {
-    const sb = serverPublicClient();
+  .handler(async ({ data, context }) => {
+    const sb = context.supabase;
     const [{ data: profile }, { data: jobs }] = await Promise.all([
       sb.from("profiles")
         .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")
