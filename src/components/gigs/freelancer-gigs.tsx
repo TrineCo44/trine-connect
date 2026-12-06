@@ -25,7 +25,7 @@ export type Gig = {
   category: string;
   is_active: boolean;
   packages: Record<Tier, GigPackage>;
-  freelancer?: { display_name?: string } | null;
+  freelancer?: { display_name?: string; level?: number } | null;
 };
 
 const TIERS: Tier[] = ["basic", "standard", "premium"];
@@ -90,8 +90,13 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
             <Badge variant="secondary">{ui(gig.category)}</Badge>
             <h3 className="mt-3 font-semibold">{gig.title}</h3>
             <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{gig.description}</p>
-            <p className="mt-3 text-xs text-muted-foreground">
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {t("gigs.by")} {gig.freelancer?.display_name ?? t("gigs.freelancer")}
+              {gig.freelancer?.level && gig.freelancer.level >= 3 && (
+                <Badge variant="secondary" className="text-primary">
+                  {t(gig.freelancer.level >= 4 ? "freelancerLevels.trinePro" : "freelancerLevels.topRated")}
+                </Badge>
+              )}
             </p>
           </Link>
           <div className="grid gap-px border-t border-border/60 bg-border/60 sm:grid-cols-3">
