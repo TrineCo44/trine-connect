@@ -126,17 +126,17 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-primary-foreground/20 bg-primary text-primary-foreground shadow-soft">
+    <header className="sticky top-0 z-40 w-full border-b border-primary-foreground/20 bg-card text-foreground shadow-soft">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
             <span className="select-none font-sans text-2xl font-bold tracking-tight leading-none">
-              <span className="text-primary-foreground">Trine</span>
+              <span className="text-primary">Trine</span>
             </span>
           </Link>
           <nav className="hidden items-center gap-6 md:flex">
             {nav.map((n) => (
-              <Link key={n.to} to={n.to as any} className="text-sm font-medium text-primary-foreground/90 transition-colors hover:text-primary-foreground">
+              <Link key={n.to} to={n.to as any} className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary">
                 {n.label}
               </Link>
             ))}
@@ -149,10 +149,10 @@ export function SiteHeader() {
             <React.Fragment>
               <NotificationBell userId={user.id} />
 
-              <Link to="/wallet" className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary-foreground/55 px-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary-foreground/10" aria-label={`${ui("Balance")}: ${balance} ${currency}`}>
+              <Link to="/wallet" className="flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-sm font-semibold text-foreground transition hover:bg-accent" aria-label={`${ui("Balance")}: ${balance} ${currency}`}>
                 <WalletIcon className="h-3.5 w-3.5" />
                 <span className="tabular-nums">{balance}</span>
-                <span className="text-xs text-primary-foreground/85">{currency}</span>
+                <span className="text-xs text-muted-foreground">{currency}</span>
               </Link>
 
               <Button asChild size="sm" className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 min-[480px]:inline-flex">
@@ -161,7 +161,7 @@ export function SiteHeader() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button aria-label={ui("Profile")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-foreground text-sm font-bold text-primary shadow-soft transition hover:opacity-90">
+                  <button aria-label={ui("Profile")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90">
                     {initials}
                   </button>
                 </DropdownMenuTrigger>
@@ -245,7 +245,7 @@ export function SiteHeader() {
             </React.Fragment>
           ) : (
             <React.Fragment>
-              <Button variant="ghost" size="sm" asChild className="hidden text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground min-[480px]:inline-flex">
+              <Button variant="ghost" size="sm" asChild className="hidden text-primary hover:bg-accent hover:text-primary min-[480px]:inline-flex">
                 <Link to="/auth">{t("nav.signIn")}</Link>
               </Button>
               <Button size="sm" asChild className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 min-[480px]:inline-flex">
@@ -257,7 +257,7 @@ export function SiteHeader() {
       </div>
 
       {user && (
-        <div className="border-t border-input bg-secondary text-foreground">
+        <div className="border-t border-border bg-background text-foreground">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
             {SECONDARY_TABS.map((tab) => (
               <Link
