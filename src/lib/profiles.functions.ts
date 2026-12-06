@@ -15,7 +15,7 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
       { data: reviews, error: reviewsError },
     ] = await Promise.all([
       sb.from("profiles")
-        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, created_at")
+        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, company_name, company_website, company_size, company_description, created_at")
         .eq("id", data.id).maybeSingle(),
       sb.from("freelancer_profiles")
         .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts")
