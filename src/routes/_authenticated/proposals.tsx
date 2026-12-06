@@ -65,14 +65,14 @@ function ProposalsPage() {
   const totalReceived = (received ?? []).reduce((n, j: any) => n + j.proposals.length, 0);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">{ui("Proposals")}</h1>
-      <p className="mt-1.5 text-muted-foreground">{ui("Bids received on your jobs, and the proposals you've sent.")}</p>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
+      <div className="rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 p-6 shadow-soft sm:p-8"><p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/70">TRINE MARKETPLACE</p><h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{ui("Proposals")}</h1>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{ui("Bids received on your jobs, and the proposals you've sent.")}</p></div>
 
-      <Tabs defaultValue="received" className="mt-6">
-        <TabsList>
-          <TabsTrigger value="received">{ui("Received (")}{totalReceived})</TabsTrigger>
-          <TabsTrigger value="sent">{ui("Sent (")}{mine?.length ?? 0})</TabsTrigger>
+      <Tabs defaultValue="received" className="mt-7 rounded-3xl border border-border/60 bg-card/60 p-3 shadow-soft sm:p-5">
+        <TabsList className="grid h-auto w-full grid-cols-2 rounded-xl bg-muted/70 p-1">
+          <TabsTrigger className="rounded-lg py-2.5" value="received">{ui("Received (")}{totalReceived})</TabsTrigger>
+          <TabsTrigger className="rounded-lg py-2.5" value="sent">{ui("Sent (")}{mine?.length ?? 0})</TabsTrigger>
         </TabsList>
 
         <TabsContent value="received" className="mt-5 space-y-5">
@@ -82,7 +82,7 @@ function ProposalsPage() {
             <EmptyState label={ui("You haven't posted any jobs yet.")} cta={{ to: "/jobs/new", label: ui("Post a job") }} />
           ) : (
             received.map((job: any) => (
-              <Card key={job.id} className="overflow-hidden">
+              <Card key={job.id} className="overflow-hidden rounded-2xl border-border/70 bg-card/90 shadow-soft">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/60 px-5 py-4">
                   <div className="min-w-0">
                     <Link to="/jobs/$jobId" params={{ jobId: job.id }} className="font-display text-lg font-semibold hover:text-primary">

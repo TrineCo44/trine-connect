@@ -69,82 +69,111 @@
 }
 
 :root {
-  --radius: 0.875rem;
+  --radius: 0.95rem;
   color-scheme: light;
 
   --background: #EDE6D6;
   --foreground: #14291F;
   --ink: #14291F;
   --sand: #E7DFCB;
-  --card: #F6F1E6;
+  --card: #F8F4EA;
   --card-foreground: #14291F;
-  --popover: #F6F1E6;
+  --popover: #FBF8F0;
   --popover-foreground: #14291F;
 
   --primary: #1D4A35;
-  --primary-foreground: #F6F1E6;
-  --primary-glow: #1D4A35;
+  --primary-foreground: #F8F4EA;
+  --primary-glow: #2C684B;
   --secondary: #E7DFCB;
   --secondary-foreground: #14291F;
   --muted: #E7DFCB;
-  --muted-foreground: #4A5A50;
+  --muted-foreground: #58675D;
   --accent: #DCE8DF;
   --accent-foreground: #1D4A35;
   --coral: #DCE8DF;
   --coral-foreground: #1D4A35;
 
   --destructive: #9D352D;
-  --destructive-foreground: #F6F1E6;
+  --destructive-foreground: #F8F4EA;
   --success: #1D4A35;
-  --success-foreground: #F6F1E6;
-  --warning: #4A5A50;
+  --success-foreground: #F8F4EA;
+  --warning: #80602D;
   --warning-foreground: #14291F;
 
-  --border: #D9CEB4;
+  --border: #D9CEB8;
   --input: #D6CBB2;
-  --ring: #1D4A35;
+  --ring: #2C684B;
   --notice: #F3E3BC;
   --notice-border: #E0C98F;
   --notice-foreground: #14291F;
   --tag: #DCE8DF;
   --tag-foreground: #1D4A35;
-  --gold-action: #D4A657;
+  --gold-action: #D9B46D;
   --gold-action-foreground: #14291F;
 
-  --sidebar: #F6F1E6;
+  --sidebar: #F8F4EA;
   --sidebar-foreground: #14291F;
   --sidebar-primary: #1D4A35;
-  --sidebar-primary-foreground: #F6F1E6;
+  --sidebar-primary-foreground: #F8F4EA;
   --sidebar-accent: #DCE8DF;
   --sidebar-accent-foreground: #1D4A35;
-  --sidebar-border: #D9CEB4;
-  --sidebar-ring: #1D4A35;
+  --sidebar-border: #D9CEB8;
+  --sidebar-ring: #2C684B;
 
   --google-blue: #4285F4;
   --google-green: #34A853;
   --google-yellow: #FBBC05;
   --google-red: #EA4335;
 
-  --gradient-hero: linear-gradient(135deg, var(--primary) 0%, var(--primary) 100%);
-  --gradient-warm: linear-gradient(180deg, var(--background) 0%, var(--secondary) 100%);
-  --shadow-soft: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent), 0 8px 24px -8px color-mix(in srgb, var(--foreground) 14%, transparent);
-  --shadow-elevated: 0 2px 4px color-mix(in srgb, var(--foreground) 10%, transparent), 0 20px 40px -12px color-mix(in srgb, var(--foreground) 18%, transparent);
-  --shadow-coral: 0 8px 28px -10px color-mix(in srgb, var(--primary) 32%, transparent);
+  --gradient-hero: linear-gradient(135deg, #163D2C 0%, #286044 58%, #397451 100%);
+  --gradient-warm: linear-gradient(180deg, #F5F0E5 0%, var(--background) 100%);
+  --shadow-soft: 0 1px 2px rgb(20 41 31 / 5%), 0 8px 24px -10px rgb(20 41 31 / 14%);
+  --shadow-elevated: 0 2px 5px rgb(20 41 31 / 7%), 0 22px 48px -18px rgb(20 41 31 / 22%);
+  --shadow-coral: 0 10px 30px -12px rgb(29 74 53 / 34%);
 }
 
 .dark { color-scheme: light; }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { font-family: var(--font-sans); }
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
   html[dir="rtl"] { font-family: var(--font-arabic); }
   body {
-    background-color: var(--color-background);
+    min-width: 320px;
+    background:
+      radial-gradient(ellipse at 12% 0%, rgb(255 255 255 / 34%), transparent 34rem),
+      var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
   button, [role="button"] { min-height: 44px; }
-  h1, h2, h3, h4 { color: var(--primary); font-family: var(--font-display); letter-spacing: 0; }
+  h1, h2, h3, h4 {
+    color: var(--primary);
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+  ::selection {
+    color: var(--primary-foreground);
+    background: var(--primary);
+  }
+  :focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--ring) 55%, transparent);
+    outline-offset: 2px;
+  }
+  input, textarea, select {
+    transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--ring);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 12%, transparent);
+  }
+  a { text-underline-offset: 3px; }
 }
 
 @utility gradient-hero { background-image: var(--gradient-hero); }

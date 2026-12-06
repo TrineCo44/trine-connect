@@ -402,7 +402,7 @@ function TrustRow({ ok, label }: { ok: boolean; label: string }) {
 function PayoutTile({ label, desc, href }: { label: string; desc: string; href: string }) {
   const ui = useUi();
   return (
-    <a href={href} className="block rounded-lg border border-border/60 bg-sand/40 p-4 transition hover:border-primary/60 hover:bg-sand">
+    <a href={href} className="block rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-accent/50 hover:shadow-soft">
       <div className="font-semibold text-foreground">{label}</div>
       <div className="mt-1 text-xs text-muted-foreground">{desc}</div>
     </a>

@@ -117,8 +117,8 @@ function Thread() {
   const canSend = (!!text.trim() || !!file) && !mut.isPending;
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-4rem)] max-w-3xl flex-col px-2 py-3 sm:px-6 sm:py-6">
-      <Card className="flex flex-1 flex-col overflow-hidden p-0">
+    <div className="mx-auto flex h-[calc(100dvh-8rem)] min-h-[28rem] max-w-4xl flex-col px-2 py-3 sm:px-6 sm:py-5">
+      <Card className="flex flex-1 flex-col overflow-hidden rounded-[1.75rem] border-border/70 bg-card/95 p-0 shadow-elevated">
         <ChatHeader
           name={thread?.other?.display_name ?? "—"}
           avatarUrl={thread?.other?.avatar_url}
@@ -127,7 +127,7 @@ function Thread() {
           profileId={thread?.otherId}
           profileRole={thread?.otherRole}
         />
-        <div className="flex-1 space-y-2 overflow-y-auto p-4">
+        <div className="flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-background/60 to-card p-4 sm:p-6">
           {(msgs ?? []).map((m) => {
             const mine = m.sender_id === user?.id;
             const isVideo = m.attachment_type?.startsWith("video/");
@@ -200,7 +200,7 @@ function Thread() {
 
         <form
           onSubmit={(e) => { e.preventDefault(); if (canSend) mut.mutate(); }}
-          className="flex items-center gap-2 border-t border-border p-3"
+          className="flex items-center gap-2 border-t border-border/70 bg-card/95 p-3 sm:p-4"
         >
           <input
             ref={fileRef}

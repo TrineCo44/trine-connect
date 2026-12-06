@@ -57,12 +57,12 @@ function ContractDetail() {
   const other = isClient ? c.freelancer : c.client;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <div className="mb-1 text-sm text-muted-foreground">{t("contract.title")}</div>
-      <h1 className="font-display text-3xl font-bold">{ui("With")} {other?.display_name}</h1>
-      <div className="mt-2 text-sm text-muted-foreground">{c.currency} {c.total_amount} · {ui(c.status)}</div>
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
+      <div className="mb-6 rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 p-6 shadow-soft sm:p-8"><div className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/70">TRINE WORKSPACE</div><div className="mt-2 text-sm font-medium text-muted-foreground">{t("contract.title")}</div>
+      <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{ui("With")} {other?.display_name}</h1>
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span className="rounded-full bg-background/80 px-3 py-1.5 font-semibold text-foreground">{c.currency} {c.total_amount}</span><Badge variant="secondary">{ui(c.status)}</Badge></div></div>
       {isClientOrFreelancer(user?.id, c.client_id, c.freelancer_id) && c.status === "active" && (
-        <div className="mt-4 rounded-lg border border-border/60 p-4">
+        <div className="mt-4 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-soft">
           {c.cancellationRequest?.status === "pending" ? (
             c.cancellationRequest.requested_by === user?.id ? (
               <p className="text-sm text-muted-foreground">{t("contract.cancellation.waiting")}</p>
@@ -104,7 +104,7 @@ function ContractDetail() {
         </div>
       )}
 
-      <div className="mt-8 flex items-center justify-between">
+      <div className="mt-8 flex items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold">{t("contract.milestones")}</h2>
         {isClient && (
           <Dialog open={openAdd} onOpenChange={setOpenAdd}>
@@ -199,7 +199,7 @@ function ContractDetail() {
             </Card>
           );
         })}
-        {!c.milestones.length && <Card className="p-8 text-center text-muted-foreground">{ui("No milestones yet.")}</Card>}
+        {!c.milestones.length && <Card className="rounded-2xl border-dashed bg-card/70 p-10 text-center text-muted-foreground shadow-none">{ui("No milestones yet.")}</Card>}
       </div>
     </div>
   );
