@@ -127,15 +127,15 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-card/90 text-foreground shadow-soft backdrop-blur-xl">
+    <header className="sticky top-0 z-40 w-full border-b border-primary/20 bg-primary text-primary-foreground shadow-soft">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
             <span className="select-none font-sans text-2xl font-bold tracking-tight leading-none">
-              <span className="text-primary">Trine</span>
+              <span className="text-primary-foreground">Trine</span>
             </span>
           </Link>
-          <nav className="hidden items-center gap-1 rounded-full bg-primary px-2 py-1.5 shadow-sm md:flex">
+          <nav className="hidden items-center gap-1 md:flex">
             {nav.filter((n) => !n.requiresAuth || !!user).map((n) => (
               <Link key={n.to} to={n.to as any} className="rounded-full px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70">
                 {n.label}
@@ -162,7 +162,7 @@ export function SiteHeader() {
 
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <button aria-label={ui("Profile")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-soft transition hover:opacity-90">
+                  <button aria-label={ui("Profile")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-foreground text-sm font-bold text-primary shadow-soft transition hover:opacity-90">
                     {initials}
                   </button>
                 </DropdownMenuTrigger>
