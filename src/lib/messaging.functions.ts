@@ -25,7 +25,7 @@ export const getThread = createServerFn({ method: "GET" })
       .maybeSingle();
     let escrowProtected = !!th.contract_id;
     if (!escrowProtected && th.job_id) {
-      const { data: contract } = await context.supabase
+      const { data: contract, error: contractError } = await context.supabase
         .from("contracts")
         .select("id")
         .eq("job_id", th.job_id)
@@ -33,6 +33,7 @@ export const getThread = createServerFn({ method: "GET" })
         .eq("freelancer_id", th.freelancer_id)
         .limit(1)
         .maybeSingle();
+      if (contractError) throw new Error(contractError.message);
       escrowProtected = !!contract;
     }
     return { ...th, other: other ?? null, otherId, otherRole: th.freelancer_id === context.userId ? "client" as const : "freelancer" as const, escrowProtected };
@@ -134,14 +135,15 @@ export const listMessages = createServerFn({ method: "GET" })
   .inputValidator((i) => z.object({ thread_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: rows, error } = await context.supabase.from("messages")
-      .select("*").eq("thread_id", data.thread_id).order("created_at", { ascending: true }).limit(200);
+      .select("*").eq("thread_id", data.thread_id).order("created_at", { ascending: false }).limit(200);
     if (error) throw new Error(error.message);
-    const list = rows ?? [];
+    const list = (rows ?? []).reverse();
     // Sign normal attachments; never expose view-once file paths.
     const paths = list.filter((m) => m.attachment_url && !m.view_once).map((m) => m.attachment_url as string);
     const signed = new Map<string, string>();
     if (paths.length) {
-      const { data: urls } = await context.supabase.storage.from("chat-attachments").createSignedUrls(paths, 60 * 60);
+      const { data: urls, error: signingError } = await context.supabase.storage.from("chat-attachments").createSignedUrls(paths, 60 * 60);
+      if (signingError) throw new Error(signingError.message);
       urls?.forEach((u) => { if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl); });
     }
     return list.map((m) => ({
@@ -164,15 +166,23 @@ export const openViewOnce = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({ message_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     // RLS confirms caller is a thread participant.
-    const { data: msg } = await context.supabase.from("messages")
+    const { data: msg, error: messageError } = await context.supabase.from("messages")
       .select("id, sender_id, attachment_url, view_once, viewed_at").eq("id", data.message_id).maybeSingle();
+    if (messageError) throw new Error(messageError.message);
     if (!msg || !msg.view_once || !msg.attachment_url) throw new Error("Not available");
     if (msg.sender_id === context.userId) throw new Error("You sent this view-once media");
     if (msg.viewed_at) throw new Error("Already opened");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: s, error } = await supabaseAdmin.storage.from("chat-attachments").createSignedUrl(msg.attachment_url, 120);
     if (error || !s) throw new Error("Could not open media");
-    await supabaseAdmin.from("messages").update({ viewed_at: new Date().toISOString() }).eq("id", msg.id);
+    const { data: claimed, error: claimError } = await supabaseAdmin.from("messages")
+      .update({ viewed_at: new Date().toISOString() })
+      .eq("id", msg.id)
+      .is("viewed_at", null)
+      .select("id")
+      .maybeSingle();
+    if (claimError) throw new Error(claimError.message);
+    if (!claimed) throw new Error("Already opened");
     return { url: s.signedUrl };
   });
 
@@ -191,16 +201,17 @@ export const sendMessage = createServerFn({ method: "POST" })
   }).refine((v) => v.body.trim().length > 0 || !!v.attachment, "Message is empty").parse(i))
   .handler(async ({ data, context }) => {
     // Anti-circumvention: contact/payment details are filtered until escrow exists.
-    const { data: th } = await context.supabase
+    const { data: th, error: threadError } = await context.supabase
       .from("message_threads")
       .select("client_id, freelancer_id, job_id, contract_id")
       .eq("id", data.thread_id)
       .maybeSingle();
+    if (threadError) throw new Error(threadError.message);
     if (!th) throw new Error("Conversation not found");
 
     let escrowProtected = !!th.contract_id;
     if (!escrowProtected && th.job_id) {
-      const { data: contract } = await context.supabase
+      const { data: contract, error: contractError } = await context.supabase
         .from("contracts")
         .select("id")
         .eq("job_id", th.job_id)
@@ -208,6 +219,7 @@ export const sendMessage = createServerFn({ method: "POST" })
         .eq("freelancer_id", th.freelancer_id)
         .limit(1)
         .maybeSingle();
+      if (contractError) throw new Error(contractError.message);
       escrowProtected = !!contract;
     }
 
@@ -247,6 +259,9 @@ export const sendMessage = createServerFn({ method: "POST" })
       });
       if (flagError) throw new Error(`Message sent, but moderation queueing failed: ${flagError.message}`);
     }
-    await context.supabase.from("message_threads").update({ last_message_at: new Date().toISOString() }).eq("id", data.thread_id);
+    const { error: threadUpdateError } = await context.supabase.from("message_threads")
+      .update({ last_message_at: new Date().toISOString() })
+      .eq("id", data.thread_id);
+    if (threadUpdateError) throw new Error(threadUpdateError.message);
     return { ok: true, warning, reasons };
   });
