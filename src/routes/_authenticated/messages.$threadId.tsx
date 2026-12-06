@@ -67,6 +67,16 @@ function Thread() {
   }, [threadId, qc]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs]);
+
+  useEffect(() => {
+    if (!user?.id || !threadId) return;
+    void supabase.from("notifications")
+      .update({ read_at: new Date().toISOString() })
+      .eq("user_id", user.id)
+      .eq("kind", "message")
+      .eq("link", `/messages/${threadId}`)
+      .is("read_at", null);
+  }, [user?.id, threadId]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   const escrowProtected = !!thread?.escrowProtected;
