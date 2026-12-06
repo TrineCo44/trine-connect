@@ -145,6 +145,8 @@ function ContestDetailPage() {
         </div>
         {!user ? (
           <Card className="p-7 text-center text-sm text-muted-foreground">{t("contests.signInToViewEntries")}</Card>
+        ) : !contest.is_client && !contest.submissions.length ? (
+          <Card className="p-7 text-center text-sm text-muted-foreground">{t("contests.noMyEntry")}</Card>
         ) : !contest.submissions.length ? (
           <Card className="p-7 text-center text-sm text-muted-foreground">{t("contests.noEntries")}</Card>
         ) : (
