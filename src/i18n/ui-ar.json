@@ -1017,5 +1017,17 @@
   "Could not upload cover image.": "تعذر رفع صورة الغلاف.",
   "Reviews": "التقييمات",
   "Only people on this contract can leave a review": "يمكن لأطراف هذا العقد فقط كتابة تقييم.",
-  "Reviews are available after a project is completed or a payment is released": "تتوفر التقييمات بعد اكتمال المشروع أو تحرير دفعة."
+  "Reviews are available after a project is completed or a payment is released": "تتوفر التقييمات بعد اكتمال المشروع أو تحرير دفعة.",
+  "Company details": "تفاصيل الشركة",
+  "Share information about the company you hire for.": "شارك معلومات عن الشركة التي توظّف من خلالها.",
+  "Company name": "اسم الشركة",
+  "Company website": "موقع الشركة الإلكتروني",
+  "Company size": "حجم الشركة",
+  "Company description": "نبذة عن الشركة",
+  "Prefer not to say": "أفضل عدم الإفصاح",
+  "Password must be at least 8 characters.": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+  "Passwords do not match.": "كلمتا المرور غير متطابقتين.",
+  "Password updated successfully.": "تم تحديث كلمة المرور بنجاح.",
+  "Could not update password.": "تعذر تحديث كلمة المرور.",
+  "Forgot your current password? Sign out and use the Forgot password link on the sign-in page.": "هل نسيت كلمة المرور الحالية؟ سجّل الخروج واستخدم رابط «هل نسيت كلمة المرور؟» في صفحة تسجيل الدخول."
 }
