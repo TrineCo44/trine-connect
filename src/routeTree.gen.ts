@@ -33,6 +33,8 @@ import { Route as FreelancersIndexRouteImport } from './routes/freelancers.index
 import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
 import { Route as ClientsIdRouteImport } from './routes/clients.$id'
 import { Route as GigsIndexRouteImport } from './routes/gigs.index'
+import { Route as ContestsIndexRouteImport } from './routes/contests.index'
+import { Route as ContestsContestIdRouteImport } from './routes/contests.$contestId'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as AuthenticatedContractsIndexRouteImport } from './routes/_authenticated/contracts.index'
@@ -165,6 +167,16 @@ const GigsIndexRoute = GigsIndexRouteImport.update({
   path: '/gigs/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContestsIndexRoute = ContestsIndexRouteImport.update({
+  id: '/contests/',
+  path: '/contests/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContestsContestIdRoute = ContestsContestIdRouteImport.update({
+  id: '/contests/$contestId',
+  path: '/contests/$contestId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
   id: '/jobs/',
   path: '/jobs/',
@@ -235,6 +247,10 @@ export interface FileRoutesByFullPath {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/freelancers/': typeof FreelancersIndexRoute
   '/gigs/': typeof GigsIndexRoute
+  '/contests/': typeof ContestsIndexRoute
+  '/contests/$contestId': typeof ContestsContestIdRoute
+  '/contests/': typeof ContestsIndexRoute
+  '/contests/$contestId': typeof ContestsContestIdRoute
   '/jobs/': typeof JobsIndexRoute
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -268,6 +284,8 @@ export interface FileRoutesByTo {
   '/jobs/$jobId': typeof JobsJobIdRoute
   '/freelancers': typeof FreelancersIndexRoute
   '/gigs': typeof GigsIndexRoute
+  '/contests': typeof ContestsIndexRoute
+  '/contests/$contestId': typeof ContestsContestIdRoute
   '/jobs': typeof JobsIndexRoute
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -425,6 +443,8 @@ export interface RootRouteChildren {
   JobsJobIdRoute: typeof JobsJobIdRoute
   FreelancersIndexRoute: typeof FreelancersIndexRoute
   GigsIndexRoute: typeof GigsIndexRoute
+  ContestsIndexRoute: typeof ContestsIndexRoute
+  ContestsContestIdRoute: typeof ContestsContestIdRoute
   JobsIndexRoute: typeof JobsIndexRoute
   ApiPublicKycWebhookRoute: typeof ApiPublicKycWebhookRoute
 }
@@ -613,6 +633,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof JobsJobIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contests/': {
+      id: '/contests/'
+      path: '/contests/'
+      fullPath: '/contests/'
+      preLoaderRoute: typeof ContestsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contests/$contestId': {
+      id: '/contests/$contestId'
+      path: '/contests/$contestId'
+      fullPath: '/contests/$contestId'
+      preLoaderRoute: typeof ContestsContestIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/contracts/': {
       id: '/_authenticated/contracts/'
       path: '/contracts'
@@ -716,6 +750,8 @@ const rootRouteChildren: RootRouteChildren = {
   JobsJobIdRoute: JobsJobIdRoute,
   FreelancersIndexRoute: FreelancersIndexRoute,
   GigsIndexRoute: GigsIndexRoute,
+  ContestsIndexRoute: ContestsIndexRoute,
+  ContestsContestIdRoute: ContestsContestIdRoute,
   JobsIndexRoute: JobsIndexRoute,
   ApiPublicKycWebhookRoute: ApiPublicKycWebhookRoute,
 }
