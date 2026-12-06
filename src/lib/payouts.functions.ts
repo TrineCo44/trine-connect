@@ -141,8 +141,8 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
   .inputValidator((i) =>
     z.object({
       amount: z.number()
-        .min(WITHDRAWAL_MIN_USD, { message: `The minimum withdrawal is ${WITHDRAWAL_MIN_USD}.` })
-        .max(WITHDRAWAL_MAX_USD, { message: `The maximum withdrawal is ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.` }),
+        .min(WITHDRAWAL_MIN_USD, { message: `The minimum withdrawal is USD ${WITHDRAWAL_MIN_USD}.` })
+        .max(WITHDRAWAL_MAX_USD, { message: `The maximum withdrawal is USD ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.` }),
       currency: z.literal("USD"),
       payout_method_id: z.string().uuid(),
     }).parse(i),
