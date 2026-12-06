@@ -1,5 +1,6 @@
 import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
+import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -53,7 +54,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "6. Withdrawals",
     p: [
-      "Withdrawal requests are available in USD only, from $25 to $500 per request, and carry one 5% processing fee across all payout methods. Identity verification is required before a withdrawal can be submitted. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.",
+      "Withdrawal requests are available in USD only, from ${{min}} to ${{max}} per request. Amounts above ${{max}} must be split into multiple requests. One 5% processing fee applies across all payout methods. Identity verification is required before a withdrawal can be submitted. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.",
     ],
   },
   {
@@ -81,7 +82,7 @@ function TermsPage() {
           <section key={ui(s.h)}>
             <h2 className="font-display text-lg font-semibold text-primary">{ui(s.h)}</h2>
             {s.p.map((para) => (
-              <p key={ui(para)} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para)}</p>
+              <p key={ui(para, { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para)}</p>
             ))}
           </section>
         ))}
