@@ -193,6 +193,7 @@ BEGIN
     VALUES (s.freelancer_id,'escrow_release',payout,'USD','Winning design contest prize'),
       (s.freelancer_id,'commission_freelancer',fee,'USD',
        CASE WHEN fee_rate = 0 THEN '0% freelancer fee — Top Rated benefit' ELSE '5% freelancer fee on contest prize' END);
+  PERFORM public.notify_user(s.freelancer_id,'system','You won a design contest',c.title,'/contests/' || c.id::text);
   RETURN jsonb_build_object('winner_id',s.freelancer_id,'payout',payout,'fee',fee);
 END;
 $$;
