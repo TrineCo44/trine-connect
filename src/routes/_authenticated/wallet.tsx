@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
+import { Send } from "lucide-react";
 import { useTranslation } from "@/i18n/use-translation";
 import { format } from "@/i18n/dates";
 import { toast } from "sonner";
@@ -107,6 +108,7 @@ function WalletPage() {
 
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -132,6 +134,7 @@ function WalletPage() {
           <Button onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
             <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
           </Button>
+          <Button variant="outline" onClick={() => setSendOpen(true)}><Send className="h-4 w-4" /> {ui("Send")}</Button>
         </div>
       </div>
 
@@ -283,6 +286,32 @@ function WalletPage() {
         </TabsContent>
       </Tabs>
 
+
+      <Dialog open={sendOpen} onOpenChange={setSendOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{ui("Send money")}</DialogTitle>
+            <DialogDescription>{ui("Send funds to another Trine user.")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="send-recipient">{ui("Recipient")}</Label>
+              <Input id="send-recipient" placeholder={ui("Enter a Trine username or email")} disabled />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="send-amount">{t("withdraw.amount")}</Label>
+              <Input id="send-amount" type="number" min="0.01" step="0.01" placeholder="0.00" disabled />
+            </div>
+            <div className="rounded-lg border border-dashed border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+              {ui("Peer-to-peer transfers are not enabled yet. This screen is ready for the transfer service, but no money will be moved.")}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setSendOpen(false)}>{ui("Close")}</Button>
+            <Button type="button" disabled>{ui("Send money")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <AddMethodDialog open={addOpen} onOpenChange={setAddOpen} onDone={invalidate} />
       <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} wallets={wallets}
         methods={(methods ?? []).filter((m: any) => m.method_type !== "card" && m.account_identifier) as any[]} fees={fees ?? {}} onDone={invalidate} />
