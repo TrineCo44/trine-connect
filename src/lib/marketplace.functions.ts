@@ -145,7 +145,7 @@ export const updateProfile = createServerFn({ method: "POST" })
     cover_url: z.string().trim().url().max(1000).optional().nullable().or(z.literal("")),
     country: z.string().max(80).optional().nullable(),
     company_name: z.string().trim().max(120).optional().nullable(),
-    company_website: z.string().trim().max(500).optional().nullable().or(z.literal("")),
+    company_website: z.string().trim().url().max(500).refine((value) => /^https?:\\/\\//i.test(value), "Website must use http or https").optional().nullable().or(z.literal("")),
     company_size: z.string().max(40).optional().nullable(),
     company_description: z.string().max(1000).optional().nullable(),
     language: z.string().max(8).optional(),
