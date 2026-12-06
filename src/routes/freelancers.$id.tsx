@@ -11,7 +11,7 @@ import { StarRating } from "@/components/reviews/star-rating";
 import { ReportButton } from "@/components/reports/report-button";
 import { HireButtons } from "@/components/work/hire-buttons";
 import { FreelancerGigs } from "@/components/gigs/freelancer-gigs";
-import { getFreelancerLevelIndex } from "@/components/freelancers/freelancer-level-card";
+import { getFreelancerLevelIndex } from "@/lib/freelancer-levels";
 import { useTranslation } from "@/i18n/use-translation";
 
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare, ExternalLink } from "lucide-react";
