@@ -532,7 +532,7 @@
     "briefPlaceholder": "Describe the brand, audience, style, required files, and anything designers should know.",
     "fieldCategory": "Category",
     "fieldPrize": "Prize (USD)",
-    "prizeHint": "Prize must be $25–$500. A 5% client fee is added at funding.",
+    "prizeHint": "Prize must be $5–$100,000. A 5% client fee is added at funding.",
     "fieldDeadline": "Submission deadline",
     "fundAndPublish": "Fund prize & publish",
     "feeNote": "The prize is held in escrow. The winner receives the prize minus the 5% freelancer fee.",
