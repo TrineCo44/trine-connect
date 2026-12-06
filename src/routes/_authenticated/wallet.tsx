@@ -131,9 +131,6 @@ function WalletPage() {
               window.location.href = checkoutUrl;
             }}
           />
-          <Button onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
-            <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
-          </Button>
           </div>
           <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
             <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
