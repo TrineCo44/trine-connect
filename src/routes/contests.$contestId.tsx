@@ -70,7 +70,8 @@ function ContestDetailPage() {
   if (isLoading) return <div className="mx-auto max-w-4xl p-10 text-muted-foreground">{t("common.loading")}</div>;
   if (error || !contest) return <div className="mx-auto max-w-4xl p-10 text-muted-foreground">{t("common.notFound")}</div>;
 
-  const isOpen = contest.status === "open" && new Date(contest.deadline).getTime() > Date.now();
+  const isOpen = contest.status === "open";
+  const acceptingEntries = isOpen && new Date(contest.deadline).getTime() > Date.now();
   const myEntry = contest.submissions?.find((s: any) => s.freelancer_id === user.id);
   const isWinner = contest.submissions?.some((s: any) => s.status === "winner" && s.freelancer_id === user.id);
 
@@ -105,7 +106,7 @@ function ContestDetailPage() {
         )}
       </Card>
 
-      {isOpen && !contest.is_client && (
+      {acceptingEntries && !contest.is_client && (
         <Card className="mt-5 p-5 sm:p-6">
           <h2 className="font-display text-xl font-semibold">{t("contests.submitTitle")}</h2>
           {myEntry ? (
