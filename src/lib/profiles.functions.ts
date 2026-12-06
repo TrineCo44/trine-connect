@@ -143,15 +143,17 @@ export const myPendingReviews = createServerFn({ method: "GET" })
     const ids = (contracts ?? []).map((c) => c.id);
     if (!ids.length) return [];
 
-    const [{ data: released }, { data: mine }] = await Promise.all([
+    const [{ data: released, error: releasedError }, { data: mine, error: mineError }] = await Promise.all([
       context.supabase.from("milestones").select("contract_id, status").in("contract_id", ids).eq("status", "released"),
       context.supabase.from("reviews").select("contract_id").in("contract_id", ids).eq("reviewer_id", context.userId),
     ]);
+    if (releasedError) throw new Error(releasedError.message);
+    if (mineError) throw new Error(mineError.message);
     const releasedSet = new Set((released ?? []).map((m) => m.contract_id));
     const reviewedSet = new Set((mine ?? []).map((r) => r.contract_id));
 
     const eligible = (contracts ?? []).filter(
-      (c) => (releasedSet.has(c.id) || c.status === "completed") && !reviewedSet.has(c.id),
+      (c) => (c.status === "completed" || (c.status === "active" && releasedSet.has(c.id))) && !reviewedSet.has(c.id),
     );
     if (!eligible.length) return [];
 
