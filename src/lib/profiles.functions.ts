@@ -184,10 +184,19 @@ export const submitReview = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: contract, error: cErr } = await context.supabase
-      .from("contracts").select("id, client_id, freelancer_id").eq("id", data.contract_id).maybeSingle();
+       .from("contracts").select("id, client_id, freelancer_id, status").eq("id", data.contract_id).maybeSingle();
     if (cErr) throw new Error(cErr.message);
     if (!contract) throw new Error("Contract not found");
-    const reviewee = contract.client_id === context.userId ? contract.freelancer_id : contract.client_id;
+    const isClient = contract.client_id === context.userId;
+    const isFreelancer = contract.freelancer_id === context.userId;
+    if (!isClient && !isFreelancer) throw new Error("Only people on this contract can leave a review");
+    const reviewee = isClient ? contract.freelancer_id : contract.client_id;
+    if (contract.status !== "completed") {
+      const { data: released, error: milestoneError } = await context.supabase
+        .from("milestones").select("id").eq("contract_id", contract.id).eq("status", "released").limit(1);
+      if (milestoneError) throw new Error(milestoneError.message);
+      if (!released?.length) throw new Error("Reviews are available after a project is completed or a payment is released");
+    }
 
     const { error } = await context.supabase.from("reviews").insert({
       contract_id: data.contract_id,
