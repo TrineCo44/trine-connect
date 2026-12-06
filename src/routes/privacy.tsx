@@ -21,7 +21,6 @@ const SECTIONS: { h: string; p: string[] }[] = [
     p: [
       "Account data (name, email, country, language), profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews), and payment records (wallet balances, deposits, payouts, invoices).",
       "Verification data such as an ID document reference or wallet number is stored only to confirm identity and process payouts.",
-
     ],
   },
   {
