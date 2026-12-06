@@ -12,7 +12,7 @@ import { ReportButton } from "@/components/reports/report-button";
 import { HireButtons } from "@/components/work/hire-buttons";
 import { FreelancerGigs } from "@/components/gigs/freelancer-gigs";
 
-import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare } from "lucide-react";
+import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare, ExternalLink } from "lucide-react";
 
 export const Route = createFileRoute("/freelancers/$id")({
   head: ({ params }) => ({
@@ -196,6 +196,20 @@ function FreelancerProfilePage() {
               <Row label={ui("Member since")} value={new Date(profile.created_at).toLocaleDateString(appLocale())} />
             </dl>
           </Card>
+          {(freelancer?.portfolio_urls ?? []).filter((url) => /^https?:\\/\\//i.test(url)).length > 0 && (
+            <Card className="p-6">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{ui("Elsewhere online")}</h2>
+              <ul className="mt-3 space-y-2">
+                {(freelancer?.portfolio_urls ?? []).filter((url) => /^https?:\\/\\//i.test(url)).map((url) => (
+                  <li key={url}>
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 break-all text-sm text-primary underline-offset-4 hover:underline">
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" /> {url.replace(/^https?:\\/\\//i, "").replace(/\\/$/, "")}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
           <Button asChild variant="outline" className="w-full">
             <Link to="/freelancers">{ui("Back to freelancers")}</Link>
           </Button>
