@@ -200,3 +200,36 @@ export const submitReview = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+
+// ============ PUBLIC CLIENT PROFILE ============
+export const getClientPublicProfile = createServerFn({ method: "GET" })
+  .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data }) => {
+    const sb = serverPublicClient();
+    const [{ data: profile }, { data: jobs }, { data: contracts }] = await Promise.all([
+      sb.from("profiles")
+        .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")
+        .eq("id", data.id).maybeSingle(),
+      sb.from("jobs")
+        .select("id, title, category, status, currency, budget_min, budget_max, budget_type, created_at")
+        .eq("client_id", data.id)
+        .in("status", ["open", "in_progress", "completed"])
+        .order("created_at", { ascending: false })
+        .limit(20),
+      sb.from("contracts")
+        .select("id, status, created_at")
+        .eq("client_id", data.id),
+    ]);
+    if (!profile) return null;
+    const completed = (contracts ?? []).filter((contract) => contract.status === "completed").length;
+    return {
+      profile,
+      jobs: jobs ?? [],
+      stats: {
+        jobsPosted: jobs?.length ?? 0,
+        contracts: contracts?.length ?? 0,
+        completed,
+      },
+    };
+  });
