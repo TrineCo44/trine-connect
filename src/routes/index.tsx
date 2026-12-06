@@ -19,7 +19,7 @@ function LandingPage() {
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard", replace: true });
   }, [user, loading, navigate]);
-  if (loading || user) return null;
+  // Keep the public landing page visible while auth initializes. If a session is\n  // found, the effect above redirects the user to their dashboard.\n  if (user) return null;
 
   const features = [
     { icon: ShieldCheck, title: t("landing.featureEscrowTitle"), desc: t("landing.featureEscrowDesc") },
