@@ -3,37 +3,11 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, LockKeyhole, Crown, Sparkles } from "lucide-react";
+import { FREELANCER_LEVELS, getFreelancerLevelIndex, type FreelancerLevelStats } from "@/lib/freelancer-levels";
 
-type Props = {
-  completedContracts: number;
-  ratingAverage: number;
-  reviewCount: number;
-  trustScore: number;
-  idVerified: boolean;
-};
+type Props = FreelancerLevelStats;
 
-const LEVELS = [
-  { key: "newSeller", contracts: 0, rating: 0, reviews: 0, trust: 0, verified: false },
-  { key: "level1", contracts: 5, rating: 4.5, reviews: 3, trust: 0, verified: false },
-  { key: "level2", contracts: 15, rating: 4.7, reviews: 8, trust: 0, verified: false },
-  { key: "topRated", contracts: 30, rating: 4.8, reviews: 15, trust: 90, verified: true },
-  { key: "trinePro", contracts: 75, rating: 4.9, reviews: 30, trust: 95, verified: true },
-] as const;
-
-export function getFreelancerLevelIndex(stats: Props) {
-  let level = 0;
-  for (let i = 1; i < LEVELS.length; i++) {
-    const target = LEVELS[i];
-    if (
-      stats.completedContracts >= target.contracts &&
-      stats.ratingAverage >= target.rating &&
-      stats.reviewCount >= target.reviews &&
-      stats.trustScore >= target.trust &&
-      (!target.verified || stats.idVerified)
-    ) level = i;
-  }
-  return level;
-}
+const LEVELS = FREELANCER_LEVELS;
 
 export function FreelancerLevelCard(props: Props) {
   const { t } = useTranslation();
