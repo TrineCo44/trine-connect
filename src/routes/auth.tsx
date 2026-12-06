@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [{ title: "Sign in or create an account — Trine" }, { name: "description", content: "Access your Trine account to hire, freelance and manage secure payments." }] }),
   validateSearch: searchSchema,
   beforeLoad: async ({ search }) => {
-    if (search.mode === "reset" || typeof window === "undefined") return;
+    if (search.mode === "reset" || typeof window === "undefined" || window.location.hash.includes("type=recovery") || window.location.hash.includes("access_token")) return;
     const { data, error } = await supabase.auth.getUser();
     if (!error && data.user) throw redirect({ to: "/dashboard" });
   },
