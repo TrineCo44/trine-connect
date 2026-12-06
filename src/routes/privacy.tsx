@@ -21,13 +21,14 @@ const SECTIONS: { h: string; p: string[] }[] = [
     p: [
       "Account data (name, email, country, language), profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews), and payment records (wallet balances, deposits, payouts, invoices).",
       "Verification data such as an ID document reference or wallet number is stored only to confirm identity and process payouts.",
-      "Withdrawals are available in USD only, with a minimum request of $25 and a maximum request of $500 per withdrawal. A uniform 5% processing fee applies regardless of payout method. Identity verification is required before a withdrawal request can be submitted.",
+
     ],
   },
   {
     h: "2. How we use it",
     p: [
       "To match clients with freelancers, hold and release escrow funds, calculate commission and trust scores, deliver notifications, prevent fraud, and comply with legal obligations.",
+      "Withdrawal eligibility is checked against your verified identity status. Withdrawal requests use USD, range from $25 to $500, and include a uniform 5% processing fee regardless of payout method.",
     ],
   },
   {
