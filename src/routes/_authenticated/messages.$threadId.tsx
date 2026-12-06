@@ -125,6 +125,7 @@ function Thread() {
           status={theirStatus}
           escrowProtected={escrowProtected}
           profileId={thread?.otherId}
+          profileRole={thread?.otherRole}
         />
         <div className="flex-1 space-y-2 overflow-y-auto p-4">
           {(msgs ?? []).map((m) => {
