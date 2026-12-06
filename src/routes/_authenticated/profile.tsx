@@ -28,7 +28,7 @@ const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"];
 
 export const Route = createFileRoute("/_authenticated/profile")({
   head: () => ({ meta: [{"title": "Account settings — Trine"}, {"name": "description", "content": "Manage your Trine profile, preferences, security and verification."}, {"property": "og:title", "content": "Account settings — Trine"}, {"property": "og:description", "content": "Manage your Trine profile, preferences, security and verification."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
-  component: ProfilePage,
+  component: () => <ProfilePage mode="profile" />,
 });
 
 type TabKey =
@@ -47,7 +47,7 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
   { key: "account", label: "Account", icon: Settings2 },
 ];
 
-function ProfilePage() {
+export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings" }) {
   const ui = useUi();
   const { t } = useTranslation();
   const qc = useQueryClient();
@@ -62,7 +62,7 @@ function ProfilePage() {
     refetch: refetchProfile,
   } = useQuery({ queryKey: ["me"], queryFn: () => meFn() });
 
-  const [tab, setTab] = useState<TabKey>("profile");
+  const [tab, setTab] = useState<TabKey>(mode === "settings" ? "notifications" : "profile");
   const [form, setForm] = useState<any>(null);
   const [coverUploading, setCoverUploading] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -152,8 +152,7 @@ function ProfilePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
       <div className="mb-6">
-        <h1 className="font-display text-2xl font-bold sm:text-3xl">{ui("Account settings")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{ui("Manage your profile, security, and financial preferences.")}</p>
+        <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="font-display text-2xl font-bold sm:text-3xl">{mode === "profile" ? ui("Profile") : ui("Settings")}</h1><p className="mt-1 text-sm text-muted-foreground">{mode === "profile" ? ui("Manage your public profile and portfolio.") : ui("Manage your account preferences, security, payments, and verification.")}</p></div><Button asChild variant="outline" size="sm"><Link to={mode === "profile" ? "/settings" : "/profile"}>{mode === "profile" ? ui("Settings") : ui("Back to profile")}</Link></Button></div>
       </div>
 
       {isFreelancer && me?.freelancer && (
@@ -171,7 +170,7 @@ function ProfilePage() {
         <nav className="min-w-0 md:sticky md:top-20 md:self-start">
           <Card className="p-2">
             <ul className="grid grid-flow-col auto-cols-max gap-1 overflow-x-auto pb-1 md:flex md:flex-col md:overflow-visible md:pb-0">
-              {TABS.map((tt) => {
+              {TABS.filter((tt) => mode === "profile" ? tt.key === "profile" || tt.key === "portfolio" : tt.key !== "profile" && tt.key !== "portfolio").map((tt) => {
                 const active = tab === tt.key;
                 return (
                   <li key={tt.key}>
