@@ -68,7 +68,6 @@
       "other": "Other"
     }
   },
-
   "gigs": {
     "title": "Services",
     "subtitle": "Fixed-price packages available to order directly.",
@@ -101,7 +100,6 @@
     "orderNote": "Please send me your project requirements.",
     "offerSent": "Direct offer sent to the freelancer."
   },
-
   "brand": {
     "name": "Trine",
     "tagline": "Work meets trust"
@@ -223,5 +221,119 @@
     "finalCtaDesc": "Post your first job or set up your freelancer profile in under two minutes.",
     "readyClient": "I need to hire",
     "readyFreelancer": "I'm a freelancer"
+  },
+  "messages": {
+    "title": "Messages",
+    "empty": "No conversations yet. When you connect with a client or freelancer, your conversations will appear here."
+  },
+  "wallet": {
+    "title": "Wallet",
+    "subtitle": "Manage your balance, add funds, withdraw earnings and track every payment.",
+    "paymentsLabel": "PAYMENTS & BALANCE",
+    "availableLabel": "Available · {{currency}}",
+    "inEscrowLabel": "{{amount}} held in escrow",
+    "empty": "Your wallet is ready. Your balance will appear here when you receive or add funds.",
+    "lastFundsAdded": "Last deposit",
+    "lastWithdrawal": "Last withdrawal",
+    "noDeposits": "No deposits yet",
+    "noWithdrawals": "No withdrawals yet",
+    "onTheWay": "{{amount}} currently processing",
+    "paymentHistory": "Payment history",
+    "all": "All activity",
+    "moneyIn": "Money in",
+    "moneyOut": "Money out",
+    "noMovements": "No transactions match this view.",
+    "addFunds": "Add funds",
+    "close": "Close",
+    "paymobCheckout": "Secure checkout",
+    "enterPositiveAmount": "Enter an amount greater than zero.",
+    "paymentError": "We couldn't start your payment. Please try again.",
+    "customAmount": "Enter a custom amount",
+    "redirecting": "Redirecting to secure checkout…",
+    "creatingCheckout": "Preparing checkout…",
+    "continueCheckout": "Continue to checkout"
+  },
+  "withdraw": {
+    "cta": "Withdraw",
+    "payoutMethods": "Payout methods",
+    "sendTo": "Send to",
+    "requestedAt": "Requested {{date}}",
+    "updatedAt": "Updated {{date}}",
+    "ref": "Reference: {{reference}}",
+    "feeAmount": "Fee: {{amount}}",
+    "youReceiveAmount": "You receive: {{amount}}",
+    "noHistory": "No withdrawal requests yet.",
+    "whereFundsGo": "Choose where you want to receive your earnings.",
+    "addMethodButton": "Add payout method",
+    "methods": {
+      "card": "Card",
+      "bank_account": "Bank account",
+      "fawry": "Fawry",
+      "instapay": "InstaPay",
+      "payoneer": "Payoneer",
+      "paypal": "PayPal",
+      "vodafone_cash": "Vodafone Cash",
+      "we_pay": "WE Pay"
+    },
+    "defaultLabel": "Default",
+    "setDefaultButton": "Set as default",
+    "removeConfirm": "Remove this payout method?",
+    "removed": "Payout method removed.",
+    "removeButton": "Remove",
+    "noMethodsHint": "No payout methods saved yet. Add one to make withdrawals easier.",
+    "amount": "Amount",
+    "methodAdded": "Payout method added.",
+    "addMethod": "Add a payout method",
+    "addMethodDescription": "Add a secure destination for your withdrawals.",
+    "bankName": "Bank name",
+    "bankNamePlaceholder": "Enter bank name",
+    "countryYouLive": "Country of residence",
+    "paypalEgyptWarning": "PayPal availability and withdrawal support may vary by account and country.",
+    "nickname": "Nickname (optional)",
+    "nicknamePlaceholder": "e.g. My Vodafone Cash",
+    "useAsDefault": "Use as my default payout method",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "save": "Save payout method",
+    "title": "Withdraw earnings",
+    "withdrawDialogDescription": "Choose a payout method and enter the amount you want to withdraw.",
+    "currency": "Currency",
+    "withdrawAll": "Withdraw all available",
+    "transferFee": "Processing fee",
+    "youReceive": "You will receive",
+    "moreThanAvailable": "The amount is greater than your available balance.",
+    "confirming": "Submitting…",
+    "confirmWithdrawal": "Confirm withdrawal",
+    "cardholderName": "Account holder name",
+    "fields": {
+      "bankAccount": "Bank account number",
+      "cardNumber": "Card number",
+      "instapayId": "InstaPay ID",
+      "payoneerId": "Payoneer ID",
+      "paypalEmail": "PayPal email",
+      "phoneNumber": "Mobile wallet number"
+    },
+    "groups": {
+      "bank": "Bank transfer",
+      "card": "Card",
+      "international": "International payout",
+      "mobileWallet": "Mobile wallet"
+    },
+    "placeholders": {
+      "bankAccount": "Enter your bank account number",
+      "instapay": "name@instapay",
+      "mobile": "01XXXXXXXXX",
+      "payoneer": "Enter your Payoneer ID",
+      "paypal": "name@example.com"
+    },
+    "status": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "completed": "Completed",
+      "rejected": "Rejected"
+    }
+  },
+  "common": {
+    "loading": "Loading…"
   }
 }
