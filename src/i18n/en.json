@@ -336,5 +336,32 @@
   },
   "common": {
     "loading": "Loading…"
+  },
+  "contract": {
+    "title": "Contract details",
+    "milestones": "Project milestones",
+    "addMilestone": "Add milestone",
+    "milestoneTitle": "Milestone title",
+    "amount": "Amount",
+    "dueDate": "Due date",
+    "save": "Save milestone",
+    "fund": "Fund milestone",
+    "approve": "Approve & release",
+    "openDispute": "Raise a dispute",
+    "youPay": "Total you pay",
+    "youReceive": "You receive",
+    "cancellation": {
+      "waiting": "Your cancellation request is waiting for the other party.",
+      "requested": "Cancellation requested:",
+      "acceptPrompt": "Accept this cancellation request?",
+      "accepted": "Contract cancelled. {{currency}} {{amount}} has been refunded.",
+      "accept": "Accept cancellation",
+      "decline": "Decline",
+      "declined": "Cancellation request declined.",
+      "error": "Could not update the cancellation request.",
+      "requestPrompt": "Explain why you want to cancel (at least 10 characters).",
+      "sent": "Cancellation request sent.",
+      "request": "Request cancellation"
+    }
   }
 }
