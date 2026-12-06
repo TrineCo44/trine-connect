@@ -22,6 +22,7 @@ import { Route as AuthenticatedEarningsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedFinanceAdminRouteImport } from './routes/_authenticated/finance-admin'
 import { Route as AuthenticatedInvitationsRouteImport } from './routes/_authenticated/invitations'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedProposalsRouteImport } from './routes/_authenticated/proposals'
 import { Route as AuthenticatedReferralsRouteImport } from './routes/_authenticated/referrals'
 import { Route as AuthenticatedReportsAdminRouteImport } from './routes/_authenticated/reports-admin'
@@ -108,6 +109,11 @@ const AuthenticatedInvitationsRoute =
 const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedProposalsRoute = AuthenticatedProposalsRouteImport.update({
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/finance-admin': typeof AuthenticatedFinanceAdminRoute
   '/invitations': typeof AuthenticatedInvitationsRoute
   '/profile': typeof AuthenticatedProfileRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/proposals': typeof AuthenticatedProposalsRoute
   '/referrals': typeof AuthenticatedReferralsRoute
   '/reports-admin': typeof AuthenticatedReportsAdminRoute
@@ -307,6 +314,7 @@ export interface FileRoutesById {
   '/_authenticated/finance-admin': typeof AuthenticatedFinanceAdminRoute
   '/_authenticated/invitations': typeof AuthenticatedInvitationsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/proposals': typeof AuthenticatedProposalsRoute
   '/_authenticated/referrals': typeof AuthenticatedReferralsRoute
   '/_authenticated/reports-admin': typeof AuthenticatedReportsAdminRoute
@@ -344,6 +352,7 @@ export interface FileRouteTypes {
     | '/finance-admin'
     | '/invitations'
     | '/profile'
+    | '/settings'
     | '/proposals'
     | '/referrals'
     | '/reports-admin'
@@ -414,6 +423,7 @@ export interface FileRouteTypes {
     | '/_authenticated/finance-admin'
     | '/_authenticated/invitations'
     | '/_authenticated/profile'
+    | '/_authenticated/settings'
     | '/_authenticated/proposals'
     | '/_authenticated/referrals'
     | '/_authenticated/reports-admin'
@@ -539,6 +549,13 @@ declare module '@tanstack/react-router' {
       path: '/invitations'
       fullPath: '/invitations'
       preLoaderRoute: typeof AuthenticatedInvitationsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/profile': {
@@ -705,6 +722,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFinanceAdminRoute: typeof AuthenticatedFinanceAdminRoute
   AuthenticatedInvitationsRoute: typeof AuthenticatedInvitationsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedProposalsRoute: typeof AuthenticatedProposalsRoute
   AuthenticatedReferralsRoute: typeof AuthenticatedReferralsRoute
   AuthenticatedReportsAdminRoute: typeof AuthenticatedReportsAdminRoute
@@ -726,6 +744,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFinanceAdminRoute: AuthenticatedFinanceAdminRoute,
   AuthenticatedInvitationsRoute: AuthenticatedInvitationsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedProposalsRoute: AuthenticatedProposalsRoute,
   AuthenticatedReferralsRoute: AuthenticatedReferralsRoute,
   AuthenticatedReportsAdminRoute: AuthenticatedReportsAdminRoute,
