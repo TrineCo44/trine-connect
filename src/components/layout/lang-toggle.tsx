@@ -10,7 +10,7 @@ export function LangToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={ui("Language")} className="text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+        <Button variant="ghost" size="icon" aria-label={ui("Language")} className="text-primary hover:bg-accent hover:text-primary">
           <Languages className="h-4 w-4" />
         </Button>
       </DropdownMenuTrigger>
