@@ -15,7 +15,7 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
       { data: reviews, error: reviewsError },
     ] = await Promise.all([
       sb.from("profiles")
-        .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")
+        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, created_at")
         .eq("id", data.id).maybeSingle(),
       sb.from("freelancer_profiles")
         .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts")
@@ -208,7 +208,7 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
   .handler(async ({ data, context }) => {
     // These profile tables require an authenticated session under the current RLS policies.
     const sb = context.supabase;
-    const [{ data: profile }, { data: jobs, count: jobsCount }, { count: completedCount }, { data: reviews, error: reviewsError }] = await Promise.all([
+    const [{ data: profile, error: profileError }, { data: jobs, count: jobsCount }, { count: completedCount }, { data: reviews, error: reviewsError }] = await Promise.all([
       sb.from("profiles")
         .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")
         .eq("id", data.id).maybeSingle(),
@@ -223,15 +223,35 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
         .eq("client_id", data.id)
         .eq("status", "completed"),
       sb.from("reviews")
-        .select("rating")
+        .select("id, contract_id, reviewer_id, rating, comment, created_at")
         .eq("reviewee_id", data.id)
-        .limit(1000),
+        .order("created_at", { ascending: false })
+        .limit(50),
     ]);
-    if (!profile) return null;
+    if (profileError) throw new Error(profileError.message);
     if (reviewsError) throw new Error(reviewsError.message);
+    if (!profile) return null;
 
-    const ratings = (reviews ?? []).map((review) => Number(review.rating)).filter((rating) => Number.isFinite(rating) && rating >= 1 && rating <= 5);
-    const ratingAverage = ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : 0;
+    const reviewerIds = [...new Set((reviews ?? []).map((r) => r.reviewer_id))];
+    const contractIds = [...new Set((reviews ?? []).map((r) => r.contract_id))];
+    const [{ data: reviewers, error: reviewersError }, { data: contracts, error: contractsError }] = await Promise.all([
+      reviewerIds.length
+        ? sb.from("profiles").select("id, display_name, avatar_url").in("id", reviewerIds)
+        : Promise.resolve({ data: [] as { id: string; display_name: string; avatar_url: string | null }[], error: null }),
+      contractIds.length
+        ? sb.from("contracts").select("id, job_id").in("id", contractIds)
+        : Promise.resolve({ data: [] as { id: string; job_id: string }[], error: null }),
+    ]);
+    if (reviewersError) throw new Error(reviewersError.message);
+    if (contractsError) throw new Error(contractsError.message);
+    const jobIds = [...new Set((contracts ?? []).map((c) => c.job_id))];
+    const { data: reviewJobs, error: reviewJobsError } = jobIds.length
+      ? await sb.from("jobs").select("id, title").in("id", jobIds)
+      : { data: [] as { id: string; title: string }[], error: null };
+    if (reviewJobsError) throw new Error(reviewJobsError.message);
+    const reviewerById = new Map((reviewers ?? []).map((r) => [r.id, r]));
+    const contractById = new Map((contracts ?? []).map((c) => [c.id, c]));
+    const jobById = new Map((reviewJobs ?? []).map((j) => [j.id, j]));
 
     return {
       profile,
@@ -239,8 +259,13 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
       stats: {
         jobsPosted: jobsCount ?? jobs?.length ?? 0,
         completed: completedCount ?? 0,
-        ratingAverage,
-        ratingCount: ratings.length,
+        ratingAverage: Number(profile.rating_avg ?? 0),
+        ratingCount: Number(profile.rating_count ?? 0),
       },
+      reviews: (reviews ?? []).map((r) => ({
+        ...r,
+        reviewer: reviewerById.get(r.reviewer_id) ?? null,
+        job_title: jobById.get(contractById.get(r.contract_id)?.job_id ?? "")?.title ?? null,
+      })),
     };
   });
