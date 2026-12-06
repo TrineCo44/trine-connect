@@ -1056,5 +1056,8 @@
   "A short introduction to your company": "نبذة قصيرة عن شركتك",
   "Visit company website": "زيارة موقع الشركة",
   "Post a Job": "أضف وظيفة",
-  "Could not switch account mode": "تعذر تغيير وضع الحساب"
+  "Could not switch account mode": "تعذر تغيير وضع الحساب",
+  "What are the withdrawal limits and fees?": "ما حدود السحب والرسوم؟",
+  "Withdrawals are available in USD only. The minimum request is ${{min}} and the maximum request is ${{max}} per withdrawal. A single 5% processing fee applies to every payout method. You must have a verified identity before requesting a withdrawal.": "السحب متاح بالدولار الأمريكي فقط. الحد الأدنى للطلب هو {{min}} دولار والحد الأقصى {{max}} دولار لكل عملية سحب. تُطبق رسوم معالجة موحدة بنسبة 5٪ على جميع طرق الاستلام. يجب التحقق من هويتك قبل طلب السحب.",
+  "Withdrawal requests are available in USD only, from ${{min}} to ${{max}} per request. Amounts above ${{max}} must be split into multiple requests. One 5% processing fee applies across all payout methods. Identity verification is required before a withdrawal can be submitted. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.": "طلبات السحب متاحة بالدولار الأمريكي فقط، من {{min}} إلى {{max}} دولار لكل طلب. يجب تقسيم المبالغ التي تتجاوز {{max}} دولاراً إلى عدة طلبات. تُطبق رسوم معالجة موحدة بنسبة 5٪ على جميع طرق الاستلام. يجب التحقق من الهوية قبل تقديم طلب السحب. تتم مراجعة الطلبات يدوياً وقد تُرفض إذا كانت التفاصيل غير صحيحة، وفي هذه الحالة يعود المبلغ إلى رصيدك المتاح."
 }
