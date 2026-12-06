@@ -92,11 +92,9 @@ export function GigCatalog({ gigs, query }: { gigs: Gig[]; query: string }) {
             <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{gig.description}</p>
             <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               {t("gigs.by")} {gig.freelancer?.display_name ?? t("gigs.freelancer")}
-              {gig.freelancer?.level && gig.freelancer.level >= 3 && (
-                <Badge variant="secondary" className="text-primary">
-                  {t(gig.freelancer.level >= 4 ? "freelancerLevels.trinePro" : "freelancerLevels.topRated")}
-                </Badge>
-              )}
+              <Badge variant="secondary" className="text-primary">
+                {t(["freelancerLevels.newSeller", "freelancerLevels.level1", "freelancerLevels.level2", "freelancerLevels.topRated", "freelancerLevels.trinePro"][gig.freelancer?.level ?? 0])}
+              </Badge>
             </p>
           </Link>
           <div className="grid gap-px border-t border-border/60 bg-border/60 sm:grid-cols-3">
