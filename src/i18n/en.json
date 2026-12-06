@@ -430,7 +430,13 @@
     "sendResetLink": "Send reset link",
     "pleaseWait": "Please wait…",
     "forgotPassword": "Forgot password?",
-    "backToSignIn": "Back to sign in"
+    "backToSignIn": "Back to sign in",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "age": "Age",
+    "country": "Country",
+    "stateRegion": "State / province",
+    "phoneNumber": "Phone number"
   },
   "howPage": {
     "eyebrow": "Clear rules, safer payments",
