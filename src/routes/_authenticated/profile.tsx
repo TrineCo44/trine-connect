@@ -64,6 +64,10 @@ function ProfilePage() {
   const [tab, setTab] = useState<TabKey>("profile");
   const [form, setForm] = useState<any>(null);
   const [coverUploading, setCoverUploading] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newAccountPassword, setNewAccountPassword] = useState("");
+  const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
 
   useEffect(() => {
     if (me && !form) {
@@ -75,7 +79,11 @@ function ProfilePage() {
         cover_url: me.profile?.cover_url ?? "",
         address: "", city: "", zip: "", state: "",
         country: me.profile?.country ?? "",
-        company: "", timezone: "Africa/Cairo",
+        company_name: me.profile?.company_name ?? "",
+        company_website: me.profile?.company_website ?? "",
+        company_size: me.profile?.company_size ?? "",
+        company_description: me.profile?.company_description ?? "",
+        timezone: "Africa/Cairo",
         language: me.profile?.language ?? "en",
         bio: me.freelancer?.bio ?? "",
         skills: (me.freelancer?.skills ?? []).join(", "),
@@ -99,6 +107,10 @@ function ProfilePage() {
       headline: form.headline || null,
       cover_url: form.cover_url || null,
       country: idVerified ? (form.country || null) : (me?.profile?.country ?? null),
+      company_name: isClient ? (form.company_name || null) : null,
+      company_website: isClient ? (form.company_website || null) : null,
+      company_size: isClient ? (form.company_size || null) : null,
+      company_description: isClient ? (form.company_description || null) : null,
       language: form.language,
       bio: form.bio || null,
       skills: form.skills ? form.skills.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
@@ -143,18 +155,19 @@ function ProfilePage() {
         <p className="mt-1 text-sm text-muted-foreground">{ui("Manage your profile, security, and financial preferences.")}</p>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-[240px_1fr]">
+      <div className="grid min-w-0 gap-4 md:grid-cols-[220px_minmax(0,1fr)] md:gap-6">
         {/* Vertical tab menu */}
-        <nav className="md:sticky md:top-20 md:self-start">
+        <nav className="min-w-0 md:sticky md:top-20 md:self-start">
           <Card className="p-2">
-            <ul className="flex flex-row gap-1 overflow-x-auto md:flex-col md:overflow-visible">
+            <ul className="grid grid-flow-col auto-cols-max gap-1 overflow-x-auto pb-1 md:flex md:flex-col md:overflow-visible md:pb-0">
               {TABS.map((tt) => {
                 const active = tab === tt.key;
                 return (
                   <li key={tt.key}>
                     <button
                       onClick={() => setTab(tt.key)}
-                      className={`flex w-full items-center gap-2 whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium transition
+                      aria-current={active ? "page" : undefined}
+                      className={`flex min-h-10 w-max items-center gap-2 whitespace-nowrap rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm md:w-full
                         ${active ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
                     >
                       <tt.icon className="h-4 w-4" />
@@ -166,7 +179,7 @@ function ProfilePage() {
             </ul>
           </Card>
 
-          <div className="mt-4 hidden md:block">
+          <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
             <div className="flex flex-wrap gap-2">
               {!isFreelancer && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "freelancer" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeFreelancer")}</Button>}
               {!isClient && <Button variant="outline" size="sm" onClick={async () => { await roleFn({ data: { role: "client" } }); qc.invalidateQueries({ queryKey: ["me"] }); }}>{t("profile.becomeClient")}</Button>}
@@ -177,7 +190,7 @@ function ProfilePage() {
         {/* Right panel */}
         <div>
           {tab === "profile" && (
-            <Card className="space-y-5 p-6">
+            <Card className="min-w-0 space-y-5 p-4 sm:p-6">
               <div>
                 <h2 className="font-display text-xl font-semibold">{ui("Profile")}</h2>
                 <p className="text-sm text-muted-foreground">{ui("Your public identity on Trine.")}</p>
