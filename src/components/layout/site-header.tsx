@@ -126,7 +126,7 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border bg-card text-foreground shadow-soft">
+    <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-card/90 text-foreground shadow-soft backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
@@ -134,9 +134,9 @@ export function SiteHeader() {
               <span className="text-primary">Trine</span>
             </span>
           </Link>
-          <nav className="hidden items-center gap-6 md:flex">
+          <nav className="hidden items-center gap-2 md:flex">
             {nav.map((n) => (
-              <Link key={n.to} to={n.to as any} className="text-sm font-medium text-foreground/80 transition-colors hover:text-primary">
+              <Link key={n.to} to={n.to as any} className="rounded-full px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-accent hover:text-primary">
                 {n.label}
               </Link>
             ))}
@@ -257,14 +257,14 @@ export function SiteHeader() {
       </div>
 
       {user && (
-        <div className="border-t border-border bg-background text-foreground">
+        <div className="border-t border-border/70 bg-background/85 text-foreground backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
             {SECONDARY_TABS.map((tab) => (
               <Link
                 key={ui(tab.label)}
                 to={tab.to as any}
                 activeOptions={{ exact: true }}
-                className="group relative flex min-h-11 shrink-0 items-center px-3 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground data-[status=active]:text-primary"
+                className="group relative flex min-h-11 shrink-0 items-center rounded-t-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[status=active]:bg-accent/70 data-[status=active]:text-primary"
               >
                 {ui(tab.label)}
                 <span className="pointer-events-none absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100" />
