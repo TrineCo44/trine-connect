@@ -68,7 +68,6 @@
       "other": "أخرى"
     }
   },
-
   "gigs": {
     "title": "الخدمات",
     "subtitle": "باقات بسعر محدد يمكنك طلبها مباشرة.",
@@ -101,7 +100,6 @@
     "orderNote": "يرجى إرسال متطلبات مشروعك.",
     "offerSent": "تم إرسال العرض المباشر إلى المستقل."
   },
-
   "brand": {
     "name": "ترين",
     "tagline": "عمل بثقة"
@@ -223,5 +221,119 @@
     "finalCtaDesc": "أضف أول مشروع أو أنشئ ملفك كمستقل في أقل من دقيقتين.",
     "readyClient": "أريد التوظيف",
     "readyFreelancer": "أنا مستقل"
+  },
+  "messages": {
+    "title": "الرسائل",
+    "empty": "لا توجد محادثات حتى الآن. ستظهر محادثاتك هنا عندما تتواصل مع عميل أو مستقل."
+  },
+  "wallet": {
+    "title": "المحفظة",
+    "subtitle": "أدر رصيدك، وأضف الأموال، واسحب أرباحك، وتابع جميع المدفوعات.",
+    "paymentsLabel": "المدفوعات والرصيد",
+    "availableLabel": "المتاح · {{currency}}",
+    "inEscrowLabel": "{{amount}} محفوظ في الضمان",
+    "empty": "محفظتك جاهزة. سيظهر رصيدك هنا عند استلام الأموال أو إضافتها.",
+    "lastFundsAdded": "آخر إيداع",
+    "lastWithdrawal": "آخر عملية سحب",
+    "noDeposits": "لا توجد إيداعات بعد",
+    "noWithdrawals": "لا توجد عمليات سحب بعد",
+    "onTheWay": "{{amount}} قيد المعالجة حالياً",
+    "paymentHistory": "سجل المدفوعات",
+    "all": "كل العمليات",
+    "moneyIn": "الأموال الواردة",
+    "moneyOut": "الأموال الصادرة",
+    "noMovements": "لا توجد معاملات تطابق هذا العرض.",
+    "addFunds": "إضافة أموال",
+    "close": "إغلاق",
+    "paymobCheckout": "الدفع الآمن",
+    "enterPositiveAmount": "أدخل مبلغاً أكبر من صفر.",
+    "paymentError": "تعذر بدء الدفع. حاول مرة أخرى.",
+    "customAmount": "أدخل مبلغاً مخصصاً",
+    "redirecting": "جارٍ الانتقال إلى الدفع الآمن…",
+    "creatingCheckout": "جارٍ تجهيز الدفع…",
+    "continueCheckout": "المتابعة إلى الدفع"
+  },
+  "withdraw": {
+    "cta": "سحب",
+    "payoutMethods": "طرق استلام الأموال",
+    "sendTo": "إرسال إلى",
+    "requestedAt": "طُلب في {{date}}",
+    "updatedAt": "آخر تحديث {{date}}",
+    "ref": "المرجع: {{reference}}",
+    "feeAmount": "الرسوم: {{amount}}",
+    "youReceiveAmount": "ستستلم: {{amount}}",
+    "noHistory": "لا توجد طلبات سحب بعد.",
+    "whereFundsGo": "اختر المكان الذي تريد استلام أرباحك فيه.",
+    "addMethodButton": "إضافة طريقة استلام",
+    "methods": {
+      "card": "بطاقة",
+      "bank_account": "حساب بنكي",
+      "fawry": "فوري",
+      "instapay": "إنستاباي",
+      "payoneer": "بايونير",
+      "paypal": "PayPal",
+      "vodafone_cash": "فودافون كاش",
+      "we_pay": "WE Pay"
+    },
+    "defaultLabel": "افتراضية",
+    "setDefaultButton": "تعيين كافتراضية",
+    "removeConfirm": "هل تريد إزالة طريقة استلام الأموال هذه؟",
+    "removed": "تمت إزالة طريقة الاستلام.",
+    "removeButton": "إزالة",
+    "noMethodsHint": "لم تحفظ أي طريقة استلام بعد. أضف طريقة لتسهيل عمليات السحب.",
+    "amount": "المبلغ",
+    "methodAdded": "تمت إضافة طريقة الاستلام.",
+    "addMethod": "إضافة طريقة استلام",
+    "addMethodDescription": "أضف وجهة آمنة لاستلام عمليات السحب.",
+    "bankName": "اسم البنك",
+    "bankNamePlaceholder": "أدخل اسم البنك",
+    "countryYouLive": "بلد الإقامة",
+    "paypalEgyptWarning": "قد يختلف توفر PayPal ودعم السحب حسب الحساب والبلد.",
+    "nickname": "اسم مختصر (اختياري)",
+    "nicknamePlaceholder": "مثال: محفظة فودافون الخاصة بي",
+    "useAsDefault": "استخدامها كطريقة الاستلام الافتراضية",
+    "cancel": "إلغاء",
+    "saving": "جارٍ الحفظ…",
+    "save": "حفظ طريقة الاستلام",
+    "title": "سحب الأرباح",
+    "withdrawDialogDescription": "اختر طريقة استلام الأموال وأدخل المبلغ الذي تريد سحبه.",
+    "currency": "العملة",
+    "withdrawAll": "سحب كامل الرصيد المتاح",
+    "transferFee": "رسوم المعالجة",
+    "youReceive": "المبلغ الذي ستستلمه",
+    "moreThanAvailable": "المبلغ أكبر من رصيدك المتاح.",
+    "confirming": "جارٍ الإرسال…",
+    "confirmWithdrawal": "تأكيد السحب",
+    "cardholderName": "اسم صاحب الحساب",
+    "fields": {
+      "bankAccount": "رقم الحساب البنكي",
+      "cardNumber": "رقم البطاقة",
+      "instapayId": "معرّف إنستاباي",
+      "payoneerId": "معرّف بايونير",
+      "paypalEmail": "بريد PayPal الإلكتروني",
+      "phoneNumber": "رقم محفظة الهاتف"
+    },
+    "groups": {
+      "bank": "تحويل بنكي",
+      "card": "بطاقة",
+      "international": "وسائل استلام دولية",
+      "mobileWallet": "محفظة هاتف"
+    },
+    "placeholders": {
+      "bankAccount": "أدخل رقم الحساب البنكي",
+      "instapay": "name@instapay",
+      "mobile": "01XXXXXXXXX",
+      "payoneer": "أدخل معرّف بايونير",
+      "paypal": "name@example.com"
+    },
+    "status": {
+      "pending": "قيد الانتظار",
+      "processing": "قيد المعالجة",
+      "completed": "مكتمل",
+      "rejected": "مرفوض"
+    }
+  },
+  "common": {
+    "loading": "جارٍ التحميل…"
   }
 }
