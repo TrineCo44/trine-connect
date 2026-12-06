@@ -104,7 +104,8 @@
     "clientFee": "Client fee (5%)",
     "total": "Total charged",
     "revisions": "{{count}} revisions",
-    "revisionsIncluded": "Revisions included"
+    "revisionsIncluded": "Revisions included",
+    "titlePlaceholder": "I will design a logo for your brand"
   },
   "brand": {
     "name": "Trine",
