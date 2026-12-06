@@ -135,9 +135,9 @@ export function SiteHeader() {
               <span className="text-primary">Trine</span>
             </span>
           </Link>
-          <nav className="hidden items-center gap-2 md:flex">
+          <nav className="hidden items-center gap-1 rounded-full bg-primary px-2 py-1.5 shadow-sm md:flex">
             {nav.filter((n) => !n.requiresAuth || !!user).map((n) => (
-              <Link key={n.to} to={n.to as any} className="rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90">
+              <Link key={n.to} to={n.to as any} className="rounded-full px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70">
                 {n.label}
               </Link>
             ))}
