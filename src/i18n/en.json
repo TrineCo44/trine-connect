@@ -178,8 +178,8 @@
     "walletReference": "Wallet reference / TXN ID",
     "confirm": "Confirm",
     "confirmRelease": "Confirm release",
-    "freelancerReceives": "Freelancer receives (90%)",
-    "platformCut": "Platform commission (10%)",
+    "freelancerReceives": "Freelancer receives (95%)",
+    "platformCut": "Platform fees (5% client + 5% freelancer)",
     "resolve": "Resolve",
     "resolveDispute": "Resolve dispute",
     "disputeResolved": "Dispute resolved",
@@ -333,7 +333,14 @@
       "completed": "Completed",
       "rejected": "Rejected"
     },
-    "holderName": "Account holder"
+    "holderName": "Account holder",
+    "minAmount": "Minimum: $25",
+    "maxAmount": "Maximum: $500",
+    "limitsHint": "USD withdrawals only · $25 minimum · $500 maximum · 5% fee on every method",
+    "verifiedRequired": "Verify your identity before withdrawing.",
+    "belowMinimum": "The minimum withdrawal is $25.",
+    "aboveMaximum": "The maximum withdrawal is $500.",
+    "usdOnly": "Withdrawals are currently available in USD only."
   },
   "common": {
     "loading": "Loading…"
@@ -414,5 +421,93 @@
     "pleaseWait": "Please wait…",
     "forgotPassword": "Forgot password?",
     "backToSignIn": "Back to sign in"
+  },
+  "howPage": {
+    "eyebrow": "Clear rules, safer payments",
+    "intro": "A straightforward guide to using Trine with confidence.",
+    "faqEyebrow": "Answers before you start",
+    "faqTitle": "Frequently asked questions",
+    "faqIntro": "Find quick answers about accounts, identity checks, payments and support.",
+    "filterLabel": "Filter questions",
+    "categories": {
+      "all": "All",
+      "account": "Account",
+      "verification": "Verification",
+      "payments": "Payments",
+      "safety": "Safety",
+      "support": "Support"
+    },
+    "trustNote": "Your identity and payout details are checked before withdrawals are allowed.",
+    "ledgerLabel": "The details",
+    "answerCount": "{{count}} answers",
+    "questions": {
+      "register": {
+        "q": "How do I create an account?",
+        "a": "Create an account with your email or supported sign-in provider, then complete your profile."
+      },
+      "verificationRequired": {
+        "q": "Do I need identity verification?",
+        "a": "Yes. Identity verification is required before you can request a withdrawal."
+      },
+      "languages": {
+        "q": "Which languages does Trine support?",
+        "a": "Trine supports English and Arabic."
+      },
+      "verifyHow": {
+        "q": "How do I verify my identity?",
+        "a": "Open your profile and follow the identity verification steps. Your status updates after the verification provider reviews your documents."
+      },
+      "verifyBenefits": {
+        "q": "Why does Trine require verification?",
+        "a": "Verification helps protect users, prevent fraud and make payouts safer."
+      },
+      "verifyRejected": {
+        "q": "What if my verification is rejected?",
+        "a": "Review the reason in your profile and submit a clear, valid document again."
+      },
+      "singleMilestone": {
+        "q": "How are project fees calculated?",
+        "a": "Trine charges a 5% fee to the client when funding a milestone and a separate 5% fee to the freelancer when the milestone payment is released."
+      },
+      "withdrawalLimits": {
+        "q": "What are the withdrawal limits and fees?",
+        "a": "Withdrawals are available in USD only. The minimum request is $25 and the maximum request is $500 per withdrawal. A single 5% processing fee applies to every payout method. You must have a verified identity before requesting a withdrawal."
+      },
+      "walletCap": {
+        "q": "Can I withdraw more than my available balance?",
+        "a": "No. A withdrawal cannot exceed your available USD wallet balance."
+      },
+      "clearance": {
+        "q": "How are withdrawals processed?",
+        "a": "Withdrawal requests are reviewed and processed by Trine. You can follow the status in your wallet."
+      },
+      "reviews": {
+        "q": "Can clients and freelancers review each other?",
+        "a": "Yes. Eligible clients and freelancers can leave a rating and review after a completed project or released payment."
+      },
+      "dispute": {
+        "q": "What if a project goes wrong?",
+        "a": "You can raise a dispute on an eligible milestone. Trine reviews the evidence before funds are released."
+      },
+      "deleteDuringDispute": {
+        "q": "Can I delete my account during a dispute?",
+        "a": "Account deletion may be delayed while an open dispute or legally required financial record remains."
+      },
+      "privateMessages": {
+        "q": "Are my messages and payout details public?",
+        "a": "No. Private messages and payout account details are not shown on public profiles."
+      },
+      "supportTime": {
+        "q": "How do I contact support?",
+        "a": "Use the Help page to contact the Trine support team."
+      },
+      "crossBorder": {
+        "q": "Can I work with people in other countries?",
+        "a": "Yes. Clients and freelancers can work across supported countries, subject to available payment methods and local requirements."
+      }
+    },
+    "moreTitle": "Still need help?",
+    "moreText": "Contact our support team if your question is not covered here.",
+    "visitHelp": "Visit Help"
   }
 }
