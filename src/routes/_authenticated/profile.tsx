@@ -155,7 +155,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
         <div className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="font-display text-2xl font-bold sm:text-3xl">{mode === "profile" ? ui("Profile") : ui("Settings")}</h1><p className="mt-1 text-sm text-muted-foreground">{mode === "profile" ? ui("Manage your public profile and portfolio.") : ui("Manage your account preferences, security, payments, and verification.")}</p></div><Button asChild variant="outline" size="sm"><Link to={mode === "profile" ? "/settings" : "/profile"}>{mode === "profile" ? ui("Settings") : ui("Back to profile")}</Link></Button></div>
       </div>
 
-      {isFreelancer && me?.freelancer && (
+      {mode === "profile" && isFreelancer && me?.freelancer && (
         <FreelancerLevelCard
           completedContracts={Number(me.freelancer.completed_contracts ?? 0)}
           ratingAverage={Number(me.freelancer.rating_avg ?? me.profile?.rating_avg ?? 0)}

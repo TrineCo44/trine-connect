@@ -80,7 +80,6 @@ const SECONDARY_TABS: { to: string; label: string }[] = [
   { to: "/contests", label: "Design contests" },
   { to: "/proposals", label: "Proposals" },
   { to: "/contracts", label: "Contracts" },
-  { to: "/messages", label: "Messages" },
   { to: "/earnings", label: "Earnings" },
 ];
 
@@ -110,16 +109,14 @@ export function SiteHeader() {
   const isFreelancer = roles.includes("freelancer");
   // A freelancer who also has a client role should still see the work-discovery action.
   const primaryCta = isFreelancer
-    ? { to: "/jobs", label: ui("Find a job"), icon: Search }
+    ? { to: "/jobs", label: ui("Find jobs"), icon: Search }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
   const PrimaryCtaIcon = primaryCta.icon;
 
   const nav = [
     { to: "/jobs", label: t("nav.browseJobs") },
-    { to: "/gigs", label: t("nav.services") },
-    { to: "/contests", label: t("nav.contests") },
     { to: "/freelancers", label: t("nav.findFreelancers") },
-    { to: "/how-it-works", label: t("nav.howItWorks") },
+    { to: "/messages", label: ui("Messages"), requiresAuth: true },
   ];
 
   const handleSignOut = async () => {
@@ -139,7 +136,7 @@ export function SiteHeader() {
             </span>
           </Link>
           <nav className="hidden items-center gap-2 md:flex">
-            {nav.map((n) => (
+            {nav.filter((n) => !n.requiresAuth || !!user).map((n) => (
               <Link key={n.to} to={n.to as any} className="rounded-full px-3 py-2 text-sm font-medium text-foreground/75 transition-colors hover:bg-accent hover:text-primary">
                 {n.label}
               </Link>
