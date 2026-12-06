@@ -51,7 +51,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "6. Withdrawals",
     p: [
-      "Freelancers withdraw available balance to a supported payout method. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.",
+      "Clients pay a 5% platform fee when funding a milestone, and freelancers pay a separate 5% platform fee when milestone funds are released. Withdrawal requests are available in USD only, from $25 to $500 per request, and carry one 5% processing fee across all payout methods. Identity verification is required before a withdrawal can be submitted. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.",
     ],
   },
   {
