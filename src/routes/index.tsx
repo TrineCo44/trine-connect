@@ -19,8 +19,8 @@ function LandingPage() {
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard", replace: true });
   }, [user, loading, navigate]);
-  // Keep the landing page visible while auth initializes; redirect signed-in users once ready.
-  if (user) return null;
+  // Keep the landing page rendered while the signed-in redirect runs.
+  // This avoids a blank screen if navigation is delayed or interrupted.
 
   const features = [
     { icon: ShieldCheck, title: t("landing.featureEscrowTitle"), desc: t("landing.featureEscrowDesc") },
