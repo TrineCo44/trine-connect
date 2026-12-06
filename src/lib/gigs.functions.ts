@@ -5,6 +5,7 @@ import { z } from "zod";
 const packageSchema = z.object({
   price: z.number().min(5).max(100000),
   delivery_days: z.number().int().min(1).max(365),
+  revisions: z.number().int().min(0).max(20).default(1),
   description: z.string().trim().min(5).max(500),
 });
 
