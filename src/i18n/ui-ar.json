@@ -990,5 +990,22 @@
   "Client details": "تفاصيل العميل",
   "Not verified": "غير موثّق",
   "Elsewhere online": "حساباتك المهنية على الإنترنت",
-  "in progress": "قيد التنفيذ"
+  "in progress": "قيد التنفيذ",
+  "Your wallet could not be loaded. Please try again.": "تعذر تحميل محفظتك. يُرجى المحاولة مرة أخرى.",
+  "Loading wallet balance": "جارٍ تحميل رصيد المحفظة",
+  "Withdrawal history could not be loaded.": "تعذر تحميل سجل السحب.",
+  "Payout methods could not be loaded.": "تعذر تحميل طرق استلام المدفوعات.",
+  "Send money": "إرسال الأموال",
+  "Send funds to another Trine user.": "أرسل الأموال إلى مستخدم آخر على ترين.",
+  "Recipient": "المستلم",
+  "Enter a Trine username or email": "أدخل اسم مستخدم ترين أو البريد الإلكتروني",
+  "Peer-to-peer transfers are not enabled yet. This screen is ready for the transfer service, but no money will be moved.": "لم يتم تفعيل التحويلات بين المستخدمين بعد. هذه الشاشة جاهزة لخدمة التحويل، لكن لن يتم نقل أي أموال.",
+  "Export CSV": "تصدير CSV",
+  "Search transactions by type, amount, method or reference": "ابحث في المعاملات حسب النوع أو المبلغ أو الطريقة أو المرجع",
+  "Search transactions": "البحث في المعاملات",
+  "Showing": "عرض",
+  "of": "من",
+  "transactions": "معاملة",
+  "Your earnings summary could not be loaded. Please try again.": "تعذر تحميل ملخص أرباحك. يُرجى المحاولة مرة أخرى.",
+  "Invoices could not be loaded. Please try again.": "تعذر تحميل الفواتير. يُرجى المحاولة مرة أخرى."
 }
