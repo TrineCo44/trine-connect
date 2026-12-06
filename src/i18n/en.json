@@ -537,7 +537,7 @@
     "fundAndPublish": "Fund prize & publish",
     "feeNote": "The prize is held in escrow. The winner receives the prize minus the 5% freelancer fee.",
     "signInToPost": "Sign in to post a contest",
-    "openTitle": "Open contests",
+    "openTitle": "Contests and recent results",
     "empty": "No open contests yet. Be the first to post a funded prize.",
     "entries": "{{count}} entries",
     "deadline": "Deadline: {{date}}",
@@ -574,6 +574,7 @@
     "youWon": "Congratulations! You won this design contest. The prize has been credited to your wallet after the 5% freelancer fee.",
     "cancelContest": "Cancel contest & refund prize",
     "cancelHint": "You can cancel only before any designer submits. The 5% client fee is not refunded.",
-    "cancelled": "Contest cancelled and prize refunded."
+    "cancelled": "Contest cancelled and prize refunded.",
+    "entriesClosed": "Entries closed — choose a winner"
   }
 }
