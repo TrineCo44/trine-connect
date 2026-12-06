@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+import { getFreelancerLevelIndex } from "@/lib/freelancer-levels";
 
 const packageSchema = z.object({
   price: z.number().min(5).max(100000),
@@ -37,13 +38,40 @@ export const listActiveGigs = createServerFn({ method: "GET" })
       .limit(100);
     if (error) throw new Error(error.message);
     const ids = [...new Set((gigs ?? []).map((gig: any) => gig.freelancer_id))];
-    const { data: profiles, error: profilesError } = ids.length
-      ? await db.from("profiles").select("id, display_name, avatar_url, headline, account_frozen").in("id", ids)
-      : { data: [], error: null };
+    const [{ data: profiles, error: profilesError }, { data: stats, error: statsError }] = await Promise.all([
+      ids.length
+        ? db.from("profiles").select("id, display_name, avatar_url, headline, account_frozen, id_verified, trust_score").in("id", ids)
+        : Promise.resolve({ data: [], error: null }),
+      ids.length
+        ? db.from("freelancer_profiles").select("user_id, completed_contracts, rating_avg, rating_count").in("user_id", ids)
+        : Promise.resolve({ data: [], error: null }),
+    ]);
     if (profilesError) throw new Error(profilesError.message);
+    if (statsError) throw new Error(statsError.message);
     const byId = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
-    return (gigs ?? []).filter((gig: any) => byId.get(gig.freelancer_id)?.account_frozen !== true)
-      .map((gig: any) => ({ ...gig, freelancer: byId.get(gig.freelancer_id) ?? null }));
+    const statsById = new Map((stats ?? []).map((row: any) => [row.user_id, row]));
+    const levelFor = (id: string) => {
+      const s: any = statsById.get(id) ?? {};
+      const p: any = byId.get(id) ?? {};
+      return getFreelancerLevelIndex({
+        completedContracts: Number(s.completed_contracts ?? 0),
+        ratingAverage: Number(s.rating_avg ?? 0),
+        reviewCount: Number(s.rating_count ?? 0),
+        trustScore: Number(p.trust_score ?? 0),
+        idVerified: !!p.id_verified,
+      });
+    };
+    return (gigs ?? [])
+      .filter((gig: any) => byId.get(gig.freelancer_id)?.account_frozen !== true)
+      .map((gig: any) => ({
+        ...gig,
+        freelancer: { ...(byId.get(gig.freelancer_id) ?? {}), level: levelFor(gig.freelancer_id) },
+      }))
+      .sort((a: any, b: any) =>
+        (b.freelancer?.level ?? 0) - (a.freelancer?.level ?? 0) ||
+        Number(statsById.get(b.freelancer_id)?.rating_avg ?? 0) - Number(statsById.get(a.freelancer_id)?.rating_avg ?? 0) ||
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
   });
 
 export const listFreelancerGigs = createServerFn({ method: "GET" })

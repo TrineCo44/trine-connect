@@ -236,12 +236,14 @@ export const approveMilestone = createServerFn({ method: "POST" })
     if (m.status !== "submitted") throw new Error("Milestone not submitted");
 
     const amount = Number(m.amount);
-    const freelancerFee = +(amount * PLATFORM_FEE_FREELANCER).toFixed(2);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { data: feeRate, error: feeRateError } = await db.rpc("get_freelancer_fee_rate", { _user_id: contract.freelancer_id });
+    if (feeRateError) throw new Error(`Could not calculate freelancer level fee: ${feeRateError.message}`);
+    const freelancerFee = +(amount * Number(feeRate ?? PLATFORM_FEE_FREELANCER)).toFixed(2);
     const payout = +(amount - freelancerFee).toFixed(2);
 
     const now = new Date().toISOString();
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
     await context.supabase.from("milestones").update({
       status: "released", approved_at: now, released_at: now,
     }).eq("id", m.id);
@@ -255,7 +257,7 @@ export const approveMilestone = createServerFn({ method: "POST" })
 
     await db.from("transactions").insert([
       { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "escrow_release", amount: payout, currency: m.currency, note: "Milestone released" },
-      { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_freelancer", amount: freelancerFee, currency: m.currency, note: "5% freelancer fee" },
+      { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_freelancer", amount: freelancerFee, currency: m.currency, note: freelancerFee === 0 ? "0% freelancer fee — Top Rated benefit" : "5% freelancer fee" },
     ]);
     return { ok: true, payout };
   });

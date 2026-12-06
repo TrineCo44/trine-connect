@@ -11,6 +11,8 @@ import { StarRating } from "@/components/reviews/star-rating";
 import { ReportButton } from "@/components/reports/report-button";
 import { HireButtons } from "@/components/work/hire-buttons";
 import { FreelancerGigs } from "@/components/gigs/freelancer-gigs";
+import { getFreelancerLevelIndex } from "@/lib/freelancer-levels";
+import { useTranslation } from "@/i18n/use-translation";
 
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare, ExternalLink } from "lucide-react";
 
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/freelancers/$id")({
 
 function FreelancerProfilePage() {
   const ui = useUi();
+  const { t } = useTranslation();
   const { id } = Route.useParams();
   const fn = useServerFn(getFreelancerPublicProfile);
   const { data, isLoading } = useQuery({ queryKey: ["freelancer-public", id], queryFn: () => fn({ data: { id } }) });
@@ -43,6 +46,14 @@ function FreelancerProfilePage() {
   const { profile, freelancer, portfolio, reviews } = data;
   const rating = Number(profile.rating_avg ?? 0);
   const ratingCount = Number(profile.rating_count ?? 0);
+  const levelIndex = getFreelancerLevelIndex({
+    completedContracts: Number(freelancer?.completed_contracts ?? 0),
+    ratingAverage: rating,
+    reviewCount: ratingCount,
+    trustScore: Number(profile.trust_score ?? 0),
+    idVerified: !!profile.id_verified,
+  });
+  const levelKeys = ["newSeller", "level1", "level2", "topRated", "trinePro"] as const;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -62,6 +73,7 @@ function FreelancerProfilePage() {
               <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
                 {profile.display_name}
                 {profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" aria-label={ui("ID verified")} />}
+                <Badge variant={levelIndex >= 3 ? "default" : "secondary"}>{t(`freelancerLevels.${levelKeys[levelIndex]}`)}</Badge>
               </h1>
               <p className="text-sm text-muted-foreground">{profile.headline || ui("Freelancer on Trine")}</p>
               {profile.country && (

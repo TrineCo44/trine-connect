@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
+import { getFreelancerLevelIndex } from "@/lib/freelancer-levels";
 
 const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"] as const;
 
@@ -77,7 +78,7 @@ export const listFreelancers = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     const ids = (rows ?? []).map((r) => r.user_id);
     const { data: profiles } = ids.length
-      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification").in("id", ids)
+      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
     let out = (rows ?? []).map((f) => ({ ...f, profile: byId.get(f.user_id) ?? null }));
@@ -89,7 +90,18 @@ export const listFreelancers = createServerFn({ method: "GET" })
         f.profile?.headline?.toLowerCase().includes(q),
       );
     }
-    return out;
+    const levelFor = (f: any) => getFreelancerLevelIndex({
+      completedContracts: Number(f.completed_contracts ?? 0),
+      ratingAverage: Number(f.rating_avg ?? 0),
+      reviewCount: Number(f.rating_count ?? 0),
+      trustScore: Number(f.profile?.trust_score ?? 0),
+      idVerified: !!f.profile?.id_verified,
+    });
+    return out.map((f: any) => ({ ...f, freelancer_level: levelFor(f) })).sort((a: any, b: any) =>
+      b.freelancer_level - a.freelancer_level ||
+      Number(b.rating_avg ?? 0) - Number(a.rating_avg ?? 0) ||
+      Number(b.completed_contracts ?? 0) - Number(a.completed_contracts ?? 0)
+    );
   });
 
 // ============ AUTH: ROLES + PROFILE ============
