@@ -375,8 +375,8 @@ function HistoryList({ txs }: { txs: any[] }) {
       ...rows.map((tx) => [
         tx.created_at, tx.kind, tx.amount, tx.currency, tx.payment_method, tx.reference, tx.note,
       ]),
-    ].map((line) => line.map(escapeCell).join(",")).join("\\r\\n");
-    const blob = new Blob(["\\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
+    ].map((line) => line.map(escapeCell).join(",")).join("\r\n");
+    const blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
