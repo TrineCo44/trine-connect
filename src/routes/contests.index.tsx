@@ -120,7 +120,7 @@ function ContestsPage() {
             <Link key={contest.id} to="/contests/$contestId" params={{ contestId: contest.id }} className="group">
               <Card className="h-full p-5 transition-all hover:-translate-y-0.5 hover:shadow-elevated">
                 <div className="flex items-start justify-between gap-3">
-                  <Badge variant="secondary">{contest.category}</Badge>
+                  <div className="flex flex-wrap gap-2"><Badge variant="secondary">{contest.category}</Badge><Badge variant={contest.status === "awarded" ? "default" : "outline"}>{contest.status === "awarded" ? t("contests.status.awarded") : contest.entries_closed ? t("contests.entriesClosed") : t("contests.status.open")}</Badge></div>
                   <span className="font-display text-xl font-bold text-primary">USD {Number(contest.prize_amount).toFixed(2)}</span>
                 </div>
                 <h3 className="mt-3 font-display text-lg font-semibold group-hover:text-primary">{contest.title}</h3>
