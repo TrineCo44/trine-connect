@@ -77,7 +77,7 @@ export const listFreelancers = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     const ids = (rows ?? []).map((r) => r.user_id);
     const { data: profiles } = ids.length
-      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification").in("id", ids)
+      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
     let out = (rows ?? []).map((f) => ({ ...f, profile: byId.get(f.user_id) ?? null }));
@@ -89,7 +89,23 @@ export const listFreelancers = createServerFn({ method: "GET" })
         f.profile?.headline?.toLowerCase().includes(q),
       );
     }
-    return out;
+    const levelFor = (f: any) => {
+      const completed = Number(f.completed_contracts ?? 0);
+      const rating = Number(f.rating_avg ?? 0);
+      const reviews = Number(f.rating_count ?? 0);
+      const trust = Number(f.profile?.trust_score ?? 0);
+      const verified = !!f.profile?.id_verified;
+      if (completed >= 75 && rating >= 4.9 && reviews >= 30 && trust >= 95 && verified) return 4;
+      if (completed >= 30 && rating >= 4.8 && reviews >= 15 && trust >= 90 && verified) return 3;
+      if (completed >= 15 && rating >= 4.7 && reviews >= 8) return 2;
+      if (completed >= 5 && rating >= 4.5 && reviews >= 3) return 1;
+      return 0;
+    };
+    return out.sort((a: any, b: any) =>
+      levelFor(b) - levelFor(a) ||
+      Number(b.rating_avg ?? 0) - Number(a.rating_avg ?? 0) ||
+      Number(b.completed_contracts ?? 0) - Number(a.completed_contracts ?? 0)
+    );
   });
 
 // ============ AUTH: ROLES + PROFILE ============
