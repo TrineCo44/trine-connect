@@ -204,11 +204,11 @@ export const submitReview = createServerFn({ method: "POST" })
 
 // ============ PUBLIC CLIENT PROFILE ============
 export const getClientPublicProfile = createServerFn({ method: "GET" })
-  .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
-  .handler(async ({ data, context }) => {
-    const sb = context.supabase;
-    const [{ data: profile }, { data: jobs, count: jobsCount }] = await Promise.all([
+  .handler(async ({ data }) => {
+    // Match the freelancer public-profile access model: expose only fields protected by public RLS.
+    const sb = serverPublicClient();
+    const [{ data: profile }, { data: jobs, count: jobsCount }, { count: completedCount }, { data: reviews, error: reviewsError }] = await Promise.all([
       sb.from("profiles")
         .select("id, display_name, avatar_url, headline, country, verification, trust_score, id_verified, created_at")
         .eq("id", data.id).maybeSingle(),
@@ -218,17 +218,19 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
         .in("status", ["open", "in_progress", "completed"])
         .order("created_at", { ascending: false })
         .limit(20),
+      sb.from("jobs")
+        .select("id", { count: "exact", head: true })
+        .eq("client_id", data.id)
+        .eq("status", "completed"),
+      sb.from("reviews")
+        .select("rating")
+        .eq("reviewee_id", data.id)
+        .limit(1000),
     ]);
     if (!profile) return null;
+    if (reviewsError) throw new Error(reviewsError.message);
 
-    // Return aggregate reputation only; never expose another user's contract or review records.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const [{ data: contracts }, { data: reviews }] = await Promise.all([
-      supabaseAdmin.from("contracts").select("id, status").eq("client_id", data.id),
-      supabaseAdmin.from("reviews").select("rating").eq("reviewee_id", data.id),
-    ]);
-    const completed = (contracts ?? []).filter((contract) => contract.status === "completed").length;
-    const ratings = (reviews ?? []).map((review) => Number(review.rating)).filter((rating) => rating >= 1 && rating <= 5);
+    const ratings = (reviews ?? []).map((review) => Number(review.rating)).filter((rating) => Number.isFinite(rating) && rating >= 1 && rating <= 5);
     const ratingAverage = ratings.length ? ratings.reduce((sum, rating) => sum + rating, 0) / ratings.length : 0;
 
     return {
@@ -236,8 +238,7 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
       jobs: jobs ?? [],
       stats: {
         jobsPosted: jobsCount ?? jobs?.length ?? 0,
-        contracts: contracts?.length ?? 0,
-        completed,
+        completed: completedCount ?? 0,
         ratingAverage,
         ratingCount: ratings.length,
       },
