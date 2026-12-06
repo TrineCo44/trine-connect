@@ -67,7 +67,7 @@ function ProposalsPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
       <div className="rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 p-6 shadow-soft sm:p-8"><p className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/70">TRINE MARKETPLACE</p><h1 className="mt-2 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{ui("Proposals")}</h1>
-      <p className="mt-1.5 text-muted-foreground">{ui("Bids received on your jobs, and the proposals you've sent.")}</p>
+      <p className="mt-2 text-sm leading-6 text-muted-foreground">{ui("Bids received on your jobs, and the proposals you've sent.")}</p></div>
 
       <Tabs defaultValue="received" className="mt-7 rounded-3xl border border-border/60 bg-card/60 p-3 shadow-soft sm:p-5">
         <TabsList className="grid h-auto w-full grid-cols-2 rounded-xl bg-muted/70 p-1">
