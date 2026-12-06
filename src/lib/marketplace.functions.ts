@@ -212,7 +212,7 @@ export const createJob = createServerFn({ method: "POST" })
     currency: z.enum(CURRENCIES),
     deadline: z.string().nullable().optional(),
     company_name: z.string().trim().max(120).optional().nullable(),
-    company_website: z.string().trim().max(500).optional().nullable(),
+    company_website: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
     company_size: z.string().trim().max(40).optional().nullable(),
     company_description: z.string().trim().max(1000).optional().nullable(),
   }).parse(i))
