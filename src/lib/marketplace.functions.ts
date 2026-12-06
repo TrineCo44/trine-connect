@@ -118,7 +118,11 @@ export const addRole = createServerFn({ method: "POST" })
 export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const [{ data: profile }, { data: freelancer }, { data: roles }] = await Promise.all([
+    const [
+      { data: profile, error: profileError },
+      { data: freelancer, error: freelancerError },
+      { data: roles, error: rolesError },
+    ] = await Promise.all([
       context.supabase
         .from("profiles")
         .select("id, display_name, avatar_url, cover_url, headline, country, language, verification, id_verified, trust_score, rating_avg, rating_count, referral_code, created_at, updated_at")
@@ -127,6 +131,9 @@ export const getMyProfile = createServerFn({ method: "GET" })
       context.supabase.from("freelancer_profiles").select("*").eq("user_id", context.userId).maybeSingle(),
       context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
     ]);
+    if (profileError) throw new Error(`Could not load your profile: ${profileError.message}`);
+    if (freelancerError) throw new Error(`Could not load your freelancer details: ${freelancerError.message}`);
+    if (rolesError) throw new Error(`Could not load your account roles: ${rolesError.message}`);
     return { profile, freelancer, roles: roles?.map((r) => r.role) ?? [] };
   });
 

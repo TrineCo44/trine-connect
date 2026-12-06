@@ -53,7 +53,13 @@ function ProfilePage() {
   const meFn = useServerFn(getMyProfile);
   const saveFn = useServerFn(updateProfile);
   const roleFn = useServerFn(addRole);
-  const { data: me } = useQuery({ queryKey: ["me"], queryFn: () => meFn() });
+  const {
+    data: me,
+    isLoading: isProfileLoading,
+    isError: isProfileError,
+    error: profileError,
+    refetch: refetchProfile,
+  } = useQuery({ queryKey: ["me"], queryFn: () => meFn() });
 
   const [tab, setTab] = useState<TabKey>("profile");
   const [form, setForm] = useState<any>(null);
@@ -106,7 +112,29 @@ function ProfilePage() {
     onError: (e: any) => toast.error(e?.message ?? ui("Error")),
   });
 
-  if (!form) return <div className="p-10 text-muted-foreground">{ui("Loading…")}</div>;
+  if (isProfileLoading || (!form && !isProfileError)) {
+    return <div className="mx-auto max-w-6xl px-4 py-10 text-muted-foreground">{ui("Loading…")}</div>;
+  }
+
+  if (isProfileError) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-12">
+        <Card className="space-y-4 p-6">
+          <div>
+            <h1 className="font-display text-xl font-semibold">{ui("Your profile could not be loaded")}</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {profileError instanceof Error ? profileError.message : ui("Please try again.")}
+            </p>
+          </div>
+          <Button onClick={() => refetchProfile()}>{ui("Try again")}</Button>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!form) {
+    return <div className="mx-auto max-w-6xl px-4 py-10 text-muted-foreground">{ui("Your profile is not available yet.")}</div>;
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
