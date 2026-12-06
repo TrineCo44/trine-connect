@@ -43,7 +43,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
   const effectiveAmount = customAmount ? Number(customAmount) : selectedAmount;
 
   const handleConfirm = async () => {
-    if (!effectiveAmount || effectiveAmount <= 0) {
+    if (!Number.isFinite(effectiveAmount) || effectiveAmount < 1) {
       setError(t('wallet.enterPositiveAmount'));
       return;
     }
@@ -99,6 +99,9 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                 </div>
               </div>
               <motion.button
+                type="button"
+                aria-expanded={isOpen}
+                aria-controls="add-funds-panel"
                 layoutId="add-funds-button"
                 onClick={() => setIsOpen(true)}
                 className="flex items-center gap-1 rounded-full bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors hover:bg-primary/90 sm:px-4 sm:text-sm"
@@ -115,6 +118,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ opacity: { duration: 0.3 } }}
+              id="add-funds-panel"
               className="flex w-full max-w-sm flex-col overflow-hidden border border-border bg-card py-3"
               style={{ borderRadius: 24 }}
             >
@@ -129,7 +133,7 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                       <motion.span layoutId="wallet-balance" className="text-sm font-semibold text-foreground sm:text-base">{formatCurrency(displayBalance)}</motion.span>
                     </div>
                   </div>
-                  <button title={t('wallet.close')} onClick={handleClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground">
+                  <button type="button" title={t('wallet.close')} onClick={handleClose} className="flex h-11 w-11 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground">
                     <X className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={3} />
                   </button>
                 </div>
@@ -143,17 +147,17 @@ export const AddFundsDisclosure: React.FC<AddFundsDisclosureProps> = ({
                     {presets.map((amount) => {
                       const isSelected = !customAmount && selectedAmount === amount;
                       return (
-                        <button key={amount} onClick={() => { setSelectedAmount(amount); setCustomAmount(''); }} className={`flex-1 rounded-lg border py-2 text-[11px] font-semibold transition-all sm:text-sm ${isSelected ? 'border-primary bg-primary/10 text-foreground ring-1 ring-primary' : 'border-border bg-background text-foreground hover:border-primary/60'}`}>
+                        <button type="button" key={amount} onClick={() => { setSelectedAmount(amount); setCustomAmount(''); }} className={`flex-1 rounded-lg border py-2 text-[11px] font-semibold transition-all sm:text-sm ${isSelected ? 'border-primary bg-primary/10 text-foreground ring-1 ring-primary' : 'border-border bg-background text-foreground hover:border-primary/60'}`}>
                           {formatCurrency(amount)}
                         </button>
                       );
                     })}
                   </div>
-                  <input type="number" min={1} placeholder={t('wallet.customAmount')} value={customAmount} onChange={(event) => setCustomAmount(event.target.value)} className="mt-1 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-hidden focus:border-ring" />
+                  <input type="number" min={1} step={1} inputMode="numeric" aria-label={t('wallet.customAmount')} placeholder={t('wallet.customAmount')} value={customAmount} onChange={(event) => setCustomAmount(event.target.value)} className="mt-1 rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground outline-hidden focus:border-ring" />
                   {error && <span className="text-xs font-medium text-destructive">{error}</span>}
                 </div>
                 <div className="mt-1 px-4">
-                  <motion.button layoutId="add-funds-button" onClick={handleConfirm} disabled={isProcessing || isDone} className="relative flex h-10 w-full items-center justify-start overflow-hidden rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 sm:w-fit sm:min-w-35">
+                  <motion.button type="button" layoutId="add-funds-button" onClick={handleConfirm} disabled={isProcessing || isDone} className="relative flex h-10 w-full items-center justify-start overflow-hidden rounded-full bg-primary px-6 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60 sm:w-fit sm:min-w-35">
                     <AnimatePresence mode="popLayout" initial={false}>
                       {isDone ? (
                         <motion.div key="done" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="mx-auto flex items-center justify-center gap-2">

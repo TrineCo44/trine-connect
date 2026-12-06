@@ -8,7 +8,7 @@ import { format } from "@/i18n/dates";
 import { toast } from "sonner";
 import {
   ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Landmark, Smartphone, Wallet as WalletIcon,
-  Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock,
+  Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock, Send,
 } from "lucide-react";
 import { getMyWallet } from "@/lib/contracts.functions";
 import {
@@ -85,7 +85,7 @@ function WalletPage() {
   const setDefaultFn = useServerFn(setDefaultPayoutMethod);
   const delMethodFn = useServerFn(deletePayoutMethod);
 
-  const { data: wallet } = useQuery({ queryKey: ["my-wallet"], queryFn: () => walletFn() });
+  const { data: wallet, isLoading: walletLoading, isError: walletError, refetch: refetchWallet } = useQuery({ queryKey: ["my-wallet"], queryFn: () => walletFn() });
   const { data: methods } = useQuery({ queryKey: ["payout-methods"], queryFn: () => methodsFn() });
   const { data: withdrawals } = useQuery({ queryKey: ["my-withdrawals"], queryFn: () => withdrawalsFn() });
   const { data: fees } = useQuery({ queryKey: ["withdraw-fees"], queryFn: () => feesFn(), staleTime: Infinity });
@@ -107,6 +107,7 @@ function WalletPage() {
 
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
+  const [sendOpen, setSendOpen] = useState(false);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
@@ -116,7 +117,8 @@ function WalletPage() {
           <h1 className="mt-1 font-display text-3xl font-bold">{t("wallet.title")}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{t("wallet.subtitle")}</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="grid w-full grid-cols-2 items-stretch gap-2 sm:flex sm:w-auto sm:flex-wrap sm:items-center">
+          <div className="col-span-2 min-w-0 sm:col-span-1 sm:w-64">
           <AddFundsDisclosure
             initialBalance={wallets.find((w) => w.currency === "USD")?.available ?? 0}
             currency="USD"
@@ -129,15 +131,30 @@ function WalletPage() {
               window.location.href = checkoutUrl;
             }}
           />
-          <Button onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
+          </div>
+          <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!wallets.length || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
             <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
           </Button>
+          <Button className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => setSendOpen(true)}><Send className="h-4 w-4" /> {ui("Send")}</Button>
         </div>
       </div>
 
+      {walletError && (
+        <Card role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 border-destructive/30 bg-destructive/5 p-4">
+          <p className="text-sm text-destructive">{ui("Your wallet could not be loaded. Please try again.")}</p>
+          <Button size="sm" variant="outline" onClick={() => void refetchWallet()}>{ui("Try again")}</Button>
+        </Card>
+      )}
+
       {/* Balance cards */}
       <div className="mt-8 grid gap-3 sm:grid-cols-3">
-        {wallets.length ? wallets.map((w) => (
+        {walletLoading ? (
+          <Card className="p-5 sm:col-span-1" aria-label={ui("Loading wallet balance")}>
+            <div className="h-3 w-28 animate-pulse rounded bg-muted" />
+            <div className="mt-3 h-9 w-36 animate-pulse rounded bg-muted" />
+            <div className="mt-3 h-3 w-40 animate-pulse rounded bg-muted" />
+          </Card>
+        ) : wallets.length ? wallets.map((w) => (
           <Card key={w.currency} className="relative overflow-hidden p-5 sm:col-span-1">
             <WalletIcon className="absolute -end-3 -top-3 h-20 w-20 text-primary/10" />
             <div className="text-xs uppercase tracking-wide text-muted-foreground">{t("wallet.availableLabel", { currency: w.currency })}</div>
@@ -283,6 +300,32 @@ function WalletPage() {
         </TabsContent>
       </Tabs>
 
+
+      <Dialog open={sendOpen} onOpenChange={setSendOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{ui("Send money")}</DialogTitle>
+            <DialogDescription>{ui("Send funds to another Trine user.")}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label htmlFor="send-recipient">{ui("Recipient")}</Label>
+              <Input id="send-recipient" placeholder={ui("Enter a Trine username or email")} disabled />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="send-amount">{t("withdraw.amount")}</Label>
+              <Input id="send-amount" type="number" min="0.01" step="0.01" placeholder="0.00" disabled />
+            </div>
+            <div className="rounded-lg border border-dashed border-border bg-muted/40 p-3 text-sm text-muted-foreground">
+              {ui("Peer-to-peer transfers are not enabled yet. This screen is ready for the transfer service, but no money will be moved.")}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setSendOpen(false)}>{ui("Close")}</Button>
+            <Button type="button" disabled>{ui("Send money")}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <AddMethodDialog open={addOpen} onOpenChange={setAddOpen} onDone={invalidate} />
       <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} wallets={wallets}
         methods={(methods ?? []).filter((m: any) => m.method_type !== "card" && m.account_identifier) as any[]} fees={fees ?? {}} onDone={invalidate} />
