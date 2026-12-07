@@ -15,6 +15,11 @@ function serverPublicClient() {
   );
 }
 
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as any;
+}
+
 // ============ PUBLIC ============
 export const listOpenJobs = createServerFn({ method: "GET" })
   .inputValidator((i) => z.object({
@@ -68,24 +73,38 @@ export const listFreelancers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ q: z.string().optional() }).parse(i ?? {}))
   .handler(async ({ data, context }) => {
-    // Freelancer and profile rows are readable by authenticated users, not the anon role.
-    const sb = context.supabase;
+    const sb = await admin();
     const { data: rows, error } = await sb
       .from("freelancer_profiles")
       .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts")
       .order("rating_avg", { ascending: false })
       .limit(60);
     if (error) throw new Error(error.message);
-    const ids = (rows ?? []).map((r) => r.user_id);
+    const ids = (rows ?? []).map((r: any) => r.user_id);
     const { data: profiles } = ids.length
-      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score").in("id", ids)
+      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score, account_frozen").in("id", ids)
       : { data: [] as any[] };
-    const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
-    let out = (rows ?? []).map((f) => ({ ...f, profile: byId.get(f.user_id) ?? null }));
+    const byId = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
+    let out = (rows ?? [])
+      .filter((f: any) => byId.get(f.user_id)?.account_frozen !== true)
+      .map((f: any) => {
+        const p: any = byId.get(f.user_id);
+        return {
+          ...f,
+          profile: p ? {
+            id: p.id,
+            display_name: p.display_name,
+            avatar_url: p.avatar_url,
+            headline: p.headline,
+            country: p.country,
+            verification: p.verification,
+          } : null,
+        };
+      });
     if (data.q) {
       const q = data.q.toLowerCase();
-      out = out.filter((f) =>
-        f.skills?.some((s) => s.toLowerCase().includes(q)) ||
+      out = out.filter((f: any) =>
+        f.skills?.some((s: string) => s.toLowerCase().includes(q)) ||
         f.profile?.display_name?.toLowerCase().includes(q) ||
         f.profile?.headline?.toLowerCase().includes(q),
       );
@@ -94,8 +113,8 @@ export const listFreelancers = createServerFn({ method: "GET" })
       completedContracts: Number(f.completed_contracts ?? 0),
       ratingAverage: Number(f.rating_avg ?? 0),
       reviewCount: Number(f.rating_count ?? 0),
-      trustScore: Number(f.profile?.trust_score ?? 0),
-      idVerified: !!f.profile?.id_verified,
+      trustScore: Number(byId.get(f.user_id)?.trust_score ?? 0),
+      idVerified: !!byId.get(f.user_id)?.id_verified,
     });
     return out.map((f: any) => ({ ...f, freelancer_level: levelFor(f) })).sort((a: any, b: any) =>
       b.freelancer_level - a.freelancer_level ||
@@ -313,11 +332,12 @@ export const listProposalsForJob = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     const ids = [...new Set((rows ?? []).map((r) => r.freelancer_id))];
+    const db = await admin();
     const { data: profiles } = ids.length
-      ? await context.supabase.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified").in("id", ids)
+      ? await db.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified").in("id", ids)
       : { data: [] as any[] };
-    const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
-    return (rows ?? []).map((p) => ({ ...p, freelancer: byId.get(p.freelancer_id) ?? null }));
+    const byId = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
+    return (rows ?? []).map((p: any) => ({ ...p, freelancer: byId.get(p.freelancer_id) ?? null }));
   });
 
 export const myProposals = createServerFn({ method: "GET" })
@@ -341,54 +361,12 @@ export const acceptProposal = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ proposal_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    const { data: proposal, error: proposalError } = await context.supabase
-      .from("proposals")
-      .select("id, job_id, freelancer_id, bid_amount, currency, delivery_days, status")
-      .eq("id", data.proposal_id).maybeSingle();
-    if (proposalError) throw new Error(proposalError.message);
-    if (!proposal) throw new Error("Proposal not found");
-    if (proposal.status !== "pending") throw new Error("This proposal has already been processed");
-
-    const { data: job, error: jobError } = await context.supabase
-      .from("jobs").select("id, title, client_id, status").eq("id", proposal.job_id).maybeSingle();
-    if (jobError) throw new Error(jobError.message);
-    if (!job) throw new Error("Job not found");
-    if (job.client_id !== context.userId) throw new Error("Not authorized");
-    if (job.status !== "open") throw new Error("This job is no longer accepting proposals");
-
-    // Claim the proposal before creating a contract so repeat requests fail safely.
-    const { data: claimed, error: claimError } = await context.supabase.from("proposals")
-      .update({ status: "accepted" }).eq("id", proposal.id).eq("status", "pending").select("id").maybeSingle();
-    if (claimError) throw new Error(claimError.message);
-    if (!claimed) throw new Error("This proposal has already been processed");
-
-    const { data: contract, error: contractError } = await context.supabase.from("contracts").insert({
-      job_id: job.id, proposal_id: proposal.id, client_id: job.client_id,
-      freelancer_id: proposal.freelancer_id, total_amount: proposal.bid_amount,
-      currency: proposal.currency, terms: `Delivery in ${proposal.delivery_days} days`,
-    }).select("id").single();
-    if (contractError || !contract) {
-      const { error: rollbackError } = await context.supabase.from("proposals")
-        .update({ status: "pending" }).eq("id", proposal.id).eq("status", "accepted");
-      if (rollbackError) throw new Error(`Contract creation failed: ${contractError?.message ?? "Unknown error"}. Proposal rollback failed: ${rollbackError.message}`);
-      throw new Error(contractError?.message ?? "Could not create contract");
-    }
-
-    const { error: milestoneError } = await context.supabase.from("milestones").insert({
-      contract_id: contract.id, title: job.title, description: "Full project delivery",
-      amount: proposal.bid_amount, currency: proposal.currency, position: 1,
+    const { data: contractId, error } = await (context.supabase as any).rpc("accept_proposal", {
+      _proposal_id: data.proposal_id,
     });
-    if (milestoneError) throw new Error(`Contract created, but its initial milestone could not be created: ${milestoneError.message}`);
-
-    const { error: declinedError } = await context.supabase.from("proposals").update({ status: "declined" })
-      .eq("job_id", job.id).neq("id", proposal.id).eq("status", "pending");
-    if (declinedError) throw new Error(`Contract created, but other proposals could not be closed: ${declinedError.message}`);
-
-    const { error: jobUpdateError } = await context.supabase.from("jobs").update({ status: "in_progress" })
-      .eq("id", job.id).eq("status", "open");
-    if (jobUpdateError) throw new Error(`Contract created, but job status could not be updated: ${jobUpdateError.message}`);
-
-    return { contract_id: contract.id };
+    if (error) throw new Error(error.message);
+    if (typeof contractId !== "string") throw new Error("Could not create the contract");
+    return { contract_id: contractId };
   });
 
 // Proposals received across all of the current user's jobs (client view)
@@ -410,12 +388,13 @@ export const myReceivedProposals = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (pErr) throw new Error(pErr.message);
     const fIds = [...new Set((proposals ?? []).map((p) => p.freelancer_id))];
+    const db = await admin();
     const [{ data: profiles }, { data: fp }] = await Promise.all([
       fIds.length
-        ? context.supabase.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified, country").in("id", fIds)
+        ? db.from("profiles").select("id, display_name, avatar_url, verification, trust_score, id_verified, country").in("id", fIds)
         : Promise.resolve({ data: [] as any[] }),
       fIds.length
-        ? context.supabase.from("freelancer_profiles").select("user_id, rating_avg, rating_count, completed_contracts, skills").in("user_id", fIds)
+        ? db.from("freelancer_profiles").select("user_id, rating_avg, rating_count, completed_contracts, skills").in("user_id", fIds)
         : Promise.resolve({ data: [] as any[] }),
     ]);
     const pById = new Map((profiles ?? []).map((p: any) => [p.id, p]));

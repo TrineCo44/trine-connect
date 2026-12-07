@@ -22,20 +22,20 @@ import { Route as AuthenticatedEarningsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedFinanceAdminRouteImport } from './routes/_authenticated/finance-admin'
 import { Route as AuthenticatedInvitationsRouteImport } from './routes/_authenticated/invitations'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedProposalsRouteImport } from './routes/_authenticated/proposals'
 import { Route as AuthenticatedReferralsRouteImport } from './routes/_authenticated/referrals'
 import { Route as AuthenticatedReportsAdminRouteImport } from './routes/_authenticated/reports-admin'
 import { Route as AuthenticatedSavedJobsRouteImport } from './routes/_authenticated/saved-jobs'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTrackerRouteImport } from './routes/_authenticated/tracker'
 import { Route as AuthenticatedTrackerAdminRouteImport } from './routes/_authenticated/tracker-admin'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
-import { Route as FreelancersIndexRouteImport } from './routes/freelancers.index'
-import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
 import { Route as ClientsIdRouteImport } from './routes/clients.$id'
-import { Route as GigsIndexRouteImport } from './routes/gigs.index'
 import { Route as ContestsIndexRouteImport } from './routes/contests.index'
 import { Route as ContestsContestIdRouteImport } from './routes/contests.$contestId'
+import { Route as FreelancersIndexRouteImport } from './routes/freelancers.index'
+import { Route as FreelancersIdRouteImport } from './routes/freelancers.$id'
+import { Route as GigsIndexRouteImport } from './routes/gigs.index'
 import { Route as JobsIndexRouteImport } from './routes/jobs.index'
 import { Route as JobsJobIdRouteImport } from './routes/jobs.$jobId'
 import { Route as AuthenticatedContractsIndexRouteImport } from './routes/_authenticated/contracts.index'
@@ -111,11 +111,6 @@ const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedProposalsRoute = AuthenticatedProposalsRouteImport.update({
   id: '/proposals',
   path: '/proposals',
@@ -137,6 +132,11 @@ const AuthenticatedSavedJobsRoute = AuthenticatedSavedJobsRouteImport.update({
   path: '/saved-jobs',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTrackerRoute = AuthenticatedTrackerRouteImport.update({
   id: '/tracker',
   path: '/tracker',
@@ -153,24 +153,9 @@ const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const FreelancersIndexRoute = FreelancersIndexRouteImport.update({
-  id: '/freelancers/',
-  path: '/freelancers/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FreelancersIdRoute = FreelancersIdRouteImport.update({
-  id: '/freelancers/$id',
-  path: '/freelancers/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ClientsIdRoute = ClientsIdRouteImport.update({
   id: '/clients/$id',
   path: '/clients/$id',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GigsIndexRoute = GigsIndexRouteImport.update({
-  id: '/gigs/',
-  path: '/gigs/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContestsIndexRoute = ContestsIndexRouteImport.update({
@@ -181,6 +166,21 @@ const ContestsIndexRoute = ContestsIndexRouteImport.update({
 const ContestsContestIdRoute = ContestsContestIdRouteImport.update({
   id: '/contests/$contestId',
   path: '/contests/$contestId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancersIndexRoute = FreelancersIndexRouteImport.update({
+  id: '/freelancers/',
+  path: '/freelancers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FreelancersIdRoute = FreelancersIdRouteImport.update({
+  id: '/freelancers/$id',
+  path: '/freelancers/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GigsIndexRoute = GigsIndexRouteImport.update({
+  id: '/gigs/',
+  path: '/gigs/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JobsIndexRoute = JobsIndexRouteImport.update({
@@ -241,21 +241,21 @@ export interface FileRoutesByFullPath {
   '/finance-admin': typeof AuthenticatedFinanceAdminRoute
   '/invitations': typeof AuthenticatedInvitationsRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/settings': typeof AuthenticatedSettingsRoute
   '/proposals': typeof AuthenticatedProposalsRoute
   '/referrals': typeof AuthenticatedReferralsRoute
   '/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/saved-jobs': typeof AuthenticatedSavedJobsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/tracker': typeof AuthenticatedTrackerRoute
   '/tracker-admin': typeof AuthenticatedTrackerAdminRoute
   '/wallet': typeof AuthenticatedWalletRoute
-  '/freelancers/$id': typeof FreelancersIdRoute
   '/clients/$id': typeof ClientsIdRoute
+  '/contests/$contestId': typeof ContestsContestIdRoute
+  '/freelancers/$id': typeof FreelancersIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/contests/': typeof ContestsIndexRoute
   '/freelancers/': typeof FreelancersIndexRoute
   '/gigs/': typeof GigsIndexRoute
-  '/contests/': typeof ContestsIndexRoute
-  '/contests/$contestId': typeof ContestsContestIdRoute
   '/jobs/': typeof JobsIndexRoute
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -277,21 +277,21 @@ export interface FileRoutesByTo {
   '/finance-admin': typeof AuthenticatedFinanceAdminRoute
   '/invitations': typeof AuthenticatedInvitationsRoute
   '/profile': typeof AuthenticatedProfileRoute
-  '/settings': typeof AuthenticatedSettingsRoute
   '/proposals': typeof AuthenticatedProposalsRoute
   '/referrals': typeof AuthenticatedReferralsRoute
   '/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/saved-jobs': typeof AuthenticatedSavedJobsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/tracker': typeof AuthenticatedTrackerRoute
   '/tracker-admin': typeof AuthenticatedTrackerAdminRoute
   '/wallet': typeof AuthenticatedWalletRoute
-  '/freelancers/$id': typeof FreelancersIdRoute
   '/clients/$id': typeof ClientsIdRoute
+  '/contests/$contestId': typeof ContestsContestIdRoute
+  '/freelancers/$id': typeof FreelancersIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/contests': typeof ContestsIndexRoute
   '/freelancers': typeof FreelancersIndexRoute
   '/gigs': typeof GigsIndexRoute
-  '/contests': typeof ContestsIndexRoute
-  '/contests/$contestId': typeof ContestsContestIdRoute
   '/jobs': typeof JobsIndexRoute
   '/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -315,21 +315,21 @@ export interface FileRoutesById {
   '/_authenticated/finance-admin': typeof AuthenticatedFinanceAdminRoute
   '/_authenticated/invitations': typeof AuthenticatedInvitationsRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
-  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/proposals': typeof AuthenticatedProposalsRoute
   '/_authenticated/referrals': typeof AuthenticatedReferralsRoute
   '/_authenticated/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/_authenticated/saved-jobs': typeof AuthenticatedSavedJobsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/tracker': typeof AuthenticatedTrackerRoute
   '/_authenticated/tracker-admin': typeof AuthenticatedTrackerAdminRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
-  '/freelancers/$id': typeof FreelancersIdRoute
   '/clients/$id': typeof ClientsIdRoute
+  '/contests/$contestId': typeof ContestsContestIdRoute
+  '/freelancers/$id': typeof FreelancersIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
+  '/contests/': typeof ContestsIndexRoute
   '/freelancers/': typeof FreelancersIndexRoute
   '/gigs/': typeof GigsIndexRoute
-  '/contests/': typeof ContestsIndexRoute
-  '/contests/$contestId': typeof ContestsContestIdRoute
   '/jobs/': typeof JobsIndexRoute
   '/_authenticated/contracts/$id': typeof AuthenticatedContractsIdRoute
   '/_authenticated/jobs/new': typeof AuthenticatedJobsNewRoute
@@ -353,22 +353,21 @@ export interface FileRouteTypes {
     | '/finance-admin'
     | '/invitations'
     | '/profile'
-    | '/settings'
-    | '/settings'
     | '/proposals'
     | '/referrals'
     | '/reports-admin'
     | '/saved-jobs'
+    | '/settings'
     | '/tracker'
     | '/tracker-admin'
     | '/wallet'
-    | '/freelancers/$id'
     | '/clients/$id'
+    | '/contests/$contestId'
+    | '/freelancers/$id'
     | '/jobs/$jobId'
+    | '/contests/'
     | '/freelancers/'
     | '/gigs/'
-    | '/contests/'
-    | '/contests/$contestId'
     | '/jobs/'
     | '/contracts/$id'
     | '/jobs/new'
@@ -394,15 +393,17 @@ export interface FileRouteTypes {
     | '/referrals'
     | '/reports-admin'
     | '/saved-jobs'
+    | '/settings'
     | '/tracker'
     | '/tracker-admin'
     | '/wallet'
+    | '/clients/$id'
+    | '/contests/$contestId'
     | '/freelancers/$id'
     | '/jobs/$jobId'
+    | '/contests'
     | '/freelancers'
     | '/gigs'
-    | '/contests'
-    | '/contests/$contestId'
     | '/jobs'
     | '/contracts/$id'
     | '/jobs/new'
@@ -425,20 +426,21 @@ export interface FileRouteTypes {
     | '/_authenticated/finance-admin'
     | '/_authenticated/invitations'
     | '/_authenticated/profile'
-    | '/_authenticated/settings'
     | '/_authenticated/proposals'
     | '/_authenticated/referrals'
     | '/_authenticated/reports-admin'
     | '/_authenticated/saved-jobs'
+    | '/_authenticated/settings'
     | '/_authenticated/tracker'
     | '/_authenticated/tracker-admin'
     | '/_authenticated/wallet'
+    | '/clients/$id'
+    | '/contests/$contestId'
     | '/freelancers/$id'
     | '/jobs/$jobId'
+    | '/contests/'
     | '/freelancers/'
     | '/gigs/'
-    | '/contests/'
-    | '/contests/$contestId'
     | '/jobs/'
     | '/_authenticated/contracts/$id'
     | '/_authenticated/jobs/new'
@@ -456,13 +458,13 @@ export interface RootRouteChildren {
   HowItWorksRoute: typeof HowItWorksRoute
   PrivacyRoute: typeof PrivacyRoute
   TermsRoute: typeof TermsRoute
-  FreelancersIdRoute: typeof FreelancersIdRoute
   ClientsIdRoute: typeof ClientsIdRoute
+  ContestsContestIdRoute: typeof ContestsContestIdRoute
+  FreelancersIdRoute: typeof FreelancersIdRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
+  ContestsIndexRoute: typeof ContestsIndexRoute
   FreelancersIndexRoute: typeof FreelancersIndexRoute
   GigsIndexRoute: typeof GigsIndexRoute
-  ContestsIndexRoute: typeof ContestsIndexRoute
-  ContestsContestIdRoute: typeof ContestsContestIdRoute
   JobsIndexRoute: typeof JobsIndexRoute
   ApiPublicKycWebhookRoute: typeof ApiPublicKycWebhookRoute
 }
@@ -553,13 +555,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedInvitationsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/settings': {
-      id: '/_authenticated/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/profile': {
       id: '/_authenticated/profile'
       path: '/profile'
@@ -595,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSavedJobsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/tracker': {
       id: '/_authenticated/tracker'
       path: '/tracker'
@@ -616,6 +618,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedWalletRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/clients/$id': {
+      id: '/clients/$id'
+      path: '/clients/$id'
+      fullPath: '/clients/$id'
+      preLoaderRoute: typeof ClientsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contests/': {
+      id: '/contests/'
+      path: '/contests'
+      fullPath: '/contests/'
+      preLoaderRoute: typeof ContestsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contests/$contestId': {
+      id: '/contests/$contestId'
+      path: '/contests/$contestId'
+      fullPath: '/contests/$contestId'
+      preLoaderRoute: typeof ContestsContestIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/freelancers/': {
       id: '/freelancers/'
       path: '/freelancers'
@@ -628,13 +651,6 @@ declare module '@tanstack/react-router' {
       path: '/freelancers/$id'
       fullPath: '/freelancers/$id'
       preLoaderRoute: typeof FreelancersIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/clients/$id': {
-      id: '/clients/$id'
-      path: '/clients/$id'
-      fullPath: '/clients/$id'
-      preLoaderRoute: typeof ClientsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gigs/': {
@@ -656,20 +672,6 @@ declare module '@tanstack/react-router' {
       path: '/jobs/$jobId'
       fullPath: '/jobs/$jobId'
       preLoaderRoute: typeof JobsJobIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contests/': {
-      id: '/contests/'
-      path: '/contests/'
-      fullPath: '/contests/'
-      preLoaderRoute: typeof ContestsIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contests/$contestId': {
-      id: '/contests/$contestId'
-      path: '/contests/$contestId'
-      fullPath: '/contests/$contestId'
-      preLoaderRoute: typeof ContestsContestIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/contracts/': {
@@ -724,11 +726,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedFinanceAdminRoute: typeof AuthenticatedFinanceAdminRoute
   AuthenticatedInvitationsRoute: typeof AuthenticatedInvitationsRoute
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
-  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedProposalsRoute: typeof AuthenticatedProposalsRoute
   AuthenticatedReferralsRoute: typeof AuthenticatedReferralsRoute
   AuthenticatedReportsAdminRoute: typeof AuthenticatedReportsAdminRoute
   AuthenticatedSavedJobsRoute: typeof AuthenticatedSavedJobsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTrackerRoute: typeof AuthenticatedTrackerRoute
   AuthenticatedTrackerAdminRoute: typeof AuthenticatedTrackerAdminRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
@@ -746,11 +748,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedFinanceAdminRoute: AuthenticatedFinanceAdminRoute,
   AuthenticatedInvitationsRoute: AuthenticatedInvitationsRoute,
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
-  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedProposalsRoute: AuthenticatedProposalsRoute,
   AuthenticatedReferralsRoute: AuthenticatedReferralsRoute,
   AuthenticatedReportsAdminRoute: AuthenticatedReportsAdminRoute,
   AuthenticatedSavedJobsRoute: AuthenticatedSavedJobsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTrackerRoute: AuthenticatedTrackerRoute,
   AuthenticatedTrackerAdminRoute: AuthenticatedTrackerAdminRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
@@ -772,13 +774,13 @@ const rootRouteChildren: RootRouteChildren = {
   HowItWorksRoute: HowItWorksRoute,
   PrivacyRoute: PrivacyRoute,
   TermsRoute: TermsRoute,
-  FreelancersIdRoute: FreelancersIdRoute,
   ClientsIdRoute: ClientsIdRoute,
+  ContestsContestIdRoute: ContestsContestIdRoute,
+  FreelancersIdRoute: FreelancersIdRoute,
   JobsJobIdRoute: JobsJobIdRoute,
+  ContestsIndexRoute: ContestsIndexRoute,
   FreelancersIndexRoute: FreelancersIndexRoute,
   GigsIndexRoute: GigsIndexRoute,
-  ContestsIndexRoute: ContestsIndexRoute,
-  ContestsContestIdRoute: ContestsContestIdRoute,
   JobsIndexRoute: JobsIndexRoute,
   ApiPublicKycWebhookRoute: ApiPublicKycWebhookRoute,
 }

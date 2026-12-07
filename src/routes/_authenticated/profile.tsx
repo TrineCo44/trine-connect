@@ -397,7 +397,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                 if (newAccountPassword.length < 8) { toast.error(ui("Password must be at least 8 characters.")); return; }
                 if (newAccountPassword !== confirmAccountPassword) { toast.error(ui("Passwords do not match.")); return; }
                 setPasswordBusy(true);
-                try { const { error } = await supabase.auth.updateUser({ password: newAccountPassword, currentPassword }); if (error) throw error; setCurrentPassword(""); setNewAccountPassword(""); setConfirmAccountPassword(""); toast.success(ui("Password updated successfully.")); }
+                try { const { error } = await supabase.auth.updateUser({ password: newAccountPassword, current_password: currentPassword }); if (error) throw error; setCurrentPassword(""); setNewAccountPassword(""); setConfirmAccountPassword(""); toast.success(ui("Password updated successfully.")); }
                 catch (error: any) { toast.error(error?.message ?? ui("Could not update password.")); }
                 finally { setPasswordBusy(false); }
               }}>{passwordBusy ? ui("Saving…") : ui("Change password")}</Button>

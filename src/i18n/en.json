@@ -602,6 +602,9 @@
     "noMyEntry": "You haven't submitted an entry yet.",
     "fundingBreakdown": "Prize: USD {{prize}} + 5% client fee: USD {{fee}} = total charged: USD {{total}}"
   },
+  "profiles": {
+    "signInRequired": "Sign in to browse freelancer and client profiles."
+  },
   "freelancerLevels": {
     "title": "Freelancer level",
     "subtitle": "Build your reputation through completed work and genuine client reviews.",

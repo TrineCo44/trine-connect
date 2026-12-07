@@ -3,6 +3,18 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { scanMessage, applyEnforcement } from "@/lib/message-scanner";
 
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as any;
+}
+
+function isSafeChatAttachmentPath(path: string, threadId: string) {
+  const prefix = `${threadId}/`;
+  if (!path.startsWith(prefix)) return false;
+  const filename = path.slice(prefix.length);
+  return filename.length > 0 && !filename.includes("/") && !filename.includes("\\") && !filename.includes("..");
+}
+
 export const getThread = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ thread_id: z.string().uuid() }).parse(i))
@@ -18,7 +30,8 @@ export const getThread = createServerFn({ method: "GET" })
       throw new Error("You are not a participant in this conversation");
     }
     const otherId = th.client_id === context.userId ? th.freelancer_id : th.client_id;
-    const { data: other } = await context.supabase
+    const db = await admin();
+    const { data: other } = await db
       .from("profiles")
       .select("id, display_name, avatar_url")
       .eq("id", otherId)
@@ -51,10 +64,11 @@ export const listMyThreads = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     const otherIds = (data ?? []).map((t) => t.client_id === context.userId ? t.freelancer_id : t.client_id);
     const uniq = [...new Set(otherIds)];
+    const db = await admin();
     const { data: profiles } = uniq.length
-      ? await context.supabase.from("profiles").select("id, display_name, avatar_url").in("id", uniq)
+      ? await db.from("profiles").select("id, display_name, avatar_url").in("id", uniq)
       : { data: [] as any[] };
-    const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
+    const byId = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
     return (data ?? []).map((t) => ({
       ...t,
       other: byId.get(t.client_id === context.userId ? t.freelancer_id : t.client_id) ?? null,
@@ -139,10 +153,10 @@ export const listMessages = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     const list = (rows ?? []).reverse();
     // Sign normal attachments; never expose view-once file paths.
-    const paths = list.filter((m) => m.attachment_url && !m.view_once).map((m) => m.attachment_url as string);
+    const paths = list.filter((m) => m.attachment_url && !m.view_once && isSafeChatAttachmentPath(m.attachment_url, data.thread_id)).map((m) => m.attachment_url as string);
     const signed = new Map<string, string>();
     if (paths.length) {
-      const { data: urls, error: signingError } = await context.supabase.storage.from("chat-attachments").createSignedUrls(paths, 60 * 60);
+      const { data: urls, error: signingError } = await context.supabase.storage.from("chat-attachments").createSignedUrls(paths, 300);
       if (signingError) throw new Error(signingError.message);
       urls?.forEach((u) => { if (u.path && u.signedUrl) signed.set(u.path, u.signedUrl); });
     }
@@ -167,13 +181,14 @@ export const openViewOnce = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     // RLS confirms caller is a thread participant.
     const { data: msg, error: messageError } = await context.supabase.from("messages")
-      .select("id, sender_id, attachment_url, view_once, viewed_at").eq("id", data.message_id).maybeSingle();
+      .select("id, thread_id, sender_id, attachment_url, view_once, viewed_at").eq("id", data.message_id).maybeSingle();
     if (messageError) throw new Error(messageError.message);
     if (!msg || !msg.view_once || !msg.attachment_url) throw new Error("Not available");
+    if (!isSafeChatAttachmentPath(msg.attachment_url, msg.thread_id)) throw new Error("Not available");
     if (msg.sender_id === context.userId) throw new Error("You sent this view-once media");
     if (msg.viewed_at) throw new Error("Already opened");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: s, error } = await supabaseAdmin.storage.from("chat-attachments").createSignedUrl(msg.attachment_url, 120);
+    const { data: s, error } = await supabaseAdmin.storage.from("chat-attachments").createSignedUrl(msg.attachment_url, 30);
     if (error || !s) throw new Error("Could not open media");
     const { data: claimed, error: claimError } = await supabaseAdmin.from("messages")
       .update({ viewed_at: new Date().toISOString() })
@@ -223,7 +238,7 @@ export const sendMessage = createServerFn({ method: "POST" })
       escrowProtected = !!contract;
     }
 
-    if (data.attachment && !data.attachment.path.startsWith(`${data.thread_id}/`)) throw new Error("Invalid attachment");
+    if (data.attachment && !isSafeChatAttachmentPath(data.attachment.path, data.thread_id)) throw new Error("Invalid attachment");
     if (data.attachment && !/^(image|video)\//.test(data.attachment.type)) throw new Error("Only photos and videos are allowed");
 
     let body = "";
@@ -251,7 +266,7 @@ export const sendMessage = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     if (reasons.length) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      const { error: flagError } = await supabaseAdmin.from("flagged_messages").insert({
+      const { error: flagError } = await (supabaseAdmin as any).from("flagged_messages").insert({
         message_id: createdMessage.id,
         thread_id: data.thread_id,
         sender_id: context.userId,

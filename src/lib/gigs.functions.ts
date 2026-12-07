@@ -29,6 +29,7 @@ async function admin() {
 }
 
 export const listActiveGigs = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
   .handler(async () => {
     const db = await admin();
     const { data: gigs, error } = await db.from("freelancer_gigs")
@@ -48,8 +49,8 @@ export const listActiveGigs = createServerFn({ method: "GET" })
     ]);
     if (profilesError) throw new Error(profilesError.message);
     if (statsError) throw new Error(statsError.message);
-    const byId = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
-    const statsById = new Map((stats ?? []).map((row: any) => [row.user_id, row]));
+    const byId = new Map<string, any>((profiles ?? []).map((profile: any) => [profile.id, profile]));
+    const statsById = new Map<string, any>((stats ?? []).map((row: any) => [row.user_id, row]));
     const levelFor = (id: string) => {
       const s: any = statsById.get(id) ?? {};
       const p: any = byId.get(id) ?? {};
@@ -63,10 +64,19 @@ export const listActiveGigs = createServerFn({ method: "GET" })
     };
     return (gigs ?? [])
       .filter((gig: any) => byId.get(gig.freelancer_id)?.account_frozen !== true)
-      .map((gig: any) => ({
-        ...gig,
-        freelancer: { ...(byId.get(gig.freelancer_id) ?? {}), level: levelFor(gig.freelancer_id) },
-      }))
+      .map((gig: any) => {
+        const profile: any = byId.get(gig.freelancer_id) ?? {};
+        return {
+          ...gig,
+          freelancer: {
+            id: profile.id,
+            display_name: profile.display_name,
+            avatar_url: profile.avatar_url,
+            headline: profile.headline,
+            level: levelFor(gig.freelancer_id),
+          },
+        };
+      })
       .sort((a: any, b: any) =>
         (b.freelancer?.level ?? 0) - (a.freelancer?.level ?? 0) ||
         Number(statsById.get(b.freelancer_id)?.rating_avg ?? 0) - Number(statsById.get(a.freelancer_id)?.rating_avg ?? 0) ||

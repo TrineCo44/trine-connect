@@ -18,6 +18,10 @@ export const Route = createFileRoute("/contests/")({
   head: () => ({ meta: [
     { title: "Design Contests — Trine" },
     { name: "description", content: "Compete for funded design prizes. Submit your best work and let clients choose a winner." },
+    { property: "og:title", content: "Design Contests — Trine" },
+    { property: "og:description", content: "Compete for funded design prizes. Submit your best work and let clients choose a winner." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: ContestsPage,
 });

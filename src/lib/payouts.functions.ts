@@ -232,8 +232,9 @@ export const adminListWithdrawals = createServerFn({ method: "GET" })
     const { data: rows, error } = await q;
     if (error) throw new Error(error.message);
     const ids = [...new Set((rows ?? []).map((r: any) => r.user_id))];
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profiles } = ids.length
-      ? await context.supabase.from("profiles").select("id, display_name").in("id", ids)
+      ? await supabaseAdmin.from("profiles").select("id, display_name").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map((profiles ?? []).map((p: any) => [p.id, p]));
     return (rows ?? []).map((r: any) => ({ ...r, user: byId.get(r.user_id) ?? null }));
@@ -250,33 +251,11 @@ export const adminUpdateWithdrawal = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
-    const { data: current } = await db
-      .from("withdrawal_requests").select("*").eq("id", data.id).single();
-    if (!current) throw new Error("Not found");
-
-    // If rejected from a non-completed state, refund held balance back to available.
-    if (data.status === "rejected" && current.status !== "rejected" && current.status !== "completed") {
-      const { data: wallet } = await db
-        .from("wallets").select("available")
-        .eq("user_id", current.user_id).eq("currency", current.currency).maybeSingle();
-      await db.from("wallets").update({
-        available: Number(wallet?.available ?? 0) + Number(current.amount),
-      }).eq("user_id", current.user_id).eq("currency", current.currency);
-      await db.from("transactions").insert({
-        user_id: current.user_id, kind: "deposit",
-        amount: Number(current.amount), currency: current.currency,
-        note: `Withdrawal #${current.id.slice(0, 8)} rejected — refunded`,
-      });
-    }
-
-    const { error } = await context.supabase.from("withdrawal_requests").update({
-      status: data.status,
-      admin_note: data.admin_note ?? current.admin_note,
-      processed_at: data.status === "pending" ? null : new Date().toISOString(),
-      processed_by: context.userId,
-    }).eq("id", data.id);
+    const { error } = await (context.supabase as any).rpc("admin_update_withdrawal", {
+      _withdrawal_id: data.id,
+      _status: data.status,
+      _admin_note: data.admin_note ?? null,
+    });
     if (error) throw new Error(error.message);
     return { ok: true };
   });

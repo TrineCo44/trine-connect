@@ -4,6 +4,8 @@ import { appLocale } from "@/i18n/dates";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { useTranslation } from "@/i18n/use-translation";
+import { useAuth } from "@/hooks/use-auth";
 import { getClientPublicProfile } from "@/lib/profiles.functions";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -16,19 +18,35 @@ export const Route = createFileRoute("/clients/$id")({
     { title: "Client profile · Trine" },
     { name: "description", content: "View a client's public profile, hiring history and jobs on Trine." },
     { property: "og:title", content: "Client profile · Trine" },
+    { property: "og:description", content: "View a client's public profile, hiring history and jobs on Trine." },
     { property: "og:type", content: "profile" },
+    { name: "twitter:card", content: "summary" },
   ] }),
   component: ClientProfilePage,
 });
 
 function ClientProfilePage() {
   const ui = useUi();
+  const { t } = useTranslation();
+  const { user } = useAuth();
   const { id } = Route.useParams();
   const fn = useServerFn(getClientPublicProfile);
   const { data, isLoading, isError } = useQuery({
     queryKey: ["client-public", id],
     queryFn: () => fn({ data: { id } }),
+    enabled: !!user,
   });
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+        <Card className="p-6 text-center">
+          <p className="text-muted-foreground">{t("profiles.signInRequired")}</p>
+          <Button asChild className="mt-4"><Link to="/auth">{t("nav.signIn")}</Link></Button>
+        </Card>
+      </div>
+    );
+  }
 
   if (isLoading) return <div className="mx-auto max-w-4xl p-10 text-muted-foreground">{ui("Loading…")}</div>;
   if (isError || !data) return <div className="mx-auto max-w-4xl p-10 text-muted-foreground">{ui("Client not found.")}</div>;
@@ -62,7 +80,7 @@ function ClientProfilePage() {
         <section className="space-y-6">
           <Card className="p-6">
             <h2 className="font-display text-lg font-semibold">{ui("Reviews")}</h2>
-            {data.reviews.length ? <ul className="mt-4 space-y-4">{data.reviews.map((review) => (
+            {data.reviews.length ? <ul className="mt-4 space-y-4">{data.reviews.map((review: any) => (
               <li key={review.id} className="border-t border-border/60 pt-4 first:border-t-0 first:pt-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold">{review.reviewer?.display_name ?? ui("User")}</span>
@@ -76,7 +94,7 @@ function ClientProfilePage() {
           </Card>
           <Card className="p-6">
             <h2 className="font-display text-lg font-semibold">{ui("Hiring activity")}</h2>
-            {jobs.length ? <div className="mt-4 divide-y divide-border">{jobs.map((job) => (
+            {jobs.length ? <div className="mt-4 divide-y divide-border">{jobs.map((job: any) => (
               <Link key={job.id} to="/jobs/$jobId" params={{ jobId: job.id }} className="block py-4 first:pt-0 last:pb-0 hover:bg-muted/30">
                 <div className="flex flex-wrap items-start justify-between gap-2"><div className="font-semibold text-foreground">{job.title}</div><Badge variant={job.status === "open" ? "default" : "secondary"}>{ui(job.status.replace("_", " "))}</Badge></div>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground"><span>{ui(job.category)}</span><span>{job.currency} {job.budget_min ?? "—"}–{job.budget_max ?? "—"}{job.budget_type === "hourly" ? " /hr" : ""}</span><span>{new Date(job.created_at).toLocaleDateString(appLocale())}</span></div>

@@ -10,6 +10,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { GigCatalog, FreelancerGigs, type Gig } from "@/components/gigs/freelancer-gigs";
 import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Search } from "lucide-react";
 
 export const Route = createFileRoute("/gigs/")({
@@ -37,7 +38,21 @@ function GigsPage() {
   const { data: gigs, isLoading } = useQuery({
     queryKey: ["active-gigs"],
     queryFn: () => gigsFn(),
+    enabled: !!user,
   });
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <h1 className="font-display text-3xl font-bold sm:text-4xl">{t("gigs.catalogTitle")}</h1>
+        <p className="mt-2 text-muted-foreground">{t("gigs.catalogSubtitle")}</p>
+        <Card className="mt-8 p-6 text-center">
+          <p className="text-muted-foreground">{t("profiles.signInRequired")}</p>
+          <Button asChild className="mt-4"><Link to="/auth">{t("nav.signIn")}</Link></Button>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">

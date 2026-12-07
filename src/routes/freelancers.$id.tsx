@@ -13,6 +13,7 @@ import { HireButtons } from "@/components/work/hire-buttons";
 import { FreelancerGigs } from "@/components/gigs/freelancer-gigs";
 import { getFreelancerLevelIndex } from "@/lib/freelancer-levels";
 import { useTranslation } from "@/i18n/use-translation";
+import { useAuth } from "@/hooks/use-auth";
 
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare, ExternalLink } from "lucide-react";
 
@@ -36,12 +37,25 @@ export const Route = createFileRoute("/freelancers/$id")({
 function FreelancerProfilePage() {
   const ui = useUi();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const { id } = Route.useParams();
   const fn = useServerFn(getFreelancerPublicProfile);
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["freelancer-public", id],
     queryFn: () => fn({ data: { id } }),
+    enabled: !!user,
   });
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <Card className="p-6 text-center">
+          <p className="text-muted-foreground">{t("profiles.signInRequired")}</p>
+          <Button asChild className="mt-4"><Link to="/auth">{t("nav.signIn")}</Link></Button>
+        </Card>
+      </div>
+    );
+  }
 
   if (isLoading) return <div className="mx-auto max-w-5xl p-10 text-muted-foreground">{ui("Loading…")}</div>;
   if (isError) {
@@ -148,7 +162,7 @@ function FreelancerProfilePage() {
             <h2 className="font-display text-lg font-semibold">{ui("Portfolio")}</h2>
             {portfolio.length ? (
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                {portfolio.map((p) => (
+                {portfolio.map((p: any) => (
                   <div key={p.id} className="overflow-hidden rounded-lg border border-border/60 bg-muted/20">
                     {p.image_url ? (
                       <img src={p.image_url} alt={p.title} loading="lazy" className="h-40 w-full object-cover" />
@@ -175,7 +189,7 @@ function FreelancerProfilePage() {
             <h2 className="font-display text-lg font-semibold">{ui("Reviews")}</h2>
             {reviews.length ? (
               <ul className="mt-4 space-y-4">
-                {reviews.map((r) => (
+                {reviews.map((r: any) => (
                   <li key={r.id} className="border-t border-border/60 pt-4 first:border-t-0 first:pt-0">
                     <div className="flex items-start gap-3">
                       {r.reviewer?.avatar_url ? (
@@ -211,7 +225,7 @@ function FreelancerProfilePage() {
             <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{ui("Skills")}</h2>
             <div className="mt-3 flex flex-wrap gap-2">
               {(freelancer?.skills ?? []).length
-                ? freelancer!.skills.map((s) => <Badge key={s} variant="secondary">{s}</Badge>)
+                ? freelancer!.skills.map((s: string) => <Badge key={s} variant="secondary">{s}</Badge>)
                 : <span className="text-sm text-muted-foreground">—</span>}
             </div>
           </Card>
@@ -223,11 +237,11 @@ function FreelancerProfilePage() {
               <Row label={ui("Member since")} value={new Date(profile.created_at).toLocaleDateString(appLocale())} />
             </dl>
           </Card>
-          {(freelancer?.portfolio_urls ?? []).filter((url) => url.startsWith("https://") || url.startsWith("http://")).length > 0 && (
+          {(freelancer?.portfolio_urls ?? []).filter((url: string) => url.startsWith("https://") || url.startsWith("http://")).length > 0 && (
             <Card className="p-6">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{ui("Elsewhere online")}</h2>
               <ul className="mt-3 space-y-2">
-                {(freelancer?.portfolio_urls ?? []).filter((url) => url.startsWith("https://") || url.startsWith("http://")).map((url) => (
+                {(freelancer?.portfolio_urls ?? []).filter((url: string) => url.startsWith("https://") || url.startsWith("http://")).map((url: string) => (
                   <li key={url}>
                     <a href={url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 break-all text-sm text-primary underline-offset-4 hover:underline">
                       <ExternalLink className="h-3.5 w-3.5 shrink-0" /> {url}

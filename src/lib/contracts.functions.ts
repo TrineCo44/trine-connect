@@ -5,6 +5,11 @@ import { z } from "zod";
 const PLATFORM_FEE_CLIENT = 0.05;   // 5%
 const PLATFORM_FEE_FREELANCER = 0; // Freelancer commission is 0%; clients pay the 5% platform fee.
 
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as any;
+}
+
 async function bumpWallet(
   supabase: any,
   user_id: string,
@@ -37,10 +42,11 @@ export const listMyContracts = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     const ids = [...new Set((data ?? []).flatMap((c) => [c.client_id, c.freelancer_id]))];
+    const db = await admin();
     const { data: profiles } = ids.length
-      ? await context.supabase.from("profiles").select("id, display_name, avatar_url").in("id", ids)
+      ? await db.from("profiles").select("id, display_name, avatar_url").in("id", ids)
       : { data: [] as any[] };
-    const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
+    const byId = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
     return (data ?? []).map((c) => ({
       ...c,
       client: byId.get(c.client_id) ?? null,
@@ -55,16 +61,17 @@ export const getContract = createServerFn({ method: "GET" })
     const { data: c, error } = await context.supabase.from("contracts").select("*").eq("id", data.id).maybeSingle();
     if (error) throw new Error(error.message);
     if (!c) return null;
+    const db = await admin();
     const [{ data: milestones, error: milestonesError }, { data: profiles, error: profilesError }] = await Promise.all([
       context.supabase.from("milestones").select("*").eq("contract_id", c.id).order("position", { ascending: true }),
-      context.supabase.from("profiles").select("id, display_name, avatar_url").in("id", [c.client_id, c.freelancer_id]),
+      db.from("profiles").select("id, display_name, avatar_url").in("id", [c.client_id, c.freelancer_id]),
     ]);
     if (milestonesError) throw new Error(milestonesError.message);
     if (profilesError) throw new Error(profilesError.message);
     const { data: cancellationRequest, error: cancellationError } = await context.supabase
       .from("contract_cancellation_requests").select("*").eq("contract_id", c.id).maybeSingle();
     if (cancellationError) throw new Error(cancellationError.message);
-    const byId = new Map(profiles?.map((p) => [p.id, p]) ?? []);
+    const byId = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
     return {
       ...c,
       milestones: milestones ?? [],

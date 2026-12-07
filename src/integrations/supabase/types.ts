@@ -1421,8 +1421,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_proposal: { Args: { _proposal_id: string }; Returns: string }
       adjust_trust_score: {
         Args: { _delta: number; _user_id: string }
+        Returns: undefined
+      }
+      admin_update_withdrawal: {
+        Args: {
+          _admin_note?: string
+          _status: Database["public"]["Enums"]["withdrawal_status"]
+          _withdrawal_id: string
+        }
         Returns: undefined
       }
       complete_mutual_contract_cancellation: {

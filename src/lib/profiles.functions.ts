@@ -1,13 +1,18 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin as any;
+}
+
 // ============ PUBLIC FREELANCER PROFILE ============
 export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    // Profile tables require an authenticated session under the current RLS policies.
-    const sb = context.supabase;
+    const sb = await admin();
     const [
       { data: profile, error: profileError },
       { data: freelancer, error: freelancerError },
@@ -15,7 +20,7 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
       { data: reviews, error: reviewsError },
     ] = await Promise.all([
       sb.from("profiles")
-        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, created_at")
+        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, created_at, account_frozen")
         .eq("id", data.id).maybeSingle(),
       sb.from("freelancer_profiles")
         .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts")
@@ -34,10 +39,12 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
     for (const error of [profileError, freelancerError, portfolioError, reviewsError]) {
       if (error) throw new Error(error.message);
     }
-    if (!profile) return null;
+    if (!profile || profile.account_frozen) return null;
+    const publicProfile = { ...profile };
+    delete publicProfile.account_frozen;
 
-    const reviewerIds = [...new Set((reviews ?? []).map((r) => r.reviewer_id))];
-    const contractIds = [...new Set((reviews ?? []).map((r) => r.contract_id))];
+    const reviewerIds = [...new Set((reviews ?? []).map((r: any) => r.reviewer_id))];
+    const contractIds = [...new Set((reviews ?? []).map((r: any) => r.contract_id))];
     const [{ data: reviewers }, { data: contracts }] = await Promise.all([
       reviewerIds.length
         ? sb.from("profiles").select("id, display_name, avatar_url").in("id", reviewerIds)
@@ -46,20 +53,20 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
         ? sb.from("contracts").select("id, job_id").in("id", contractIds)
         : Promise.resolve({ data: [] as { id: string; job_id: string }[] }),
     ]);
-    const jobIds = [...new Set((contracts ?? []).map((c) => c.job_id))];
+    const jobIds = [...new Set((contracts ?? []).map((c: any) => c.job_id))];
     const { data: jobs } = jobIds.length
       ? await sb.from("jobs").select("id, title").in("id", jobIds)
       : { data: [] as { id: string; title: string }[] };
 
-    const reviewerById = new Map((reviewers ?? []).map((p) => [p.id, p]));
-    const contractById = new Map((contracts ?? []).map((c) => [c.id, c]));
-    const jobById = new Map((jobs ?? []).map((j) => [j.id, j]));
+    const reviewerById = new Map<string, any>((reviewers ?? []).map((p: any) => [p.id, p]));
+    const contractById = new Map<string, any>((contracts ?? []).map((c: any) => [c.id, c]));
+    const jobById = new Map<string, any>((jobs ?? []).map((j: any) => [j.id, j]));
 
     return {
-      profile,
+      profile: publicProfile,
       freelancer,
       portfolio: portfolio ?? [],
-      reviews: (reviews ?? []).map((r) => {
+      reviews: (reviews ?? []).map((r: any) => {
         const contract = contractById.get(r.contract_id);
         return {
           ...r,
@@ -217,11 +224,10 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    // These profile tables require an authenticated session under the current RLS policies.
-    const sb = context.supabase;
+    const sb = await admin();
     const [{ data: profile, error: profileError }, { data: jobs, count: jobsCount }, { count: completedCount }, { data: reviews, error: reviewsError }] = await Promise.all([
       sb.from("profiles")
-        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, company_name, company_website, company_size, company_description, created_at")
+        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, company_name, company_website, company_size, company_description, created_at, account_frozen")
         .eq("id", data.id).maybeSingle(),
       sb.from("jobs")
         .select("id, title, category, status, currency, budget_min, budget_max, budget_type, created_at", { count: "exact" })
@@ -241,10 +247,12 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
     ]);
     if (profileError) throw new Error(profileError.message);
     if (reviewsError) throw new Error(reviewsError.message);
-    if (!profile) return null;
+    if (!profile || profile.account_frozen) return null;
+    const publicProfile = { ...profile };
+    delete publicProfile.account_frozen;
 
-    const reviewerIds = [...new Set((reviews ?? []).map((r) => r.reviewer_id))];
-    const contractIds = [...new Set((reviews ?? []).map((r) => r.contract_id))];
+    const reviewerIds = [...new Set((reviews ?? []).map((r: any) => r.reviewer_id))];
+    const contractIds = [...new Set((reviews ?? []).map((r: any) => r.contract_id))];
     const [{ data: reviewers, error: reviewersError }, { data: contracts, error: contractsError }] = await Promise.all([
       reviewerIds.length
         ? sb.from("profiles").select("id, display_name, avatar_url").in("id", reviewerIds)
@@ -255,17 +263,17 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
     ]);
     if (reviewersError) throw new Error(reviewersError.message);
     if (contractsError) throw new Error(contractsError.message);
-    const jobIds = [...new Set((contracts ?? []).map((c) => c.job_id))];
+    const jobIds = [...new Set((contracts ?? []).map((c: any) => c.job_id))];
     const { data: reviewJobs, error: reviewJobsError } = jobIds.length
       ? await sb.from("jobs").select("id, title").in("id", jobIds)
       : { data: [] as { id: string; title: string }[], error: null };
     if (reviewJobsError) throw new Error(reviewJobsError.message);
-    const reviewerById = new Map((reviewers ?? []).map((r) => [r.id, r]));
-    const contractById = new Map((contracts ?? []).map((c) => [c.id, c]));
-    const jobById = new Map((reviewJobs ?? []).map((j) => [j.id, j]));
+    const reviewerById = new Map<string, any>((reviewers ?? []).map((r: any) => [r.id, r]));
+    const contractById = new Map<string, any>((contracts ?? []).map((c: any) => [c.id, c]));
+    const jobById = new Map<string, any>((reviewJobs ?? []).map((j: any) => [j.id, j]));
 
     return {
-      profile,
+      profile: publicProfile,
       jobs: jobs ?? [],
       stats: {
         jobsPosted: jobsCount ?? jobs?.length ?? 0,
@@ -273,7 +281,7 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
         ratingAverage: Number(profile.rating_avg ?? 0),
         ratingCount: Number(profile.rating_count ?? 0),
       },
-      reviews: (reviews ?? []).map((r) => ({
+      reviews: (reviews ?? []).map((r: any) => ({
         ...r,
         reviewer: reviewerById.get(r.reviewer_id) ?? null,
         job_title: jobById.get(contractById.get(r.contract_id)?.job_id ?? "")?.title ?? null,

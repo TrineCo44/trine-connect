@@ -15,19 +15,14 @@ export const listOpenContests = createServerFn({ method: "GET" })
       .in("status", ["open", "awarded"])
       .order("deadline", { ascending: true }).limit(100);
     if (error) throw new Error(error.message);
-    const clientIds = [...new Set((contests ?? []).map((contest: any) => contest.client_id))];
-    const [{ data: profiles, error: profileError }, { data: entries, error: entriesError }] = await Promise.all([
-      clientIds.length ? db.from("profiles").select("id, display_name, avatar_url").in("id", clientIds) : { data: [], error: null },
-      (contests ?? []).length ? db.from("contest_submissions").select("contest_id").in("contest_id", (contests ?? []).map((c: any) => c.id)) : { data: [], error: null },
-    ]);
-    if (profileError) throw new Error(profileError.message);
+    const { data: entries, error: entriesError } = await ((contests ?? []).length
+      ? db.from("contest_submissions").select("contest_id").in("contest_id", (contests ?? []).map((c: any) => c.id))
+      : Promise.resolve({ data: [], error: null }));
     if (entriesError) throw new Error(entriesError.message);
-    const profileById = new Map((profiles ?? []).map((p: any) => [p.id, p]));
     const countByContest = new Map<string, number>();
     for (const entry of entries ?? []) countByContest.set(entry.contest_id, (countByContest.get(entry.contest_id) ?? 0) + 1);
     return (contests ?? []).map((contest: any) => ({
       ...contest,
-      client: profileById.get(contest.client_id) ?? null,
       submission_count: countByContest.get(contest.id) ?? 0,
       entries_closed: contest.status !== "open" || new Date(contest.deadline).getTime() <= Date.now(),
     }));
@@ -42,10 +37,7 @@ export const getPublicDesignContest = createServerFn({ method: "GET" })
       .eq("id", data.id).in("status", ["open", "awarded"]).maybeSingle();
     if (error) throw new Error(error.message);
     if (!contest) return null;
-    const { data: client, error: clientError } = await db.from("profiles")
-      .select("id, display_name, avatar_url").eq("id", contest.client_id).maybeSingle();
-    if (clientError) throw new Error(clientError.message);
-    return { ...contest, client };
+    return contest;
   });
 
 export const getDesignContest = createServerFn({ method: "GET" })
@@ -59,6 +51,12 @@ export const getDesignContest = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!contest) return null;
     const isClient = contest.client_id === context.userId;
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError) throw new Error(roleError.message);
+    if (!isClient && !isAdmin && !["open", "awarded"].includes(contest.status)) return null;
     const query = db.from("contest_submissions")
       .select("id, contest_id, freelancer_id, title, description, work_url, status, created_at")
       .eq("contest_id", data.id).order("created_at", { ascending: true });

@@ -11,3 +11,5 @@
 - [x] Open the correct client or freelancer profile from chat
 - [x] Display existing freelancer portfolio and external profile links
 - [ ] Expand client profile editing with company details and external links
+- [ ] Fix only the 38 selected security findings across profile reads, payment state, payouts, messaging links, and admin access
+- [ ] Verify the selected database permissions and application safeguards, then update finding statuses

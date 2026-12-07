@@ -14,7 +14,14 @@ import { motion } from "framer-motion";
 const searchSchema = z.object({ mode: z.enum(["signin", "signup", "forgot", "reset"]).optional() });
 
 export const Route = createFileRoute("/auth")({
-  head: () => ({ meta: [{ title: "Sign in or create an account — Trine" }, { name: "description", content: "Access your Trine account to hire, freelance and manage secure payments." }] }),
+  head: () => ({ meta: [
+    { title: "Sign in or create an account — Trine" },
+    { name: "description", content: "Access your Trine account to hire, freelance and manage secure payments." },
+    { property: "og:title", content: "Sign in or create an account — Trine" },
+    { property: "og:description", content: "Access your Trine account to hire, freelance and manage secure payments." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   validateSearch: searchSchema,
   beforeLoad: async ({ search }) => {
     if (search.mode === "reset" || typeof window === "undefined" || window.location.hash.includes("type=recovery")) return;

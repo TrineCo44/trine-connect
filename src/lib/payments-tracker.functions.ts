@@ -42,6 +42,7 @@ export const listMyJobs = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     const ids = (jobs ?? []).map((j: any) => j.id);
+    const profileDb = await admin();
     const [{ data: ms }, { data: profiles }] = await Promise.all([
       ids.length
         ? context.supabase.from("payment_milestones").select("*").in("job_id", ids).order("position")
@@ -49,7 +50,7 @@ export const listMyJobs = createServerFn({ method: "GET" })
       Promise.resolve(null).then(async () => {
         const userIds = [...new Set((jobs ?? []).flatMap((j: any) => [j.client_id, j.freelancer_id]).filter(Boolean))];
         if (!userIds.length) return { data: [] as any[] };
-        return context.supabase.from("profiles").select("id, display_name, trust_score, id_verified").in("id", userIds);
+        return profileDb.from("profiles").select("id, display_name, trust_score, id_verified").in("id", userIds);
       }),
     ]);
     const byUser = new Map((profiles ?? []).map((p: any) => [p.id, p]));
@@ -133,7 +134,8 @@ export const markDelivered = createServerFn({ method: "POST" })
       delivered_at: new Date().toISOString(),
       auto_approve_at: autoApproveAt.toISOString(),
     };
-    const { error } = await context.supabase.from("payment_milestones")
+    const db = await admin();
+    const { error } = await db.from("payment_milestones")
       .update(update as Database["public"]["Tables"]["payment_milestones"]["Update"])
       .eq("id", data.milestone_id);
     if (error) throw new Error(error.message);
@@ -155,7 +157,8 @@ export const approveMilestone = createServerFn({ method: "POST" })
       approved_at: new Date().toISOString(),
       auto_approve_at: null, // clear timer once manually approved
     };
-    const { error } = await context.supabase.from("payment_milestones")
+    const db = await admin();
+    const { error } = await db.from("payment_milestones")
       .update(update as Database["public"]["Tables"]["payment_milestones"]["Update"])
       .eq("id", data.milestone_id);
     if (error) throw new Error(error.message);

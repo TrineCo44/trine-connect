@@ -44,15 +44,11 @@ router.get('/methods', (req, res) => {
 
 /**
  * POST /api/payouts/request
- * body: { userId, amountUsd, currency, method, countryCode, destination, egpRate? }
- *
- * destination shape depends on method:
- *  - paypal: { email }
- *  - payoneer: { payoneerId }
- *  - vodafone_cash / instapay / fawry: { phoneOrIban }
+ * body: { amountUsd, currency, payoutMethodId, egpRate? }
+ * The payout destination is loaded from the signed-in user's saved method.
  */
 router.post('/request', requireAuth, async (req, res) => {
-  const { amountUsd, currency = 'USD', method, countryCode, destination, egpRate } = req.body;
+  const { amountUsd, currency = 'USD', payoutMethodId, egpRate } = req.body;
   const userId = req.user.id;
 
   try {
@@ -69,9 +65,22 @@ router.post('/request', requireAuth, async (req, res) => {
     if (profile?.id_verified !== true) {
       return res.status(403).json({ error: 'Identity verification is required before you can withdraw' });
     }
-    if (!destination || typeof destination !== 'object') {
-      return res.status(400).json({ error: 'A payout destination is required' });
+    if (typeof payoutMethodId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(payoutMethodId)) {
+      return res.status(400).json({ error: 'Choose a saved payout method' });
     }
+    const { data: payoutMethod, error: methodError } = await supabase
+      .from('payout_methods')
+      .select('id, method_type, account_identifier, country')
+      .eq('id', payoutMethodId)
+      .eq('user_id', userId)
+      .maybeSingle();
+    if (methodError) throw methodError;
+    if (!payoutMethod || !payoutMethod.account_identifier) {
+      return res.status(404).json({ error: 'Saved payout method not found' });
+    }
+    const method = payoutMethod.method_type;
+    const accountIdentifier = payoutMethod.account_identifier;
+    const countryCode = String(payoutMethod.country || '').toUpperCase();
     const account = await ledger.getBalance(userId, 'USD');
     if (account.available < requestedAmountUsd) {
       return res.status(400).json({ error: 'Insufficient balance' });
@@ -85,7 +94,7 @@ router.post('/request', requireAuth, async (req, res) => {
       case 'paypal':
         result = await paypalPayout.sendPayout({
           freelancerId: userId,
-          email: destination.email,
+          email: accountIdentifier,
           amountUsd: payoutAmountUsd,
           countryCode,
         });
@@ -94,7 +103,7 @@ router.post('/request', requireAuth, async (req, res) => {
       case 'payoneer':
         result = await payoneerPayout.requestPayout({
           freelancerId: userId,
-          payoneerId: destination.payoneerId,
+          payoneerId: accountIdentifier,
           amountUsd: payoutAmountUsd,
         });
         break;
@@ -106,7 +115,7 @@ router.post('/request', requireAuth, async (req, res) => {
           freelancerId: userId,
           amountUsd: payoutAmountUsd,
           method,
-          phoneOrIban: destination.phoneOrIban,
+          phoneOrIban: accountIdentifier,
           egpRate,
         });
         break;

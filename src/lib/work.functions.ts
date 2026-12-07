@@ -11,6 +11,13 @@ async function notify(db: any, user: string, kind: string, title: string, body: 
   await db.rpc("notify_user", { _user_id: user, _kind: kind, _title: title, _body: body, _link: link });
 }
 
+function isSafeDeliverablePath(path: string, milestoneId: string) {
+  const prefix = `${milestoneId}/`;
+  if (!path.startsWith(prefix)) return false;
+  const filename = path.slice(prefix.length);
+  return filename.length > 0 && !filename.includes("/") && !filename.includes("\\") && !filename.includes("..");
+}
+
 async function loadMilestone(ctx: any, id: string) {
   const { data: m } = await ctx.supabase
     .from("milestones").select("*, contracts(id, client_id, freelancer_id)").eq("id", id).maybeSingle();
@@ -25,7 +32,7 @@ export const getDeliveryUploadUrl = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { m, c } = await loadMilestone(context, data.milestone_id);
     if (c.freelancer_id !== context.userId) throw new Error("Only the freelancer can upload deliverables");
-    const safe = data.name.replace(/[^\w.\-]+/g, "_").slice(-120);
+    const safe = data.name.replace(/[^\w.\-]+/g, "_").replace(/\.\.+/g, ".").slice(-120);
     const path = `${m.id}/${crypto.randomUUID()}-${safe}`;
     const db = await admin();
     const { data: signed, error } = await db.storage.from("deliverables").createSignedUploadUrl(path);
@@ -47,7 +54,7 @@ export const submitWork = createServerFn({ method: "POST" })
     const { m, c } = await loadMilestone(context, data.milestone_id);
     if (c.freelancer_id !== context.userId) throw new Error("Only the freelancer can submit work");
     if (m.status !== "funded") throw new Error("This milestone isn't waiting for work right now");
-    if (data.files.some((f) => !f.path.startsWith(`${m.id}/`))) throw new Error("Invalid file");
+    if (data.files.some((f) => !isSafeDeliverablePath(f.path, m.id))) throw new Error("Invalid file");
     const db = await admin();
     const now = new Date().toISOString();
     const { error } = await db.from("milestone_submissions").insert({
@@ -87,11 +94,15 @@ export const listSubmissions = createServerFn({ method: "GET" })
     const { data: subs, error } = await (context.supabase as any).from("milestone_submissions")
       .select("*").in("milestone_id", ids).order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
-    const paths = (subs ?? []).flatMap((s: any) => (s.files ?? []).map((f: any) => f.path));
+    const paths = (subs ?? []).flatMap((s: any) =>
+      (s.files ?? [])
+        .filter((f: any) => typeof f.path === "string" && isSafeDeliverablePath(f.path, s.milestone_id))
+        .map((f: any) => f.path),
+    );
     const urlBy = new Map<string, string>();
     if (paths.length) {
       const db = await admin();
-      const { data: urls } = await db.storage.from("deliverables").createSignedUrls(paths, 3600);
+      const { data: urls } = await db.storage.from("deliverables").createSignedUrls(paths, 300);
       (urls ?? []).forEach((u: any) => u.signedUrl && urlBy.set(u.path, u.signedUrl));
     }
     return (subs ?? []).map((s: any) => ({
@@ -146,10 +157,12 @@ export const myInvitations = createServerFn({ method: "GET" })
     const { data, error } = await (context.supabase as any).from("job_invitations").select("*")
       .or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`).order("created_at", { ascending: false }).limit(100);
     if (error) throw new Error(error.message);
-    const ids = [...new Set((data ?? []).flatMap((r: any) => [r.client_id, r.freelancer_id]))] as string[];
-    const { data: ps } = ids.length ? await context.supabase.from("profiles").select("id, display_name, avatar_url").in("id", ids) : { data: [] as any[] };
+    const visible = (data ?? []).filter((r: any) => r.client_id === context.userId || r.status !== "withdrawn");
+    const ids = [...new Set(visible.flatMap((r: any) => [r.client_id, r.freelancer_id]))] as string[];
+    const db = await admin();
+    const { data: ps } = ids.length ? await db.from("profiles").select("id, display_name, avatar_url").in("id", ids) : { data: [] as any[] };
     const by = new Map((ps ?? []).map((p: any) => [p.id, p]));
-    return (data ?? []).map((r: any) => ({
+    return visible.map((r: any) => ({
       ...r, amount: r.amount == null ? null : Number(r.amount),
       direction: r.freelancer_id === context.userId ? "received" : "sent",
       other: by.get(r.freelancer_id === context.userId ? r.client_id : r.freelancer_id) ?? null,

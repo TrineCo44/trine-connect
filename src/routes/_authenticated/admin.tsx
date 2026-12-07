@@ -14,14 +14,15 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useTranslation } from "@/i18n/use-translation";
 import { toast } from "sonner";
+import { allowedWithdrawalStatuses, type WithdrawalStatus } from "@/lib/withdrawal-state";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{"title": "Administration — Trine"}, {"name": "description", "content": "Manage platform accounts and payment operations on Trine."}, {"property": "og:title", "content": "Administration — Trine"}, {"property": "og:description", "content": "Manage platform accounts and payment operations on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: AdminPage,
 });
 
-const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
-type Status = (typeof STATUSES)[number];
+const STATUSES: readonly WithdrawalStatus[] = ["pending", "processing", "completed", "rejected"];
+type Status = WithdrawalStatus;
 const STATUS_VARIANT: Record<Status, "default" | "secondary" | "outline" | "destructive"> = {
   pending: "secondary", processing: "default", completed: "outline", rejected: "destructive",
 };
@@ -125,7 +126,7 @@ function WithdrawalRow({ w, onDone, updateFn }: { w: any; onDone: () => void; up
               <Select value={status} onValueChange={(v) => setStatus(v as Status)}>
                 <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {STATUSES.map((s) => <SelectItem key={s} value={s}>{t(`withdraw.status.${s}`)}</SelectItem>)}
+                  {allowedWithdrawalStatuses(w.status as Status).map((s) => <SelectItem key={s} value={s}>{t(`withdraw.status.${s}`)}</SelectItem>)}
                 </SelectContent>
               </Select>
             </div>

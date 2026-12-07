@@ -9,9 +9,8 @@ type ChargeInput = {
 
 type PayoutInput = {
   amountUsd: number;
-  method: string;
-  countryCode: string;
-  destination: Record<string, string>;
+  payoutMethodId: string;
+  currency?: "USD";
   egpRate?: number;
 };
 
