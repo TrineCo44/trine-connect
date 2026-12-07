@@ -10,58 +10,16 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: "14.5"
   }
   public: {
     Tables: {
-      contest_submissions: {
-        Row: {
-          contest_id: string
-          created_at: string
-          description: string
-          freelancer_id: string
-          id: string
-          status: string
-          title: string
-          work_url: string
-        }
-        ComputedFields: never
-        Insert: {
-          contest_id: string
-          created_at?: string
-          description: string
-          freelancer_id: string
-          id?: string
-          status?: string
-          title: string
-          work_url: string
-        }
-        Update: {
-          contest_id?: string
-          created_at?: string
-          description?: string
-          freelancer_id?: string
-          id?: string
-          status?: string
-          title?: string
-          work_url?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "contest_submissions_contest_id_fkey"
-            columns: ["contest_id"]
-            isOneToOne: false
-            referencedRelation: "design_contests"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       contract_cancellation_requests: {
         Row: {
           contract_id: string
           created_at: string
           id: string
-          reason: string
+          reason: string | null
           requested_by: string
           responded_at: string | null
           responded_by: string | null
@@ -72,7 +30,7 @@ export type Database = {
           contract_id: string
           created_at?: string
           id?: string
-          reason: string
+          reason?: string | null
           requested_by: string
           responded_at?: string | null
           responded_by?: string | null
@@ -82,7 +40,7 @@ export type Database = {
           contract_id?: string
           created_at?: string
           id?: string
-          reason?: string
+          reason?: string | null
           requested_by?: string
           responded_at?: string | null
           responded_by?: string | null
@@ -159,60 +117,6 @@ export type Database = {
           },
         ]
       }
-      design_contests: {
-        Row: {
-          brief: string
-          category: string
-          client_id: string
-          created_at: string
-          currency: Database["public"]["Enums"]["currency_code"]
-          deadline: string
-          id: string
-          prize_amount: number
-          status: string
-          title: string
-          updated_at: string
-          winner_submission_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          brief: string
-          category: string
-          client_id: string
-          created_at?: string
-          currency?: Database["public"]["Enums"]["currency_code"]
-          deadline: string
-          id?: string
-          prize_amount: number
-          status?: string
-          title: string
-          updated_at?: string
-          winner_submission_id?: string | null
-        }
-        Update: {
-          brief?: string
-          category?: string
-          client_id?: string
-          created_at?: string
-          currency?: Database["public"]["Enums"]["currency_code"]
-          deadline?: string
-          id?: string
-          prize_amount?: number
-          status?: string
-          title?: string
-          updated_at?: string
-          winner_submission_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "design_contests_winner_submission_fk"
-            columns: ["winner_submission_id"]
-            isOneToOne: false
-            referencedRelation: "contest_submissions"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       disputes: {
         Row: {
           created_at: string
@@ -258,96 +162,50 @@ export type Database = {
           },
         ]
       }
-      email_outbox: {
+      flagged_messages: {
         Row: {
-          attempts: number
-          body: string | null
+          admin_note: string | null
           created_at: string
-          id: number
-          last_error: string | null
-          link: string | null
-          next_attempt_at: string
-          notification_id: string
-          sent_at: string | null
+          id: string
+          message_id: string
+          reasons: string[]
+          reviewed_at: string | null
+          sender_id: string
           status: string
-          title: string
-          user_id: string
+          thread_id: string
         }
         ComputedFields: never
         Insert: {
-          attempts?: number
-          body?: string | null
+          admin_note?: string | null
           created_at?: string
-          id?: never
-          last_error?: string | null
-          link?: string | null
-          next_attempt_at?: string
-          notification_id: string
-          sent_at?: string | null
+          id?: string
+          message_id: string
+          reasons?: string[]
+          reviewed_at?: string | null
+          sender_id: string
           status?: string
-          title: string
-          user_id: string
+          thread_id: string
         }
         Update: {
-          attempts?: number
-          body?: string | null
+          admin_note?: string | null
           created_at?: string
-          id?: never
-          last_error?: string | null
-          link?: string | null
-          next_attempt_at?: string
-          notification_id?: string
-          sent_at?: string | null
+          id?: string
+          message_id?: string
+          reasons?: string[]
+          reviewed_at?: string | null
+          sender_id?: string
           status?: string
-          title?: string
-          user_id?: string
+          thread_id?: string
         }
         Relationships: [
           {
-            foreignKeyName: "email_outbox_notification_id_fkey"
-            columns: ["notification_id"]
-            isOneToOne: true
-            referencedRelation: "notifications"
+            foreignKeyName: "flagged_messages_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
             referencedColumns: ["id"]
           },
         ]
-      }
-      freelancer_gigs: {
-        Row: {
-          category: string
-          created_at: string
-          description: string
-          freelancer_id: string
-          id: string
-          is_active: boolean
-          packages: NonNullable<Json>
-          title: string
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          category: string
-          created_at?: string
-          description: string
-          freelancer_id: string
-          id?: string
-          is_active?: boolean
-          packages: NonNullable<Json>
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          category?: string
-          created_at?: string
-          description?: string
-          freelancer_id?: string
-          id?: string
-          is_active?: boolean
-          packages?: NonNullable<Json>
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
       }
       freelancer_profiles: {
         Row: {
@@ -397,67 +255,6 @@ export type Database = {
           years_experience?: number | null
         }
         Relationships: []
-      }
-      gig_orders: {
-        Row: {
-          amount: number
-          client_id: string
-          contract_id: string
-          created_at: string
-          currency: Database["public"]["Enums"]["currency_code"]
-          delivery_days: number
-          freelancer_id: string
-          gig_id: string
-          id: string
-          revisions: number
-          status: string
-          tier: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount: number
-          client_id: string
-          contract_id: string
-          created_at?: string
-          currency?: Database["public"]["Enums"]["currency_code"]
-          delivery_days: number
-          freelancer_id: string
-          gig_id: string
-          id?: string
-          revisions?: number
-          status?: string
-          tier: string
-        }
-        Update: {
-          amount?: number
-          client_id?: string
-          contract_id?: string
-          created_at?: string
-          currency?: Database["public"]["Enums"]["currency_code"]
-          delivery_days?: number
-          freelancer_id?: string
-          gig_id?: string
-          id?: string
-          revisions?: number
-          status?: string
-          tier?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "gig_orders_contract_id_fkey"
-            columns: ["contract_id"]
-            isOneToOne: true
-            referencedRelation: "contracts"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "gig_orders_gig_id_fkey"
-            columns: ["gig_id"]
-            isOneToOne: false
-            referencedRelation: "freelancer_gigs"
-            referencedColumns: ["id"]
-          },
-        ]
       }
       invoices: {
         Row: {
@@ -532,6 +329,73 @@ export type Database = {
           },
         ]
       }
+      job_invitations: {
+        Row: {
+          amount: number | null
+          client_id: string
+          contract_id: string | null
+          created_at: string
+          currency: string
+          delivery_days: number | null
+          freelancer_id: string
+          id: string
+          job_id: string | null
+          kind: string
+          message: string | null
+          responded_at: string | null
+          status: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount?: number | null
+          client_id: string
+          contract_id?: string | null
+          created_at?: string
+          currency?: string
+          delivery_days?: number | null
+          freelancer_id: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          message?: string | null
+          responded_at?: string | null
+          status?: string
+          title: string
+        }
+        Update: {
+          amount?: number | null
+          client_id?: string
+          contract_id?: string | null
+          created_at?: string
+          currency?: string
+          delivery_days?: number | null
+          freelancer_id?: string
+          id?: string
+          job_id?: string | null
+          kind?: string
+          message?: string | null
+          responded_at?: string | null
+          status?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_invitations_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_invitations_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jobs: {
         Row: {
           budget_max: number | null
@@ -539,11 +403,11 @@ export type Database = {
           budget_type: Database["public"]["Enums"]["budget_type"]
           category: string
           client_id: string
-          created_at: string
-          company_name: string | null
-          company_website: string | null
-          company_size: string | null
           company_description: string | null
+          company_name: string | null
+          company_size: string | null
+          company_website: string | null
+          created_at: string
           currency: Database["public"]["Enums"]["currency_code"]
           deadline: string | null
           description: string
@@ -561,11 +425,11 @@ export type Database = {
           budget_type?: Database["public"]["Enums"]["budget_type"]
           category: string
           client_id: string
-          created_at?: string
-          company_name?: string | null
-          company_website?: string | null
-          company_size?: string | null
           company_description?: string | null
+          company_name?: string | null
+          company_size?: string | null
+          company_website?: string | null
+          created_at?: string
           currency?: Database["public"]["Enums"]["currency_code"]
           deadline?: string | null
           description: string
@@ -581,11 +445,11 @@ export type Database = {
           budget_min?: number | null
           budget_type?: Database["public"]["Enums"]["budget_type"]
           category?: string
-          company_name?: string | null
-          company_website?: string | null
-          company_size?: string | null
-          company_description?: string | null
           client_id?: string
+          company_description?: string | null
+          company_name?: string | null
+          company_size?: string | null
+          company_website?: string | null
           created_at?: string
           currency?: Database["public"]["Enums"]["currency_code"]
           deadline?: string | null
@@ -771,6 +635,7 @@ export type Database = {
           id: string
           position: number
           released_at: string | null
+          revision_count: number
           status: Database["public"]["Enums"]["milestone_status"]
           submission_note: string | null
           submitted_at: string | null
@@ -789,6 +654,7 @@ export type Database = {
           id?: string
           position?: number
           released_at?: string | null
+          revision_count?: number
           status?: Database["public"]["Enums"]["milestone_status"]
           submission_note?: string | null
           submitted_at?: string | null
@@ -806,6 +672,7 @@ export type Database = {
           id?: string
           position?: number
           released_at?: string | null
+          revision_count?: number
           status?: Database["public"]["Enums"]["milestone_status"]
           submission_note?: string | null
           submitted_at?: string | null
@@ -1025,55 +892,12 @@ export type Database = {
           },
         ]
       }
-      paymob_topups: {
-        Row: {
-          amount_egp_piasters: number
-          amount_usd: number
-          created_at: string
-          id: string
-          merchant_order_id: string
-          paid_at: string | null
-          paymob_intention_id: string | null
-          paymob_transaction_id: string | null
-          status: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          amount_egp_piasters: number
-          amount_usd: number
-          created_at?: string
-          id?: string
-          merchant_order_id: string
-          paid_at?: string | null
-          paymob_intention_id?: string | null
-          paymob_transaction_id?: string | null
-          status?: string
-          user_id: string
-        }
-        Update: {
-          amount_egp_piasters?: number
-          amount_usd?: number
-          created_at?: string
-          id?: string
-          merchant_order_id?: string
-          paid_at?: string | null
-          paymob_intention_id?: string | null
-          paymob_transaction_id?: string | null
-          status?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
       payout_methods: {
         Row: {
-          account_identifier: string | null
+          account_identifier: string
           bank_name: string | null
-          card_brand: string | null
-          card_last4: string | null
           country: string | null
           created_at: string
-          gateway_token: string | null
           holder_name: string | null
           id: string
           is_default: boolean
@@ -1084,13 +908,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          account_identifier?: string | null
+          account_identifier: string
           bank_name?: string | null
-          card_brand?: string | null
-          card_last4?: string | null
           country?: string | null
           created_at?: string
-          gateway_token?: string | null
           holder_name?: string | null
           id?: string
           is_default?: boolean
@@ -1100,13 +921,10 @@ export type Database = {
           user_id: string
         }
         Update: {
-          account_identifier?: string | null
+          account_identifier?: string
           bank_name?: string | null
-          card_brand?: string | null
-          card_last4?: string | null
           country?: string | null
           created_at?: string
-          gateway_token?: string | null
           holder_name?: string | null
           id?: string
           is_default?: boolean
@@ -1607,73 +1425,11 @@ export type Database = {
         Args: { _delta: number; _user_id: string }
         Returns: undefined
       }
-      auto_release_submitted_milestones: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
-      cancel_design_contest: {
-        Args: { _client_id: string; _contest_id: string }
-        Returns: undefined
-      }
-      choose_design_contest_winner: {
-        Args: {
-          _client_id: string
-          _contest_id: string
-          _submission_id: string
-        }
-        Returns: Json
-      }
-      claim_transactional_emails: {
-        Args: { _batch_size?: number }
-        Returns: {
-          attempts: number
-          body: string | null
-          created_at: string
-          id: number
-          last_error: string | null
-          link: string | null
-          next_attempt_at: string
-          notification_id: string
-          sent_at: string | null
-          status: string
-          title: string
-          user_id: string
-        }[]
-        SetofOptions: {
-          from: "*"
-          to: "email_outbox"
-          isOneToOne: false
-          isSetofReturn: true
-        }
-      }
       complete_mutual_contract_cancellation: {
         Args: { _actor_id: string; _cancellation_id: string }
         Returns: number
       }
-      complete_paymob_topup: {
-        Args: {
-          _amount_egp_piasters: number
-          _currency: string
-          _merchant_order_id: string
-          _transaction_id: string
-        }
-        Returns: boolean
-      }
-      create_design_contest: {
-        Args: {
-          _brief: string
-          _category: string
-          _client_id: string
-          _deadline: string
-          _prize: number
-          _title: string
-        }
-        Returns: string
-      }
-      create_gig_order: {
-        Args: { _client_id: string; _gig_id: string; _tier: string }
-        Returns: Json
-      }
+      get_freelancer_fee_rate: { Args: { _user_id: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1690,16 +1446,6 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
-      }
-      submit_design_contest_entry: {
-        Args: {
-          _contest_id: string
-          _description: string
-          _freelancer_id: string
-          _title: string
-          _work_url: string
-        }
-        Returns: string
       }
     }
     Enums: {
