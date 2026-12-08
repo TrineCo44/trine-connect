@@ -613,6 +613,7 @@
   },
   "freelancerLevels": {
     "title": "Freelancer level",
+    "freelancer": "Freelancer",
     "subtitle": "Build your reputation through completed work and genuine client reviews.",
     "newSeller": "New Seller",
     "level1": "Level 1",
@@ -620,7 +621,7 @@
     "topRated": "Top Rated",
     "trinePro": "Trine Pro",
     "zeroFee": "0% freelancer fee",
-    "fiveFee": "5% freelancer fee",
+    "fiveFee": "0% freelancer fee",
     "nextGoal": "Next goal: {{level}}",
     "requirements": "{{contracts}} completed contracts · {{rating}}+ rating · {{reviews}} reviews · Trust {{trust}} · {{verification}}",
     "idRequired": "ID verified",
@@ -631,7 +632,7 @@
     "badgeLabel": "{{level}} freelancer",
     "noFeeBenefit": "Keep 100% of your milestone and contest earnings (no freelancer commission).",
     "levelsTitle": "Earn your place on Trine",
-    "levelsDescription": "Levels are calculated automatically from completed contracts, verified client ratings, trust score and identity verification. New accounts always start at New Seller.",
+    "levelsDescription": "Levels are calculated automatically from completed contracts, verified client ratings, trust score and identity verification. The New Seller label lasts up to 30 days.",
     "chargeMore": "Build a stronger reputation to confidently position your services at higher prices."
   },
   "jobs": {
