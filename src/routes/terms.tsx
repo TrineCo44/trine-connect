@@ -35,7 +35,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     p: [
       "Clients publish jobs; freelancers submit proposals. When a client accepts a proposal, a contract is created between the two parties. Trine is not a party to that contract and does not employ freelancers.",
       "Freelancers may publish fixed-price service packages showing the scope, price, delivery time and included revisions. A client may buy a package directly without an interview; the package order creates a contract and reserves the package amount in escrow from the client's USD wallet.",
-      "Clients may also publish design contests by funding a USD prize in advance. Freelancers submit a link to their work, and the client selects one winning entry. The winner receives the prize less the 5% freelancer platform fee. Contest prizes are refunded only where the contest is eligible for cancellation under the contest flow.",
+      "Clients may also publish design contests by funding a USD prize and the 5% client platform fee in advance. Freelancers submit a link to their work, and the client selects one winning entry. The winner receives 100% of the published prize. Contest prizes are refunded only where the contest is eligible for cancellation under the contest flow.",
     ],
   },
   {
