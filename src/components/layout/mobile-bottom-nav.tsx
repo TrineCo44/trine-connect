@@ -44,7 +44,7 @@ export function MobileBottomNav({ user }: { user: { id: string; user_metadata?: 
           <Link
             key={to}
             to={to as any}
-            activeOptions={{ exact: true }}
+            activeOptions={{ exact: false }}
             aria-label={label}
             className="group flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl px-1 text-[10px] font-medium text-muted-foreground transition-colors duration-200 hover:bg-accent/70 hover:text-primary data-[status=active]:bg-accent/80 data-[status=active]:text-primary"
           >
