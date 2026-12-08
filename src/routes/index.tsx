@@ -123,40 +123,6 @@ function LandingPage() {
         </div>
       </section>
 
-      <section className="border-y border-border/60 bg-primary/[0.03] py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">{t("landing.categoriesEyebrow")}</p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.categoriesTitle")}</h2>
-              <p className="mt-3 text-muted-foreground">{t("landing.categoriesSubtitle")}</p>
-            </div>
-            <Button variant="outline" asChild className="w-fit">
-              <Link to="/gigs">{t("landing.viewAllServices")} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></Link>
-            </Button>
-          </div>
-          <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {serviceCategories.map((category, i) => (
-              <motion.div
-                key={category.title}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.3, delay: (i % 4) * 0.04 }}
-              >
-                <Link
-                  to="/gigs"
-                  className="group flex min-h-[88px] items-center justify-between gap-4 rounded-xl border border-border/70 bg-[#292D2A] px-5 py-5 text-primary-foreground shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  <span className="font-display text-sm font-semibold leading-snug sm:text-base">{category.title}</span>
-                  <category.icon className="h-8 w-8 shrink-0 text-primary-foreground/80 transition-transform group-hover:scale-110" strokeWidth={1.5} aria-hidden="true" />
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <section className="mx-auto max-w-7xl px-6 py-24 sm:py-28">
         <div className="max-w-2xl">
           <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.featuresTitle")}</h2>
@@ -193,6 +159,40 @@ function LandingPage() {
                 <h3 className="mt-3 font-display text-lg font-semibold">{s.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{s.desc}</p>
               </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-border/60 bg-primary/[0.03] py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">{t("landing.categoriesEyebrow")}</p>
+              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.categoriesTitle")}</h2>
+              <p className="mt-3 text-muted-foreground">{t("landing.categoriesSubtitle")}</p>
+            </div>
+            <Button variant="outline" asChild className="w-fit">
+              <Link to="/gigs">{t("landing.viewAllServices")} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></Link>
+            </Button>
+          </div>
+          <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {serviceCategories.map((category, i) => (
+              <motion.div
+                key={category.title}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.3, delay: (i % 4) * 0.04 }}
+              >
+                <Link
+                  to="/gigs"
+                  className="group flex min-h-[88px] items-center justify-between gap-4 rounded-xl border border-border/70 bg-[#292D2A] px-5 py-5 text-primary-foreground shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <span className="font-display text-sm font-semibold leading-snug sm:text-base">{category.title}</span>
+                  <category.icon className="h-8 w-8 shrink-0 text-primary-foreground/80 transition-transform group-hover:scale-110" strokeWidth={1.5} aria-hidden="true" />
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>
