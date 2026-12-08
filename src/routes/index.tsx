@@ -2,10 +2,14 @@ import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useTranslation } from "@/i18n/use-translation";
 import { motion } from "framer-motion";
-import { ArrowRight, ShieldCheck, Coins, Globe2, Languages as LanguagesIcon, BadgeCheck, Gavel, Sparkles, Palette, Code2, Bot, Video, Smartphone, House, Ruler, Mic, BrainCircuit, Store, ChartBar, SearchCode } from "lucide-react";
+import { ArrowRight, ShieldCheck, Coins, Globe2, Languages as LanguagesIcon, BadgeCheck, Gavel, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getPublicMarketplaceStats } from "@/lib/marketplace.functions";
+import { JOB_CATEGORIES } from "@/lib/categories";
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{"title": "Trine — Freelance marketplace"}, {"name": "description", "content": "Find freelance talent and projects with milestone-based payments on Trine."}, {"property": "og:title", "content": "Trine — Freelance marketplace"}, {"property": "og:description", "content": "Find freelance talent and projects with milestone-based payments on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: LandingPage,
@@ -16,6 +20,14 @@ function LandingPage() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const loadMarketplaceStats = useServerFn(getPublicMarketplaceStats);
+  const { data: marketplaceStats } = useQuery({
+    queryKey: ["public-marketplace-stats"],
+    queryFn: () => loadMarketplaceStats(),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+  });
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard", replace: true });
   }, [user, loading, navigate]);
@@ -29,21 +41,6 @@ function LandingPage() {
     { icon: LanguagesIcon, title: t("landing.featureRtlTitle"), desc: t("landing.featureRtlDesc") },
     { icon: BadgeCheck, title: t("landing.featureVerifiedTitle"), desc: t("landing.featureVerifiedDesc") },
     { icon: Gavel, title: t("landing.featureDisputeTitle"), desc: t("landing.featureDisputeDesc") },
-  ];
-
-  const serviceCategories = [
-    { icon: Palette, title: t("landing.categoryVisualIdentity") },
-    { icon: Code2, title: t("landing.categoryWebDevelopment") },
-    { icon: Bot, title: t("landing.categoryAiAutomation") },
-    { icon: Smartphone, title: t("landing.categoryUgcMarketing") },
-    { icon: Video, title: t("landing.categoryVideoEditing") },
-    { icon: SearchCode, title: t("landing.categoryCodeReview") },
-    { icon: Ruler, title: t("landing.categoryArchitecture") },
-    { icon: House, title: t("landing.categoryInteriorDesign") },
-    { icon: ChartBar, title: t("landing.categoryFeasibility") },
-    { icon: Store, title: t("landing.categoryEcommerce") },
-    { icon: BrainCircuit, title: t("landing.categoryMachineLearning") },
-    { icon: Mic, title: t("landing.categoryVoiceover") },
   ];
 
   const steps = [
@@ -94,30 +91,28 @@ function LandingPage() {
             className="relative"
           >
             <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-elevated">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-muted-foreground">{ui("Milestone 2 of 3")}</div>
-                  <div className="font-display text-lg font-semibold">{ui("Landing page (AR + EN)")}</div>
-                </div>
-                <span className="rounded-full bg-success/15 px-3 py-1 text-xs font-medium text-success">{ui("Funded")}</span>
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <div className="font-display text-lg font-semibold">{t("landing.marketplaceActivity")}</div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-xs font-medium text-success">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
+                  {t("landing.live")}
+                </span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3" aria-live="polite">
                 {[
-                  { label: ui("Discovery + wireframes"), amount: "$300", status: "Released", tone: "text-success" },
-                  { label: ui("Design & build"), amount: "$650", status: "In escrow", tone: "text-primary" },
-                  { label: ui("Launch + handoff"), amount: "$250", status: "Pending", tone: "text-muted-foreground" },
-                ].map((m) => (
-                  <div key={ui(m.label)} className="flex items-center justify-between rounded-2xl border border-border/50 bg-background/75 px-4 py-3.5 transition-colors hover:bg-accent/50">
-                    <div>
-                      <div className="text-sm font-medium">{ui(m.label)}</div>
-                      <div className="text-xs text-muted-foreground">{m.amount}</div>
+                  { label: t("landing.openJobs"), value: marketplaceStats?.openJobs },
+                  { label: t("landing.activeProjects"), value: marketplaceStats?.activeProjects },
+                  { label: t("landing.completedProjects"), value: marketplaceStats?.completedProjects },
+                ].map((stat) => (
+                  <div key={stat.label} className="flex items-center justify-between rounded-2xl border border-border/50 bg-background/75 px-4 py-4">
+                    <div className="text-sm font-medium">{stat.label}</div>
+                    <div className="font-display text-2xl font-bold tabular-nums text-primary">
+                      {typeof stat.value === "number" ? stat.value.toLocaleString() : "—"}
                     </div>
-                    <span className={`text-xs font-semibold ${m.tone}`}>{ui(m.status)}</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/5 p-4 text-xs leading-relaxed text-primary">
-                <span className="font-semibold">$650</span>  {ui("held in escrow. Released to freelancer on approval.")} </div>
+              <p className="mt-4 text-xs text-muted-foreground">{t("landing.liveStatsNote")}</p>
             </div>
           </motion.div>
         </div>
@@ -164,33 +159,22 @@ function LandingPage() {
         </div>
       </section>
 
-      <section className="border-y border-border/60 bg-primary/[0.03] py-16 sm:py-20">
+      <section className="border-y border-primary/10 bg-[#F0F5F1] py-14 sm:py-16">
         <div className="mx-auto max-w-7xl px-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">{t("landing.categoriesEyebrow")}</p>
-              <h2 className="mt-2 font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("landing.categoriesTitle")}</h2>
-              <p className="mt-3 text-muted-foreground">{t("landing.categoriesSubtitle")}</p>
-            </div>
-            <Button variant="outline" asChild className="w-fit">
-              <Link to="/gigs">{t("landing.viewAllServices")} <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" /></Link>
-            </Button>
-          </div>
-          <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {serviceCategories.map((category, i) => (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {JOB_CATEGORIES.map((category, i) => (
               <motion.div
-                key={category.title}
-                initial={{ opacity: 0, y: 10 }}
+                key={category}
+                initial={{ opacity: 0, y: 8 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.3, delay: (i % 4) * 0.04 }}
+                transition={{ duration: 0.25, delay: (i % 4) * 0.03 }}
               >
                 <Link
-                  to="/gigs"
-                  className="group flex min-h-[88px] items-center justify-between gap-4 rounded-xl border border-border/70 bg-[#292D2A] px-5 py-5 text-primary-foreground shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-primary hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                  to="/jobs"
+                  className="flex min-h-[76px] items-center rounded-xl border border-[#C8DCCF] bg-[#DDEBE1] px-5 py-5 font-display text-sm font-semibold text-[#244B36] shadow-soft transition-colors hover:bg-[#CFE1D5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:text-base"
                 >
-                  <span className="font-display text-sm font-semibold leading-snug sm:text-base">{category.title}</span>
-                  <category.icon className="h-8 w-8 shrink-0 text-primary-foreground/80 transition-transform group-hover:scale-110" strokeWidth={1.5} aria-hidden="true" />
+                  {ui(category)}
                 </Link>
               </motion.div>
             ))}
