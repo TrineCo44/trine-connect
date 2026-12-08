@@ -394,7 +394,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                   <Badge variant="secondary">{ui("Current")}</Badge>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
-                   {ui("Post unlimited jobs, submit unlimited proposals. Platform takes 10% commission on released milestones.")} </p>
+                   {ui("Clients pay a 5% platform fee; freelancers pay 0% platform commission on released milestones.")} </p>
                 <Button className="mt-4" disabled>{ui("Upgrade coming soon")}</Button>
               </div>
             </SectionCard>
