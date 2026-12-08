@@ -41,10 +41,10 @@ export const listActiveGigs = createServerFn({ method: "GET" })
     const ids = [...new Set((gigs ?? []).map((gig: any) => gig.freelancer_id))];
     const [{ data: profiles, error: profilesError }, { data: stats, error: statsError }] = await Promise.all([
       ids.length
-        ? db.from("profiles").select("id, display_name, avatar_url, headline, account_frozen, id_verified, trust_score").in("id", ids)
+        ? db.from("profiles").select("id, display_name, avatar_url, headline, account_frozen, account_hidden, id_verified, trust_score").in("id", ids)
         : Promise.resolve({ data: [], error: null }),
       ids.length
-        ? db.from("freelancer_profiles").select("user_id, completed_contracts, rating_avg, rating_count").in("user_id", ids)
+        ? db.from("freelancer_profiles").select("user_id, completed_contracts, rating_avg, rating_count, created_at").in("user_id", ids)
         : Promise.resolve({ data: [], error: null }),
     ]);
     if (profilesError) throw new Error(profilesError.message);
@@ -63,7 +63,7 @@ export const listActiveGigs = createServerFn({ method: "GET" })
       });
     };
     return (gigs ?? [])
-      .filter((gig: any) => byId.get(gig.freelancer_id)?.account_frozen !== true)
+      .filter((gig: any) => byId.get(gig.freelancer_id)?.account_frozen !== true && byId.get(gig.freelancer_id)?.account_hidden !== true)
       .map((gig: any) => {
         const profile: any = byId.get(gig.freelancer_id) ?? {};
         return {
@@ -74,6 +74,7 @@ export const listActiveGigs = createServerFn({ method: "GET" })
             avatar_url: profile.avatar_url,
             headline: profile.headline,
             level: levelFor(gig.freelancer_id),
+            new_seller_active: levelFor(gig.freelancer_id) === 0 && !!statsById.get(gig.freelancer_id)?.created_at && Date.now() - new Date(statsById.get(gig.freelancer_id).created_at).getTime() < 30 * 24 * 60 * 60 * 1000,
           },
         };
       })
@@ -95,9 +96,9 @@ export const listFreelancerGigs = createServerFn({ method: "GET" })
       .order("updated_at", { ascending: false });
     if (error) throw new Error(error.message);
     const { data: profile, error: profileError } = await db.from("profiles")
-      .select("account_frozen").eq("id", data.freelancer_id).maybeSingle();
+      .select("account_frozen, account_hidden").eq("id", data.freelancer_id).maybeSingle();
     if (profileError) throw new Error(profileError.message);
-    return profile?.account_frozen ? [] : (gigs ?? []);
+    return profile?.account_frozen || profile?.account_hidden ? [] : (gigs ?? []);
   });
 
 export const listMyGigs = createServerFn({ method: "GET" })
