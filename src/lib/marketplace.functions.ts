@@ -20,6 +20,69 @@ async function admin() {
   return supabaseAdmin as any;
 }
 
+// Account visibility and verified account deletion.
+export const setAccountVisibility = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ hidden: z.boolean() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { error } = await db.from("profiles")
+      .update({ account_hidden: data.hidden })
+      .eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { hidden: data.hidden };
+  });
+
+export const deleteMyAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin();
+    const { data: wallets, error: walletError } = await db.from("wallets")
+      .select("currency, available, in_escrow").eq("user_id", context.userId);
+    if (walletError) throw new Error(walletError.message);
+    const balances = (wallets ?? []).filter((w: any) => Number(w.available) > 0.009 || Number(w.in_escrow) > 0.009);
+    if (balances.length) {
+      throw new Error("Withdraw or resolve every wallet balance, including escrow funds, before deleting your account.");
+    }
+
+    const { data: withdrawals, error: withdrawalError } = await db.from("withdrawal_requests")
+      .select("id, status").eq("user_id", context.userId).in("status", ["pending", "processing"]);
+    if (withdrawalError) throw new Error(withdrawalError.message);
+    if (withdrawals?.length) throw new Error("Your account cannot be deleted while a withdrawal is pending or processing.");
+
+    const { data: contracts, error: contractError } = await db.from("contracts")
+      .select("id, status").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (contractError) throw new Error(contractError.message);
+    if ((contracts ?? []).some((item: any) => ["active", "disputed"].includes(item.status))) {
+      throw new Error("Complete or resolve all active and disputed projects before deleting your account.");
+    }
+
+    const contractIds = (contracts ?? []).map((item: any) => item.id);
+    const { data: milestones, error: milestoneError } = contractIds.length
+      ? await db.from("milestones").select("*").in("contract_id", contractIds)
+      : { data: [], error: null };
+    if (milestoneError) throw new Error(milestoneError.message);
+    const { data: transactions, error: transactionError } = await db.from("transactions")
+      .select("*").eq("user_id", context.userId);
+    if (transactionError) throw new Error(transactionError.message);
+
+    // Preserve the financial/audit trail before Auth cascades remove user-owned rows.
+    const { error: archiveError } = await db.from("account_deletion_archive").insert({
+      original_user_id: context.userId,
+      wallets: wallets ?? [],
+      transactions: transactions ?? [],
+      withdrawals: (await db.from("withdrawal_requests").select("*").eq("user_id", context.userId)).data ?? [],
+      contracts: contracts ?? [],
+      milestones: milestones ?? [],
+      archived_at: new Date().toISOString(),
+    });
+    if (archiveError) throw new Error(archiveError.message);
+
+    const { error: deleteError } = await db.auth.admin.deleteUser(context.userId);
+    if (deleteError) throw new Error(deleteError.message);
+    return { ok: true };
+  });
+
 // ============ PUBLIC ============
 export const listOpenJobs = createServerFn({ method: "GET" })
   .inputValidator((i) => z.object({
