@@ -283,15 +283,19 @@ export const updateProfile = createServerFn({ method: "POST" })
     languages: z.array(z.string()).max(10).optional(),
   }).parse(i))
   .handler(async ({ data, context }) => {
+    const { data: authResult } = await context.supabase.auth.getUser();
+    const canEditCompany = authResult.user?.user_metadata?.active_role === "client";
     const { error } = await context.supabase.from("profiles").update({
       display_name: data.display_name,
       headline: data.headline ?? null,
       cover_url: data.cover_url === undefined ? undefined : (data.cover_url || null),
       country: data.country ?? null,
-      company_name: data.company_name ?? null,
-      company_website: data.company_website === undefined ? undefined : (data.company_website || null),
-      company_size: data.company_size ?? null,
-      company_description: data.company_description ?? null,
+      ...(canEditCompany ? {
+        company_name: data.company_name ?? null,
+        company_website: data.company_website === undefined ? undefined : (data.company_website || null),
+        company_size: data.company_size ?? null,
+        company_description: data.company_description ?? null,
+      } : {}),
       language: data.language ?? undefined,
     }).eq("id", context.userId);
     if (error) throw new Error(error.message);
