@@ -136,7 +136,7 @@ export function SiteHeader() {
     const saved = typeof window !== "undefined"
       ? window.localStorage.getItem(`trine-active-role-${user.id}`)
       : null;
-    const preferred = saved || (user as any)?.user_metadata?.active_role;
+    const preferred = (user as any)?.user_metadata?.active_role;
     if ((preferred === "client" || preferred === "freelancer") && roles.includes(preferred)) {
       setActiveRole(preferred);
     } else if (roles.includes("freelancer") && !roles.includes("client")) {
