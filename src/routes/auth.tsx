@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { Eye, EyeOff } from "lucide-react";
 
 const searchSchema = z.object({ mode: z.enum(["signin", "signup", "forgot", "reset"]).optional() });
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGmjjoyqogivY1CU";
@@ -57,6 +58,9 @@ function AuthPage() {
   const [mode, setMode] = useState<AuthMode>(search.mode ?? "signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [age, setAge] = useState("");
@@ -260,10 +264,10 @@ function AuthPage() {
                     </div>
                   </>}
                   {(mode === "signin" || mode === "signup" || mode === "forgot") && <div><Label htmlFor="email">{t("auth.email")}</Label><Input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="mt-1.5" /></div>}
-                  {(mode === "signin" || mode === "signup") && <div><Label htmlFor="password">{t("auth.password")}</Label><Input id="password" type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1.5" /></div>}
+                  {(mode === "signin" || mode === "signup") && <div><Label htmlFor="password">{t("auth.password")}</Label><div className="relative mt-1.5"><Input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signin" ? "current-password" : "new-password"} required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="pe-11" /><button type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} className="absolute inset-y-0 end-0 flex items-center px-3 text-muted-foreground hover:text-foreground"><span className="sr-only">{showPassword ? "Hide password" : "Show password"}</span>{showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}</button></div></div>}
                   {mode === "reset" && <>
-                    <div><Label htmlFor="new-password">{t("auth.newPassword")}</Label><Input id="new-password" type="password" autoComplete="new-password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mt-1.5" /></div>
-                    <div><Label htmlFor="confirm-password">{t("auth.confirmPassword")}</Label><Input id="confirm-password" type="password" autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1.5" /></div>
+                    <div><Label htmlFor="new-password">{t("auth.newPassword")}</Label><div className="relative mt-1.5"><Input id="new-password" type={showNewPassword ? "text" : "password"} autoComplete="new-password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="pe-11" /><button type="button" onClick={() => setShowNewPassword((visible) => !visible)} aria-label={showNewPassword ? "Hide password" : "Show password"} aria-pressed={showNewPassword} className="absolute inset-y-0 end-0 flex items-center px-3 text-muted-foreground hover:text-foreground"><span className="sr-only">{showNewPassword ? "Hide password" : "Show password"}</span>{showNewPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}</button></div></div>
+                    <div><Label htmlFor="confirm-password">{t("auth.confirmPassword")}</Label><div className="relative mt-1.5"><Input id="confirm-password" type={showConfirmPassword ? "text" : "password"} autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="pe-11" /><button type="button" onClick={() => setShowConfirmPassword((visible) => !visible)} aria-label={showConfirmPassword ? "Hide password" : "Show password"} aria-pressed={showConfirmPassword} className="absolute inset-y-0 end-0 flex items-center px-3 text-muted-foreground hover:text-foreground"><span className="sr-only">{showConfirmPassword ? "Hide password" : "Show password"}</span>{showConfirmPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}</button></div></div>
                   </>}
                   {captchaVisible && (
                     <div className="flex justify-center py-2">
