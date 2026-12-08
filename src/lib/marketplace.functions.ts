@@ -33,9 +33,33 @@ export const setAccountVisibility = createServerFn({ method: "POST" })
     return { hidden: data.hidden };
   });
 
+export const verifyAndSignOutOtherSessions = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ email: z.string().email(), token: z.string().min(6).max(8) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const verifier = serverPublicClient();
+    const { data: verified, error: verifyError } = await verifier.auth.verifyOtp({
+      email: data.email, token: data.token, type: "email",
+    });
+    if (verifyError || verified.user?.id !== context.userId || verified.user.email?.toLowerCase() !== data.email.toLowerCase()) {
+      throw new Error("The email verification code is invalid or expired.");
+    }
+    const { error } = await context.supabase.auth.signOut({ scope: "others" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((i) => z.object({ email: z.string().email(), token: z.string().min(6).max(8) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const verifier = serverPublicClient();
+    const { data: verified, error: verifyError } = await verifier.auth.verifyOtp({
+      email: data.email, token: data.token, type: "email",
+    });
+    if (verifyError || verified.user?.id !== context.userId || verified.user.email?.toLowerCase() !== data.email.toLowerCase()) {
+      throw new Error("The email verification code is invalid or expired.");
+    }
     const db = await admin();
     const { data: wallets, error: walletError } = await db.from("wallets")
       .select("currency, available, in_escrow").eq("user_id", context.userId);
