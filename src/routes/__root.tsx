@@ -152,7 +152,7 @@ function RootComponent() {
           <Outlet />
         </main>
         <AuthAwareFooter />
-        <MobileBottomNav />
+        <MobileBottomNav user={user} />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
