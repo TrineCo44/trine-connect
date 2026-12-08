@@ -25,7 +25,7 @@ export type Gig = {
   category: string;
   is_active: boolean;
   packages: Record<Tier, GigPackage>;
-  freelancer?: { display_name?: string; level?: number } | null;
+  freelancer?: { id?: string; display_name?: string; avatar_url?: string | null; headline?: string | null; level?: number; new_seller_active?: boolean } | null;
 };
 
 const TIERS: Tier[] = ["basic", "standard", "premium"];
