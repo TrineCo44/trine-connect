@@ -39,6 +39,7 @@ import {
   Bell,
   Wallet as WalletIcon,
   Plus,
+  Compass,
   ArrowDownToLine, 
   ArrowUpFromLine, 
   Receipt, 
