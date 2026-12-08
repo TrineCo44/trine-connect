@@ -26,14 +26,15 @@ export function SiteFooter() {
         <div>
           <h4 className="text-sm font-semibold text-primary">{t("footer.resources")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/auth" className="hover:text-foreground">{t("nav.signIn")}</Link></li>
+            <li><Link to="/auth" className="transition-colors hover:text-primary hover:underline">{t("nav.signIn")}</Link></li>
+            <li><Link to="/help" className="transition-colors hover:text-primary hover:underline">{t("footer.help")}</Link></li>
           </ul>
         </div>
         <div>
           <h4 className="text-sm font-semibold text-primary">{t("footer.legal")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>{t("footer.terms")}</li>
-            <li>{t("footer.privacy")}</li>
+            <li><Link to="/terms" className="transition-colors hover:text-primary hover:underline">{t("footer.terms")}</Link></li>
+            <li><Link to="/privacy" className="transition-colors hover:text-primary hover:underline">{t("footer.privacy")}</Link></li>
           </ul>
         </div>
       </div>
