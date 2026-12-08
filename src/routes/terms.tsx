@@ -6,7 +6,7 @@ export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
       { title: "Terms of Service — Trine" },
-      { name: "description", content: "The rules for using Trine: accounts, escrow, milestones, the 10% commission, disputes, and prohibited conduct." },
+      { name: "description", content: "The rules for using Trine: accounts, escrow, milestones, platform fees, disputes, account visibility and deletion." },
       { property: "og:title", content: "Terms of Service — Trine" },
       { property: "og:description", content: "The rules for using Trine's escrow-first freelance marketplace." },
       { property: "og:type", content: "article" },
