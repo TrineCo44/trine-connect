@@ -182,3 +182,20 @@
 @utility shadow-elevated { box-shadow: var(--shadow-elevated); }
 @utility shadow-coral { box-shadow: var(--shadow-coral); }
 @utility text-balance { text-wrap: balance; }
+
+
+/* Respect reduced-motion preferences while keeping the interface responsive. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
