@@ -13,11 +13,8 @@ import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
-  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-import {
-  Plus, Wallet, CheckCircle2, MoreHorizontal, ThumbsUp, ThumbsDown,
-  ChevronDown, ChevronUp, Search, X, ShieldCheck, ArrowRight,
+  Plus, Wallet, CheckCircle2, ChevronDown, ChevronUp, Search, X, ShieldCheck, ArrowRight,
+  BriefcaseBusiness, Compass, FileText, MessageCircle, UserRound,
 } from "lucide-react";
 import { formatDistanceToNowStrict } from "@/i18n/dates";
 import { useEffect, useMemo, useState } from "react";
@@ -27,57 +24,6 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({ meta: [{"title": "Dashboard — Trine"}, {"name": "description", "content": "Your Trine account, announcements, messages and marketplace activity."}, {"property": "og:title", "content": "Dashboard — Trine"}, {"property": "og:description", "content": "Your Trine account, announcements, messages and marketplace activity."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   component: Dashboard,
 });
-
-/* ─────────────────────────  Static Trine feed content  ───────────────────────── */
-
-type Post = {
-  id: string;
-  author: { name: string; handle: string; initials: string; badge?: string };
-  postedAt: string; // ISO
-  body: string;
-  image?: string;
-  likes: number;
-  dislikes: number;
-};
-
-const TRINE_POSTS: Post[] = [
-  {
-    id: "p1",
-    author: { name: "Trine", handle: "@trine", initials: "TR", badge: "Official" },
-    postedAt: new Date(Date.now() - 2 * 86400_000).toISOString(),
-    body:
-      "New: milestone-based escrow is now live for every contract. Fund a milestone, mark it delivered, approve — funds release automatically to the freelancer's wallet. Manual mobile-wallet payouts remain the default while we finish the automated payments integration for Egypt.",
-    likes: 128,
-    dislikes: 3,
-  },
-  {
-    id: "p2",
-    author: { name: "Trine Product", handle: "@product", initials: "TP" },
-    postedAt: new Date(Date.now() - 5 * 86400_000).toISOString(),
-    body:
-      "Tip of the week: verified freelancers get 3× more proposal replies. Head to Settings → Trust & Verification and upload a government ID to unlock a verified badge and a +10 trust score boost.",
-    likes: 74,
-    dislikes: 2,
-  },
-  {
-    id: "p3",
-    author: { name: "Trine Community", handle: "@community", initials: "TC" },
-    postedAt: new Date(Date.now() - 8 * 86400_000).toISOString(),
-    body:
-      "We want your feedback. Which feature should we ship next — team accounts, video calls inside contracts, or invoice PDF exports? Reply on this post or fill the 60-second survey linked in your notifications.",
-    likes: 42,
-    dislikes: 1,
-  },
-  {
-    id: "p4",
-    author: { name: "Trine", handle: "@trine", initials: "TR", badge: "Official" },
-    postedAt: new Date(Date.now() - 14 * 86400_000).toISOString(),
-    body:
-      "Dispute resolution update: our review turnaround is now under 24 hours for milestones under $500. Larger disputes get a dedicated moderator within 48 hours. Stay professional in messages — chat history is the primary evidence we use.",
-    likes: 91,
-    dislikes: 5,
-  },
-];
 
 /* ─────────────────────────────────  Root  ───────────────────────────────── */
 
@@ -131,10 +77,9 @@ function Dashboard() {
           </div>
 
           <div className="flex items-center justify-between">
-            <h2 className="font-display text-xl font-bold text-primary sm:text-2xl">{ui("Recent activity")}</h2>
-            <Badge variant="secondary" className="text-[10px]">{TRINE_POSTS.length}</Badge>
+            <h2 className="font-display text-xl font-bold text-primary sm:text-2xl">{ui("Quick actions")}</h2>
           </div>
-          {TRINE_POSTS.map((p) => <PostCard key={p.id} post={p} />)}
+          <QuickActions />
         </section>
 
         <aside className="min-w-0 space-y-4">
@@ -158,7 +103,7 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
       return {
         key: "verify-id",
         title: ui("Verify your ID to unlock payouts"),
-        body: ui("Add a government ID in Trust & Verification to enable withdrawals and get a +10 trust score."),
+        body: ui("Verify your identity before requesting a withdrawal."),
         cta: { label: ui("Verify now"), to: "/profile" },
       };
     }
@@ -204,87 +149,37 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
   );
 }
 
-/* ────────────────────────────────  Post card  ────────────────────────────── */
+/* ─────────────────────────────── Quick actions ───────────────────────────── */
 
-function PostCard({ post }: { post: Post }) {
+function QuickActions() {
   const ui = useUi();
-  const [expanded, setExpanded] = useState(false);
-  const [reaction, setReaction] = useState<"up" | "down" | null>(null);
-  const body = ui(post.body);
-  const long = body.length > 240;
-  const shown = expanded || !long ? body : body.slice(0, 240).trimEnd() + "…";
+  const actions = [
+    { to: "/jobs", label: ui("Browse opportunities"), description: ui("Find projects that match your skills."), icon: Compass },
+    { to: "/freelancers", label: ui("Find talent"), description: ui("Discover profiles and portfolios."), icon: UserRound },
+    { to: "/jobs/new", label: ui("Post a job"), description: ui("Share a project with freelancers."), icon: Plus },
+    { to: "/gigs", label: ui("Post a service"), description: ui("Manage or publish a service package."), icon: BriefcaseBusiness },
+    { to: "/contracts", label: ui("Open contracts"), description: ui("Review your active project work."), icon: FileText },
+    { to: "/messages", label: ui("Open messages"), description: ui("Continue a client conversation."), icon: MessageCircle },
+  ] as const;
 
   return (
-    <Card className="rounded-2xl border-border/70 bg-card/90 p-5 shadow-soft transition-all hover:shadow-elevated">
-      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
-        <div className="flex min-w-0 items-start gap-3">
-          <Avatar className="h-10 w-10 shrink-0">
-            <AvatarFallback className="bg-primary/15 text-primary font-semibold">{post.author.initials}</AvatarFallback>
-          </Avatar>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className="truncate font-semibold text-foreground">{ui(post.author.name)}</span>
-              {post.author.badge && <Badge variant="secondary" className="text-[10px]">{ui(post.author.badge)}</Badge>}
-              <span className="truncate text-xs text-muted-foreground">{post.author.handle}</span>
-            </div>
-            <div className="text-xs text-muted-foreground">
-               {ui("Updated")} {formatDistanceToNowStrict(new Date(post.postedAt), { addSuffix: true })}
-            </div>
-          </div>
-        </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="rounded p-1.5 text-muted-foreground hover:bg-muted/60" aria-label={ui("Post options")}>
-              <MoreHorizontal className="h-4 w-4" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem>{ui("Hide this post")}</DropdownMenuItem>
-            <DropdownMenuItem>{ui("Report")}</DropdownMenuItem>
-            <DropdownMenuItem>{ui("Copy link")}</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </header>
-
-      <div className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/90">
-        {shown}
-        {long && (
-          <button
-            className="ms-1 font-medium text-primary hover:underline"
-            onClick={() => setExpanded((v) => !v)}
-          >
-            {expanded ? ui("less") : ui("…more")}
-          </button>
-        )}
-      </div>
-
-      {post.image && (
-        <img src={post.image} alt="" className="mt-3 w-full rounded-md border border-border/60" />
-      )}
-
-      <footer className="mt-4 flex items-center gap-1">
-        <button
-          onClick={() => setReaction((r) => (r === "up" ? null : "up"))}
-          className={cn(
-            "flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition",
-            reaction === "up" ? "bg-primary/15 text-primary" : "text-muted-foreground hover:bg-muted/60",
-          )}
+    <div className="grid gap-3 sm:grid-cols-2">
+      {actions.map(({ to, label, description, icon: Icon }) => (
+        <Link
+          key={to}
+          to={to as any}
+          className="group flex min-h-28 items-start gap-3 rounded-2xl border border-border/70 bg-card/90 p-4 shadow-soft transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transform-none"
         >
-          <ThumbsUp className="h-3.5 w-3.5" />
-          {post.likes + (reaction === "up" ? 1 : 0)}
-        </button>
-        <button
-          onClick={() => setReaction((r) => (r === "down" ? null : "down"))}
-          className={cn(
-            "flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition",
-            reaction === "down" ? "bg-destructive/15 text-destructive" : "text-muted-foreground hover:bg-muted/60",
-          )}
-        >
-          <ThumbsDown className="h-3.5 w-3.5" />
-          {post.dislikes + (reaction === "down" ? 1 : 0)}
-        </button>
-      </footer>
-    </Card>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground">
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block font-semibold text-foreground group-hover:text-primary">{label}</span>
+            <span className="mt-1 block text-xs leading-5 text-muted-foreground">{description}</span>
+          </span>
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -301,14 +196,14 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
       </div>
       <Progress value={completion.percent} className="mt-3 h-2" />
       <p className="mt-3 text-xs text-muted-foreground">
-         {ui("A complete profile ranks higher in search, wins more proposals, and unlocks payouts. Finish the steps below.")} </p>
+         {ui("A complete profile helps clients understand your experience and services. Finish the steps below.")} </p>
       {next ? (
         <Link
           to="/profile"
           className="mt-4 flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 text-sm transition hover:border-primary/50 hover:bg-primary/5"
         >
           <span className="min-w-0 truncate font-medium text-foreground">{ui(next.label)}</span>
-          <Badge className="shrink-0 bg-primary/15 text-primary hover:bg-primary/20">+{next.pts}%</Badge>
+          <Badge className="shrink-0 bg-primary/15 text-primary hover:bg-primary/20">+{next.contribution}%</Badge>
         </Link>
       ) : (
         <div className="mt-4 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2.5 text-sm text-primary">
@@ -428,7 +323,6 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
               filtered.slice(0, 6).map((t) => {
                 const name = t.other?.display_name ?? ui("Unknown");
                 const initials = name.slice(0, 2).toUpperCase();
-                const unread = false; // placeholder
                 return (
                   <Link
                     key={t.id}
@@ -451,7 +345,6 @@ function MessagesPanel({ threads, meId }: { threads: any[]; meId?: string }) {
                       </div>
                       <div className="truncate text-xs text-muted-foreground">{ui("Tap to open conversation")}</div>
                     </div>
-                    {unread && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" />}
                   </Link>
                 );
               })
@@ -487,13 +380,16 @@ function profileCompletion(me: any) {
         { label: "Set hourly rate", pts: 8, done: !!f?.hourly_rate },
         { label: "Add portfolio links", pts: 7, done: (f?.portfolio_urls ?? []).length > 0 },
       ]
-    : [
-        { label: "Post your first job", pts: 20, done: false },
-        { label: "Add a payment method", pts: 9, done: false },
-      ];
+    : [];
   const items = [...base, ...freelancerItems];
-  const percent = Math.min(100, items.reduce((s, i) => s + (i.done ? i.pts : 0), 0));
-  return { percent, items };
+  const totalPoints = items.reduce((sum, item) => sum + item.pts, 0);
+  const completedPoints = items.reduce((sum, item) => sum + (item.done ? item.pts : 0), 0);
+  const percent = totalPoints > 0 ? Math.round((completedPoints / totalPoints) * 100) : 0;
+  const itemsWithContribution = items.map((item) => ({
+    ...item,
+    contribution: totalPoints > 0 ? Math.round((item.pts / totalPoints) * 100) : 0,
+  }));
+  return { percent, items: itemsWithContribution };
 }
 
 /* ────────────────────────────  Onboarding  ────────────────────────────── */

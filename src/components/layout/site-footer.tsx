@@ -1,8 +1,10 @@
 import { useTranslation } from "@/i18n/use-translation";
+import { useUi } from "@/i18n/ui";
 import { Link } from "@tanstack/react-router";
 
 export function SiteFooter() {
   const { t } = useTranslation();
+  const ui = useUi();
   return (
     <footer className="mt-24 border-t border-border/60 bg-sand/60">
       <div className="mx-auto grid max-w-7xl gap-10 px-6 py-14 sm:grid-cols-2 md:grid-cols-4">
@@ -26,14 +28,15 @@ export function SiteFooter() {
         <div>
           <h4 className="text-sm font-semibold text-primary">{t("footer.resources")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/auth" className="hover:text-foreground">{t("nav.signIn")}</Link></li>
+            <li><Link to="/auth" className="transition-colors hover:text-primary hover:underline">{t("nav.signIn")}</Link></li>
+            <li><Link to="/help" className="transition-colors hover:text-primary hover:underline">{ui("Help & support")}</Link></li>
           </ul>
         </div>
         <div>
           <h4 className="text-sm font-semibold text-primary">{t("footer.legal")}</h4>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li>{t("footer.terms")}</li>
-            <li>{t("footer.privacy")}</li>
+            <li><Link to="/terms" className="transition-colors hover:text-primary hover:underline">{t("footer.terms")}</Link></li>
+            <li><Link to="/privacy" className="transition-colors hover:text-primary hover:underline">{t("footer.privacy")}</Link></li>
           </ul>
         </div>
       </div>

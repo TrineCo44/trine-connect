@@ -25,6 +25,7 @@ import { initI18n, dirFor, syncClientLanguage } from "@/i18n";
 import { useTranslation } from "@/i18n/use-translation";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Toaster } from "@/components/ui/sonner";
@@ -114,6 +115,7 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const ui = useUi();
+  const { user } = useAuth();
   const { queryClient } = Route.useRouteContext();
   const { i18n } = useTranslation();
   const router = useRouter();
@@ -146,10 +148,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col bg-background">
         <SiteHeader />
-        <main className="flex-1">
+        <main className={user ? "flex-1 pb-[calc(4.75rem_+_env(safe-area-inset-bottom))] md:pb-0" : "flex-1"}>
           <Outlet />
         </main>
         <AuthAwareFooter />
+        <MobileBottomNav user={user} />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>

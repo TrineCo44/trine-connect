@@ -347,14 +347,14 @@ export function SiteHeader() {
       </div>
 
       {user && (
-        <div className="border-t border-border/70 bg-background/85 text-foreground backdrop-blur-md">
+        <div className="hidden border-t border-border/70 bg-background/85 text-foreground backdrop-blur-md md:block">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
             {secondaryTabs.map((tab) => (
               <Link
                 key={ui(tab.label)}
                 to={tab.to as any}
                 activeOptions={{ exact: true }}
-                className="group relative flex min-h-11 shrink-0 items-center rounded-t-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/70 hover:text-foreground data-[status=active]:bg-accent/70 data-[status=active]:text-primary"
+                className="group relative flex min-h-11 shrink-0 items-center rounded-t-lg px-3 text-sm font-medium text-muted-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent/70 hover:text-foreground data-[status=active]:bg-accent/70 data-[status=active]:text-primary motion-reduce:transform-none"
               >
                 {ui(tab.label)}
                 <span className="pointer-events-none absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-primary opacity-0 transition-opacity group-data-[status=active]:opacity-100" />

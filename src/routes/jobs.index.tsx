@@ -3,7 +3,7 @@ import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { listOpenJobs } from "@/lib/marketplace.functions";
 import { JOB_CATEGORIES, JOB_SORTS, type JobSort } from "@/lib/categories";
@@ -35,22 +35,49 @@ function JobsPage() {
   const ui = useUi();
   const { t } = useTranslation();
   const [q, setQ] = useState("");
+  const [debouncedQ, setDebouncedQ] = useState("");
+  const [budgetError, setBudgetError] = useState("");
   const [category, setCategory] = useState("all");
   const [sort, setSort] = useState<JobSort>("newest");
   const [minInput, setMinInput] = useState("");
   const [maxInput, setMaxInput] = useState("");
   const [budget, setBudget] = useState<{ min: number | null; max: number | null }>({ min: null, max: null });
   const fn = useServerFn(listOpenJobs);
-  const { data, isLoading } = useQuery({
-    queryKey: ["jobs", q, category, sort, budget.min, budget.max],
-    queryFn: () => fn({ data: { q, category, sort, budget_min: budget.min, budget_max: budget.max } }),
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebouncedQ(q.trim()), 300);
+    return () => window.clearTimeout(timer);
+  }, [q]);
+
+  const { data, isLoading, isFetching } = useQuery({
+    queryKey: ["jobs", debouncedQ, category, sort, budget.min, budget.max],
+    queryFn: () => fn({ data: { q: debouncedQ, category, sort, budget_min: budget.min, budget_max: budget.max } }),
   });
 
-  const applyBudget = () =>
-    setBudget({ min: minInput === "" ? null : Number(minInput), max: maxInput === "" ? null : Number(maxInput) });
-  const clearFilters = () => {
-    setCategory("all"); setSort("newest"); setMinInput(""); setMaxInput(""); setBudget({ min: null, max: null });
+  const applyBudget = () => {
+    const min = minInput === "" ? null : Number(minInput);
+    const max = maxInput === "" ? null : Number(maxInput);
+    if ((min !== null && (!Number.isFinite(min) || min < 0)) || (max !== null && (!Number.isFinite(max) || max < 0))) {
+      setBudgetError(ui("Budgets must be zero or greater."));
+      return;
+    }
+    if (min !== null && max !== null && min > max) {
+      setBudgetError(ui("Minimum budget cannot exceed maximum budget."));
+      return;
+    }
+    setBudgetError("");
+    setBudget({ min, max });
   };
+  const clearFilters = () => {
+    setQ("");
+    setDebouncedQ("");
+    setCategory("all");
+    setSort("newest");
+    setMinInput("");
+    setMaxInput("");
+    setBudget({ min: null, max: null });
+    setBudgetError("");
+  };
+  const hasActiveFilters = !!q.trim() || category !== "all" || sort !== "newest" || budget.min !== null || budget.max !== null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -63,7 +90,7 @@ function JobsPage() {
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("jobs.search")} className="ps-9" />
+            <Input aria-label={t("jobs.search")} value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("jobs.search")} className="ps-9" />
           </div>
           <Select value={category} onValueChange={setCategory}>
             <SelectTrigger className="sm:w-64"><SelectValue /></SelectTrigger>
@@ -89,22 +116,30 @@ function JobsPage() {
             <Input id="bmax" type="number" min={0} value={maxInput} onChange={(e) => setMaxInput(e.target.value)} placeholder={ui("Any")} className="mt-1 w-28" />
           </div>
           <Button variant="secondary" onClick={applyBudget}>{ui("Apply")}</Button>
-          <Button variant="ghost" onClick={clearFilters}>{ui("Clear")}</Button>
+          <Button variant="ghost" onClick={clearFilters} disabled={!hasActiveFilters && !minInput && !maxInput}>{ui("Clear")}</Button>
         </div>
+        {budgetError && <p role="alert" className="text-sm font-medium text-destructive">{budgetError}</p>}
       </Card>
 
+      <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted-foreground" aria-live="polite">
+        <span>{isLoading || isFetching ? ui("Searching jobs…") : ui("{{count}} jobs found", { count: data?.length ?? 0 })}</span>
+        {hasActiveFilters && <button type="button" onClick={clearFilters} className="font-medium text-primary underline-offset-4 hover:underline">{ui("Clear all filters")}</button>}
+      </div>
 
       {isLoading ? (
         <div className="grid gap-4 sm:grid-cols-2">
           {[...Array(4)].map((_, i) => <Card key={i} className="h-40 animate-pulse bg-muted/50" />)}
         </div>
       ) : !data?.length ? (
-        <Card className="p-10 text-center text-muted-foreground">{t("jobs.empty")}</Card>
+        <Card className="flex flex-col items-center gap-3 p-10 text-center text-muted-foreground">
+          <p>{t("jobs.empty")}</p>
+          {hasActiveFilters && <Button variant="outline" onClick={clearFilters}>{ui("Clear all filters")}</Button>}
+        </Card>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {data.map((job) => (
             <Link key={job.id} to="/jobs/$jobId" params={{ jobId: job.id }} className="group">
-              <Card className="h-full p-5 transition-all hover:-translate-y-0.5 hover:shadow-elevated">
+              <Card className="h-full p-5 transition-all duration-200 hover:-translate-y-1 hover:border-primary/30 hover:shadow-elevated motion-reduce:transform-none">
                 <div className="mb-3 flex items-start justify-between gap-3">
                   <div>
                     <h3 className="line-clamp-2 font-display text-lg font-semibold group-hover:text-primary">{job.title}</h3>
