@@ -23,6 +23,7 @@ import { PortfolioManager } from "@/components/profile/portfolio-manager";
 import { FreelancerLevelCard } from "@/components/freelancers/freelancer-level-card";
 import { VerificationModal } from "@/components/profile/verification-modal";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"];
 
@@ -50,6 +51,7 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings" }) {
   const ui = useUi();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const qc = useQueryClient();
   const meFn = useServerFn(getMyProfile);
   const saveFn = useServerFn(updateProfile);
@@ -110,6 +112,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
   const idVerified = !!(me?.profile as any)?.id_verified;
   const trust = (me?.profile as any)?.trust_score ?? 50;
   const accountHidden = !!(me?.profile as any)?.account_hidden;
+  const activeRole = (user as any)?.user_metadata?.active_role ?? (isFreelancer && !isClient ? "freelancer" : "client");
 
   const mut = useMutation({
     mutationFn: async () => saveFn({ data: {
@@ -274,7 +277,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                 </div>
               </div>
 
-              {isClient && (
+              {isClient && activeRole === "client" && (
                 <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
                   <div><h3 className="text-sm font-semibold">{ui("Company details")}</h3><p className="mt-1 text-xs text-muted-foreground">{ui("Share information about the company you hire for.")}</p></div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
