@@ -530,7 +530,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                           if (authError || !authData.user?.email) throw authError ?? new Error(ui("Your account email could not be found."));
                           await deleteFn({ data: { email: authData.user.email, token: securityCode } });
                           await supabase.auth.signOut({ scope: "local" });
-                          queryClient.clear();
+                          qc.clear();
                           toast.success(ui("Your account has been deleted."));
                           navigate({ to: "/auth", replace: true });
                         } catch (error: any) { toast.error(error?.message ?? ui("Could not delete your account.")); }
