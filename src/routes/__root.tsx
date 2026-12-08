@@ -24,7 +24,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initI18n, dirFor, syncClientLanguage } from "@/i18n";
 import { useTranslation } from "@/i18n/use-translation";
 import { SiteHeader } from "@/components/layout/site-header";
-import { SiteFooter } from "@/components/layout/site-footer";
+import { LegalLinks } from "@/components/layout/site-footer";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -40,10 +40,12 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-primary">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-primary">{ui("Page not found")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-           {ui("The page you're looking for doesn't exist or has been moved.")} </p>
+          {ui("The page you're looking for doesn't exist or has been moved.")}
+        </p>
         <div className="mt-6">
           <Link to="/" className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90">
-             {ui("Go home")} </Link>
+            {ui("Go home")}
+          </Link>
         </div>
       </div>
     </div>
@@ -99,7 +101,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 });
 
 function RootShell({ children }: { children: ReactNode }) {
-  const ui = useUi();
   return (
     <html lang="en">
       <head>
@@ -114,7 +115,6 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const ui = useUi();
   const { user } = useAuth();
   const { queryClient } = Route.useRouteContext();
   const { i18n } = useTranslation();
@@ -151,14 +151,10 @@ function RootComponent() {
         <main className={user ? "flex-1 pb-[calc(4.75rem_+_env(safe-area-inset-bottom))] md:pb-0" : "flex-1"}>
           <Outlet />
         </main>
-        <AuthAwareFooter />
+        <LegalLinks />
         <MobileBottomNav user={user} />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );
-}
-
-function AuthAwareFooter() {
-  return <SiteFooter />;
 }
