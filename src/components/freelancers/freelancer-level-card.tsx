@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { CheckCircle2, LockKeyhole, Crown, Sparkles } from "lucide-react";
 import { FREELANCER_LEVELS, getFreelancerLevelIndex, type FreelancerLevelStats } from "@/lib/freelancer-levels";
 
-type Props = FreelancerLevelStats;
+type Props = FreelancerLevelStats & { createdAt?: string | null };
 
 const LEVELS = FREELANCER_LEVELS;
 
@@ -13,7 +13,8 @@ export function FreelancerLevelCard(props: Props) {
   const { t } = useTranslation();
   const current = getFreelancerLevelIndex(props);
   const next = LEVELS[current + 1];
-  const currentName = t(`freelancerLevels.${LEVELS[current].key}`);
+  const newSellerActive = current === 0 && !!props.createdAt && Date.now() - new Date(props.createdAt).getTime() < 30 * 24 * 60 * 60 * 1000;
+  const currentName = current === 0 && !newSellerActive ? t("freelancerLevels.freelancer") : t(`freelancerLevels.${LEVELS[current].key}`);
   const progress = next ? Math.min(100, (props.completedContracts / next.contracts) * 100) : 100;
   const benefits = current >= 3;
 
@@ -31,7 +32,7 @@ export function FreelancerLevelCard(props: Props) {
         {benefits ? (
           <Badge className="bg-emerald-600 text-white">{t("freelancerLevels.zeroFee")}</Badge>
         ) : (
-          <Badge variant="secondary">{t("freelancerLevels.fiveFee")}</Badge>
+          <Badge variant="secondary">{t("freelancerLevels.zeroFee")}</Badge>
         )}
       </div>
 
