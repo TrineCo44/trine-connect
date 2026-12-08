@@ -162,7 +162,7 @@ export function SiteHeader() {
   };
 
   const primaryCta = isFreelancer
-    ? { to: "/jobs", label: ui("Find a Job"), icon: Plus }
+    ? { to: "/jobs", label: ui("Find a Job"), icon: Compass }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
   const PrimaryCtaIcon = primaryCta.icon;
 
