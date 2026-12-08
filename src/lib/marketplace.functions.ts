@@ -97,6 +97,23 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       .select("*").eq("user_id", context.userId);
     if (transactionError) throw new Error(transactionError.message);
 
+    const { data: invoices, error: invoiceError } = await db.from("invoices")
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (invoiceError) throw new Error(invoiceError.message);
+    const { data: paymentJobs, error: paymentJobsError } = await db.from("payment_jobs")
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (paymentJobsError) throw new Error(paymentJobsError.message);
+    const paymentJobIds = (paymentJobs ?? []).map((item: any) => item.id);
+    const { data: paymentMilestones, error: paymentMilestoneError } = paymentJobIds.length
+      ? await db.from("payment_milestones").select("*").in("job_id", paymentJobIds)
+      : { data: [], error: null };
+    if (paymentMilestoneError) throw new Error(paymentMilestoneError.message);
+    const paymentMilestoneIds = (paymentMilestones ?? []).map((item: any) => item.id);
+    const { data: paymentTransactions, error: paymentTransactionError } = paymentMilestoneIds.length
+      ? await db.from("payment_transactions").select("*").in("milestone_id", paymentMilestoneIds)
+      : { data: [], error: null };
+    if (paymentTransactionError) throw new Error(paymentTransactionError.message);
+
     // Preserve the financial/audit trail before Auth cascades remove user-owned rows.
     const { error: archiveError } = await db.from("account_deletion_archive").upsert({
       original_user_id: context.userId,
@@ -106,6 +123,10 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       paymob_topups: topups ?? [],
       contracts: contracts ?? [],
       milestones: milestones ?? [],
+      invoices: invoices ?? [],
+      payment_jobs: paymentJobs ?? [],
+      payment_milestones: paymentMilestones ?? [],
+      payment_transactions: paymentTransactions ?? [],
       archived_at: new Date().toISOString(),
     }, { onConflict: "original_user_id" });
     if (archiveError) throw new Error(archiveError.message);
