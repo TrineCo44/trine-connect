@@ -13,3 +13,4 @@
 
 - Initialize localization in English for SSR and restore the saved browser language only after hydration; persist language changes explicitly to avoid hydration mismatches.
 - Mirror withdrawal transitions in a shared UI helper and enforce them atomically in the database, preventing invalid status changes and duplicate refunds.
+- Keep the root `.env` (Lovable Cloud publishable values only) committed; ignoring it removes the backend config from published builds and breaks every page. Real secrets stay in Secrets and `backend/.env` stays ignored.

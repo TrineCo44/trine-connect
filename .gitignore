@@ -16,8 +16,9 @@ dist-ssr
 .nitro
 *.local
 
-# Environment secrets (keep only the documented example templates)
-.env
+# Environment secrets (keep only the documented example templates).
+# The root .env holds only Lovable Cloud publishable values and must stay committed: the published build reads it.
+backend/.env
 .env.*
 !.env.example
 
