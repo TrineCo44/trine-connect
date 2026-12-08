@@ -1059,5 +1059,22 @@
   "Withdrawal requests are available in USD only, from ${{min}} to ${{max}} per request. Amounts above ${{max}} must be split into multiple requests. One 5% processing fee applies across all payout methods. Identity verification is required before a withdrawal can be submitted. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.": "طلبات السحب متاحة بالدولار الأمريكي فقط، من {{min}} إلى {{max}} دولار لكل طلب. يجب تقسيم المبالغ التي تتجاوز {{max}} دولاراً إلى عدة طلبات. تُطبق رسوم معالجة موحدة بنسبة 5٪ على جميع طرق الاستلام. يجب التحقق من الهوية قبل تقديم طلب السحب. تتم مراجعة الطلبات يدوياً وقد تُرفض إذا كانت التفاصيل غير صحيحة، وفي هذه الحالة يعود المبلغ إلى رصيدك المتاح.",
   "Each withdrawal request must be between ${{min}} and ${{max}}. Amounts above ${{max}} must be split into multiple requests. A 5% processing fee applies and is shown before you confirm the request.": "يجب أن تتراوح كل عملية سحب بين {{min}} و{{max}} دولاراً. يجب تقسيم المبالغ التي تتجاوز {{max}} دولاراً إلى عدة طلبات. تُطبق رسوم معالجة بنسبة 5٪ وتظهر قبل تأكيد الطلب.",
   "Clients pay a 5% platform fee when funding a milestone, and freelancers pay a separate 5% platform fee when milestone funds are released. Withdrawal requests are available in USD only, from ${{min}} to ${{max}} per request. Amounts above ${{max}} must be split into multiple requests. One 5% processing fee applies across all payout methods. Identity verification is required before a withdrawal can be submitted. Requests are reviewed manually and may be rejected if the details are invalid, in which case the amount returns to your available balance.": "يدفع العميل رسماً للمنصة بنسبة 5٪ عند تمويل المرحلة، ويدفع المستقل رسماً منفصلاً بنسبة 5٪ عند تحرير أموال المرحلة. تتاح طلبات السحب بالدولار الأمريكي فقط، من {{min}} إلى {{max}} دولار لكل طلب. يجب تقسيم المبالغ التي تتجاوز {{max}} دولاراً إلى عدة طلبات. تُطبق رسوم معالجة موحدة بنسبة 5٪ لجميع طرق الاستلام. يجب التحقق من الهوية قبل تقديم طلب السحب. تُراجع الطلبات يدوياً وقد تُرفض إذا كانت البيانات غير صحيحة، وفي هذه الحالة يعود المبلغ إلى رصيدك المتاح.",
-  "Withdrawals are available in USD only, with a minimum request of ${{min}} and a maximum request of ${{max}} per withdrawal. Amounts above ${{max}} must be split into multiple requests. A uniform 5% processing fee applies regardless of payout method. Identity verification is required before a withdrawal request can be submitted.": "السحب متاح بالدولار الأمريكي فقط، بحد أدنى {{min}} دولار وحد أقصى {{max}} دولار لكل طلب. يجب تقسيم المبالغ التي تتجاوز {{max}} دولاراً إلى عدة طلبات. تُطبق رسوم معالجة موحدة بنسبة 5٪ بغض النظر عن طريقة الاستلام. يجب التحقق من الهوية قبل تقديم طلب السحب."
+  "Withdrawals are available in USD only, with a minimum request of ${{min}} and a maximum request of ${{max}} per withdrawal. Amounts above ${{max}} must be split into multiple requests. A uniform 5% processing fee applies regardless of payout method. Identity verification is required before a withdrawal request can be submitted.": "السحب متاح بالدولار الأمريكي فقط، بحد أدنى {{min}} دولار وحد أقصى {{max}} دولار لكل طلب. يجب تقسيم المبالغ التي تتجاوز {{max}} دولاراً إلى عدة طلبات. تُطبق رسوم معالجة موحدة بنسبة 5٪ بغض النظر عن طريقة الاستلام. يجب التحقق من الهوية قبل تقديم طلب السحب.",
+  "Home": "الرئيسية",
+  "Explore": "استكشف",
+  "Work": "العمل",
+  "Main mobile navigation": "التنقل الرئيسي على الهاتف",
+  "Quick actions": "إجراءات سريعة",
+  "Find jobs": "ابحث عن وظائف",
+  "Find talent": "ابحث عن المواهب",
+  "Post a job": "انشر وظيفة",
+  "Post a service": "انشر خدمة",
+  "Open contracts": "العقود",
+  "Open messages": "الرسائل",
+  "Your workspace": "مساحة عملك",
+  "Start with a quick action": "ابدأ بإجراء سريع",
+  "Browse opportunities": "تصفح الفرص",
+  "Manage your projects": "إدارة مشاريعك",
+  "Your recent conversations appear here.": "ستظهر محادثاتك الأخيرة هنا.",
+  "Verify your identity before requesting a withdrawal.": "تحقق من هويتك قبل تقديم طلب سحب."
 }
