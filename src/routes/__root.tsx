@@ -160,8 +160,5 @@ function RootComponent() {
 }
 
 function AuthAwareFooter() {
-  const ui = useUi();
-  const { user, loading } = useAuth();
-  if (loading || user) return null;
   return <SiteFooter />;
 }
