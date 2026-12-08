@@ -133,9 +133,6 @@ export function SiteHeader() {
 
   React.useEffect(() => {
     if (!user) return;
-    const saved = typeof window !== "undefined"
-      ? window.localStorage.getItem(`trine-active-role-${user.id}`)
-      : null;
     const preferred = (user as any)?.user_metadata?.active_role;
     if ((preferred === "client" || preferred === "freelancer") && roles.includes(preferred)) {
       setActiveRole(preferred);
