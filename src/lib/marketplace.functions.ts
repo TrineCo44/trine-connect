@@ -75,7 +75,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       contracts: contracts ?? [],
       milestones: milestones ?? [],
       archived_at: new Date().toISOString(),
-    });
+    }, { onConflict: "original_user_id" });
     if (archiveError) throw new Error(archiveError.message);
 
     const { error: deleteError } = await db.auth.admin.deleteUser(context.userId);
@@ -139,17 +139,17 @@ export const listFreelancers = createServerFn({ method: "GET" })
     const sb = await admin();
     const { data: rows, error } = await sb
       .from("freelancer_profiles")
-      .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts")
+      .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts, created_at")
       .order("rating_avg", { ascending: false })
       .limit(60);
     if (error) throw new Error(error.message);
     const ids = (rows ?? []).map((r: any) => r.user_id);
     const { data: profiles } = ids.length
-      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score, account_frozen").in("id", ids)
+      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score, account_frozen, account_hidden").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
     let out = (rows ?? [])
-      .filter((f: any) => byId.get(f.user_id)?.account_frozen !== true)
+      .filter((f: any) => byId.get(f.user_id)?.account_frozen !== true && byId.get(f.user_id)?.account_hidden !== true)
       .map((f: any) => {
         const p: any = byId.get(f.user_id);
         return {
@@ -179,7 +179,7 @@ export const listFreelancers = createServerFn({ method: "GET" })
       trustScore: Number(byId.get(f.user_id)?.trust_score ?? 0),
       idVerified: !!byId.get(f.user_id)?.id_verified,
     });
-    return out.map((f: any) => ({ ...f, freelancer_level: levelFor(f) })).sort((a: any, b: any) =>
+    return out.map((f: any) => ({ ...f, freelancer_level: levelFor(f), new_seller_active: !!f.created_at && Date.now() - new Date(f.created_at).getTime() < 30 * 24 * 60 * 60 * 1000 })).sort((a: any, b: any) =>
       b.freelancer_level - a.freelancer_level ||
       Number(b.rating_avg ?? 0) - Number(a.rating_avg ?? 0) ||
       Number(b.completed_contracts ?? 0) - Number(a.completed_contracts ?? 0)
