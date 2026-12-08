@@ -148,7 +148,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <div className="flex min-h-screen flex-col bg-background">
         <SiteHeader />
-        <main className={user ? "flex-1 pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0" : "flex-1"}>
+        <main className={user ? "flex-1 pb-[calc(4.75rem_+_env(safe-area-inset-bottom))] md:pb-0" : "flex-1"}>
           <Outlet />
         </main>
         <AuthAwareFooter />
