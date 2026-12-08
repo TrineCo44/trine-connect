@@ -250,7 +250,7 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
     if (reviewsError) throw new Error(reviewsError.message);
     if (!profile || profile.account_frozen || (profile.account_hidden && context.userId !== data.id)) return null;
     const { data: viewerResult } = await context.supabase.auth.getUser();
-    const activeRole = viewerResult.user?.user_metadata?.active_role;
+    const activeRole = viewerResult.user?.user_metadata?.active_role ?? "client";
     const publicProfile = { ...profile };
     delete publicProfile.account_frozen;
     delete publicProfile.account_hidden;
