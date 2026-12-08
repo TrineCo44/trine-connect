@@ -108,7 +108,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       ? await db.from("payment_milestones").select("*").in("job_id", paymentJobIds)
       : { data: [], error: null };
     if (paymentMilestoneError) throw new Error(paymentMilestoneError.message);
-    if ((paymentMilestones ?? []).some((item: any) => !["released", "refunded"].includes(item.stage) || item.dispute_flag)) {
+    if ((paymentMilestones ?? []).some((item: any) => item.stage !== "released" || item.dispute_flag)) {
       throw new Error("Complete or resolve all legacy payment-tracker milestones before deleting your account.");
     }
     const paymentMilestoneIds = (paymentMilestones ?? []).map((item: any) => item.id);
