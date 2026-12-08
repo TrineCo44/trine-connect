@@ -102,6 +102,8 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     }, { onConflict: "original_user_id" });
     if (archiveError) throw new Error(archiveError.message);
 
+    const { error: revokeError } = await context.supabase.auth.signOut({ scope: "global" });
+    if (revokeError) throw new Error(revokeError.message);
     const { error: deleteError } = await db.auth.admin.deleteUser(context.userId);
     if (deleteError) throw new Error(deleteError.message);
     return { ok: true };
