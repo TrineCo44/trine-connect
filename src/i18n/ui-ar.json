@@ -1084,7 +1084,7 @@
   "Review your active project work.": "راجع مشاريعك النشطة.",
   "Continue a client conversation.": "تابع محادثاتك مع العملاء.",
   "Help & support": "المساعدة والدعم",
-  "Minimum budget must be zero or greater.": "يجب أن تكون الميزانية الدنيا صفراً أو أكثر.",
+  "Budgets must be zero or greater.": "يجب أن تكون الميزانيات صفراً أو أكثر.",
   "Minimum budget cannot exceed maximum budget.": "لا يمكن أن تتجاوز الميزانية الدنيا الميزانية القصوى.",
   "{{count}} jobs found": "تم العثور على {{count}} وظيفة",
   "Searching jobs…": "جارٍ البحث عن الوظائف…",
