@@ -3,14 +3,12 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { BriefcaseBusiness, Compass, LayoutDashboard, MessageCircle, UserRound } from "lucide-react";
 import { useUi } from "@/i18n/ui";
-import { useAuth } from "@/hooks/use-auth";
 import { getMyProfile } from "@/lib/marketplace.functions";
 
 type Destination = "/dashboard" | "/jobs" | "/freelancers" | "/contracts" | "/tracker" | "/messages" | "/profile";
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ user }: { user: { id: string; user_metadata?: Record<string, unknown> } | null }) {
   const ui = useUi();
-  const { user } = useAuth();
   const getProfile = useServerFn(getMyProfile);
   const { data: me } = useQuery({
     queryKey: ["me"],
