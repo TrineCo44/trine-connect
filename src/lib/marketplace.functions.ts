@@ -307,8 +307,12 @@ export const updateProfile = createServerFn({ method: "POST" })
     languages: z.array(z.string()).max(10).optional(),
   }).parse(i))
   .handler(async ({ data, context }) => {
-    const { data: authResult } = await context.supabase.auth.getUser();
-    const canEditCompany = authResult.user?.user_metadata?.active_role === "client";
+    const [{ data: authResult }, { data: roleRows }] = await Promise.all([
+      context.supabase.auth.getUser(),
+      context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
+    ]);
+    const canEditCompany = authResult.user?.user_metadata?.active_role === "client" &&
+      (roleRows ?? []).some((role: any) => role.role === "client");
     const { error } = await context.supabase.from("profiles").update({
       display_name: data.display_name,
       headline: data.headline ?? null,
