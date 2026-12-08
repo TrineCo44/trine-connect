@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS public.account_deletion_archive (
   wallets jsonb NOT NULL DEFAULT '[]'::jsonb,
   transactions jsonb NOT NULL DEFAULT '[]'::jsonb,
   withdrawals jsonb NOT NULL DEFAULT '[]'::jsonb,
+  paymob_topups jsonb NOT NULL DEFAULT '[]'::jsonb,
   contracts jsonb NOT NULL DEFAULT '[]'::jsonb,
   milestones jsonb NOT NULL DEFAULT '[]'::jsonb,
   archived_at timestamptz NOT NULL DEFAULT now()
