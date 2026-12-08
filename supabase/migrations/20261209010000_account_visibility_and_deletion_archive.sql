@@ -24,6 +24,10 @@ CREATE TABLE IF NOT EXISTS public.account_deletion_archive (
   paymob_topups jsonb NOT NULL DEFAULT '[]'::jsonb,
   contracts jsonb NOT NULL DEFAULT '[]'::jsonb,
   milestones jsonb NOT NULL DEFAULT '[]'::jsonb,
+  invoices jsonb NOT NULL DEFAULT '[]'::jsonb,
+  payment_jobs jsonb NOT NULL DEFAULT '[]'::jsonb,
+  payment_milestones jsonb NOT NULL DEFAULT '[]'::jsonb,
+  payment_transactions jsonb NOT NULL DEFAULT '[]'::jsonb,
   archived_at timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE public.account_deletion_archive ENABLE ROW LEVEL SECURITY;
