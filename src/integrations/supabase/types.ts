@@ -972,6 +972,7 @@ export type Database = {
       profiles: {
         Row: {
           account_frozen: boolean
+          account_hidden: boolean
           avatar_url: string | null
           company_description: string | null
           company_name: string | null
@@ -996,6 +997,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           account_frozen?: boolean
+          account_hidden?: boolean
           avatar_url?: string | null
           company_description?: string | null
           company_name?: string | null
