@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "@/i18n/use-translation";
 import { getMyProfile, addRole } from "@/lib/marketplace.functions";
+import { useAuth } from "@/hooks/use-auth";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { listMyThreads } from "@/lib/messaging.functions";
 import { Card } from "@/components/ui/card";
