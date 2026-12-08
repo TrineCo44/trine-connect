@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,6 +12,23 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 
 const searchSchema = z.object({ mode: z.enum(["signin", "signup", "forgot", "reset"]).optional() });
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGmjjoyqogivY1CU";
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: {
+        sitekey: string;
+        callback: (token: string) => void;
+        "expired-callback"?: () => void;
+        "error-callback"?: () => void;
+        theme?: "auto" | "light" | "dark";
+      }) => string;
+      reset: (widgetId?: string) => void;
+      remove: (widgetId: string) => void;
+    };
+  }
+}
 
 export const Route = createFileRoute("/auth")({
   head: () => ({ meta: [
@@ -49,7 +66,52 @@ function AuthPage() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaContainerRef = useRef<HTMLDivElement>(null);
+  const captchaWidgetIdRef = useRef<string | null>(null);
   const [notice, setNotice] = useState<null | { kind: "unconfirmed" | "check-email" | "google" | "error"; text: string }>(null);
+
+  const captchaVisible = mode === "signin" || mode === "signup" || mode === "forgot";
+
+  useEffect(() => {
+    if (!captchaVisible || !captchaContainerRef.current) return;
+    let cancelled = false;
+
+    const renderTurnstile = () => {
+      if (cancelled || !captchaContainerRef.current || !window.turnstile) return;
+      if (captchaWidgetIdRef.current) window.turnstile.remove(captchaWidgetIdRef.current);
+      captchaWidgetIdRef.current = window.turnstile.render(captchaContainerRef.current, {
+        sitekey: TURNSTILE_SITE_KEY,
+        theme: "auto",
+        callback: (token) => setCaptchaToken(token),
+        "expired-callback": () => setCaptchaToken(""),
+        "error-callback": () => setCaptchaToken(""),
+      });
+    };
+
+    if (window.turnstile) {
+      renderTurnstile();
+    } else {
+      const existingScript = document.querySelector<HTMLScriptElement>('script[src*="challenges.cloudflare.com/turnstile"]');
+      const script = existingScript ?? document.createElement("script");
+      if (!existingScript) {
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener("load", renderTurnstile);
+    }
+
+    return () => {
+      cancelled = true;
+      setCaptchaToken("");
+      if (captchaWidgetIdRef.current && window.turnstile) {
+        window.turnstile.remove(captchaWidgetIdRef.current);
+        captchaWidgetIdRef.current = null;
+      }
+    };
+  }, [captchaVisible]);
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event) => {
@@ -93,11 +155,15 @@ function AuthPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (mode !== "reset" && !captchaToken) {
+      toast.error("Please complete the Cloudflare security check first.");
+      return;
+    }
     setBusy(true);
     setNotice(null);
     try {
       if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin, captchaToken });
         if (error) throw error;
         setNotice({ kind: "check-email", text: t("auth.resetEmailSent") });
         toast.success(t("auth.resetEmailSent"));
@@ -117,14 +183,14 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin, data: { first_name: firstName.trim(), last_name: lastName.trim(), display_name: `${firstName.trim()} ${lastName.trim()}`.trim(), age: Number(age), country: country.trim(), state_region: region.trim(), phone_number: phoneNumber.trim() } },
+          options: { emailRedirectTo: window.location.origin, captchaToken, data: { first_name: firstName.trim(), last_name: lastName.trim(), display_name: `${firstName.trim()} ${lastName.trim()}`.trim(), age: Number(age), country: country.trim(), state_region: region.trim(), phone_number: phoneNumber.trim() } },
         });
         if (error) throw error;
         setNotice({ kind: "check-email", text: t("auth.checkEmail") });
         toast.success(t("auth.checkEmail"));
         setMode("signin");
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
         if (error) throw error;
         navigate({ to: "/dashboard" });
       }
@@ -140,6 +206,8 @@ function AuthPage() {
       }
       toast.error(raw || t("auth.errorGeneric"));
     } finally {
+      if (captchaWidgetIdRef.current && window.turnstile) window.turnstile.reset(captchaWidgetIdRef.current);
+      setCaptchaToken("");
       setBusy(false);
     }
   }
@@ -197,7 +265,12 @@ function AuthPage() {
                     <div><Label htmlFor="new-password">{t("auth.newPassword")}</Label><Input id="new-password" type="password" autoComplete="new-password" required minLength={8} value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="mt-1.5" /></div>
                     <div><Label htmlFor="confirm-password">{t("auth.confirmPassword")}</Label><Input id="confirm-password" type="password" autoComplete="new-password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="mt-1.5" /></div>
                   </>}
-                  <Button type="submit" disabled={busy} className="w-full shadow-soft">{busy ? t("auth.pleaseWait") : submitLabel}</Button>
+                  {captchaVisible && (
+                    <div className="flex justify-center py-2">
+                      <div ref={captchaContainerRef} aria-label="Cloudflare security verification" />
+                    </div>
+                  )}
+                  <Button type="submit" disabled={busy || (captchaVisible && !captchaToken)} className="w-full shadow-soft">{busy ? t("auth.pleaseWait") : submitLabel}</Button>
                 </form>
 
                 {mode === "signin" && <button type="button" onClick={() => { setNotice(null); setMode("forgot"); }} className="mt-3 block w-full text-center text-sm font-medium text-primary hover:underline">{t("auth.forgotPassword")}</button>}
