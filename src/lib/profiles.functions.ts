@@ -20,10 +20,10 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
       { data: reviews, error: reviewsError },
     ] = await Promise.all([
       sb.from("profiles")
-        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, created_at, account_frozen")
+        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, created_at, account_frozen, account_hidden")
         .eq("id", data.id).maybeSingle(),
       sb.from("freelancer_profiles")
-        .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts")
+        .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts, created_at")
         .eq("user_id", data.id).maybeSingle(),
       sb.from("portfolio_items")
         .select("id, title, description, image_url, position, created_at")
@@ -39,9 +39,10 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
     for (const error of [profileError, freelancerError, portfolioError, reviewsError]) {
       if (error) throw new Error(error.message);
     }
-    if (!profile || profile.account_frozen) return null;
+    if (!profile || profile.account_frozen || (profile.account_hidden && context.userId !== data.id)) return null;
     const publicProfile = { ...profile };
     delete publicProfile.account_frozen;
+    delete publicProfile.account_hidden;
 
     const reviewerIds = [...new Set((reviews ?? []).map((r: any) => r.reviewer_id))];
     const contractIds = [...new Set((reviews ?? []).map((r: any) => r.contract_id))];
@@ -227,7 +228,7 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
     const sb = await admin();
     const [{ data: profile, error: profileError }, { data: jobs, count: jobsCount }, { count: completedCount }, { data: reviews, error: reviewsError }] = await Promise.all([
       sb.from("profiles")
-        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, company_name, company_website, company_size, company_description, created_at, account_frozen")
+        .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, company_name, company_website, company_size, company_description, created_at, account_frozen, account_hidden")
         .eq("id", data.id).maybeSingle(),
       sb.from("jobs")
         .select("id, title, category, status, currency, budget_min, budget_max, budget_type, created_at", { count: "exact" })
@@ -247,9 +248,21 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
     ]);
     if (profileError) throw new Error(profileError.message);
     if (reviewsError) throw new Error(reviewsError.message);
-    if (!profile || profile.account_frozen) return null;
+    if (!profile || profile.account_frozen || (profile.account_hidden && context.userId !== data.id)) return null;
+    const { data: viewerResult } = await context.supabase.auth.getUser();
+    const { data: viewerRoles } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+    const hasClientRole = (viewerRoles ?? []).some((role: any) => role.role === "client");
+    const hasFreelancerRole = (viewerRoles ?? []).some((role: any) => role.role === "freelancer");
+    const activeRole = viewerResult.user?.user_metadata?.active_role ?? (hasFreelancerRole && !hasClientRole ? "freelancer" : "client");
     const publicProfile = { ...profile };
     delete publicProfile.account_frozen;
+    delete publicProfile.account_hidden;
+    if (activeRole !== "client" || !hasClientRole) {
+      publicProfile.company_name = null;
+      publicProfile.company_website = null;
+      publicProfile.company_size = null;
+      publicProfile.company_description = null;
+    }
 
     const reviewerIds = [...new Set((reviews ?? []).map((r: any) => r.reviewer_id))];
     const contractIds = [...new Set((reviews ?? []).map((r: any) => r.contract_id))];

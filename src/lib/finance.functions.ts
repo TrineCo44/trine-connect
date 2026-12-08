@@ -80,12 +80,12 @@ export const getMyEarnings = createServerFn({ method: "GET" })
       if (key === lastKey) lastMonth += net;
     }
 
-    // Pending = approved (or funded/delivered) but not released, net of 10% commission
+    // Pending = approved (or funded/delivered) but not released; freelancers receive 100% of the milestone amount
     let pendingApproved = 0;
     let inEscrow = 0;
     for (const j of (jobs ?? []) as any[]) {
       for (const m of j.payment_milestones ?? []) {
-        const net = +(Number(m.amount) * 0.9).toFixed(2);
+        const net = +Number(m.amount).toFixed(2);
         if (m.stage === "approved") pendingApproved += net;
         else if (m.stage === "funded" || m.stage === "delivered") inEscrow += net;
       }
@@ -148,7 +148,7 @@ export const adminFinancials = createServerFn({ method: "GET" })
     const pendingPayouts: Record<string, number> = {};
     for (const m of (pendingMs ?? []) as any[]) {
       const c = m.job?.currency ?? "USD";
-      pendingPayouts[c] = +((pendingPayouts[c] ?? 0) + Number(m.amount) * 0.9).toFixed(2);
+      pendingPayouts[c] = +((pendingPayouts[c] ?? 0) + Number(m.amount)).toFixed(2);
     }
 
     const recon: Record<string, { deposits: number; payouts: number; commission: number; expected: number }> = {};
@@ -157,10 +157,8 @@ export const adminFinancials = createServerFn({ method: "GET" })
       recon[c] ??= { deposits: 0, payouts: 0, commission: 0, expected: 0 };
       const amt = Number(t.amount);
       if (t.direction === "deposit") recon[c].deposits += amt;
-      else {
-        recon[c].payouts += amt;
-        if (t.kind === "commission") recon[c].commission += amt;
-      }
+      else recon[c].payouts += amt;
+      if (t.kind === "commission") recon[c].commission += amt;
     }
     Object.keys(recon).forEach((c) => {
       recon[c].deposits = +recon[c].deposits.toFixed(2);

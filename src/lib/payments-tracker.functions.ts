@@ -217,11 +217,16 @@ export const adminConfirmFunded = createServerFn({ method: "POST" })
     await db.from("payment_milestones").update({
       stage: "funded", funded_at: new Date().toISOString(),
     }).eq("id", data.milestone_id);
-    await db.from("payment_transactions").insert({
-      milestone_id: data.milestone_id, direction: "deposit",
-      amount: m.amount, currency: m.job.currency, kind: "principal",
-      wallet_reference: data.wallet_reference, confirmed_by: context.userId,
-    });
+    const principal = Number(m.amount);
+    const clientFee = +(principal * 0.05).toFixed(2);
+    await db.from("payment_transactions").insert([
+      { milestone_id: data.milestone_id, direction: "deposit", amount: principal,
+        currency: m.job.currency, kind: "principal",
+        wallet_reference: data.wallet_reference, confirmed_by: context.userId },
+      { milestone_id: data.milestone_id, direction: "deposit", amount: clientFee,
+        currency: m.job.currency, kind: "commission",
+        wallet_reference: `${data.wallet_reference} (5% client platform fee)`, confirmed_by: context.userId },
+    ]);
     await db.from("payment_jobs").update({ status: "in_progress" }).eq("id", m.job_id);
     return { ok: true };
   });
@@ -242,19 +247,15 @@ export const adminConfirmReleased = createServerFn({ method: "POST" })
     if (m.stage !== "approved") throw new Error(`Cannot release from stage ${m.stage}`);
     if (m.dispute_flag) throw new Error("Dispute must be resolved first");
     const amount = Number(m.amount);
-    const freelancer_payout = +(amount * 0.9).toFixed(2);
-    const platform_commission = +(amount * 0.1).toFixed(2);
+    const freelancer_payout = amount;
     await db.from("payment_milestones").update({
       stage: "released", released_at: new Date().toISOString(),
     }).eq("id", data.milestone_id);
-    await db.from("payment_transactions").insert([
-      { milestone_id: data.milestone_id, direction: "payout", amount: freelancer_payout,
-        currency: m.job.currency, kind: "principal",
-        wallet_reference: data.wallet_reference, confirmed_by: context.userId },
-      { milestone_id: data.milestone_id, direction: "payout", amount: platform_commission,
-        currency: m.job.currency, kind: "commission",
-        wallet_reference: `${data.wallet_reference} (platform 10%)`, confirmed_by: context.userId },
-    ]);
+    await db.from("payment_transactions").insert({
+      milestone_id: data.milestone_id, direction: "payout", amount: freelancer_payout,
+      currency: m.job.currency, kind: "principal",
+      wallet_reference: data.wallet_reference, confirmed_by: context.userId,
+    });
     // +5 to freelancer on clean release
     if (m.job.freelancer_id) {
       await db.rpc("adjust_trust_score", { _user_id: m.job.freelancer_id, _delta: 5 });
@@ -373,10 +374,8 @@ export const adminReconciliation = createServerFn({ method: "GET" })
       totals[cur] ??= { deposits: 0, payouts: 0, commission: 0, net: 0 };
       const amt = Number(r.amount);
       if (r.direction === "deposit") totals[cur].deposits += amt;
-      else {
-        totals[cur].payouts += amt;
-        if (r.kind === "commission") totals[cur].commission += amt;
-      }
+      else totals[cur].payouts += amt;
+      if (r.kind === "commission") totals[cur].commission += amt;
     });
     Object.keys(totals).forEach((k) => { totals[k].net = +(totals[k].deposits - totals[k].payouts).toFixed(2); });
     return totals;

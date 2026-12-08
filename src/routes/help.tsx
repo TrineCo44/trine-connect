@@ -21,7 +21,7 @@ export const Route = createFileRoute("/help")({
 
 const FAQS: { q: string; a: string }[] = [
   { q: "How does escrow work on Trine?", a: "A client funds a milestone before work starts. The money is held in escrow, so the freelancer knows it exists and the client knows it will not move until the delivery is approved." },
-  { q: "What does Trine charge?", a: "A flat 10% platform commission is deducted from each released milestone. Every invoice shows the gross amount, commission and net payout." },
+  { q: "What does Trine charge?", a: "Clients pay a 5% platform fee when funding a milestone. Freelancers pay 0% platform commission and receive 100% of the agreed work amount. A separate 5% processing fee applies to withdrawals." },
   { q: "When do I get paid?", a: "Once the client approves your delivery, the milestone is released and the net amount lands in your available balance. You can then request a withdrawal to Vodafone Cash, InstaPay, WE Pay or Fawry." },
   { q: "How long do withdrawals take?", a: "Withdrawal requests are reviewed manually, usually within one business day. If a request is rejected, the amount returns to your available balance." },
   { q: "What are the withdrawal limits and fees?", a: "Withdrawals are available in USD only. The minimum request is ${{min}} and the maximum request is ${{max}} per withdrawal. Amounts above ${{max}} must be split into multiple requests. A single 5% processing fee applies to every payout method. You must have a verified identity before requesting a withdrawal." },

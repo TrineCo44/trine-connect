@@ -1,10 +1,10 @@
 import { useUi } from "@/i18n/ui";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
-import { getMyProfile, updateProfile, addRole } from "@/lib/marketplace.functions";
+import { getMyProfile, updateProfile, addRole, setAccountVisibility, deleteMyAccount, verifyAndSignOutOtherSessions } from "@/lib/marketplace.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -23,6 +23,7 @@ import { PortfolioManager } from "@/components/profile/portfolio-manager";
 import { FreelancerLevelCard } from "@/components/freelancers/freelancer-level-card";
 import { VerificationModal } from "@/components/profile/verification-modal";
 import { toast } from "sonner";
+import { useAuth } from "@/hooks/use-auth";
 
 const CURRENCIES = ["USD", "EGP", "AED", "SAR", "KES", "NGN"];
 
@@ -50,10 +51,15 @@ const TABS: { key: TabKey; label: string; icon: any }[] = [
 export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings" }) {
   const ui = useUi();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const qc = useQueryClient();
   const meFn = useServerFn(getMyProfile);
   const saveFn = useServerFn(updateProfile);
   const roleFn = useServerFn(addRole);
+  const visibilityFn = useServerFn(setAccountVisibility);
+  const deleteFn = useServerFn(deleteMyAccount);
+  const signOutOthersFn = useServerFn(verifyAndSignOutOtherSessions);
+  const navigate = useNavigate();
   const {
     data: me,
     isLoading: isProfileLoading,
@@ -69,6 +75,11 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
   const [newAccountPassword, setNewAccountPassword] = useState("");
   const [confirmAccountPassword, setConfirmAccountPassword] = useState("");
   const [passwordBusy, setPasswordBusy] = useState(false);
+  const [securityCode, setSecurityCode] = useState("");
+  const [securityPurpose, setSecurityPurpose] = useState<"sessions" | "delete" | null>(null);
+  const [securityCodeSent, setSecurityCodeSent] = useState(false);
+  const [securityBusy, setSecurityBusy] = useState(false);
+  const [visibilityBusy, setVisibilityBusy] = useState(false);
 
   useEffect(() => {
     if (me && !form) {
@@ -101,6 +112,8 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
   const isClient = me?.roles?.includes("client");
   const idVerified = !!(me?.profile as any)?.id_verified;
   const trust = (me?.profile as any)?.trust_score ?? 50;
+  const accountHidden = !!(me?.profile as any)?.account_hidden;
+  const activeRole = (user as any)?.user_metadata?.active_role ?? (isFreelancer && !isClient ? "freelancer" : "client");
 
   const mut = useMutation({
     mutationFn: async () => saveFn({ data: {
@@ -162,6 +175,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
           reviewCount={Number(me.freelancer.rating_count ?? me.profile?.rating_count ?? 0)}
           trustScore={Number(me.profile?.trust_score ?? 0)}
           idVerified={idVerified}
+          createdAt={me.freelancer.created_at}
         />
       )}
 
@@ -265,7 +279,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                 </div>
               </div>
 
-              {isClient && (
+              {isClient && activeRole === "client" && (
                 <div className="space-y-3 rounded-xl border border-border/60 bg-muted/20 p-4">
                   <div><h3 className="text-sm font-semibold">{ui("Company details")}</h3><p className="mt-1 text-xs text-muted-foreground">{ui("Share information about the company you hire for.")}</p></div>
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -382,7 +396,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                   <Badge variant="secondary">{ui("Current")}</Badge>
                 </div>
                 <p className="mt-2 text-sm text-muted-foreground">
-                   {ui("Post unlimited jobs, submit unlimited proposals. Platform takes 10% commission on released milestones.")} </p>
+                   {ui("Clients pay a 5% platform fee; freelancers pay 0% platform commission on released milestones.")} </p>
                 <Button className="mt-4" disabled>{ui("Upgrade coming soon")}</Button>
               </div>
             </SectionCard>
@@ -420,7 +434,40 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
           {tab === "security" && (
             <SectionCard title={ui("Account Security")} desc={ui("Extra layers to protect your account.")}>
               <Row label={ui("Two-factor authentication")} hint={ui("Require a code when signing in")} action={<Switch disabled />} />
-              <Row label={ui("Active sessions")} hint={ui("Sign out of other devices")} action={<Button variant="outline" size="sm" disabled>{ui("Sign out others")}</Button>} />
+              <Row label={ui("Active sessions")} hint={ui("Sign out of other devices after confirming your email")} action={<Button variant="outline" size="sm" disabled={securityBusy} onClick={() => { setSecurityPurpose("sessions"); setSecurityCodeSent(false); setSecurityCode(""); }}>{ui("Sign out others")}</Button>} />
+              {securityPurpose === "sessions" && (
+                <div className="space-y-3 rounded-lg border border-border/60 bg-muted/20 p-4">
+                  <p className="text-sm text-muted-foreground">{ui("We will send a one-time code to your account email. Enter it to sign out every other device while keeping this device signed in.")}</p>
+                  {!securityCodeSent ? <Button size="sm" disabled={securityBusy} onClick={async () => {
+                    setSecurityBusy(true);
+                    try {
+                      const { data: authData, error: authError } = await supabase.auth.getUser();
+                      if (authError || !authData.user?.email) throw authError ?? new Error(ui("Your account email could not be found."));
+                      const { error } = await supabase.auth.signInWithOtp({ email: authData.user.email, options: { shouldCreateUser: false } });
+                      if (error) throw error;
+                      setSecurityCodeSent(true);
+                      toast.success(ui("Verification code sent to your email."));
+                    } catch (error: any) { toast.error(error?.message ?? ui("Could not send the verification code.")); }
+                    finally { setSecurityBusy(false); }
+                  }}>{ui("Send email code")}</Button> : (
+                    <div className="flex flex-wrap gap-2">
+                      <Input value={securityCode} onChange={(e) => setSecurityCode(e.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" autoComplete="one-time-code" placeholder={ui("Email verification code")} className="max-w-52" />
+                      <Button size="sm" disabled={securityBusy || securityCode.length < 6} onClick={async () => {
+                        setSecurityBusy(true);
+                        try {
+                          const { data: authData, error: authError } = await supabase.auth.getUser();
+                          if (authError || !authData.user?.email) throw authError ?? new Error(ui("Your account email could not be found."));
+                          await signOutOthersFn({ data: { email: authData.user.email, token: securityCode } });
+                          setSecurityPurpose(null); setSecurityCode(""); setSecurityCodeSent(false);
+                          toast.success(ui("Other devices have been signed out."));
+                        } catch (error: any) { toast.error(error?.message ?? ui("Could not verify the code.")); }
+                        finally { setSecurityBusy(false); }
+                      }}>{ui("Verify and sign out others")}</Button>
+                    </div>
+                  )}
+                  <Button variant="ghost" size="sm" onClick={() => { setSecurityPurpose(null); setSecurityCode(""); setSecurityCodeSent(false); }}>{ui("Cancel")}</Button>
+                </div>
+              )}
               <Row label={ui("Login alerts")} hint={ui("Email me on new device login")} action={<Switch defaultChecked />} />
             </SectionCard>
           )}
@@ -452,8 +499,48 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
           {tab === "account" && (
             <SectionCard title={ui("Account")} desc={ui("Manage your Trine account.")}>
               <Row label={ui("Download my data")} hint={ui("Export a copy of your account data")} action={<Button variant="outline" size="sm" disabled>{ui("Request export")}</Button>} />
-              <Row label={ui("Pause account")} hint={ui("Temporarily hide your profile from searches")} action={<Switch disabled />} />
-              <Row label={ui("Delete account")} hint={ui("Permanently remove your account and data")} action={<Button variant="destructive" size="sm" disabled>{ui("Delete")}</Button>} />
+              <Row label={ui("Hide account")} hint={ui("Temporarily hide your profile and services from discovery. You can make them visible again at any time.")} action={<Switch checked={accountHidden} disabled={visibilityBusy} onCheckedChange={async (hidden) => {
+                setVisibilityBusy(true);
+                try { await visibilityFn({ data: { hidden } }); await qc.invalidateQueries({ queryKey: ["me"] }); toast.success(hidden ? ui("Your account is now hidden.") : ui("Your account is visible again.")); }
+                catch (error: any) { toast.error(error?.message ?? ui("Could not update account visibility.")); }
+                finally { setVisibilityBusy(false); }
+              }} />} />
+              <Row label={ui("Delete account")} hint={ui("Permanently delete your account after email verification and financial checks.")} action={<Button variant="destructive" size="sm" onClick={() => { setSecurityPurpose("delete"); setSecurityCodeSent(false); setSecurityCode(""); }}>{ui("Delete")}</Button>} />
+              {securityPurpose === "delete" && (
+                <div className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
+                  <p className="text-sm text-muted-foreground">{ui("Deleting your account is permanent. Withdraw all available wallet funds, wait for pending withdrawals or top-ups to finish, and complete or resolve every active or disputed project. Any escrow balance must be released or refunded first. Trine will keep required financial records in a restricted archive.")}</p>
+                  {!securityCodeSent ? <Button variant="destructive" size="sm" disabled={securityBusy} onClick={async () => {
+                    setSecurityBusy(true);
+                    try {
+                      const { data: authData, error: authError } = await supabase.auth.getUser();
+                      if (authError || !authData.user?.email) throw authError ?? new Error(ui("Your account email could not be found."));
+                      const { error } = await supabase.auth.signInWithOtp({ email: authData.user.email, options: { shouldCreateUser: false } });
+                      if (error) throw error;
+                      setSecurityCodeSent(true);
+                      toast.success(ui("Verification code sent to your email."));
+                    } catch (error: any) { toast.error(error?.message ?? ui("Could not send the verification code.")); }
+                    finally { setSecurityBusy(false); }
+                  }}>{ui("Send deletion code")}</Button> : (
+                    <div className="flex flex-wrap gap-2">
+                      <Input value={securityCode} onChange={(e) => setSecurityCode(e.target.value.replace(/\D/g, "").slice(0, 8))} inputMode="numeric" autoComplete="one-time-code" placeholder={ui("Email verification code")} className="max-w-52" />
+                      <Button variant="destructive" size="sm" disabled={securityBusy || securityCode.length < 6} onClick={async () => {
+                        setSecurityBusy(true);
+                        try {
+                          const { data: authData, error: authError } = await supabase.auth.getUser();
+                          if (authError || !authData.user?.email) throw authError ?? new Error(ui("Your account email could not be found."));
+                          await deleteFn({ data: { email: authData.user.email, token: securityCode } });
+                          await supabase.auth.signOut({ scope: "local" });
+                          qc.clear();
+                          toast.success(ui("Your account has been deleted."));
+                          navigate({ to: "/auth", replace: true });
+                        } catch (error: any) { toast.error(error?.message ?? ui("Could not delete your account.")); }
+                        finally { setSecurityBusy(false); }
+                      }}>{ui("Verify and delete account")}</Button>
+                    </div>
+                  )}
+                  <Button variant="ghost" size="sm" onClick={() => { setSecurityPurpose(null); setSecurityCode(""); setSecurityCodeSent(false); }}>{ui("Cancel")}</Button>
+                </div>
+              )}
             </SectionCard>
           )}
         </div>

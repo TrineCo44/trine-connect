@@ -20,6 +20,127 @@ async function admin() {
   return supabaseAdmin as any;
 }
 
+// Account visibility and verified account deletion.
+export const setAccountVisibility = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ hidden: z.boolean() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { error } = await db.from("profiles")
+      .update({ account_hidden: data.hidden })
+      .eq("id", context.userId);
+    if (error) throw new Error(error.message);
+    return { hidden: data.hidden };
+  });
+
+export const verifyAndSignOutOtherSessions = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ email: z.string().email(), token: z.string().min(6).max(8) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const verifier = serverPublicClient();
+    const { data: verified, error: verifyError } = await verifier.auth.verifyOtp({
+      email: data.email, token: data.token, type: "email",
+    });
+    if (verifyError || verified.user?.id !== context.userId || verified.user.email?.toLowerCase() !== data.email.toLowerCase()) {
+      throw new Error("The email verification code is invalid or expired.");
+    }
+    const { error } = await context.supabase.auth.signOut({ scope: "others" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const deleteMyAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ email: z.string().email(), token: z.string().min(6).max(8) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const verifier = serverPublicClient();
+    const { data: verified, error: verifyError } = await verifier.auth.verifyOtp({
+      email: data.email, token: data.token, type: "email",
+    });
+    if (verifyError || verified.user?.id !== context.userId || verified.user.email?.toLowerCase() !== data.email.toLowerCase()) {
+      throw new Error("The email verification code is invalid or expired.");
+    }
+    const db = await admin();
+    const { data: wallets, error: walletError } = await db.from("wallets")
+      .select("currency, available, in_escrow").eq("user_id", context.userId);
+    if (walletError) throw new Error(walletError.message);
+    const balances = (wallets ?? []).filter((w: any) => Number(w.available) > 0.009 || Number(w.in_escrow) > 0.009);
+    if (balances.length) {
+      throw new Error("Withdraw or resolve every wallet balance, including escrow funds, before deleting your account.");
+    }
+
+    const { data: withdrawals, error: withdrawalError } = await db.from("withdrawal_requests")
+      .select("*").eq("user_id", context.userId);
+    if (withdrawalError) throw new Error(withdrawalError.message);
+    if ((withdrawals ?? []).some((item: any) => ["pending", "processing"].includes(item.status))) throw new Error("Your account cannot be deleted while a withdrawal is pending or processing.");
+
+    const { data: topups, error: topupError } = await db.from("paymob_topups")
+      .select("*").eq("user_id", context.userId);
+    if (topupError) throw new Error(topupError.message);
+    if ((topups ?? []).some((item: any) => item.status === "pending")) {
+      throw new Error("Wait for every pending wallet top-up to finish before deleting your account.");
+    }
+
+    const { data: contracts, error: contractError } = await db.from("contracts")
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (contractError) throw new Error(contractError.message);
+    if ((contracts ?? []).some((item: any) => ["active", "disputed"].includes(item.status))) {
+      throw new Error("Complete or resolve all active and disputed projects before deleting your account.");
+    }
+
+    const contractIds = (contracts ?? []).map((item: any) => item.id);
+    const { data: milestones, error: milestoneError } = contractIds.length
+      ? await db.from("milestones").select("*").in("contract_id", contractIds)
+      : { data: [], error: null };
+    if (milestoneError) throw new Error(milestoneError.message);
+    const { data: transactions, error: transactionError } = await db.from("transactions")
+      .select("*").eq("user_id", context.userId);
+    if (transactionError) throw new Error(transactionError.message);
+
+    const { data: invoices, error: invoiceError } = await db.from("invoices")
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (invoiceError) throw new Error(invoiceError.message);
+    const { data: paymentJobs, error: paymentJobsError } = await db.from("payment_jobs")
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (paymentJobsError) throw new Error(paymentJobsError.message);
+    const paymentJobIds = (paymentJobs ?? []).map((item: any) => item.id);
+    const { data: paymentMilestones, error: paymentMilestoneError } = paymentJobIds.length
+      ? await db.from("payment_milestones").select("*").in("job_id", paymentJobIds)
+      : { data: [], error: null };
+    if (paymentMilestoneError) throw new Error(paymentMilestoneError.message);
+    if ((paymentMilestones ?? []).some((item: any) => item.stage !== "released" || item.dispute_flag)) {
+      throw new Error("Complete or resolve all legacy payment-tracker milestones before deleting your account.");
+    }
+    const paymentMilestoneIds = (paymentMilestones ?? []).map((item: any) => item.id);
+    const { data: paymentTransactions, error: paymentTransactionError } = paymentMilestoneIds.length
+      ? await db.from("payment_transactions").select("*").in("milestone_id", paymentMilestoneIds)
+      : { data: [], error: null };
+    if (paymentTransactionError) throw new Error(paymentTransactionError.message);
+
+    // Preserve the financial/audit trail before Auth cascades remove user-owned rows.
+    const { error: archiveError } = await db.from("account_deletion_archive").upsert({
+      original_user_id: context.userId,
+      wallets: wallets ?? [],
+      transactions: transactions ?? [],
+      withdrawals: withdrawals ?? [],
+      paymob_topups: topups ?? [],
+      contracts: contracts ?? [],
+      milestones: milestones ?? [],
+      invoices: invoices ?? [],
+      payment_jobs: paymentJobs ?? [],
+      payment_milestones: paymentMilestones ?? [],
+      payment_transactions: paymentTransactions ?? [],
+      archived_at: new Date().toISOString(),
+    }, { onConflict: "original_user_id" });
+    if (archiveError) throw new Error(archiveError.message);
+
+    const { error: revokeError } = await context.supabase.auth.signOut({ scope: "global" });
+    if (revokeError) throw new Error(revokeError.message);
+    const { error: deleteError } = await db.auth.admin.deleteUser(context.userId);
+    if (deleteError) throw new Error(deleteError.message);
+    return { ok: true };
+  });
+
 // ============ PUBLIC ============
 export const listOpenJobs = createServerFn({ method: "GET" })
   .inputValidator((i) => z.object({
@@ -76,17 +197,17 @@ export const listFreelancers = createServerFn({ method: "GET" })
     const sb = await admin();
     const { data: rows, error } = await sb
       .from("freelancer_profiles")
-      .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts")
+      .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts, created_at")
       .order("rating_avg", { ascending: false })
       .limit(60);
     if (error) throw new Error(error.message);
     const ids = (rows ?? []).map((r: any) => r.user_id);
     const { data: profiles } = ids.length
-      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score, account_frozen").in("id", ids)
+      ? await sb.from("profiles").select("id, display_name, avatar_url, headline, country, verification, id_verified, trust_score, account_frozen, account_hidden").in("id", ids)
       : { data: [] as any[] };
     const byId = new Map<string, any>((profiles ?? []).map((p: any) => [p.id, p]));
     let out = (rows ?? [])
-      .filter((f: any) => byId.get(f.user_id)?.account_frozen !== true)
+      .filter((f: any) => byId.get(f.user_id)?.account_frozen !== true && byId.get(f.user_id)?.account_hidden !== true)
       .map((f: any) => {
         const p: any = byId.get(f.user_id);
         return {
@@ -116,7 +237,7 @@ export const listFreelancers = createServerFn({ method: "GET" })
       trustScore: Number(byId.get(f.user_id)?.trust_score ?? 0),
       idVerified: !!byId.get(f.user_id)?.id_verified,
     });
-    return out.map((f: any) => ({ ...f, freelancer_level: levelFor(f) })).sort((a: any, b: any) =>
+    return out.map((f: any) => ({ ...f, freelancer_level: levelFor(f), new_seller_active: !!f.created_at && Date.now() - new Date(f.created_at).getTime() < 30 * 24 * 60 * 60 * 1000 })).sort((a: any, b: any) =>
       b.freelancer_level - a.freelancer_level ||
       Number(b.rating_avg ?? 0) - Number(a.rating_avg ?? 0) ||
       Number(b.completed_contracts ?? 0) - Number(a.completed_contracts ?? 0)
@@ -187,7 +308,7 @@ export const getMyProfile = createServerFn({ method: "GET" })
     ] = await Promise.all([
       context.supabase
         .from("profiles")
-        .select("id, display_name, avatar_url, cover_url, headline, country, language, verification, id_verified, trust_score, rating_avg, rating_count, referral_code, company_name, company_website, company_size, company_description, created_at, updated_at")
+        .select("id, display_name, avatar_url, cover_url, headline, country, language, verification, id_verified, trust_score, rating_avg, rating_count, referral_code, company_name, company_website, company_size, company_description, account_hidden, created_at, updated_at")
         .eq("id", context.userId)
         .maybeSingle(),
       context.supabase.from("freelancer_profiles").select("*").eq("user_id", context.userId).maybeSingle(),
@@ -220,15 +341,23 @@ export const updateProfile = createServerFn({ method: "POST" })
     languages: z.array(z.string()).max(10).optional(),
   }).parse(i))
   .handler(async ({ data, context }) => {
+    const [{ data: authResult }, { data: roleRows }] = await Promise.all([
+      context.supabase.auth.getUser(),
+      context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
+    ]);
+    const canEditCompany = authResult.user?.user_metadata?.active_role === "client" &&
+      (roleRows ?? []).some((role: any) => role.role === "client");
     const { error } = await context.supabase.from("profiles").update({
       display_name: data.display_name,
       headline: data.headline ?? null,
       cover_url: data.cover_url === undefined ? undefined : (data.cover_url || null),
       country: data.country ?? null,
-      company_name: data.company_name ?? null,
-      company_website: data.company_website === undefined ? undefined : (data.company_website || null),
-      company_size: data.company_size ?? null,
-      company_description: data.company_description ?? null,
+      ...(canEditCompany ? {
+        company_name: data.company_name ?? null,
+        company_website: data.company_website === undefined ? undefined : (data.company_website || null),
+        company_size: data.company_size ?? null,
+        company_description: data.company_description ?? null,
+      } : {}),
       language: data.language ?? undefined,
     }).eq("id", context.userId);
     if (error) throw new Error(error.message);

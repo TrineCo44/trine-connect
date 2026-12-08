@@ -39,6 +39,7 @@ import {
   Bell,
   Wallet as WalletIcon,
   Plus,
+  Compass,
   ArrowDownToLine, 
   ArrowUpFromLine, 
   Receipt, 
@@ -132,10 +133,7 @@ export function SiteHeader() {
 
   React.useEffect(() => {
     if (!user) return;
-    const saved = typeof window !== "undefined"
-      ? window.localStorage.getItem(`trine-active-role-${user.id}`)
-      : null;
-    const preferred = saved || (user as any)?.user_metadata?.active_role;
+    const preferred = (user as any)?.user_metadata?.active_role;
     if ((preferred === "client" || preferred === "freelancer") && roles.includes(preferred)) {
       setActiveRole(preferred);
     } else if (roles.includes("freelancer") && !roles.includes("client")) {
@@ -162,7 +160,7 @@ export function SiteHeader() {
   };
 
   const primaryCta = isFreelancer
-    ? { to: "/gigs", label: ui("Post a Service"), icon: Plus }
+    ? { to: "/jobs", label: ui("Find a Job"), icon: Compass }
     : { to: "/jobs/new", label: t("dashboard.postAJob"), icon: Plus };
   const PrimaryCtaIcon = primaryCta.icon;
 

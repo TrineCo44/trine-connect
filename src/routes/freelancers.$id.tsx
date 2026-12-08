@@ -79,6 +79,7 @@ function FreelancerProfilePage() {
     trustScore: Number(profile.trust_score ?? 0),
     idVerified: !!profile.id_verified,
   });
+  const newSellerActive = levelIndex === 0 && !!freelancer?.created_at && Date.now() - new Date(freelancer.created_at).getTime() < 30 * 24 * 60 * 60 * 1000;
   const levelKeys = ["newSeller", "level1", "level2", "topRated", "trinePro"] as const;
 
   return (
@@ -99,7 +100,7 @@ function FreelancerProfilePage() {
               <h1 className="flex items-center gap-2 font-display text-2xl font-bold">
                 {profile.display_name}
                 {profile.id_verified && <BadgeCheck className="h-5 w-5 text-primary" aria-label={ui("ID verified")} />}
-                <Badge variant={levelIndex >= 3 ? "default" : "secondary"}>{t(`freelancerLevels.${levelKeys[levelIndex]}`)}</Badge>
+                {(levelIndex > 0 || newSellerActive) && <Badge variant={levelIndex >= 3 ? "default" : "secondary"}>{t(`freelancerLevels.${levelKeys[levelIndex]}`)}</Badge>}
               </h1>
               <p className="text-sm text-muted-foreground">{profile.headline || ui("Freelancer on Trine")}</p>
               {profile.country && (

@@ -20,7 +20,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "1. Data we collect",
     p: [
-      "Account data (name, email, country, language), profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews, service packages, package orders, design contest briefs and contest submissions), and payment records (wallet balances, deposits, payouts, invoices).",
+      "Account data (name, email, country, language), account preferences such as visibility, profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews, service packages, package orders, design contest briefs and contest submissions), session-security events, and payment records (wallet balances, deposits, payouts, invoices).",
       "Verification data such as an ID document reference or wallet number is stored only to confirm identity and process payouts.",
     ],
   },
@@ -34,7 +34,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "3. What others can see",
     p: [
-      "Freelancer profiles, published service packages, ratings, reviews and portfolio items are public. Contest entries are visible only to the contest owner and the freelancer who submitted them. Your email, wallet details, private messages, invoices and dispute notes are never public.",
+      "Freelancer profiles, published service packages, ratings, reviews and portfolio items may be public while the account is visible. Hidden accounts are excluded from public discovery and their public profile is unavailable to other users. Client company details are shown only to users in client account mode, not freelancer account mode. Contest entries are visible only to the contest owner and the freelancer who submitted them. Your email, wallet details, private messages, invoices and dispute notes are never public.",
     ],
   },
   {
@@ -46,11 +46,18 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "5. Retention and deletion",
     p: [
-      "Financial records are retained as long as legally required. You can request account deletion from Support; we remove your profile and personal data and keep only anonymised transaction records.",
+      "You can start account deletion from Settings after confirming the request with a one-time code sent to your registered email. Deletion is blocked while wallet funds or escrow amounts remain, while a withdrawal or wallet top-up is pending or processing, or while a contract is active or disputed. You must withdraw available funds and resolve open work first. We preserve the financial and audit records needed for legal, accounting, fraud-prevention and dispute-resolution obligations in a restricted archive; other personal profile data is removed as part of deletion. Retention periods depend on applicable law and the type of record.",
     ],
   },
   {
-    h: "6. Security",
+    h: "6. Account visibility and session security",
+    p: [
+      "You can temporarily hide your account from discovery and restore it at any time in Settings. Hiding your account does not delete information, cancel contracts, or remove financial obligations. When you request sign-out of other devices, we send a one-time code to your registered email and revoke the other refresh-token sessions after successful verification. Access tokens already issued may remain valid until they expire.",
+      "The New Seller label is displayed for up to 30 days from the creation of a freelancer profile, unless the freelancer earns another level sooner.",
+    ],
+  },
+  {
+    h: "7. Security",
     p: [
       "Access to data is protected by row-level security rules so each account can reach only its own records. Report any suspected breach through the Help page immediately.",
     ],

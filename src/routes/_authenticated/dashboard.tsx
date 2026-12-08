@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "@/i18n/use-translation";
 import { getMyProfile, addRole } from "@/lib/marketplace.functions";
+import { useAuth } from "@/hooks/use-auth";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { listMyThreads } from "@/lib/messaging.functions";
 import { Card } from "@/components/ui/card";
@@ -79,7 +80,7 @@ function Dashboard() {
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold text-primary sm:text-2xl">{ui("Quick actions")}</h2>
           </div>
-          <QuickActions />
+          <QuickActions defaultRole={me?.roles?.includes("freelancer") && !me?.roles?.includes("client") ? "freelancer" : "client"} />
         </section>
 
         <aside className="min-w-0 space-y-4">
@@ -151,13 +152,20 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
 
 /* ─────────────────────────────── Quick actions ───────────────────────────── */
 
-function QuickActions() {
+function QuickActions({ defaultRole }: { defaultRole: "client" | "freelancer" }) {
   const ui = useUi();
-  const actions = [
-    { to: "/jobs", label: ui("Browse opportunities"), description: ui("Find projects that match your skills."), icon: Compass },
-    { to: "/freelancers", label: ui("Find talent"), description: ui("Discover profiles and portfolios."), icon: UserRound },
+  const { user } = useAuth();
+  const activeRole = (user as any)?.user_metadata?.active_role === "freelancer" || (!(user as any)?.user_metadata?.active_role && defaultRole === "freelancer") ? "freelancer" : "client";
+  const actions = activeRole === "freelancer" ? [
+    { to: "/jobs", label: ui("Find a Job"), description: ui("Find projects that match your skills."), icon: Compass },
+    { to: "/gigs", label: ui("Post a service"), description: ui("Publish or manage your service packages."), icon: BriefcaseBusiness },
+    { to: "/proposals", label: ui("My proposals"), description: ui("Track the proposals you have sent."), icon: FileText },
+    { to: "/contracts", label: ui("Open contracts"), description: ui("Review your active project work."), icon: FileText },
+    { to: "/messages", label: ui("Open messages"), description: ui("Continue a client conversation."), icon: MessageCircle },
+  ] as const : [
     { to: "/jobs/new", label: ui("Post a job"), description: ui("Share a project with freelancers."), icon: Plus },
-    { to: "/gigs", label: ui("Post a service"), description: ui("Manage or publish a service package."), icon: BriefcaseBusiness },
+    { to: "/freelancers", label: ui("Find talent"), description: ui("Discover profiles and portfolios."), icon: UserRound },
+    { to: "/gigs", label: ui("Browse Services"), description: ui("Find a ready-to-buy service package."), icon: BriefcaseBusiness },
     { to: "/contracts", label: ui("Open contracts"), description: ui("Review your active project work."), icon: FileText },
     { to: "/messages", label: ui("Open messages"), description: ui("Continue a client conversation."), icon: MessageCircle },
   ] as const;

@@ -74,7 +74,7 @@ function EarningsPage() {
       <div className="print:hidden">
         <h1 className="font-display text-3xl font-bold text-primary">{ui("My Earnings")}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-           {ui("Earnings are net of the 10% platform commission and generated automatically when a milestone is released.")} </p>
+           {ui("Freelancers receive 100% of the agreed milestone amount. Clients pay the 5% platform fee separately when funding; earnings update when a milestone is released.")} </p>
 
         {earningsError && (
           <Card role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 border-destructive/30 bg-destructive/5 p-4">
@@ -228,7 +228,7 @@ function InvoiceDoc({ inv }: { inv: any }) {
             <tr><th>{ui("Client")}</th><td className="text-end">{inv.client_name ?? "—"}</td></tr>
             <tr><th>{ui("Freelancer")}</th><td className="text-end">{inv.freelancer_name ?? "—"}</td></tr>
             <tr><th>{ui("Gross amount")}</th><td className="text-end">{money(inv.gross_amount, inv.currency)}</td></tr>
-            <tr><th>{ui("Platform commission (10%)")}</th><td className="text-end">−{money(inv.commission_amount, inv.currency)}</td></tr>
+            <tr><th>{ui("Freelancer commission")}</th><td className="text-end">−{money(inv.commission_amount, inv.currency)}</td></tr>
             <tr className="tot"><th>{ui("Net paid")}</th><td className="text-end">{money(inv.net_amount, inv.currency)}</td></tr>
           </tbody>
         </table>
