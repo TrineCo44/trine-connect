@@ -165,6 +165,8 @@ function ConfirmDepositRow({ m, onDone }: { m: any; onDone: () => void }) {
   const fn = useServerFn(adminConfirmFunded);
   const [open, setOpen] = useState(false);
   const [ref, setRef] = useState("");
+  const clientFee = +(Number(m.amount) * 0.05).toFixed(2);
+  const clientTotal = +(Number(m.amount) + clientFee).toFixed(2);
   const mut = useMutation({
     mutationFn: async () => fn({ data: { milestone_id: m.id, wallet_reference: ref } }),
     onSuccess: () => { toast.success(t("trackerAdmin.confirmedFunded")); setOpen(false); setRef(""); onDone(); },
@@ -179,7 +181,11 @@ function ConfirmDepositRow({ m, onDone }: { m: any; onDone: () => void }) {
         <DialogContent>
           <DialogHeader><DialogTitle>{t("trackerAdmin.confirmDeposit")}</DialogTitle></DialogHeader>
           <div className="space-y-2">
-            <div className="text-sm">{m.job?.currency} <span className="font-mono font-semibold">{Number(m.amount).toFixed(2)}</span></div>
+            <div className="space-y-1 text-sm">
+              <div className="flex justify-between"><span>{ui("Freelancer amount")}</span><span className="font-mono">{m.job?.currency} {Number(m.amount).toFixed(2)}</span></div>
+              <div className="flex justify-between"><span>{ui("Client platform fee (5%)")}</span><span className="font-mono">{m.job?.currency} {clientFee.toFixed(2)}</span></div>
+              <div className="flex justify-between border-t border-border pt-2 font-semibold"><span>{ui("Total client pays")}</span><span className="font-mono">{m.job?.currency} {clientTotal.toFixed(2)}</span></div>
+            </div>
             <div>
               <Label>{t("trackerAdmin.walletReference")}</Label>
               <Input className="mt-1.5" value={ref} onChange={(e) => setRef(e.target.value)}
@@ -202,8 +208,8 @@ function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
   const fn = useServerFn(adminConfirmReleased);
   const [open, setOpen] = useState(false);
   const [ref, setRef] = useState("");
-  const payout = +(Number(m.amount) * 0.9).toFixed(2);
-  const commission = +(Number(m.amount) * 0.1).toFixed(2);
+  const payout = Number(m.amount);
+  const commission = 0;
   const mut = useMutation({
     mutationFn: async () => fn({ data: { milestone_id: m.id, wallet_reference: ref } }),
     onSuccess: () => { toast.success(t("trackerAdmin.releasedOk")); setOpen(false); setRef(""); onDone(); },
@@ -219,7 +225,7 @@ function ConfirmPayoutRow({ m, onDone }: { m: any; onDone: () => void }) {
           <DialogHeader><DialogTitle>{t("trackerAdmin.confirmPayout")}</DialogTitle></DialogHeader>
           <div className="space-y-2 text-sm">
             <div>{t("trackerAdmin.freelancerReceives")}: <span className="font-mono font-semibold">{m.job?.currency} {payout.toFixed(2)}</span></div>
-            <div>{t("trackerAdmin.platformCut")}: <span className="font-mono font-semibold text-success">{m.job?.currency} {commission.toFixed(2)}</span></div>
+            <div>{ui("Freelancer commission (0%)")}: <span className="font-mono font-semibold text-success">{m.job?.currency} {commission.toFixed(2)}</span></div>
             {m.freelancer?.wallet_number && <div className="text-xs text-muted-foreground">{ui("Send to:")} <span className="font-mono">{m.freelancer.wallet_number}</span></div>}
             <div className="pt-2">
               <Label>{t("trackerAdmin.walletReference")}</Label>
