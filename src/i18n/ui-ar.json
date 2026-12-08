@@ -1076,5 +1076,17 @@
   "Browse opportunities": "تصفح الفرص",
   "Manage your projects": "إدارة مشاريعك",
   "Your recent conversations appear here.": "ستظهر محادثاتك الأخيرة هنا.",
-  "Verify your identity before requesting a withdrawal.": "تحقق من هويتك قبل تقديم طلب سحب."
+  "Verify your identity before requesting a withdrawal.": "تحقق من هويتك قبل تقديم طلب سحب.",
+  "Find projects that match your skills.": "اعثر على مشاريع تناسب مهاراتك.",
+  "Discover profiles and portfolios.": "اكتشف الملفات الشخصية ومعارض الأعمال.",
+  "Share a project with freelancers.": "شارك مشروعك مع المستقلين.",
+  "Manage or publish a service package.": "أدر باقة خدماتك أو انشر باقة جديدة.",
+  "Review your active project work.": "راجع مشاريعك النشطة.",
+  "Continue a client conversation.": "تابع محادثاتك مع العملاء.",
+  "Help & support": "المساعدة والدعم",
+  "Minimum budget must be zero or greater.": "يجب أن تكون الميزانية الدنيا صفراً أو أكثر.",
+  "Minimum budget cannot exceed maximum budget.": "لا يمكن أن تتجاوز الميزانية الدنيا الميزانية القصوى.",
+  "{{count}} jobs found": "تم العثور على {{count}} وظيفة",
+  "Searching jobs…": "جارٍ البحث عن الوظائف…",
+  "Clear all filters": "مسح جميع عوامل التصفية"
 }
