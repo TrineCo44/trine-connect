@@ -46,12 +46,12 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     }
 
     const { data: withdrawals, error: withdrawalError } = await db.from("withdrawal_requests")
-      .select("id, status").eq("user_id", context.userId).in("status", ["pending", "processing"]);
+      .select("*").eq("user_id", context.userId);
     if (withdrawalError) throw new Error(withdrawalError.message);
-    if (withdrawals?.length) throw new Error("Your account cannot be deleted while a withdrawal is pending or processing.");
+    if ((withdrawals ?? []).some((item: any) => ["pending", "processing"].includes(item.status))) throw new Error("Your account cannot be deleted while a withdrawal is pending or processing.");
 
     const { data: contracts, error: contractError } = await db.from("contracts")
-      .select("id, status").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
     if (contractError) throw new Error(contractError.message);
     if ((contracts ?? []).some((item: any) => ["active", "disputed"].includes(item.status))) {
       throw new Error("Complete or resolve all active and disputed projects before deleting your account.");
@@ -67,11 +67,11 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     if (transactionError) throw new Error(transactionError.message);
 
     // Preserve the financial/audit trail before Auth cascades remove user-owned rows.
-    const { error: archiveError } = await db.from("account_deletion_archive").insert({
+    const { error: archiveError } = await db.from("account_deletion_archive").upsert({
       original_user_id: context.userId,
       wallets: wallets ?? [],
       transactions: transactions ?? [],
-      withdrawals: (await db.from("withdrawal_requests").select("*").eq("user_id", context.userId)).data ?? [],
+      withdrawals: withdrawals ?? [],
       contracts: contracts ?? [],
       milestones: milestones ?? [],
       archived_at: new Date().toISOString(),
