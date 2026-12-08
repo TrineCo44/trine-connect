@@ -175,6 +175,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
           reviewCount={Number(me.freelancer.rating_count ?? me.profile?.rating_count ?? 0)}
           trustScore={Number(me.profile?.trust_score ?? 0)}
           idVerified={idVerified}
+          createdAt={me.freelancer.created_at}
         />
       )}
 
