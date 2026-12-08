@@ -20,7 +20,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "1. Data we collect",
     p: [
-      "Account data (name, email, country, language), profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews, service packages, package orders, design contest briefs and contest submissions), and payment records (wallet balances, deposits, payouts, invoices).",
+      "Account data (name, email, country, language), account preferences such as visibility, profile data you publish (bio, headline, skills, portfolio, avatar), marketplace activity (jobs, proposals, contracts, milestones, messages, reviews, service packages, package orders, design contest briefs and contest submissions), session-security events, and payment records (wallet balances, deposits, payouts, invoices).",
       "Verification data such as an ID document reference or wallet number is stored only to confirm identity and process payouts.",
     ],
   },
