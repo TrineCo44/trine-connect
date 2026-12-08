@@ -57,7 +57,7 @@ function JobsPage() {
     const min = minInput === "" ? null : Number(minInput);
     const max = maxInput === "" ? null : Number(maxInput);
     if ((min !== null && (!Number.isFinite(min) || min < 0)) || (max !== null && (!Number.isFinite(max) || max < 0))) {
-      setBudgetError(ui("Minimum budget must be zero or greater."));
+      setBudgetError(ui("Budgets must be zero or greater."));
       return;
     }
     if (min !== null && max !== null && min > max) {
