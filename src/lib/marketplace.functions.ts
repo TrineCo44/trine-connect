@@ -123,6 +123,29 @@ export const listFreelancers = createServerFn({ method: "GET" })
     );
   });
 
+// Public aggregate counts only; no private job, contract, or payment details are exposed.
+export const getPublicMarketplaceStats = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const db = await admin();
+    const [
+      { count: openJobs, error: jobsError },
+      { count: activeProjects, error: activeError },
+      { count: completedProjects, error: completedError },
+    ] = await Promise.all([
+      db.from("jobs").select("id", { count: "exact", head: true }).eq("status", "open"),
+      db.from("contracts").select("id", { count: "exact", head: true }).eq("status", "active"),
+      db.from("contracts").select("id", { count: "exact", head: true }).eq("status", "completed"),
+    ]);
+    if (jobsError) throw new Error(jobsError.message);
+    if (activeError) throw new Error(activeError.message);
+    if (completedError) throw new Error(completedError.message);
+    return {
+      openJobs: openJobs ?? 0,
+      activeProjects: activeProjects ?? 0,
+      completedProjects: completedProjects ?? 0,
+    };
+  });
+
 // ============ AUTH: ROLES + PROFILE ============
 export const getMyRoles = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
