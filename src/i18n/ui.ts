@@ -10,7 +10,13 @@ export function ui(text: string, values?: Record<string, string | number>, langu
   const translated = language?.startsWith("ar")
     ? (phrases as Record<string, string>)[key] ?? text
     : text.replace(/&amp;/g, "&");
-  return translated.replace(/\{\{(\w+)\}\}/g, (match, name: string) => String(values?.[name] ?? match));
+  return translated.replace(/\{\{(\w+)\}\}/g, (match, name: string) => {
+    const value = values?.[name];
+    if (value === undefined || value === null) return match;
+    return language?.startsWith("ar") && typeof value === "number"
+      ? new Intl.NumberFormat("ar").format(value)
+      : String(value);
+  });
 }
 
 /** Subscribe each consuming component to language changes, including memoized views. */
