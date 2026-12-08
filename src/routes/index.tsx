@@ -6,6 +6,9 @@ import { ArrowRight, ShieldCheck, Coins, Globe2, Languages as LanguagesIcon, Bad
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getPublicMarketplaceStats } from "@/lib/marketplace.functions";
 import { JOB_CATEGORIES } from "@/lib/categories";
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [{"title": "Trine — Freelance marketplace"}, {"name": "description", "content": "Find freelance talent and projects with milestone-based payments on Trine."}, {"property": "og:title", "content": "Trine — Freelance marketplace"}, {"property": "og:description", "content": "Find freelance talent and projects with milestone-based payments on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
@@ -17,6 +20,14 @@ function LandingPage() {
   const { t } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const loadMarketplaceStats = useServerFn(getPublicMarketplaceStats);
+  const { data: marketplaceStats } = useQuery({
+    queryKey: ["public-marketplace-stats"],
+    queryFn: () => loadMarketplaceStats(),
+    refetchInterval: 15000,
+    refetchOnWindowFocus: true,
+    staleTime: 0,
+  });
   useEffect(() => {
     if (!loading && user) navigate({ to: "/dashboard", replace: true });
   }, [user, loading, navigate]);
@@ -80,30 +91,28 @@ function LandingPage() {
             className="relative"
           >
             <div className="rounded-3xl border border-border/60 bg-card p-6 shadow-elevated">
-              <div className="mb-4 flex items-center justify-between">
-                <div>
-                  <div className="text-xs text-muted-foreground">{ui("Milestone 2 of 3")}</div>
-                  <div className="font-display text-lg font-semibold">{ui("Landing page (AR + EN)")}</div>
-                </div>
-                <span className="rounded-full bg-success/15 px-3 py-1 text-xs font-medium text-success">{ui("Funded")}</span>
+              <div className="mb-5 flex items-center justify-between gap-3">
+                <div className="font-display text-lg font-semibold">{t("landing.marketplaceActivity")}</div>
+                <span className="inline-flex items-center gap-2 rounded-full bg-success/10 px-3 py-1 text-xs font-medium text-success">
+                  <span className="h-2 w-2 animate-pulse rounded-full bg-success" />
+                  {t("landing.live")}
+                </span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3" aria-live="polite">
                 {[
-                  { label: ui("Discovery + wireframes"), amount: "$300", status: "Released", tone: "text-success" },
-                  { label: ui("Design & build"), amount: "$650", status: "In escrow", tone: "text-primary" },
-                  { label: ui("Launch + handoff"), amount: "$250", status: "Pending", tone: "text-muted-foreground" },
-                ].map((m) => (
-                  <div key={ui(m.label)} className="flex items-center justify-between rounded-2xl border border-border/50 bg-background/75 px-4 py-3.5 transition-colors hover:bg-accent/50">
-                    <div>
-                      <div className="text-sm font-medium">{ui(m.label)}</div>
-                      <div className="text-xs text-muted-foreground">{m.amount}</div>
+                  { label: t("landing.openJobs"), value: marketplaceStats?.openJobs },
+                  { label: t("landing.activeProjects"), value: marketplaceStats?.activeProjects },
+                  { label: t("landing.completedProjects"), value: marketplaceStats?.completedProjects },
+                ].map((stat) => (
+                  <div key={stat.label} className="flex items-center justify-between rounded-2xl border border-border/50 bg-background/75 px-4 py-4">
+                    <div className="text-sm font-medium">{stat.label}</div>
+                    <div className="font-display text-2xl font-bold tabular-nums text-primary">
+                      {typeof stat.value === "number" ? stat.value.toLocaleString() : "—"}
                     </div>
-                    <span className={`text-xs font-semibold ${m.tone}`}>{ui(m.status)}</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-5 rounded-2xl border border-primary/15 bg-primary/5 p-4 text-xs leading-relaxed text-primary">
-                <span className="font-semibold">$650</span>  {ui("held in escrow. Released to freelancer on approval.")} </div>
+              <p className="mt-4 text-xs text-muted-foreground">{t("landing.liveStatsNote")}</p>
             </div>
           </motion.div>
         </div>
