@@ -74,6 +74,13 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     if (withdrawalError) throw new Error(withdrawalError.message);
     if ((withdrawals ?? []).some((item: any) => ["pending", "processing"].includes(item.status))) throw new Error("Your account cannot be deleted while a withdrawal is pending or processing.");
 
+    const { data: topups, error: topupError } = await db.from("paymob_topups")
+      .select("*").eq("user_id", context.userId);
+    if (topupError) throw new Error(topupError.message);
+    if ((topups ?? []).some((item: any) => item.status === "pending")) {
+      throw new Error("Wait for every pending wallet top-up to finish before deleting your account.");
+    }
+
     const { data: contracts, error: contractError } = await db.from("contracts")
       .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
     if (contractError) throw new Error(contractError.message);
@@ -96,6 +103,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       wallets: wallets ?? [],
       transactions: transactions ?? [],
       withdrawals: withdrawals ?? [],
+      paymob_topups: topups ?? [],
       contracts: contracts ?? [],
       milestones: milestones ?? [],
       archived_at: new Date().toISOString(),
