@@ -15,7 +15,13 @@ export function initI18n() {
     fallbackLng: "en",
     lng: "en",
     supportedLngs: ["en", "ar"],
-    interpolation: { escapeValue: false },
+    interpolation: {
+      escapeValue: false,
+      format: (value: unknown, _format: string, lng: string) =>
+        typeof value === "number" && lng?.startsWith("ar")
+          ? new Intl.NumberFormat("ar").format(value)
+          : String(value),
+    },
     detection: {
       order: ["localStorage", "navigator"],
       caches: ["localStorage"],
