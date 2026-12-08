@@ -85,7 +85,7 @@ export const getMyEarnings = createServerFn({ method: "GET" })
     let inEscrow = 0;
     for (const j of (jobs ?? []) as any[]) {
       for (const m of j.payment_milestones ?? []) {
-        const net = +(Number(m.amount) * 0.9).toFixed(2);
+        const net = +Number(m.amount).toFixed(2);
         if (m.stage === "approved") pendingApproved += net;
         else if (m.stage === "funded" || m.stage === "delivered") inEscrow += net;
       }
@@ -148,7 +148,7 @@ export const adminFinancials = createServerFn({ method: "GET" })
     const pendingPayouts: Record<string, number> = {};
     for (const m of (pendingMs ?? []) as any[]) {
       const c = m.job?.currency ?? "USD";
-      pendingPayouts[c] = +((pendingPayouts[c] ?? 0) + Number(m.amount) * 0.9).toFixed(2);
+      pendingPayouts[c] = +((pendingPayouts[c] ?? 0) + Number(m.amount)).toFixed(2);
     }
 
     const recon: Record<string, { deposits: number; payouts: number; commission: number; expected: number }> = {};
