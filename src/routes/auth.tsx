@@ -65,7 +65,10 @@ function AuthPage() {
   const [phoneNumber, setPhoneNumber] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-  const [busy, setBusy] = useState(false);\n  const [captchaToken, setCaptchaToken] = useState("");\n  const captchaContainerRef = useRef<HTMLDivElement>(null);\n  const captchaWidgetIdRef = useRef<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const captchaContainerRef = useRef<HTMLDivElement>(null);
+  const captchaWidgetIdRef = useRef<string | null>(null);
   const [notice, setNotice] = useState<null | { kind: "unconfirmed" | "check-email" | "google" | "error"; text: string }>(null);
 
   const captchaVisible = mode === "signin" || mode === "signup" || mode === "forgot";
@@ -152,11 +155,15 @@ function AuthPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (mode !== "reset" && !captchaToken) {
+      toast.error("Please complete the Cloudflare security check first.");
+      return;
+    }
     setBusy(true);
     setNotice(null);
     try {
       if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin, captchaToken });
         if (error) throw error;
         setNotice({ kind: "check-email", text: t("auth.resetEmailSent") });
         toast.success(t("auth.resetEmailSent"));
@@ -199,6 +206,8 @@ function AuthPage() {
       }
       toast.error(raw || t("auth.errorGeneric"));
     } finally {
+      if (captchaWidgetIdRef.current && window.turnstile) window.turnstile.reset(captchaWidgetIdRef.current);
+      setCaptchaToken("");
       setBusy(false);
     }
   }
