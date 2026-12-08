@@ -64,3 +64,17 @@ test("Arabic legal footer labels and platform phrases are translated", () => {
 test("Arabic UI interpolations use Arabic-Indic numerals", () => {
   assert.equal(ui("{{count}} answers", { count: 1234 }, "ar"), "١٬٢٣٤ إجابة");
 });
+
+
+function translationStrings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(translationStrings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(translationStrings);
+  return [];
+}
+
+test("Arabic translation copy uses Arabic-Indic digits for static numbers", () => {
+  const allArabicCopy = [...translationStrings(ar), ...translationStrings(phrases)];
+  const latinDigitCopy = allArabicCopy.filter((value) => /[0-9]/.test(value));
+  assert.deepEqual(latinDigitCopy, []);
+});
