@@ -250,11 +250,14 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
     if (reviewsError) throw new Error(reviewsError.message);
     if (!profile || profile.account_frozen || (profile.account_hidden && context.userId !== data.id)) return null;
     const { data: viewerResult } = await context.supabase.auth.getUser();
-    const activeRole = viewerResult.user?.user_metadata?.active_role ?? "client";
+    const { data: viewerRoles } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId);
+    const hasClientRole = (viewerRoles ?? []).some((role: any) => role.role === "client");
+    const hasFreelancerRole = (viewerRoles ?? []).some((role: any) => role.role === "freelancer");
+    const activeRole = viewerResult.user?.user_metadata?.active_role ?? (hasFreelancerRole && !hasClientRole ? "freelancer" : "client");
     const publicProfile = { ...profile };
     delete publicProfile.account_frozen;
     delete publicProfile.account_hidden;
-    if (activeRole !== "client" && context.userId !== data.id) {
+    if (activeRole !== "client" || !hasClientRole) {
       publicProfile.company_name = null;
       publicProfile.company_website = null;
       publicProfile.company_size = null;
