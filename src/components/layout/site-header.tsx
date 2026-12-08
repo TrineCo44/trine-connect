@@ -335,7 +335,7 @@ export function SiteHeader() {
             </React.Fragment>
           ) : (
             <React.Fragment>
-              <Button variant="ghost" size="sm" asChild className="hidden text-primary hover:bg-accent hover:text-primary min-[480px]:inline-flex">
+              <Button variant="ghost" size="sm" asChild className="text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground">
                 <Link to="/auth">{t("nav.signIn")}</Link>
               </Button>
               <Button size="sm" asChild className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 min-[480px]:inline-flex">
