@@ -196,14 +196,14 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
       </div>
       <Progress value={completion.percent} className="mt-3 h-2" />
       <p className="mt-3 text-xs text-muted-foreground">
-         {ui("A complete profile ranks higher in search, wins more proposals, and unlocks payouts. Finish the steps below.")} </p>
+         {ui("A complete profile helps clients understand your experience and services. Finish the steps below.")} </p>
       {next ? (
         <Link
           to="/profile"
           className="mt-4 flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2.5 text-sm transition hover:border-primary/50 hover:bg-primary/5"
         >
           <span className="min-w-0 truncate font-medium text-foreground">{ui(next.label)}</span>
-          <Badge className="shrink-0 bg-primary/15 text-primary hover:bg-primary/20">+{next.pts}%</Badge>
+          <Badge className="shrink-0 bg-primary/15 text-primary hover:bg-primary/20">+{next.contribution}%</Badge>
         </Link>
       ) : (
         <div className="mt-4 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/10 px-3 py-2.5 text-sm text-primary">
@@ -382,8 +382,14 @@ function profileCompletion(me: any) {
       ]
     : [];
   const items = [...base, ...freelancerItems];
-  const percent = Math.min(100, items.reduce((s, i) => s + (i.done ? i.pts : 0), 0));
-  return { percent, items };
+  const totalPoints = items.reduce((sum, item) => sum + item.pts, 0);
+  const completedPoints = items.reduce((sum, item) => sum + (item.done ? item.pts : 0), 0);
+  const percent = totalPoints > 0 ? Math.round((completedPoints / totalPoints) * 100) : 0;
+  const itemsWithContribution = items.map((item) => ({
+    ...item,
+    contribution: totalPoints > 0 ? Math.round((item.pts / totalPoints) * 100) : 0,
+  }));
+  return { percent, items: itemsWithContribution };
 }
 
 /* ────────────────────────────  Onboarding  ────────────────────────────── */
