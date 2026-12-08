@@ -2,6 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { notificationCopy } from "./notifications";
 import phrases from "./ui-ar.json";
+import en from "./en.json";
+import ar from "./ar.json";
+import { ui } from "./ui";
 import { dirFor } from "./index";
 
 const arabic = (text: string, values?: Record<string, string | number>) => {
@@ -34,4 +37,44 @@ test("New public client profile labels have Arabic translations", () => {
   for (const label of ["Client on Trine", "Hiring activity", "Client details", "Completed projects", "Elsewhere online"]) {
     assert.notEqual(arabic(label), label, `Missing Arabic translation for: ${label}`);
   }
+});
+
+
+function missingTranslationKeys(source: Record<string, unknown>, translated: Record<string, unknown>, prefix = ""): string[] {
+  return Object.entries(source).flatMap(([key, value]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    const candidate = translated[key];
+    if (value && typeof value === "object" && !Array.isArray(value)) {
+      return missingTranslationKeys(value as Record<string, unknown>, (candidate ?? {}) as Record<string, unknown>, path);
+    }
+    return candidate === undefined ? [path] : [];
+  });
+}
+
+test("Arabic translation tree covers every English platform translation key", () => {
+  assert.deepEqual(missingTranslationKeys(en as Record<string, unknown>, ar as Record<string, unknown>), []);
+});
+
+test("Arabic legal footer labels and platform phrases are translated", () => {
+  for (const label of ["Privacy", "Terms", "Legal"]) {
+    assert.notEqual(arabic(label), label, `Missing Arabic translation for: ${label}`);
+  }
+});
+
+test("Arabic UI interpolations use Arabic-Indic numerals", () => {
+  assert.equal(ui("{{count}} answers", { count: 1234 }, "ar"), "١٬٢٣٤ إجابة");
+});
+
+
+function translationStrings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(translationStrings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(translationStrings);
+  return [];
+}
+
+test("Arabic translation copy uses Arabic-Indic digits for static numbers", () => {
+  const allArabicCopy = [...translationStrings(ar), ...translationStrings(phrases)];
+  const latinDigitCopy = allArabicCopy.filter((value) => /[0-9]/.test(value));
+  assert.deepEqual(latinDigitCopy, []);
 });

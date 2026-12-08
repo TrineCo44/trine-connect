@@ -146,6 +146,17 @@
   html[dir="rtl"] { font-family: var(--font-arabic); }
   body {
     min-width: 320px;
+    cursor: default;
+  }
+  /* Keep the pointer neutral while browsing; only actionable controls advertise clicks. */
+  body, body * { cursor: default; }
+  a, button, [role="button"], [role="link"], summary, label[for], input[type="checkbox"], input[type="radio"], select {
+    cursor: pointer;
+  }
+  input:not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"], [role="textbox"] {
+    cursor: text;
+  }
+  body {
     background:
       radial-gradient(ellipse at 12% 0%, rgb(255 255 255 / 34%), transparent 34rem),
       var(--color-background);
