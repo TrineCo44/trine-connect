@@ -80,7 +80,7 @@ function Dashboard() {
           <div className="flex items-center justify-between">
             <h2 className="font-display text-xl font-bold text-primary sm:text-2xl">{ui("Quick actions")}</h2>
           </div>
-          <QuickActions />
+          <QuickActions defaultRole={me?.roles?.includes("freelancer") && !me?.roles?.includes("client") ? "freelancer" : "client"} />
         </section>
 
         <aside className="min-w-0 space-y-4">
@@ -152,10 +152,10 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
 
 /* ─────────────────────────────── Quick actions ───────────────────────────── */
 
-function QuickActions() {
+function QuickActions({ defaultRole }: { defaultRole: "client" | "freelancer" }) {
   const ui = useUi();
   const { user } = useAuth();
-  const activeRole = (user as any)?.user_metadata?.active_role === "freelancer" ? "freelancer" : "client";
+  const activeRole = (user as any)?.user_metadata?.active_role === "freelancer" || (!(user as any)?.user_metadata?.active_role && defaultRole === "freelancer") ? "freelancer" : "client";
   const actions = activeRole === "freelancer" ? [
     { to: "/jobs", label: ui("Find a Job"), description: ui("Find projects that match your skills."), icon: Compass },
     { to: "/gigs", label: ui("Post a service"), description: ui("Publish or manage your service packages."), icon: BriefcaseBusiness },
