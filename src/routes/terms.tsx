@@ -42,7 +42,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: "4. Escrow, milestones and commission",
     p: [
       "Work is paid through milestones. A client funds a milestone before work begins and the amount is held in escrow. Funds are released to the freelancer after the client approves the delivery.",
-      "The client pays a 5% platform fee when funding a milestone. The freelancer pays a separate 5% platform fee when the milestone is released. The combined platform fee is 10%, and both fees are shown before the relevant payment is confirmed.",
+      "Clients pay a 5% platform fee when funding a milestone. Freelancers pay 0% platform commission on milestone releases. Any withdrawal processing fee is separate, disclosed before a withdrawal is confirmed, and may apply according to the current fee schedule.",
     ],
   },
   {
@@ -64,7 +64,17 @@ const SECTIONS: { h: string; p: string[] }[] = [
     ],
   },
   {
-    h: "8. Liability and changes",
+    h: "8. Account visibility, sessions and deletion",
+    p: [
+      "You may temporarily hide your account from public discovery in Settings. While hidden, your freelancer profile and service listings are excluded from public discovery and your public profile link is unavailable to other users. You can restore visibility at any time by turning the setting off. Hiding an account does not cancel jobs, contracts, messages, disputes, or payment obligations.",
+      "To sign out other devices, Trine sends a one-time verification code to your registered email. Entering the valid code revokes refresh-token sessions on other devices while keeping the current session active. Previously issued access tokens may remain valid until their expiry.",
+      "You may request permanent account deletion from Settings. We verify the request using a one-time email code. Deletion is blocked while any wallet balance or escrow amount remains, while a withdrawal is pending or processing, or while a contract is active or disputed. Withdraw available funds and resolve open work first. Required financial and audit records are retained in a restricted archive where legally required; remaining account data is removed through the deletion process.",
+      "The New Seller label is shown for up to 30 days from the creation of the freelancer profile. After that period, it disappears unless the freelancer qualifies for another earned level.",
+      "Company details on a client profile are displayed only to users viewing Trine in client account mode. They are not displayed to users in freelancer account mode.",
+    ],
+  },
+  {
+    h: "9. Liability and changes",
     p: [
       "Trine provides the platform \"as is\" and is not liable for the quality of work delivered between users. We may update these terms; material changes will be announced in the app.",
     ],
