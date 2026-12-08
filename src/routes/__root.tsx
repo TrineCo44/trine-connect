@@ -24,7 +24,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initI18n, dirFor, syncClientLanguage } from "@/i18n";
 import { useTranslation } from "@/i18n/use-translation";
 import { SiteHeader } from "@/components/layout/site-header";
-import { LegalLinks } from "@/components/layout/site-footer";
+import { SiteFooter } from "@/components/layout/site-footer";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
@@ -151,10 +151,16 @@ function RootComponent() {
         <main className={user ? "flex-1 pb-[calc(4.75rem_+_env(safe-area-inset-bottom))] md:pb-0" : "flex-1"}>
           <Outlet />
         </main>
-        <LegalLinks />
+        <AuthAwareFooter />
         <MobileBottomNav user={user} />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
   );
+}
+
+function AuthAwareFooter() {
+  const { user, loading } = useAuth();
+  if (loading || user) return null;
+  return <SiteFooter />;
 }
