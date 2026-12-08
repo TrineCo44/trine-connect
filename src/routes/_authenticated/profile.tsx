@@ -508,7 +508,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
               <Row label={ui("Delete account")} hint={ui("Permanently delete your account after email verification and financial checks.")} action={<Button variant="destructive" size="sm" onClick={() => { setSecurityPurpose("delete"); setSecurityCodeSent(false); setSecurityCode(""); }}>{ui("Delete")}</Button>} />
               {securityPurpose === "delete" && (
                 <div className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4">
-                  <p className="text-sm text-muted-foreground">{ui("Deleting your account is permanent. First withdraw all available wallet funds, wait for pending withdrawals to finish, and complete or resolve every active project. Trine will keep required financial records in a restricted archive.")}</p>
+                  <p className="text-sm text-muted-foreground">{ui("Deleting your account is permanent. Withdraw all available wallet funds, wait for pending withdrawals or top-ups to finish, and complete or resolve every active or disputed project. Any escrow balance must be released or refunded first. Trine will keep required financial records in a restricted archive.")}</p>
                   {!securityCodeSent ? <Button variant="destructive" size="sm" disabled={securityBusy} onClick={async () => {
                     setSecurityBusy(true);
                     try {
