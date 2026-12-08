@@ -153,11 +153,18 @@ function PromptBanner({ completion, idVerified }: { completion: ReturnType<typeo
 
 function QuickActions() {
   const ui = useUi();
-  const actions = [
-    { to: "/jobs", label: ui("Browse opportunities"), description: ui("Find projects that match your skills."), icon: Compass },
-    { to: "/freelancers", label: ui("Find talent"), description: ui("Discover profiles and portfolios."), icon: UserRound },
+  const { user } = useAuth();
+  const activeRole = (user as any)?.user_metadata?.active_role === "freelancer" ? "freelancer" : "client";
+  const actions = activeRole === "freelancer" ? [
+    { to: "/jobs", label: ui("Find a Job"), description: ui("Find projects that match your skills."), icon: Compass },
+    { to: "/gigs", label: ui("Post a service"), description: ui("Publish or manage your service packages."), icon: BriefcaseBusiness },
+    { to: "/proposals", label: ui("My proposals"), description: ui("Track the proposals you have sent."), icon: FileText },
+    { to: "/contracts", label: ui("Open contracts"), description: ui("Review your active project work."), icon: FileText },
+    { to: "/messages", label: ui("Open messages"), description: ui("Continue a client conversation."), icon: MessageCircle },
+  ] as const : [
     { to: "/jobs/new", label: ui("Post a job"), description: ui("Share a project with freelancers."), icon: Plus },
-    { to: "/gigs", label: ui("Post a service"), description: ui("Manage or publish a service package."), icon: BriefcaseBusiness },
+    { to: "/freelancers", label: ui("Find talent"), description: ui("Discover profiles and portfolios."), icon: UserRound },
+    { to: "/gigs", label: ui("Browse Services"), description: ui("Find a ready-to-buy service package."), icon: BriefcaseBusiness },
     { to: "/contracts", label: ui("Open contracts"), description: ui("Review your active project work."), icon: FileText },
     { to: "/messages", label: ui("Open messages"), description: ui("Continue a client conversation."), icon: MessageCircle },
   ] as const;
