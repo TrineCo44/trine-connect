@@ -157,10 +157,8 @@ export const adminFinancials = createServerFn({ method: "GET" })
       recon[c] ??= { deposits: 0, payouts: 0, commission: 0, expected: 0 };
       const amt = Number(t.amount);
       if (t.direction === "deposit") recon[c].deposits += amt;
-      else {
-        recon[c].payouts += amt;
-        if (t.kind === "commission") recon[c].commission += amt;
-      }
+      else recon[c].payouts += amt;
+      if (t.kind === "commission") recon[c].commission += amt;
     }
     Object.keys(recon).forEach((c) => {
       recon[c].deposits = +recon[c].deposits.toFixed(2);
