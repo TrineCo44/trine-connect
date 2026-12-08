@@ -46,7 +46,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
   {
     h: "5. Retention and deletion",
     p: [
-      "You can start account deletion from Settings after confirming the request with a one-time code sent to your registered email. Deletion is blocked while wallet funds or escrow amounts remain, while a withdrawal is pending or processing, or while a contract is active or disputed. You must withdraw available funds and resolve open work first. We preserve the financial and audit records needed for legal, accounting, fraud-prevention and dispute-resolution obligations in a restricted archive; other personal profile data is removed as part of deletion. Retention periods depend on applicable law and the type of record.",
+      "You can start account deletion from Settings after confirming the request with a one-time code sent to your registered email. Deletion is blocked while wallet funds or escrow amounts remain, while a withdrawal or wallet top-up is pending or processing, or while a contract is active or disputed. You must withdraw available funds and resolve open work first. We preserve the financial and audit records needed for legal, accounting, fraud-prevention and dispute-resolution obligations in a restricted archive; other personal profile data is removed as part of deletion. Retention periods depend on applicable law and the type of record.",
     ],
   },
   {
