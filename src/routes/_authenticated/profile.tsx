@@ -4,7 +4,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
-import { getMyProfile, updateProfile, addRole, setAccountVisibility, deleteMyAccount } from "@/lib/marketplace.functions";
+import { getMyProfile, updateProfile, addRole, setAccountVisibility, deleteMyAccount, verifyAndSignOutOtherSessions } from "@/lib/marketplace.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -58,6 +58,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
   const roleFn = useServerFn(addRole);
   const visibilityFn = useServerFn(setAccountVisibility);
   const deleteFn = useServerFn(deleteMyAccount);
+  const signOutOthersFn = useServerFn(verifyAndSignOutOtherSessions);
   const navigate = useNavigate();
   const {
     data: me,
@@ -455,10 +456,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                         try {
                           const { data: authData, error: authError } = await supabase.auth.getUser();
                           if (authError || !authData.user?.email) throw authError ?? new Error(ui("Your account email could not be found."));
-                          const { error } = await supabase.auth.verifyOtp({ email: authData.user.email, token: securityCode, type: "email" });
-                          if (error) throw error;
-                          const { error: signOutError } = await supabase.auth.signOut({ scope: "others" });
-                          if (signOutError) throw signOutError;
+                          await signOutOthersFn({ data: { email: authData.user.email, token: securityCode } });
                           setSecurityPurpose(null); setSecurityCode(""); setSecurityCodeSent(false);
                           toast.success(ui("Other devices have been signed out."));
                         } catch (error: any) { toast.error(error?.message ?? ui("Could not verify the code.")); }
@@ -529,9 +527,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                         try {
                           const { data: authData, error: authError } = await supabase.auth.getUser();
                           if (authError || !authData.user?.email) throw authError ?? new Error(ui("Your account email could not be found."));
-                          const { error } = await supabase.auth.verifyOtp({ email: authData.user.email, token: securityCode, type: "email" });
-                          if (error) throw error;
-                          await deleteFn();
+                          await deleteFn({ data: { email: authData.user.email, token: securityCode } });
                           await supabase.auth.signOut({ scope: "local" });
                           queryClient.clear();
                           toast.success(ui("Your account has been deleted."));
