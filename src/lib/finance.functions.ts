@@ -80,7 +80,7 @@ export const getMyEarnings = createServerFn({ method: "GET" })
       if (key === lastKey) lastMonth += net;
     }
 
-    // Pending = approved (or funded/delivered) but not released, net of 10% commission
+    // Pending = approved (or funded/delivered) but not released; freelancers receive 100% of the milestone amount
     let pendingApproved = 0;
     let inEscrow = 0;
     for (const j of (jobs ?? []) as any[]) {
