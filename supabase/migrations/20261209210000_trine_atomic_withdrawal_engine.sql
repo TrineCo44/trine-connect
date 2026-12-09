@@ -441,6 +441,7 @@ AS $$
 DECLARE
   milestone_row public.milestones%ROWTYPE;
   contract_row public.contracts%ROWTYPE;
+  target_contract_id uuid;
   wallet_row public.wallets%ROWTYPE;
   fee_amount numeric(14,2);
   total_charge numeric(14,2);
@@ -454,19 +455,25 @@ BEGIN
     RAISE EXCEPTION 'Milestone and actor are required';
   END IF;
 
-  SELECT * INTO milestone_row
-    FROM public.milestones
-   WHERE id = _milestone_id
-   FOR UPDATE;
+  SELECT m.contract_id INTO target_contract_id
+    FROM public.milestones m
+   WHERE m.id = _milestone_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Milestone not found';
   END IF;
   SELECT * INTO contract_row
     FROM public.contracts
-   WHERE id = milestone_row.contract_id
+   WHERE id = target_contract_id
    FOR UPDATE;
   IF NOT FOUND OR contract_row.status <> 'active' THEN
     RAISE EXCEPTION 'Only active contracts can be funded';
+  END IF;
+  SELECT * INTO milestone_row
+    FROM public.milestones
+   WHERE id = _milestone_id
+   FOR UPDATE;
+  IF NOT FOUND OR milestone_row.contract_id <> contract_row.id THEN
+    RAISE EXCEPTION 'Milestone contract changed; retry the request';
   END IF;
   IF contract_row.client_id <> _actor_id THEN
     RAISE EXCEPTION 'Only the client can fund this milestone';
@@ -584,6 +591,7 @@ AS $$
 DECLARE
   milestone_row public.milestones%ROWTYPE;
   contract_row public.contracts%ROWTYPE;
+  target_contract_id uuid;
   client_wallet public.wallets%ROWTYPE;
   currency_code text;
   escrow_account_id uuid;
@@ -594,19 +602,25 @@ BEGIN
     RAISE EXCEPTION 'Milestone and actor are required';
   END IF;
 
-  SELECT * INTO milestone_row
-    FROM public.milestones
-   WHERE id = _milestone_id
-   FOR UPDATE;
+  SELECT m.contract_id INTO target_contract_id
+    FROM public.milestones m
+   WHERE m.id = _milestone_id;
   IF NOT FOUND THEN
     RAISE EXCEPTION 'Milestone not found';
   END IF;
   SELECT * INTO contract_row
     FROM public.contracts
-   WHERE id = milestone_row.contract_id
+   WHERE id = target_contract_id
    FOR UPDATE;
   IF NOT FOUND OR contract_row.status <> 'active' THEN
     RAISE EXCEPTION 'Only active contracts can release milestone funds';
+  END IF;
+  SELECT * INTO milestone_row
+    FROM public.milestones
+   WHERE id = _milestone_id
+   FOR UPDATE;
+  IF NOT FOUND OR milestone_row.contract_id <> contract_row.id THEN
+    RAISE EXCEPTION 'Milestone contract changed; retry the request';
   END IF;
   IF contract_row.client_id <> _actor_id THEN
     RAISE EXCEPTION 'Only the client can approve and release this milestone';
@@ -616,11 +630,17 @@ BEGIN
   END IF;
 
   currency_code := milestone_row.currency::text;
+  -- Lock both wallet rows in stable user-id order to avoid cross-contract deadlocks.
+  PERFORM 1
+    FROM public.wallets
+   WHERE user_id IN (contract_row.client_id, contract_row.freelancer_id)
+     AND currency::text = currency_code
+   ORDER BY user_id
+   FOR UPDATE;
   SELECT * INTO client_wallet
     FROM public.wallets
    WHERE user_id = contract_row.client_id
-     AND currency::text = currency_code
-   FOR UPDATE;
+     AND currency::text = currency_code;
   IF NOT FOUND OR client_wallet.in_escrow < milestone_row.amount THEN
     RAISE EXCEPTION 'Client escrow balance is insufficient for this release';
   END IF;
