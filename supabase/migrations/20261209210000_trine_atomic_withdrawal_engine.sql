@@ -1275,3 +1275,89 @@ REVOKE ALL ON FUNCTION public.trine_ensure_wallet_opening_balance(uuid, text, nu
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.trine_ensure_wallet_opening_balance(uuid, text, numeric, numeric, uuid)
   TO service_role;
+
+
+-- Record a final failed Paymob attempt without changing any wallet balance.
+-- A later successful attempt on the same intention may still complete it.
+CREATE OR REPLACE FUNCTION public.fail_paymob_topup(
+  _merchant_order_id text,
+  _paymob_order_id bigint,
+  _transaction_id text,
+  _amount_egp_piasters integer,
+  _currency text
+)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  topup public.paymob_topups%ROWTYPE;
+  inserted_event_count integer;
+BEGIN
+  IF _merchant_order_id IS NULL OR _paymob_order_id IS NULL
+     OR _transaction_id IS NULL OR _transaction_id = ''
+     OR _amount_egp_piasters IS NULL OR _amount_egp_piasters <= 0
+     OR upper(_currency) <> 'EGP' THEN
+    RAISE EXCEPTION 'Invalid failed Paymob callback data';
+  END IF;
+
+  SELECT * INTO topup
+    FROM public.paymob_topups
+   WHERE merchant_order_id = _merchant_order_id
+     AND paymob_order_id = _paymob_order_id
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Unknown Paymob order reference';
+  END IF;
+  IF topup.status = 'paid' THEN
+    RETURN false;
+  END IF;
+  IF topup.payment_intent_id IS NULL THEN
+    RAISE EXCEPTION 'Top-up is missing its TRINE payment intent';
+  END IF;
+  IF _amount_egp_piasters <> topup.amount_egp_piasters THEN
+    RAISE EXCEPTION 'Paymob amount does not match the pending top-up';
+  END IF;
+
+  INSERT INTO public.trine_payment_events(
+    provider_code, payment_intent_id, provider_event_id, event_type,
+    signature_verified, payload, processing_status, processed_at
+  ) VALUES (
+    'paymob', topup.payment_intent_id, _transaction_id, 'transaction_failed',
+    true,
+    jsonb_build_object(
+      'merchant_order_id', _merchant_order_id,
+      'paymob_order_id', _paymob_order_id,
+      'amount_egp_piasters', _amount_egp_piasters,
+      'currency', 'EGP',
+      'outcome', 'failed'
+    ),
+    'processed', now()
+  )
+  ON CONFLICT (provider_code, provider_event_id) DO NOTHING;
+  GET DIAGNOSTICS inserted_event_count = ROW_COUNT;
+  IF inserted_event_count <> 1 THEN
+    RETURN false;
+  END IF;
+
+  UPDATE public.trine_payment_intents
+     SET status = 'failed',
+         failure_code = 'paymob_payment_failed',
+         failure_message = 'Paymob reported an unsuccessful payment attempt.',
+         provider_metadata = provider_metadata || jsonb_build_object('last_failed_transaction_id', _transaction_id),
+         updated_at = now()
+   WHERE id = topup.payment_intent_id
+     AND status IN ('created','requires_action','processing','failed');
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'TRINE payment intent is not eligible for failure update';
+  END IF;
+
+  RETURN true;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.fail_paymob_topup(text, bigint, text, integer, text)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.fail_paymob_topup(text, bigint, text, integer, text)
+  TO service_role;
