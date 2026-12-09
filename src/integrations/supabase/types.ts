@@ -1745,6 +1745,18 @@ export type Database = {
         Args: { _milestone_id: string }
         Returns: number
       }
+      submit_milestone_work: {
+        Args: { _files?: Json; _links?: string[]; _milestone_id: string; _note: string }
+        Returns: string
+      }
+      request_milestone_changes: {
+        Args: { _feedback: string; _milestone_id: string }
+        Returns: boolean
+      }
+      respond_invitation: {
+        Args: { _accept: boolean; _invitation_id: string }
+        Returns: { contract_id: string | null; job_id: string | null }[]
+      }
       get_freelancer_fee_rate: { Args: { _user_id: string }; Returns: number }
       get_trine_ai_admin_config: {
         Args: Record<PropertyKey, never>
