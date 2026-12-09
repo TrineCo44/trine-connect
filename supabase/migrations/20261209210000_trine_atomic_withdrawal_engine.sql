@@ -172,3 +172,112 @@ REVOKE ALL ON FUNCTION public.trine_request_withdrawal(uuid, uuid, numeric, text
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.trine_request_withdrawal(uuid, uuid, numeric, text, uuid)
   TO service_role;
+
+
+-- Keep the existing admin review flow, but reverse the ledger atomically when
+-- a newly-engineered withdrawal is rejected and its wallet amount is refunded.
+CREATE OR REPLACE FUNCTION public.admin_update_withdrawal(
+  _withdrawal_id uuid,
+  _status public.withdrawal_status,
+  _admin_note text DEFAULT NULL
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, pg_temp
+AS $$
+DECLARE
+  request_row public.withdrawal_requests%ROWTYPE;
+  original_journal_id uuid;
+  wallet_account_id uuid;
+  payout_account_id uuid;
+  reversal_journal_id uuid;
+BEGIN
+  IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
+    RAISE EXCEPTION 'Administrator access is required';
+  END IF;
+
+  SELECT * INTO request_row
+    FROM public.withdrawal_requests
+   WHERE id = _withdrawal_id
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Withdrawal request not found';
+  END IF;
+
+  IF request_row.status <> _status AND NOT (
+    (request_row.status = 'pending' AND _status IN ('processing', 'completed', 'rejected')) OR
+    (request_row.status = 'processing' AND _status IN ('completed', 'rejected'))
+  ) THEN
+    RAISE EXCEPTION 'This withdrawal status change is not allowed';
+  END IF;
+
+  IF request_row.status <> _status AND _status = 'rejected' THEN
+    UPDATE public.wallets
+       SET available = available + request_row.amount, updated_at = now()
+     WHERE user_id = request_row.user_id
+       AND currency::text = request_row.currency;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Wallet not found for withdrawal refund';
+    END IF;
+
+    INSERT INTO public.transactions(user_id, kind, amount, currency, note)
+    VALUES (
+      request_row.user_id, 'deposit', request_row.amount,
+      request_row.currency::public.currency_code,
+      'Withdrawal ' || COALESCE(request_row.reference, request_row.id::text) || ' rejected — refunded'
+    );
+
+    SELECT id INTO original_journal_id
+      FROM public.trine_ledger_journals
+     WHERE source_type = 'withdrawal'
+       AND source_id = request_row.id::text
+       AND status = 'posted';
+
+    -- Legacy withdrawals predate the TRINE Pay ledger and have no journal to reverse.
+    IF original_journal_id IS NOT NULL THEN
+      SELECT id INTO wallet_account_id
+        FROM public.trine_ledger_accounts
+       WHERE account_code = 'wallet:' || request_row.user_id::text || ':USD'
+         AND owner_user_id = request_row.user_id
+         AND currency = 'USD';
+      SELECT id INTO payout_account_id
+        FROM public.trine_ledger_accounts
+       WHERE account_code = 'payout_payable:USD'
+         AND is_system = true
+         AND currency = 'USD';
+
+      IF wallet_account_id IS NULL OR payout_account_id IS NULL THEN
+        RAISE EXCEPTION 'Ledger accounts are missing for withdrawal reversal';
+      END IF;
+
+      INSERT INTO public.trine_ledger_journals(
+        journal_reference, source_type, source_id, currency, status, description, created_by
+      ) VALUES (
+        'WR-' || replace(request_row.id::text, '-', ''),
+        'withdrawal_reversal', request_row.id::text, 'USD', 'draft',
+        'Reverse payout payable and restore user wallet liability', auth.uid()
+      ) RETURNING id INTO reversal_journal_id;
+
+      INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+      VALUES
+        (reversal_journal_id, payout_account_id, 'USD', request_row.amount, 0, 'Remove rejected payout payable'),
+        (reversal_journal_id, wallet_account_id, 'USD', 0, request_row.amount, 'Restore user wallet liability');
+
+      PERFORM public.trine_post_ledger_journal(reversal_journal_id);
+    END IF;
+  END IF;
+
+  UPDATE public.withdrawal_requests
+     SET status = _status,
+         admin_note = COALESCE(_admin_note, admin_note),
+         processed_at = CASE WHEN _status = 'pending' THEN NULL ELSE now() END,
+         processed_by = auth.uid()
+   WHERE id = request_row.id;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.admin_update_withdrawal(uuid, public.withdrawal_status, text)
+  FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_update_withdrawal(uuid, public.withdrawal_status, text)
+  TO authenticated, service_role;
