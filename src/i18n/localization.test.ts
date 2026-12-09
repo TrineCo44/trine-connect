@@ -105,6 +105,7 @@ test("TRINE Pay admin dashboard labels have Arabic translations", () => {
     "Read-only payment, provider, webhook and ledger monitoring.",
     "Provider registry controls new routing only; existing Paymob checkout keeps its current configuration.",
     "Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment.",
+    "You already have a pending top-up. Complete it or contact support before starting another.",
     "Clients pay a 5% platform fee when funding milestones, direct service-package orders, and design-contest prizes. Freelancers pay 0% platform commission on milestone releases and contest prize payouts. Any withdrawal processing fee is separate, disclosed before a withdrawal is confirmed, and may apply according to the current fee schedule.",
     "Payment providers",
     "Payment intents",
