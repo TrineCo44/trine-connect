@@ -31,7 +31,6 @@ export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: bool
   const language = (i18n.language || "en").split("-")[0];
 
   useEffect(() => {
-    if (!open) return;
     let active = true;
     loadUsage().then((result) => {
       if (active) setUsage(result);
@@ -40,6 +39,10 @@ export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: bool
     });
     return () => { active = false; };
   }, [open, loadUsage]);
+
+  const creditProgress = usage && usage.credits_limit > 0
+    ? Math.max(0, Math.min(100, (usage.credits_remaining / usage.credits_limit) * 100))
+    : 0;
 
   const send = async () => {
     const message = draft.trim();
@@ -90,9 +93,33 @@ export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: bool
           size="icon"
           aria-label={ui("Open TRINE AI assistant")}
           title={ui("TRINE AI")}
-          className={`fixed ${hasMobileNav ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6" : "bottom-6"} end-6 z-[60] h-14 w-14 rounded-full border-2 border-primary/30 bg-card p-1.5 text-primary shadow-lg transition-all duration-200 hover:scale-105 hover:bg-card focus-visible:ring-4 focus-visible:ring-ring/50 data-[state=open]:invisible data-[state=open]:pointer-events-none`}
+          className={`fixed relative ${hasMobileNav ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6" : "bottom-6"} end-6 z-[60] h-14 w-14 rounded-full border-2 border-primary/30 bg-card p-1.5 text-primary shadow-lg transition-all duration-200 hover:scale-105 hover:bg-card focus-visible:ring-4 focus-visible:ring-ring/50 data-[state=open]:invisible data-[state=open]:pointer-events-none`}
         >
           <img src={TRINE_MARK} alt="" className="h-full w-full rounded-full object-cover" />
+          {usage && (
+            <span
+              className="absolute -bottom-2 -start-2 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-background text-[10px] font-bold tabular-nums text-foreground shadow-lg"
+              title={ui("{{remaining}} of {{total}} monthly AI credits remaining", { remaining: usage.credits_remaining, total: usage.credits_limit })}
+              aria-label={ui("{{remaining}} of {{total}} monthly AI credits remaining", { remaining: usage.credits_remaining, total: usage.credits_limit })}
+            >
+              <svg viewBox="0 0 36 36" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                <circle cx="18" cy="18" r="15" fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="3" />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="15"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeDasharray={2 * Math.PI * 15}
+                  strokeDashoffset={2 * Math.PI * 15 * (1 - creditProgress / 100)}
+                  className={creditProgress <= 20 ? "text-destructive" : "text-primary"}
+                />
+              </svg>
+              <span className="relative z-10">{usage.credits_remaining > 999 ? "999+" : usage.credits_remaining}</span>
+            </span>
+          )}
         </Button>
       </DialogTrigger>
       <DialogContent
