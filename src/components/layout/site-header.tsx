@@ -183,6 +183,7 @@ export function SiteHeader() {
         { to: "/jobs/new", label: "Post a Job" },
         { to: "/tracker", label: "My Jobs" },
         { to: "/freelancers", label: "Find Talent" },
+        { to: "/saved-freelancers", label: "Saved freelancers" },
         { to: "/contests", label: "Design contests" },
         { to: "/contracts", label: "Contracts" },
         { to: "/earnings", label: "Earnings" },

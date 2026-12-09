@@ -301,3 +301,40 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
       })),
     };
   });
+
+
+// ============ SAVED FREELANCERS ============
+export const listSavedFreelancers = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await admin();
+    const { data: saved, error: savedError } = await context.supabase
+      .from("saved_freelancers")
+      .select("freelancer_id, created_at")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (savedError) throw new Error(savedError.message);
+    const ids = (saved ?? []).map((row) => row.freelancer_id);
+    if (!ids.length) return [];
+    const [{ data: profiles, error: profilesError }, { data: freelancers, error: freelancersError }] = await Promise.all([
+      sb.from("profiles")
+        .select("id, display_name, avatar_url, headline, account_hidden, account_frozen")
+        .in("id", ids),
+      sb.from("freelancer_profiles")
+        .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count")
+        .in("user_id", ids),
+    ]);
+    if (profilesError) throw new Error(profilesError.message);
+    if (freelancersError) throw new Error(freelancersError.message);
+    const profileById = new Map((profiles ?? [])
+      .filter((profile: any) => !profile.account_hidden && !profile.account_frozen)
+      .map((profile: any) => {
+        const { account_hidden: _hidden, account_frozen: _frozen, ...safe } = profile;
+        return [profile.id, safe];
+      }));
+    const freelancerById = new Map((freelancers ?? []).map((freelancer: any) => [freelancer.user_id, freelancer]));
+    return (saved ?? []).flatMap((row) => {
+      const profile = profileById.get(row.freelancer_id);
+      return profile ? [{ freelancer_id: row.freelancer_id, created_at: row.created_at, profile, freelancer: freelancerById.get(row.freelancer_id) ?? null }] : [];
+    });
+  });
