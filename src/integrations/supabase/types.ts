@@ -1682,6 +1682,15 @@ export type Database = {
         Args: { p_credits: number }
         Returns: undefined
       }
+      request_withdrawal: {
+        Args: { _amount: number; _payout_method_id: string }
+        Returns: {
+          fee: number
+          requested_amount: number
+          withdrawal_id: string
+          withdrawal_reference: string
+        }[]
+      }
       update_trine_ai_admin_config: {
         Args: { p_plans: Json; p_settings: Json }
         Returns: Json
