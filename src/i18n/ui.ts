@@ -38,7 +38,7 @@ export function ui(text: string, values?: Record<string, string | number>, langu
     "job": "مشروع",
     "proposal": "عرض",
     "profile": "ملف شخصي",
-    "budget": "ميزانية"
+    "budget": "ميزانية",
     "Free": "مجاني",
     "Starter": "المبتدئ",
     "Pro": "احترافي",
