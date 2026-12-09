@@ -2,34 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 
-const PLATFORM_FEE_CLIENT = 0.05;   // 5%
-const PLATFORM_FEE_FREELANCER = 0; // Freelancer commission is 0%; clients pay the 5% platform fee.
-
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin as any;
-}
-
-async function bumpWallet(
-  supabase: any,
-  user_id: string,
-  currency: string,
-  delta: { available?: number; in_escrow?: number },
-) {
-  const { data: existing } = await supabase
-    .from("wallets").select("available, in_escrow").eq("user_id", user_id).eq("currency", currency).maybeSingle();
-  if (!existing) {
-    await supabase.from("wallets").insert({
-      user_id, currency,
-      available: delta.available ?? 0,
-      in_escrow: delta.in_escrow ?? 0,
-    });
-  } else {
-    await supabase.from("wallets").update({
-      available: Number(existing.available) + (delta.available ?? 0),
-      in_escrow: Number(existing.in_escrow) + (delta.in_escrow ?? 0),
-    }).eq("user_id", user_id).eq("currency", currency);
-  }
 }
 
 export const listMyContracts = createServerFn({ method: "GET" })
@@ -193,25 +168,13 @@ export const fundMilestone = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ milestone_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    const { data: m } = await context.supabase.from("milestones").select("*, contracts(client_id, freelancer_id)").eq("id", data.milestone_id).single();
-    if (!m) throw new Error("Not found");
-    const contract = (m as any).contracts as { client_id: string; freelancer_id: string };
-    if (contract.client_id !== context.userId) throw new Error("Only the client can fund");
-    if (m.status !== "pending") throw new Error("Milestone already funded");
-    const amount = Number(m.amount);
-    const clientFee = +(amount * PLATFORM_FEE_CLIENT).toFixed(2);
-    const totalCharge = amount + clientFee;
-
-    // TODO(Stripe): replace with real PaymentIntent. For now, book to wallet.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
-    await context.supabase.from("milestones").update({ status: "funded" }).eq("id", m.id);
-    await bumpWallet(db, contract.client_id, m.currency, { in_escrow: amount });
-    await db.from("transactions").insert([
-      { user_id: contract.client_id, contract_id: m.contract_id, milestone_id: m.id, kind: "escrow_fund", amount, currency: m.currency, note: "Escrow funding" },
-      { user_id: contract.client_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_client", amount: clientFee, currency: m.currency, note: "5% client fee" },
-    ]);
-    return { ok: true, charged: totalCharge };
+    const { data: result, error } = await context.supabase.rpc("fund_milestone_from_wallet", {
+      _milestone_id: data.milestone_id,
+    });
+    if (error) throw new Error(error.message);
+    const funding = Array.isArray(result) ? result[0] : result;
+    if (!funding) throw new Error("Milestone funding could not be confirmed");
+    return { ok: true, charged: Number(funding.total_charge) };
   });
 
 export const submitMilestone = createServerFn({ method: "POST" })
@@ -236,37 +199,11 @@ export const approveMilestone = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ milestone_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    const { data: m } = await context.supabase.from("milestones").select("*, contracts(client_id, freelancer_id)").eq("id", data.milestone_id).single();
-    if (!m) throw new Error("Not found");
-    const contract = (m as any).contracts as { client_id: string; freelancer_id: string };
-    if (contract.client_id !== context.userId) throw new Error("Only the client can approve");
-    if (m.status !== "submitted") throw new Error("Milestone not submitted");
-
-    const amount = Number(m.amount);
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
-    // TRINE charges the 5% platform fee to the client at funding.
-    // The freelancer receives the full milestone amount at release.
-    const freelancerFee = 0;
-    const payout = amount;
-
-    const now = new Date().toISOString();
-    await context.supabase.from("milestones").update({
-      status: "released", approved_at: now, released_at: now,
-    }).eq("id", m.id);
-    const { data: latest } = await db.from("milestone_submissions").select("id")
-      .eq("milestone_id", m.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (latest) await db.from("milestone_submissions").update({ status: "approved", reviewed_at: now }).eq("id", latest.id);
-    await db.rpc("notify_user", { _user_id: contract.freelancer_id, _kind: "milestone_released", _title: "Work approved — payment released", _body: m.title, _link: `/contracts/${m.contract_id}` });
-
-    await bumpWallet(db, contract.client_id, m.currency, { in_escrow: -amount });
-    await bumpWallet(db, contract.freelancer_id, m.currency, { available: payout });
-
-    await db.from("transactions").insert([
-      { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "escrow_release", amount: payout, currency: m.currency, note: "Milestone released" },
-      { user_id: contract.freelancer_id, contract_id: m.contract_id, milestone_id: m.id, kind: "commission_freelancer", amount: 0, currency: m.currency, note: "0% freelancer platform commission — client pays 5% platform fee" },
-    ]);
-    return { ok: true, payout };
+    const { data: payout, error } = await context.supabase.rpc("approve_milestone_release", {
+      _milestone_id: data.milestone_id,
+    });
+    if (error) throw new Error(error.message);
+    return { ok: true, payout: Number(payout) };
   });
 
 export const openDispute = createServerFn({ method: "POST" })
