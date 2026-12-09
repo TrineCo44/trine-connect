@@ -455,6 +455,7 @@ DECLARE
   journal_id uuid;
   journal_reference text;
   wallet_row public.wallets%ROWTYPE;
+  inserted_event_count integer;
 BEGIN
   IF _merchant_order_id IS NULL OR _paymob_order_id IS NULL
      OR _transaction_id IS NULL OR _transaction_id = ''
@@ -511,6 +512,10 @@ BEGIN
     'processed', now()
   )
   ON CONFLICT (provider_code, provider_event_id) DO NOTHING;
+  GET DIAGNOSTICS inserted_event_count = ROW_COUNT;
+  IF inserted_event_count <> 1 THEN
+    RAISE EXCEPTION 'Paymob provider event was already consumed';
+  END IF;
 
   SELECT * INTO wallet_row
     FROM public.wallets
