@@ -70,3 +70,17 @@ revoke all on function public.get_trine_ai_admin_config() from public,anon;
 revoke all on function public.update_trine_ai_admin_config(jsonb,jsonb) from public,anon;
 grant execute on function public.get_trine_ai_admin_config() to authenticated;
 grant execute on function public.update_trine_ai_admin_config(jsonb,jsonb) to authenticated;
+
+create or replace function public.get_trine_ai_runtime_config()
+returns jsonb language sql security definer set search_path=public,pg_temp as $$
+  select jsonb_build_object(
+    'enabled', s.enabled,
+    'model', s.model,
+    'global_instructions', s.global_instructions,
+    'max_output_tokens', s.max_output_tokens,
+    'mode_costs', s.mode_costs
+  )
+  from public.trine_ai_settings s where s.id=true;
+$$;
+revoke all on function public.get_trine_ai_runtime_config() from public,anon,authenticated;
+grant execute on function public.get_trine_ai_runtime_config() to service_role;
