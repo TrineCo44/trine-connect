@@ -66,6 +66,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getMyWallet } from "@/lib/contracts.functions";
 import { getMyProfile, addRole } from "@/lib/marketplace.functions";
 import { toast } from "sonner";
+import { TrineAiAssistant } from "@/components/ai/trine-ai-assistant";
 
 declare global {
   namespace JSX {
@@ -221,6 +222,7 @@ export function SiteHeader() {
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <LangToggle />
+          {user && <TrineAiAssistant />}
           {user ? (
             <React.Fragment>
               <NotificationBell userId={user.id} />
