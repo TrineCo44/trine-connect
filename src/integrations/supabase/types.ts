@@ -1723,6 +1723,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      fail_paymob_topup: {
+        Args: {
+          _amount_egp_piasters: number
+          _currency: string
+          _merchant_order_id: string
+          _paymob_order_id: number
+          _transaction_id: string
+        }
+        Returns: boolean
+      }
       auto_release_submitted_milestones: {
         Args: Record<PropertyKey, never>
         Returns: number
