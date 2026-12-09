@@ -92,6 +92,7 @@ export function ui(text: string, values?: Record<string, string | number>, langu
     "Read-only payment, provider, webhook and ledger monitoring.": "مراقبة للمدفوعات ومزودي الخدمة وإشعارات الويب ودفتر الحسابات للعرض فقط.",
     "Provider registry controls new routing only; existing Paymob checkout keeps its current configuration.": "يتحكم سجل مزودي الخدمة في مسارات الدفع الجديدة فقط؛ وتظل إعدادات الدفع الحالية عبر باي موب كما هي.",
     "Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment.": "أكمل الاسم الأول واسم العائلة ورقم هاتف صالحاً في ملفك الشخصي على ترين قبل بدء الدفع.",
+    "You already have a pending top-up. Complete it or contact support before starting another.": "لديك عملية شحن معلّقة بالفعل. أكملها أو تواصل مع الدعم قبل بدء عملية أخرى.",
     "No secrets or raw webhook payloads are shown here.": "لا تُعرض المفاتيح السرية أو بيانات إشعارات الويب الخام هنا.",
     "TRINE Pay migrations must be applied before this dashboard is available.": "يجب تطبيق ترحيلات قاعدة بيانات ترين باي قبل إتاحة لوحة المعلومات هذه.",
     "Payment providers": "مزودو الدفع",
