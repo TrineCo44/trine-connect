@@ -1696,6 +1696,7 @@ export type Database = {
         | "dispute_resolved"
         | "withdrawal_update"
         | "review_received"
+        | "job_alert"
         | "system"
       payout_method_type:
         | "vodafone_cash"
