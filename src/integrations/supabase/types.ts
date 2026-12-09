@@ -1305,6 +1305,28 @@ export type Database = {
           },
         ]
       }
+      saved_freelancers: {
+        Row: {
+          created_at: string
+          freelancer_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          freelancer_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          freelancer_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
