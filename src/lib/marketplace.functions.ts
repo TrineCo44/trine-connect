@@ -522,7 +522,7 @@ export const myProposals = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data: rows, error } = await context.supabase
       .from("proposals")
-      .select("id, job_id, bid_amount, currency, delivery_days, status, created_at")
+      .select("id, job_id, cover_letter, bid_amount, currency, delivery_days, status, created_at")
       .eq("freelancer_id", context.userId)
       .order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
@@ -532,6 +532,26 @@ export const myProposals = createServerFn({ method: "GET" })
       : { data: [] as any[] };
     const byId = new Map(jobs?.map((j) => [j.id, j]) ?? []);
     return (rows ?? []).map((p) => ({ ...p, job: byId.get(p.job_id) ?? null }));
+  });
+
+export const updateMyProposal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    proposal_id: z.string().uuid(),
+    cover_letter: z.string().trim().min(20).max(4000),
+    bid_amount: z.number().min(1).max(100000000),
+    delivery_days: z.number().int().min(1).max(365),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: result, error } = await (context.supabase as any).rpc("update_my_proposal", {
+      _proposal_id: data.proposal_id,
+      _cover_letter: data.cover_letter,
+      _bid_amount: data.bid_amount,
+      _delivery_days: data.delivery_days,
+    });
+    if (error) throw new Error(error.message);
+    if (!result?.ok) throw new Error("Could not update this proposal.");
+    return result;
   });
 
 export const acceptProposal = createServerFn({ method: "POST" })
