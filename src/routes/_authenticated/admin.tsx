@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { adminListDisputes, getAdminOverview } from "@/lib/admin.functions";
+import { adminListDisputes, adminResolveDispute, getAdminOverview } from "@/lib/admin.functions";
 import { adminListWithdrawals, adminUpdateWithdrawal } from "@/lib/payouts.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,6 +34,7 @@ function AdminPage() {
   const qc = useQueryClient();
   const fn = useServerFn(getAdminOverview);
   const disputesFn = useServerFn(adminListDisputes);
+  const resolveDisputeFn = useServerFn(adminResolveDispute);
   const listFn = useServerFn(adminListWithdrawals);
   const updateFn = useServerFn(adminUpdateWithdrawal);
   const [filter, setFilter] = useState<Status | "all">("all");
@@ -124,6 +125,83 @@ function AdminPage() {
         ))}
       </Card>
     </div>
+  );
+}
+
+function DisputeRow({ dispute, resolveFn, onDone }: { dispute: any; resolveFn: any; onDone: () => void }) {
+  const ui = useUi();
+  const [open, setOpen] = useState(false);
+  const [decision, setDecision] = useState<"release" | "refund">("release");
+  const [refundClientFee, setRefundClientFee] = useState(false);
+  const [note, setNote] = useState("");
+  const mutation = useMutation({
+    mutationFn: () => resolveFn({ data: {
+      id: dispute.id,
+      decision,
+      refund_client_fee: decision === "refund" && refundClientFee,
+      resolution_note: note,
+    } }),
+    onSuccess: (result: any) => {
+      toast.success(result?.decision === "release" ? ui("Funds released to freelancer") : ui("Funds refunded to client"));
+      setOpen(false);
+      setNote("");
+      onDone();
+    },
+    onError: (error: any) => toast.error(error?.message ?? ui("Error")),
+  });
+
+  return (
+    <Card className="space-y-3 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="font-semibold">{dispute.contract?.job?.title ?? ui("Contract")} · {dispute.milestone?.title ?? ui("Milestone")}</div>
+        <Badge variant="destructive">{ui("Open")}</Badge>
+      </div>
+      <div className="text-sm text-muted-foreground">
+        {dispute.milestone?.currency ?? "USD"} {Number(dispute.milestone?.amount ?? 0).toFixed(2)}
+        {" · "}{ui("Client")}: {dispute.contract?.client?.display_name ?? "—"}
+        {" · "}{ui("Freelancer")}: {dispute.contract?.freelancer?.display_name ?? "—"}
+      </div>
+      <p className="whitespace-pre-wrap text-sm">{dispute.reason}</p>
+      <p className="text-xs text-muted-foreground">{new Date(dispute.created_at).toLocaleString()}</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild><Button size="sm" variant="outline">{ui("Resolve dispute")}</Button></DialogTrigger>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{ui("Resolve milestone dispute")}</DialogTitle></DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label>{ui("Decision")}</Label>
+              <Select value={decision} onValueChange={(value) => {
+                setDecision(value as "release" | "refund");
+                if (value !== "refund") setRefundClientFee(false);
+              }}>
+                <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="release">{ui("Release escrow to freelancer")}</SelectItem>
+                  <SelectItem value="refund">{ui("Refund escrow to client")}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            {decision === "refund" && (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={refundClientFee} onChange={(event) => setRefundClientFee(event.target.checked)} />
+                {ui("Also refund the 5% client platform fee")}
+              </label>
+            )}
+            <div>
+              <Label>{ui("Resolution note")}</Label>
+              <Textarea rows={4} className="mt-1.5" value={note} onChange={(event) => setNote(event.target.value)}
+                placeholder={ui("Explain the reason for this decision...")} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setOpen(false)}>{ui("Cancel")}</Button>
+            <Button disabled={mutation.isPending || note.trim().length < 10} onClick={() => mutation.mutate()}>
+              {mutation.isPending ? ui("Saving...") : ui("Confirm resolution")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
   );
 }
 
