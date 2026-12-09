@@ -67,7 +67,7 @@ function verifyTransactionHmac(transactionObj, receivedHmac) {
 
   const getNested = (obj, path) =>
     path.split('.').reduce((acc, key) => (acc == null ? undefined : acc[key]), obj);
-  const concatenated = orderedFields.map((field) => String(getNested(transactionObj, field))).join('');
+  const concatenated = orderedFields.map((field) => {\n    const value = getNested(transactionObj, field);\n    return value === null || value === undefined ? '' : String(value);\n  }).join('');
   const computed = crypto.createHmac('sha512', config.paymob.hmacSecret)
     .update(concatenated)
     .digest();
