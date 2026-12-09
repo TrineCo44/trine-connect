@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Search, Star, BadgeCheck } from "lucide-react";
+import { BookmarkFreelancerButton } from "@/components/bookmarks/bookmark-freelancer-button";
 
 export const Route = createFileRoute("/freelancers/")({
   head: () => ({
@@ -110,6 +111,7 @@ function FreelancersPage() {
               )}
             </div>
             </Link>
+            <div className="mt-3 flex justify-end"><BookmarkFreelancerButton freelancerId={f.user_id} /></div>
           </Card>
         ))}
         {!data?.length && <Card className="p-10 text-center text-muted-foreground sm:col-span-2 lg:col-span-3">{t("freelancers.empty")}</Card>}
