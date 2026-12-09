@@ -794,3 +794,160 @@ $$;
 REVOKE ALL ON FUNCTION public.auto_release_submitted_milestones()
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.auto_release_submitted_milestones() TO service_role;
+
+
+-- Mutual cancellation refunds funded/submitted milestones with balanced ledger
+-- reversals. This keeps the existing two-party approval rules and cancellation
+-- notifications while making every wallet movement atomic.
+CREATE OR REPLACE FUNCTION public.complete_mutual_contract_cancellation(
+  _cancellation_id uuid,
+  _actor_id uuid
+)
+RETURNS numeric
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  cancellation_row public.contract_cancellation_requests%ROWTYPE;
+  contract_row public.contracts%ROWTYPE;
+  refundable numeric(14,2) := 0;
+  milestone_row record;
+  wallet_account_id uuid;
+  escrow_account_id uuid;
+  journal_id uuid;
+  currency_code text;
+BEGIN
+  SELECT * INTO cancellation_row
+    FROM public.contract_cancellation_requests
+   WHERE id = _cancellation_id
+   FOR UPDATE;
+  IF NOT FOUND OR cancellation_row.status <> 'pending' THEN
+    RAISE EXCEPTION 'Cancellation request is no longer pending';
+  END IF;
+
+  SELECT * INTO contract_row
+    FROM public.contracts
+   WHERE id = cancellation_row.contract_id
+   FOR UPDATE;
+  IF NOT FOUND OR contract_row.status <> 'active' THEN
+    RAISE EXCEPTION 'Only active contracts can be cancelled';
+  END IF;
+  IF _actor_id IS NULL
+     OR _actor_id = cancellation_row.requested_by
+     OR _actor_id NOT IN (contract_row.client_id, contract_row.freelancer_id) THEN
+    RAISE EXCEPTION 'Cancellation must be accepted by the other contract party';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.milestones
+     WHERE contract_id = contract_row.id AND status = 'disputed'
+  ) THEN
+    RAISE EXCEPTION 'Resolve disputed milestones before cancelling the contract';
+  END IF;
+
+  SELECT COALESCE(sum(amount), 0) INTO refundable
+    FROM public.milestones
+   WHERE contract_id = contract_row.id
+     AND status IN ('funded', 'submitted');
+
+  FOR milestone_row IN
+    SELECT id, amount, currency
+      FROM public.milestones
+     WHERE contract_id = contract_row.id
+       AND status IN ('funded', 'submitted')
+     ORDER BY id
+     FOR UPDATE
+  LOOP
+    currency_code := milestone_row.currency::text;
+
+    UPDATE public.wallets
+       SET in_escrow = in_escrow - milestone_row.amount,
+           available = available + milestone_row.amount,
+           updated_at = now()
+     WHERE user_id = contract_row.client_id
+       AND currency::text = currency_code
+       AND in_escrow >= milestone_row.amount;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Cannot refund milestone %: client escrow balance is insufficient', milestone_row.id;
+    END IF;
+
+    UPDATE public.milestones
+       SET status = 'refunded', updated_at = now()
+     WHERE id = milestone_row.id;
+
+    INSERT INTO public.transactions(user_id, contract_id, milestone_id, kind, amount, currency, note)
+    VALUES (
+      contract_row.client_id, contract_row.id, milestone_row.id,
+      'escrow_refund', milestone_row.amount, milestone_row.currency,
+      'Mutual contract cancellation'
+    );
+
+    INSERT INTO public.trine_ledger_accounts(
+      account_code, account_name, account_type, owner_user_id, currency, is_system
+    ) VALUES (
+      'escrow:' || contract_row.client_id::text || ':' || currency_code,
+      'Client escrow liability', 'liability', contract_row.client_id, currency_code, false
+    )
+    ON CONFLICT (account_code) DO NOTHING;
+    SELECT id INTO escrow_account_id
+      FROM public.trine_ledger_accounts
+     WHERE account_code = 'escrow:' || contract_row.client_id::text || ':' || currency_code
+       AND owner_user_id = contract_row.client_id AND currency = currency_code;
+
+    INSERT INTO public.trine_ledger_accounts(
+      account_code, account_name, account_type, owner_user_id, currency, is_system
+    ) VALUES (
+      'wallet:' || contract_row.client_id::text || ':' || currency_code,
+      'User available wallet liability', 'liability', contract_row.client_id, currency_code, false
+    )
+    ON CONFLICT (account_code) DO NOTHING;
+    SELECT id INTO wallet_account_id
+      FROM public.trine_ledger_accounts
+     WHERE account_code = 'wallet:' || contract_row.client_id::text || ':' || currency_code
+       AND owner_user_id = contract_row.client_id AND currency = currency_code;
+
+    IF escrow_account_id IS NULL OR wallet_account_id IS NULL THEN
+      RAISE EXCEPTION 'Could not initialize cancellation refund ledger accounts';
+    END IF;
+
+    INSERT INTO public.trine_ledger_journals(
+      journal_reference, source_type, source_id, currency, status, description, created_by
+    ) VALUES (
+      'MC-' || replace(milestone_row.id::text, '-', ''),
+      'milestone_refund', milestone_row.id::text, currency_code, 'draft',
+      'Return unused milestone escrow after mutual cancellation', _actor_id
+    ) RETURNING id INTO journal_id;
+
+    INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+    VALUES
+      (journal_id, escrow_account_id, currency_code, milestone_row.amount, 0, 'Release client escrow liability'),
+      (journal_id, wallet_account_id, currency_code, 0, milestone_row.amount, 'Restore client available wallet liability');
+
+    PERFORM public.trine_post_ledger_journal(journal_id);
+  END LOOP;
+
+  UPDATE public.contracts
+     SET status = 'cancelled', updated_at = now()
+   WHERE id = contract_row.id;
+  UPDATE public.contract_cancellation_requests
+     SET status = 'confirmed', responded_by = _actor_id, responded_at = now()
+   WHERE id = cancellation_row.id;
+
+  PERFORM public.notify_user(
+    contract_row.client_id, 'system', 'Contract cancelled by mutual agreement',
+    format('Unspent escrow of %s was returned to your wallet', refundable),
+    format('/contracts/%s', contract_row.id)
+  );
+  PERFORM public.notify_user(
+    contract_row.freelancer_id, 'system', 'Contract cancelled by mutual agreement',
+    cancellation_row.reason, format('/contracts/%s', contract_row.id)
+  );
+
+  RETURN refundable;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.complete_mutual_contract_cancellation(uuid, uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.complete_mutual_contract_cancellation(uuid, uuid)
+  TO service_role;
