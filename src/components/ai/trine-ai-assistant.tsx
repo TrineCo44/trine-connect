@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useTranslation } from "@/i18n/use-translation";
 import { useUi } from "@/i18n/ui";
-import { askTrineAi } from "@/lib/ai.functions";
+import { askTrineAi, getTrineAiUsage } from "@/lib/ai.functions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -30,13 +30,26 @@ export function TrineAiAssistant() {
   const ui = useUi();
   const { i18n } = useTranslation();
   const askAi = useServerFn(askTrineAi);
+  const loadUsage = useServerFn(getTrineAiUsage);
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<Mode>("chat");
   const [draft, setDraft] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(false);
+  const [usage, setUsage] = useState<{ plan_name: string; credits_remaining: number; credits_limit: number } | null>(null);
   const language = (i18n.language || "en").split("-")[0];
   const selectedMode = useMemo(() => MODES.find((item) => item.id === mode) ?? MODES[0], [mode]);
+
+  useEffect(() => {
+    if (!open) return;
+    let active = true;
+    loadUsage().then((result) => {
+      if (active) setUsage(result);
+    }).catch((error) => {
+      console.error("[TRINE AI] Could not refresh credits:", error);
+    });
+    return () => { active = false; };
+  }, [open, loadUsage]);
 
   const send = async () => {
     const message = draft.trim();
@@ -55,6 +68,7 @@ export function TrineAiAssistant() {
         },
       });
       setMessages((current) => [...current, { role: "assistant", content: result.answer }]);
+      if (result.usage) setUsage(result.usage);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : ui("TRINE AI couldn't complete that request. Please try again.");
       toast.error(errorMessage);
@@ -117,6 +131,17 @@ export function TrineAiAssistant() {
             </TabsList>
           </Tabs>
           <p className="mt-2 text-xs text-muted-foreground">{ui("Choose a tool, describe what you need, and TRINE AI will prepare a draft or practical guidance.")}</p>
+          {usage && (
+            <div className="mt-3 rounded-xl border border-border bg-muted/30 px-3 py-2.5">
+              <div className="flex items-center justify-between gap-3 text-xs">
+                <span className="font-medium text-foreground">{ui(usage.plan_name)} · {ui("Monthly AI allowance")}</span>
+                <span className="tabular-nums text-muted-foreground">{ui("{{remaining}} AI credits left this month", { remaining: usage.credits_remaining })}</span>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
+                <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${usage.credits_limit > 0 ? Math.max(0, Math.min(100, (usage.credits_remaining / usage.credits_limit) * 100)) : 0}%` }} />
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/20 px-4 py-4">
