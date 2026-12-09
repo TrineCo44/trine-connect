@@ -112,60 +112,43 @@ router.post('/charge', requireAuth, limitPaymentIntentRequests, async (req, res)
       return res.status(400).json({ error: 'Converted payment amount is too small' });
     }
 
-    const { data: existing, error: existingError } = await supabase.from('paymob_topups')
-      .select('merchant_order_id, amount_usd, amount_egp_piasters, status, paymob_intention_id, client_secret')
-      .eq('user_id', req.user.id)
-      .eq('idempotency_key', requestKey)
-      .maybeSingle();
-    if (existingError) throw existingError;
+    const { data: claim, error: claimError } = await supabase.rpc('claim_paymob_topup_intention', {
+      _user_id: req.user.id,
+      _idempotency_key: requestKey,
+      _amount_usd: amount.toFixed(2),
+      _amount_egp_piasters: amountEgpPiasters,
+    });
+    if (claimError) throw claimError;
 
-    if (existing) {
-      if (Number(existing.amount_usd) !== amount || Number(existing.amount_egp_piasters) !== amountEgpPiasters) {
-        return res.status(409).json({ error: 'This payment request key was already used for a different amount' });
-      }
-      if (existing.status === 'paid') {
-        return res.status(409).json({ error: 'This payment request has already been completed' });
-      }
-      if (existing.client_secret && existing.paymob_intention_id) {
-        const checkoutUrl = `https://accept.paymob.com/unifiedcheckout/?publicKey=${encodeURIComponent(
-          config.paymob.publicKey
-        )}&clientSecret=${encodeURIComponent(existing.client_secret)}`;
-        return res.json({
-          clientSecret: existing.client_secret,
-          paymobIntentionId: existing.paymob_intention_id,
-          checkoutUrl,
-          amountUsd: amount,
-          amountEgp: (amountEgpPiasters / 100).toFixed(2),
-          egpPerUsd: config.fx.egpPerUsd,
-        });
-      }
+    if (claim?.status === 'conflict') {
+      return res.status(409).json({ error: 'This payment request key was already used for a different amount' });
     }
-
-    const merchantOrderId = crypto.randomUUID();
-    if (existing) {
-      const { error: resetError } = await supabase.from('paymob_topups')
-        .update({
-          merchant_order_id: merchantOrderId,
-          paymob_intention_id: null,
-          client_secret: null,
-          amount_usd: amount.toFixed(2),
-          amount_egp_piasters: amountEgpPiasters,
-          status: 'pending',
-        })
-        .eq('user_id', req.user.id)
-        .eq('idempotency_key', requestKey);
-      if (resetError) throw resetError;
-    } else {
-      const { error: insertError } = await supabase.from('paymob_topups').insert({
-        user_id: req.user.id,
-        idempotency_key: requestKey,
-        merchant_order_id: merchantOrderId,
-        amount_usd: amount.toFixed(2),
-        amount_egp_piasters: amountEgpPiasters,
-        status: 'pending',
+    if (claim?.status === 'paid') {
+      return res.status(409).json({ error: 'This payment request has already been completed' });
+    }
+    if (claim?.status === 'in_progress') {
+      res.setHeader('Retry-After', '10');
+      return res.status(409).json({ error: 'Your payment checkout is still being prepared. Please retry shortly.' });
+    }
+    if (claim?.status === 'ready' && claim.client_secret && claim.paymob_intention_id) {
+      const checkoutUrl = `https://accept.paymob.com/unifiedcheckout/?publicKey=${encodeURIComponent(
+        config.paymob.publicKey
+      )}&clientSecret=${encodeURIComponent(claim.client_secret)}`;
+      return res.json({
+        clientSecret: claim.client_secret,
+        paymobIntentionId: claim.paymob_intention_id,
+        checkoutUrl,
+        amountUsd: amount,
+        amountEgp: (amountEgpPiasters / 100).toFixed(2),
+        egpPerUsd: config.fx.egpPerUsd,
       });
-      if (insertError) throw insertError;
     }
+    if (claim?.status !== 'create' || !claim.merchant_order_id || !claim.creation_token) {
+      throw new Error('Paymob payment request could not be reserved');
+    }
+
+    const merchantOrderId = claim.merchant_order_id;
+    const creationToken = claim.creation_token;
 
     const intention = await paymob.createIntention({
       amountCents: amountEgpPiasters,
@@ -177,10 +160,22 @@ router.post('/charge', requireAuth, limitPaymentIntentRequests, async (req, res)
       redirectionUrl: config.paymob.redirectionUrl,
     });
 
-    const { error: updateError } = await supabase.from('paymob_topups')
-      .update({ paymob_intention_id: String(intention.id), client_secret: intention.client_secret })
-      .eq('merchant_order_id', merchantOrderId);
+    const { data: savedIntention, error: updateError } = await supabase.from('paymob_topups')
+      .update({
+        paymob_intention_id: String(intention.id),
+        client_secret: intention.client_secret,
+        intention_started_at: null,
+        intention_token: null,
+      })
+      .eq('merchant_order_id', merchantOrderId)
+      .eq('intention_token', creationToken)
+      .eq('status', 'pending')
+      .select('id')
+      .maybeSingle();
     if (updateError) throw updateError;
+    if (!savedIntention) {
+      return res.status(409).json({ error: 'The payment request changed while checkout was being prepared. Please try again.' });
+    }
 
     const checkoutUrl = `https://accept.paymob.com/unifiedcheckout/?publicKey=${encodeURIComponent(
       config.paymob.publicKey
