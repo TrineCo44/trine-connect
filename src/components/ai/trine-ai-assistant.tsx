@@ -110,7 +110,7 @@ export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: bool
       </DialogTrigger>
       <DialogContent
         overlayClassName="pointer-events-none bg-transparent"
-        className={`fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 left-auto top-auto z-[70] flex max-h-[calc(100dvh-7rem)] ${expanded ? "h-[min(82vh,800px)] w-[min(900px,calc(100vw-2rem))]" : "h-[min(580px,72vh)] w-[min(390px,calc(100vw-2rem))]"} translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:bottom-6 sm:right-6`}
+        className={`fixed bottom-[calc(6rem+env(safe-area-inset-bottom))] right-4 left-auto top-auto z-[70] flex max-h-[calc(100dvh-7rem)] ${expanded ? "h-[min(82vh,800px)] w-[min(900px,calc(100vw-2rem))]" : "h-[min(650px,78vh)] w-[min(390px,calc(100vw-2rem))]"} translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl border-border bg-background p-0 shadow-2xl sm:bottom-6 sm:right-6`}
       >
         <DialogHeader className="border-b border-border bg-gradient-to-r from-primary/10 via-background to-accent/40 px-5 py-4 pe-12 text-start">
           <div className="flex items-center gap-3">
