@@ -206,3 +206,14 @@ CREATE TRIGGER trine_guard_posted_journal
 CREATE TRIGGER trine_guard_posted_entry
   BEFORE INSERT OR UPDATE OR DELETE ON public.trine_ledger_entries
   FOR EACH ROW EXECUTE FUNCTION public.trine_guard_posted_ledger();
+
+
+-- Registry metadata only: the existing Paymob top-up route keeps its current
+-- credentials and environment. New provider routing remains disabled.
+INSERT INTO public.trine_payment_providers(
+  code, display_name, provider_type, environment, enabled, live_approved, capabilities
+) VALUES (
+  'paymob', 'Paymob', 'card_acquirer', 'sandbox', false, false,
+  ARRAY['wallet_topups','egp','signed_webhooks']::text[]
+)
+ON CONFLICT (code) DO NOTHING;
