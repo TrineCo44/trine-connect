@@ -1082,6 +1082,7 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           display_name?: string
+          gender?: string | null
           headline?: string | null
           id?: string
           id_verified?: boolean
