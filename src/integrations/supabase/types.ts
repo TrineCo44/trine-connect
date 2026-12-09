@@ -1578,6 +1578,7 @@ export type Database = {
           fee_amount: number
           holder_name: string | null
           id: string
+          idempotency_key: string | null
           method_type: Database["public"]["Enums"]["payout_method_type"]
           processed_at: string | null
           processed_by: string | null
@@ -1598,6 +1599,7 @@ export type Database = {
           fee_amount?: number
           holder_name?: string | null
           id?: string
+          idempotency_key?: string | null
           method_type: Database["public"]["Enums"]["payout_method_type"]
           processed_at?: string | null
           processed_by?: string | null
@@ -1617,6 +1619,7 @@ export type Database = {
           fee_amount?: number
           holder_name?: string | null
           id?: string
+          idempotency_key?: string | null
           method_type?: Database["public"]["Enums"]["payout_method_type"]
           processed_at?: string | null
           processed_by?: string | null
@@ -1676,6 +1679,74 @@ export type Database = {
           _title: string
           _user_id: string
         }
+        Returns: undefined
+      }
+      trine_request_withdrawal: {
+        Args: {
+          _amount: number
+          _currency: string
+          _idempotency_key: string
+          _payout_method_id: string
+          _user_id: string
+        }
+        Returns: {
+          withdrawal_id: string
+          withdrawal_reference: string | null
+          was_replayed: boolean
+        }[]
+      }
+      trine_fund_milestone: {
+        Args: { _actor_id: string; _milestone_id: string }
+        Returns: number
+      }
+      trine_release_milestone: {
+        Args: { _actor_id: string; _milestone_id: string }
+        Returns: number
+      }
+      trine_ensure_wallet_opening_balance: {
+        Args: {
+          _available: number
+          _created_by: string
+          _currency: string
+          _in_escrow: number
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      complete_paymob_topup: {
+        Args: {
+          _amount_egp_piasters: number
+          _currency: string
+          _merchant_order_id: string
+          _transaction_id: string
+        }
+        Returns: boolean
+      }
+      auto_release_submitted_milestones: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      create_gig_order: {
+        Args: { _client_id: string; _gig_id: string; _tier: string }
+        Returns: Json
+      }
+      create_design_contest: {
+        Args: {
+          _brief: string
+          _category: string
+          _client_id: string
+          _deadline: string
+          _prize: number
+          _title: string
+        }
+        Returns: string
+      }
+      choose_design_contest_winner: {
+        Args: { _client_id: string; _contest_id: string; _submission_id: string }
+        Returns: Json
+      }
+      cancel_design_contest: {
+        Args: { _client_id: string; _contest_id: string }
         Returns: undefined
       }
       refund_trine_ai_credits: {
