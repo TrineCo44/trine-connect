@@ -56,8 +56,8 @@ export function TrineAiAssistant() {
       });
       setMessages((current) => [...current, { role: "assistant", content: result.answer }]);
     } catch (error) {
-      const message = error instanceof Error ? error.message : ui("TRINE AI couldn't complete that request. Please try again.");
-      toast.error(message);
+      const errorMessage = error instanceof Error ? error.message : ui("TRINE AI couldn't complete that request. Please try again.");
+      toast.error(errorMessage);
       setMessages((current) => current.filter((item, index) => !(index === current.length - 1 && item.role === "user" && item.content === message)));
     } finally {
       setLoading(false);
