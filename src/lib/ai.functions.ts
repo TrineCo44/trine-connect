@@ -78,7 +78,7 @@ export const askTrineAi = createServerFn({ method: "POST" })
 
     const apiKey = process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      throw new Error("TRINE AI is not connected yet. An administrator needs to add the OPENAI_API_KEY secret in Lovable Cloud.");
+      throw new Error("TRINE AI is not connected yet. An administrator needs to configure the OPENAI_API_KEY secret in the deployment environment.");
     }
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
