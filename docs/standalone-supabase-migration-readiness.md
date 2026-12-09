@@ -44,7 +44,7 @@ Updated: 2026-12-10
 
 ## Owner actions still required
 
-1. **Google OAuth:** add the Google OAuth client credentials in Supabase Auth provider settings. Add the Vercel preview branch alias to the Supabase Auth redirect allow-list if testing sign-in on Vercel:
+1. **Authentication providers and CAPTCHA:** add Google OAuth client credentials in Supabase Auth provider settings. Configure the Cloudflare Turnstile secret in Supabase Auth CAPTCHA settings (the site key is already in the frontend). Add the Vercel preview branch alias to the Supabase Auth redirect allow-list if testing sign-in on Vercel:
    `https://trine-connect-git-migrati-62ee5d-trinecoservices-3098s-projects.vercel.app/**`.
 2. **Secret verification:** confirm in Vercel Preview that `SUPABASE_SERVICE_ROLE_KEY` contains the new project's `sb_secret_...` key. Its value is intentionally hidden from the assistant.
 3. **TRINE AI:** add `OPENAI_API_KEY` as a server-side secret if AI features should be tested; the ChatGPT subscription does not include OpenAI API usage.
