@@ -48,6 +48,39 @@ async function sendResendEmail({ to, title, body, link }) {
   }
 }
 
+function preferenceColumnForNotification(kind) {
+  if (kind === 'message') return 'new_messages';
+  if (kind === 'proposal_received') return 'proposal_updates';
+  if (kind === 'milestone_released') return 'milestone_events';
+  if (kind === 'withdrawal' || kind === 'wallet_activity' || kind === 'topup') return 'wallet_activity';
+  if (kind === 'product_update' || kind === 'product_tip') return 'product_updates';
+  // Unknown notification kinds are not silently suppressed.
+  return null;
+}
+
+async function shouldSendNotificationEmail(row) {
+  const { data: notification, error: notificationError } = await supabase
+    .from('notifications')
+    .select('kind')
+    .eq('id', row.notification_id)
+    .maybeSingle();
+  if (notificationError) throw notificationError;
+  if (!notification) return false;
+
+  const preferenceColumn = preferenceColumnForNotification(notification.kind);
+  if (!preferenceColumn) return true;
+
+  const { data: preferences, error: preferenceError } = await supabase
+    .from('notification_preferences')
+    .select(preferenceColumn)
+    .eq('user_id', row.user_id)
+    .maybeSingle();
+  if (preferenceError) throw preferenceError;
+
+  // No saved row means the user's defaults are enabled.
+  return preferences ? preferences[preferenceColumn] !== false : true;
+}
+
 async function dispatchQueuedEmails() {
   if (!process.env.RESEND_API_KEY || !process.env.RESEND_FROM_EMAIL || !process.env.APP_URL) {
     throw new Error('RESEND_API_KEY, RESEND_FROM_EMAIL, and APP_URL must be configured');
@@ -57,8 +90,19 @@ async function dispatchQueuedEmails() {
 
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
   for (const row of rows || []) {
     try {
+      const allowed = await shouldSendNotificationEmail(row);
+      if (!allowed) {
+        const { error: skipError } = await supabase.from('email_outbox')
+          .update({ status: 'skipped', last_error: null })
+          .eq('id', row.id);
+        if (skipError) throw skipError;
+        skipped += 1;
+        continue;
+      }
+
       const { data, error: userError } = await supabase.auth.admin.getUserById(row.user_id);
       if (userError) throw userError;
       if (!data.user?.email) throw new Error('Recipient has no email address');
@@ -89,7 +133,7 @@ async function dispatchQueuedEmails() {
       failed += 1;
     }
   }
-  return { sent, failed };
+  return { sent, failed, skipped };
 }
 
 module.exports = { dispatchQueuedEmails };
