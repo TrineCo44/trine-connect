@@ -40,6 +40,17 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
       if (error) throw new Error(error.message);
     }
     if (!profile || profile.account_frozen || (profile.account_hidden && context.userId !== data.id)) return null;
+    if (context.userId !== data.id) {
+      const viewedOn = new Date().toISOString().slice(0, 10);
+      const { error: viewError } = await sb.from("freelancer_profile_views").upsert({
+        freelancer_id: data.id,
+        viewer_id: context.userId,
+        viewed_on: viewedOn,
+      }, { onConflict: "freelancer_id,viewer_id,viewed_on", ignoreDuplicates: true });
+      // Analytics must never make a public profile unavailable if its optional migration is pending.
+      if (viewError) console.warn("Could not record freelancer profile view:", viewError.message);
+    }
+
     const publicProfile = { ...profile };
     delete publicProfile.account_frozen;
     delete publicProfile.account_hidden;
@@ -299,5 +310,46 @@ export const getClientPublicProfile = createServerFn({ method: "GET" })
         reviewer: reviewerById.get(r.reviewer_id) ?? null,
         job_title: jobById.get(contractById.get(r.contract_id)?.job_id ?? "")?.title ?? null,
       })),
+    };
+  });
+
+
+// ============ FREELANCER ANALYTICS ============
+export const getMyFreelancerAnalytics = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const sb = await admin();
+    const since = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const [{ count: allTimeViews, error: countError }, { data: views, error: viewsError }, { data: proposals, error: proposalsError }, { data: contracts, error: contractsError }] = await Promise.all([
+      sb.from("freelancer_profile_views")
+        .select("id", { count: "exact", head: true })
+        .eq("freelancer_id", context.userId),
+      sb.from("freelancer_profile_views")
+        .select("viewer_id, viewed_on")
+        .eq("freelancer_id", context.userId)
+        .gte("viewed_on", since)
+        .order("viewed_on", { ascending: true }),
+      sb.from("proposals").select("id, status").eq("freelancer_id", context.userId),
+      sb.from("contracts").select("id, status").eq("freelancer_id", context.userId),
+    ]);
+    for (const error of [countError, viewsError, proposalsError, contractsError]) {
+      if (error) throw new Error(error.message);
+    }
+    const daily = new Map<string, number>();
+    for (const view of views ?? []) daily.set(view.viewed_on, (daily.get(view.viewed_on) ?? 0) + 1);
+    const dailyViews = Array.from({ length: 14 }, (_, index) => {
+      const date = new Date(Date.now() - (13 - index) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      return { date, views: daily.get(date) ?? 0 };
+    });
+    const received = proposals ?? [];
+    const completed = (contracts ?? []).filter((contract: any) => contract.status === "completed").length;
+    return {
+      profileViewsAllTime: allTimeViews ?? 0,
+      profileViewsLast30Days: (views ?? []).length,
+      uniqueVisitorsLast30Days: new Set((views ?? []).map((view: any) => view.viewer_id)).size,
+      proposalsReceived: received.length,
+      proposalsAccepted: received.filter((proposal: any) => proposal.status === "accepted").length,
+      completedContracts: completed,
+      dailyViews,
     };
   });
