@@ -62,6 +62,14 @@ const SECTIONS: { h: string; p: string[] }[] = [
       "Access to data is protected by row-level security rules so each account can reach only its own records. Report any suspected breach through the Help page immediately.",
     ],
   },
+  {
+    h: "8. Cookies and similar technologies",
+    p: [
+      "TRINE uses essential browser storage and session technologies to keep core features working, protect accounts, and remember your cookie consent choice. These technologies are always active because they are necessary to provide the service securely.",
+      "Optional functional technologies can remember choices such as language and interface preferences. Analytics and marketing technologies are optional and must remain disabled unless you give consent. TRINE must check the relevant consent category before initializing any optional analytics or marketing integration.",
+      "Your optional choices are stored in this browser so we can respect them on future visits. You can change or withdraw your choices at any time using Cookie Settings in the site footer. Clearing browser storage may cause the consent banner to appear again.",
+    ],
+  },
 ];
 
 function PrivacyPage() {
