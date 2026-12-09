@@ -10,15 +10,15 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "17.1"
   }
   public: {
     Tables: {
       account_deletion_archive: {
         Row: {
           archived_at: string
-          contracts: NonNullable<Json>
           contract_invoices: NonNullable<Json>
+          contracts: NonNullable<Json>
           id: string
           invoices: NonNullable<Json>
           milestones: NonNullable<Json>
@@ -34,8 +34,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           archived_at?: string
-          contracts?: NonNullable<Json>
           contract_invoices?: NonNullable<Json>
+          contracts?: NonNullable<Json>
           id?: string
           invoices?: NonNullable<Json>
           milestones?: NonNullable<Json>
@@ -50,8 +50,8 @@ export type Database = {
         }
         Update: {
           archived_at?: string
-          contracts?: NonNullable<Json>
           contract_invoices?: NonNullable<Json>
+          contracts?: NonNullable<Json>
           id?: string
           invoices?: NonNullable<Json>
           milestones?: NonNullable<Json>
@@ -66,12 +66,54 @@ export type Database = {
         }
         Relationships: []
       }
+      contest_submissions: {
+        Row: {
+          contest_id: string
+          created_at: string
+          description: string
+          freelancer_id: string
+          id: string
+          status: string
+          title: string
+          work_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          contest_id: string
+          created_at?: string
+          description: string
+          freelancer_id: string
+          id?: string
+          status?: string
+          title: string
+          work_url: string
+        }
+        Update: {
+          contest_id?: string
+          created_at?: string
+          description?: string
+          freelancer_id?: string
+          id?: string
+          status?: string
+          title?: string
+          work_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contest_submissions_contest_id_fkey"
+            columns: ["contest_id"]
+            isOneToOne: false
+            referencedRelation: "design_contests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contract_cancellation_requests: {
         Row: {
           contract_id: string
           created_at: string
           id: string
-          reason: string | null
+          reason: string
           requested_by: string
           responded_at: string | null
           responded_by: string | null
@@ -82,7 +124,7 @@ export type Database = {
           contract_id: string
           created_at?: string
           id?: string
-          reason?: string | null
+          reason: string
           requested_by: string
           responded_at?: string | null
           responded_by?: string | null
@@ -92,7 +134,7 @@ export type Database = {
           contract_id?: string
           created_at?: string
           id?: string
-          reason?: string | null
+          reason?: string
           requested_by?: string
           responded_at?: string | null
           responded_by?: string | null
@@ -107,206 +149,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      contracts: {
-        Row: {
-          client_id: string
-          completed_at: string | null
-          created_at: string
-          currency: Database["public"]["Enums"]["currency_code"]
-          freelancer_id: string
-          id: string
-          job_id: string
-          proposal_id: string | null
-          status: Database["public"]["Enums"]["contract_status"]
-          terms: string | null
-          total_amount: number
-          updated_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          client_id: string
-          completed_at?: string | null
-          created_at?: string
-          currency?: Database["public"]["Enums"]["currency_code"]
-          freelancer_id: string
-          id?: string
-          job_id: string
-          proposal_id?: string | null
-          status?: Database["public"]["Enums"]["contract_status"]
-          terms?: string | null
-          total_amount: number
-          updated_at?: string
-        }
-        Update: {
-          client_id?: string
-          completed_at?: string | null
-          created_at?: string
-          currency?: Database["public"]["Enums"]["currency_code"]
-          freelancer_id?: string
-          id?: string
-          job_id?: string
-          proposal_id?: string | null
-          status?: Database["public"]["Enums"]["contract_status"]
-          terms?: string | null
-          total_amount?: number
-          updated_at?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "contracts_job_id_fkey"
-            columns: ["job_id"]
-            isOneToOne: false
-            referencedRelation: "jobs"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "contracts_proposal_id_fkey"
-            columns: ["proposal_id"]
-            isOneToOne: false
-            referencedRelation: "proposals"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      disputes: {
-        Row: {
-          created_at: string
-          id: string
-          milestone_id: string
-          opened_by: string
-          reason: string
-          resolution_note: string | null
-          resolved_at: string | null
-          resolved_by: string | null
-          status: Database["public"]["Enums"]["dispute_status"]
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          milestone_id: string
-          opened_by: string
-          reason: string
-          resolution_note?: string | null
-          resolved_at?: string | null
-          resolved_by?: string | null
-          status?: Database["public"]["Enums"]["dispute_status"]
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          milestone_id?: string
-          opened_by?: string
-          reason?: string
-          resolution_note?: string | null
-          resolved_at?: string | null
-          resolved_by?: string | null
-          status?: Database["public"]["Enums"]["dispute_status"]
-        }
-        Relationships: [
-          {
-            foreignKeyName: "disputes_milestone_id_fkey"
-            columns: ["milestone_id"]
-            isOneToOne: false
-            referencedRelation: "milestones"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      flagged_messages: {
-        Row: {
-          admin_note: string | null
-          created_at: string
-          id: string
-          message_id: string
-          reasons: string[]
-          reviewed_at: string | null
-          sender_id: string
-          status: string
-          thread_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          admin_note?: string | null
-          created_at?: string
-          id?: string
-          message_id: string
-          reasons?: string[]
-          reviewed_at?: string | null
-          sender_id: string
-          status?: string
-          thread_id: string
-        }
-        Update: {
-          admin_note?: string | null
-          created_at?: string
-          id?: string
-          message_id?: string
-          reasons?: string[]
-          reviewed_at?: string | null
-          sender_id?: string
-          status?: string
-          thread_id?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "flagged_messages_message_id_fkey"
-            columns: ["message_id"]
-            isOneToOne: false
-            referencedRelation: "messages"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      freelancer_profiles: {
-        Row: {
-          bio: string | null
-          completed_contracts: number
-          created_at: string
-          hourly_rate: number | null
-          hourly_rate_currency: Database["public"]["Enums"]["currency_code"]
-          languages: string[]
-          portfolio_urls: string[]
-          rating_avg: number
-          rating_count: number
-          skills: string[]
-          updated_at: string
-          user_id: string
-          years_experience: number | null
-        }
-        ComputedFields: never
-        Insert: {
-          bio?: string | null
-          completed_contracts?: number
-          created_at?: string
-          hourly_rate?: number | null
-          hourly_rate_currency?: Database["public"]["Enums"]["currency_code"]
-          languages?: string[]
-          portfolio_urls?: string[]
-          rating_avg?: number
-          rating_count?: number
-          skills?: string[]
-          updated_at?: string
-          user_id: string
-          years_experience?: number | null
-        }
-        Update: {
-          bio?: string | null
-          completed_contracts?: number
-          created_at?: string
-          hourly_rate?: number | null
-          hourly_rate_currency?: Database["public"]["Enums"]["currency_code"]
-          languages?: string[]
-          portfolio_urls?: string[]
-          rating_avg?: number
-          rating_count?: number
-          skills?: string[]
-          updated_at?: string
-          user_id?: string
-          years_experience?: number | null
-        }
-        Relationships: []
       }
       contract_invoices: {
         Row: {
@@ -387,6 +229,422 @@ export type Database = {
             columns: ["milestone_id"]
             isOneToOne: true
             referencedRelation: "milestones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contracts: {
+        Row: {
+          client_id: string
+          completed_at: string | null
+          created_at: string
+          currency: Database["public"]["Enums"]["currency_code"]
+          freelancer_id: string
+          id: string
+          job_id: string
+          proposal_id: string | null
+          status: Database["public"]["Enums"]["contract_status"]
+          terms: string | null
+          total_amount: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          completed_at?: string | null
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          freelancer_id: string
+          id?: string
+          job_id: string
+          proposal_id?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          terms?: string | null
+          total_amount: number
+          updated_at?: string
+        }
+        Update: {
+          client_id?: string
+          completed_at?: string | null
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          freelancer_id?: string
+          id?: string
+          job_id?: string
+          proposal_id?: string | null
+          status?: Database["public"]["Enums"]["contract_status"]
+          terms?: string | null
+          total_amount?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      design_contests: {
+        Row: {
+          brief: string
+          category: string
+          client_id: string
+          created_at: string
+          currency: Database["public"]["Enums"]["currency_code"]
+          deadline: string
+          id: string
+          prize_amount: number
+          status: string
+          title: string
+          updated_at: string
+          winner_submission_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          brief: string
+          category: string
+          client_id: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          deadline: string
+          id?: string
+          prize_amount: number
+          status?: string
+          title: string
+          updated_at?: string
+          winner_submission_id?: string | null
+        }
+        Update: {
+          brief?: string
+          category?: string
+          client_id?: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          deadline?: string
+          id?: string
+          prize_amount?: number
+          status?: string
+          title?: string
+          updated_at?: string
+          winner_submission_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "design_contests_winner_submission_fk"
+            columns: ["winner_submission_id"]
+            isOneToOne: false
+            referencedRelation: "contest_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      disputes: {
+        Row: {
+          created_at: string
+          id: string
+          milestone_id: string
+          opened_by: string
+          reason: string
+          resolution_note: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: Database["public"]["Enums"]["dispute_status"]
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          milestone_id: string
+          opened_by: string
+          reason: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          milestone_id?: string
+          opened_by?: string
+          reason?: string
+          resolution_note?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: Database["public"]["Enums"]["dispute_status"]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "disputes_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: false
+            referencedRelation: "milestones"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_outbox: {
+        Row: {
+          attempts: number
+          body: string | null
+          created_at: string
+          id: number
+          last_error: string | null
+          link: string | null
+          next_attempt_at: string
+          notification_id: string
+          sent_at: string | null
+          status: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          body?: string | null
+          created_at?: string
+          id?: never
+          last_error?: string | null
+          link?: string | null
+          next_attempt_at?: string
+          notification_id: string
+          sent_at?: string | null
+          status?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          body?: string | null
+          created_at?: string
+          id?: never
+          last_error?: string | null
+          link?: string | null
+          next_attempt_at?: string
+          notification_id?: string
+          sent_at?: string | null
+          status?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_outbox_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      flagged_messages: {
+        Row: {
+          admin_note: string | null
+          created_at: string
+          id: string
+          message_id: string
+          reasons: string[]
+          reviewed_at: string | null
+          reviewed_by: string | null
+          sender_id: string
+          status: string
+          thread_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          message_id: string
+          reasons: string[]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sender_id: string
+          status?: string
+          thread_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          created_at?: string
+          id?: string
+          message_id?: string
+          reasons?: string[]
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          sender_id?: string
+          status?: string
+          thread_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "flagged_messages_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: true
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "flagged_messages_thread_id_fkey"
+            columns: ["thread_id"]
+            isOneToOne: false
+            referencedRelation: "message_threads"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      freelancer_gigs: {
+        Row: {
+          category: string
+          created_at: string
+          description: string
+          freelancer_id: string
+          id: string
+          is_active: boolean
+          packages: NonNullable<Json>
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          description: string
+          freelancer_id: string
+          id?: string
+          is_active?: boolean
+          packages: NonNullable<Json>
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string
+          freelancer_id?: string
+          id?: string
+          is_active?: boolean
+          packages?: NonNullable<Json>
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      freelancer_profiles: {
+        Row: {
+          bio: string | null
+          completed_contracts: number
+          created_at: string
+          hourly_rate: number | null
+          hourly_rate_currency: Database["public"]["Enums"]["currency_code"]
+          languages: string[]
+          portfolio_urls: string[]
+          rating_avg: number
+          rating_count: number
+          skills: string[]
+          updated_at: string
+          user_id: string
+          years_experience: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          bio?: string | null
+          completed_contracts?: number
+          created_at?: string
+          hourly_rate?: number | null
+          hourly_rate_currency?: Database["public"]["Enums"]["currency_code"]
+          languages?: string[]
+          portfolio_urls?: string[]
+          rating_avg?: number
+          rating_count?: number
+          skills?: string[]
+          updated_at?: string
+          user_id: string
+          years_experience?: number | null
+        }
+        Update: {
+          bio?: string | null
+          completed_contracts?: number
+          created_at?: string
+          hourly_rate?: number | null
+          hourly_rate_currency?: Database["public"]["Enums"]["currency_code"]
+          languages?: string[]
+          portfolio_urls?: string[]
+          rating_avg?: number
+          rating_count?: number
+          skills?: string[]
+          updated_at?: string
+          user_id?: string
+          years_experience?: number | null
+        }
+        Relationships: []
+      }
+      gig_orders: {
+        Row: {
+          amount: number
+          client_id: string
+          contract_id: string
+          created_at: string
+          currency: Database["public"]["Enums"]["currency_code"]
+          delivery_days: number
+          freelancer_id: string
+          gig_id: string
+          id: string
+          revisions: number
+          status: string
+          tier: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_id: string
+          contract_id: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          delivery_days: number
+          freelancer_id: string
+          gig_id: string
+          id?: string
+          revisions?: number
+          status?: string
+          tier: string
+        }
+        Update: {
+          amount?: number
+          client_id?: string
+          contract_id?: string
+          created_at?: string
+          currency?: Database["public"]["Enums"]["currency_code"]
+          delivery_days?: number
+          freelancer_id?: string
+          gig_id?: string
+          id?: string
+          revisions?: number
+          status?: string
+          tier?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "gig_orders_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: true
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "gig_orders_gig_id_fkey"
+            columns: ["gig_id"]
+            isOneToOne: false
+            referencedRelation: "freelancer_gigs"
             referencedColumns: ["id"]
           },
         ]
@@ -533,6 +791,7 @@ export type Database = {
       }
       jobs: {
         Row: {
+          attachments: NonNullable<Json>
           budget_max: number | null
           budget_min: number | null
           budget_type: Database["public"]["Enums"]["budget_type"]
@@ -555,6 +814,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attachments?: NonNullable<Json>
           budget_max?: number | null
           budget_min?: number | null
           budget_type?: Database["public"]["Enums"]["budget_type"]
@@ -576,6 +836,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          attachments?: NonNullable<Json>
           budget_max?: number | null
           budget_min?: number | null
           budget_type?: Database["public"]["Enums"]["budget_type"]
@@ -902,6 +1163,7 @@ export type Database = {
         Row: {
           amount: number
           approved_at: string | null
+          auto_approve_at: string | null
           created_at: string
           delivered_at: string | null
           dispute_category: string | null
@@ -926,6 +1188,7 @@ export type Database = {
         Insert: {
           amount: number
           approved_at?: string | null
+          auto_approve_at?: string | null
           created_at?: string
           delivered_at?: string | null
           dispute_category?: string | null
@@ -949,6 +1212,7 @@ export type Database = {
         Update: {
           amount?: number
           approved_at?: string | null
+          auto_approve_at?: string | null
           created_at?: string
           delivered_at?: string | null
           dispute_category?: string | null
@@ -1027,12 +1291,61 @@ export type Database = {
           },
         ]
       }
+      paymob_topups: {
+        Row: {
+          amount_egp_piasters: number
+          amount_usd: number
+          client_secret: string | null
+          created_at: string
+          id: string
+          idempotency_key: string | null
+          merchant_order_id: string
+          paid_at: string | null
+          paymob_intention_id: string | null
+          paymob_transaction_id: string | null
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_egp_piasters: number
+          amount_usd: number
+          client_secret?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          merchant_order_id: string
+          paid_at?: string | null
+          paymob_intention_id?: string | null
+          paymob_transaction_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          amount_egp_piasters?: number
+          amount_usd?: number
+          client_secret?: string | null
+          created_at?: string
+          id?: string
+          idempotency_key?: string | null
+          merchant_order_id?: string
+          paid_at?: string | null
+          paymob_intention_id?: string | null
+          paymob_transaction_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payout_methods: {
         Row: {
-          account_identifier: string
+          account_identifier: string | null
           bank_name: string | null
+          card_brand: string | null
+          card_last4: string | null
           country: string | null
           created_at: string
+          gateway_token: string | null
           holder_name: string | null
           id: string
           is_default: boolean
@@ -1043,10 +1356,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          account_identifier: string
+          account_identifier?: string | null
           bank_name?: string | null
+          card_brand?: string | null
+          card_last4?: string | null
           country?: string | null
           created_at?: string
+          gateway_token?: string | null
           holder_name?: string | null
           id?: string
           is_default?: boolean
@@ -1056,10 +1372,13 @@ export type Database = {
           user_id: string
         }
         Update: {
-          account_identifier?: string
+          account_identifier?: string | null
           bank_name?: string | null
+          card_brand?: string | null
+          card_last4?: string | null
           country?: string | null
           created_at?: string
+          gateway_token?: string | null
           holder_name?: string | null
           id?: string
           is_default?: boolean
@@ -1108,6 +1427,7 @@ export type Database = {
         Row: {
           account_frozen: boolean
           account_hidden: boolean
+          age: number | null
           avatar_url: string | null
           company_description: string | null
           company_name: string | null
@@ -1117,14 +1437,18 @@ export type Database = {
           cover_url: string | null
           created_at: string
           display_name: string
+          first_name: string | null
           gender: string | null
           headline: string | null
           id: string
           id_verified: boolean
           language: string
+          last_name: string | null
+          phone_number: string | null
           rating_avg: number
           rating_count: number
           referral_code: string | null
+          state_region: string | null
           trust_score: number
           updated_at: string
           verification: Database["public"]["Enums"]["verification_status"]
@@ -1134,6 +1458,7 @@ export type Database = {
         Insert: {
           account_frozen?: boolean
           account_hidden?: boolean
+          age?: number | null
           avatar_url?: string | null
           company_description?: string | null
           company_name?: string | null
@@ -1143,14 +1468,18 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           display_name: string
+          first_name?: string | null
           gender?: string | null
           headline?: string | null
           id: string
           id_verified?: boolean
           language?: string
+          last_name?: string | null
+          phone_number?: string | null
           rating_avg?: number
           rating_count?: number
           referral_code?: string | null
+          state_region?: string | null
           trust_score?: number
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
@@ -1159,6 +1488,7 @@ export type Database = {
         Update: {
           account_frozen?: boolean
           account_hidden?: boolean
+          age?: number | null
           avatar_url?: string | null
           company_description?: string | null
           company_name?: string | null
@@ -1168,20 +1498,72 @@ export type Database = {
           cover_url?: string | null
           created_at?: string
           display_name?: string
+          first_name?: string | null
           gender?: string | null
           headline?: string | null
           id?: string
           id_verified?: boolean
           language?: string
+          last_name?: string | null
+          phone_number?: string | null
           rating_avg?: number
           rating_count?: number
           referral_code?: string | null
+          state_region?: string | null
           trust_score?: number
           updated_at?: string
           verification?: Database["public"]["Enums"]["verification_status"]
           wallet_number?: string | null
         }
         Relationships: []
+      }
+      proposal_edit_history: {
+        Row: {
+          created_at: string
+          freelancer_id: string
+          id: string
+          new_bid_amount: number
+          new_cover_letter: string
+          new_delivery_days: number
+          previous_bid_amount: number
+          previous_cover_letter: string
+          previous_delivery_days: number
+          proposal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          freelancer_id: string
+          id?: string
+          new_bid_amount: number
+          new_cover_letter: string
+          new_delivery_days: number
+          previous_bid_amount: number
+          previous_cover_letter: string
+          previous_delivery_days: number
+          proposal_id: string
+        }
+        Update: {
+          created_at?: string
+          freelancer_id?: string
+          id?: string
+          new_bid_amount?: number
+          new_cover_letter?: string
+          new_delivery_days?: number
+          previous_bid_amount?: number
+          previous_cover_letter?: string
+          previous_delivery_days?: number
+          proposal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "proposal_edit_history_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: false
+            referencedRelation: "proposals"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       proposals: {
         Row: {
@@ -1361,6 +1743,28 @@ export type Database = {
           },
         ]
       }
+      saved_freelancers: {
+        Row: {
+          created_at: string
+          freelancer_id: string
+          id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          freelancer_id: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          freelancer_id?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       saved_jobs: {
         Row: {
           created_at: string
@@ -1390,28 +1794,6 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
-      }
-      saved_freelancers: {
-        Row: {
-          created_at: string
-          freelancer_id: string
-          id: string
-          user_id: string
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          freelancer_id: string
-          id?: string
-          user_id: string
-        }
-        Update: {
-          created_at?: string
-          freelancer_id?: string
-          id?: string
-          user_id?: string
-        }
-        Relationships: []
       }
       transactions: {
         Row: {
@@ -1664,6 +2046,7 @@ export type Database = {
           fee_amount: number
           holder_name: string | null
           id: string
+          idempotency_key: string | null
           method_type: Database["public"]["Enums"]["payout_method_type"]
           processed_at: string | null
           processed_by: string | null
@@ -1684,6 +2067,7 @@ export type Database = {
           fee_amount?: number
           holder_name?: string | null
           id?: string
+          idempotency_key?: string | null
           method_type: Database["public"]["Enums"]["payout_method_type"]
           processed_at?: string | null
           processed_by?: string | null
@@ -1703,6 +2087,7 @@ export type Database = {
           fee_amount?: number
           holder_name?: string | null
           id?: string
+          idempotency_key?: string | null
           method_type?: Database["public"]["Enums"]["payout_method_type"]
           processed_at?: string | null
           processed_by?: string | null
@@ -1732,32 +2117,92 @@ export type Database = {
         }
         Returns: undefined
       }
-      complete_mutual_contract_cancellation: {
-        Args: { _actor_id: string; _cancellation_id: string }
-        Returns: number
-      }
-      consume_trine_ai_credits: { Args: { p_credits: number }; Returns: Json }
-      fund_milestone_from_wallet: {
-        Args: { _milestone_id: string }
-        Returns: { client_fee: number; escrow_amount: number; total_charge: number }[]
-      }
       approve_milestone_release: {
         Args: { _milestone_id: string }
         Returns: number
       }
-      submit_milestone_work: {
-        Args: { _files?: Json; _links?: string[]; _milestone_id: string; _note: string }
-        Returns: string
+      auto_approve_payment_milestones: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
-      request_milestone_changes: {
-        Args: { _feedback: string; _milestone_id: string }
+      auto_release_submitted_milestones: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cancel_design_contest: {
+        Args: { _client_id: string; _contest_id: string }
+        Returns: undefined
+      }
+      choose_design_contest_winner: {
+        Args: {
+          _client_id: string
+          _contest_id: string
+          _submission_id: string
+        }
+        Returns: Json
+      }
+      claim_transactional_emails: {
+        Args: { _batch_size?: number }
+        Returns: {
+          attempts: number
+          body: string | null
+          created_at: string
+          id: number
+          last_error: string | null
+          link: string | null
+          next_attempt_at: string
+          notification_id: string
+          sent_at: string | null
+          status: string
+          title: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "email_outbox"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      complete_mutual_contract_cancellation: {
+        Args: { _actor_id: string; _cancellation_id: string }
+        Returns: number
+      }
+      complete_paymob_topup: {
+        Args: {
+          _amount_egp_piasters: number
+          _currency: string
+          _merchant_order_id: string
+          _transaction_id: string
+        }
         Returns: boolean
       }
-      respond_invitation: {
-        Args: { _accept: boolean; _invitation_id: string }
-        Returns: { contract_id: string | null; job_id: string | null }[]
+      consume_trine_ai_credits: { Args: { p_credits: number }; Returns: Json }
+      create_design_contest: {
+        Args: {
+          _brief: string
+          _category: string
+          _client_id: string
+          _deadline: string
+          _prize: number
+          _title: string
+        }
+        Returns: string
+      }
+      create_gig_order: {
+        Args: { _client_id: string; _gig_id: string; _tier: string }
+        Returns: Json
+      }
+      fund_milestone_from_wallet: {
+        Args: { _milestone_id: string }
+        Returns: {
+          client_fee: number
+          escrow_amount: number
+          total_charge: number
+        }[]
       }
       get_freelancer_fee_rate: { Args: { _user_id: string }; Returns: number }
+      get_freelancer_level: { Args: { _user_id: string }; Returns: number }
       get_trine_ai_admin_config: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -1774,10 +2219,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      open_milestone_dispute: {
-        Args: { _milestone_id: string; _reason: string }
-        Returns: string
-      }
       notify_user: {
         Args: {
           _body: string
@@ -1788,18 +2229,79 @@ export type Database = {
         }
         Returns: undefined
       }
+      open_milestone_dispute: {
+        Args: { _milestone_id: string; _reason: string }
+        Returns: string
+      }
       refund_trine_ai_credits: {
-        Args: { p_credits: number }
+        Args: { _user_id: string; p_credits: number }
         Returns: undefined
       }
+      refund_trine_ai_credits_for_user: {
+        Args: { p_credits: number; p_user_id: string }
+        Returns: undefined
+      }
+      request_milestone_changes: {
+        Args: { _feedback: string; _milestone_id: string }
+        Returns: boolean
+      }
       request_withdrawal: {
-        Args: { _amount: number; _idempotency_key: string; _payout_method_id: string }
+        Args: {
+          _amount: number
+          _idempotency_key: string
+          _payout_method_id: string
+        }
         Returns: {
           fee: number
           requested_amount: number
           withdrawal_id: string
           withdrawal_reference: string
         }[]
+      }
+      resolve_milestone_dispute: {
+        Args: {
+          _admin_id: string
+          _decision: string
+          _dispute_id: string
+          _refund_client_fee: boolean
+          _resolution_note: string
+        }
+        Returns: Json
+      }
+      respond_invitation: {
+        Args: { _accept: boolean; _invitation_id: string }
+        Returns: {
+          contract_id: string
+          job_id: string
+        }[]
+      }
+      submit_design_contest_entry: {
+        Args: {
+          _contest_id: string
+          _description: string
+          _freelancer_id: string
+          _title: string
+          _work_url: string
+        }
+        Returns: string
+      }
+      submit_milestone_work: {
+        Args: {
+          _files?: Json
+          _links?: string[]
+          _milestone_id: string
+          _note: string
+        }
+        Returns: string
+      }
+      update_my_proposal: {
+        Args: {
+          _bid_amount: number
+          _cover_letter: string
+          _delivery_days: number
+          _proposal_id: string
+        }
+        Returns: Json
       }
       update_trine_ai_admin_config: {
         Args: { p_plans: Json; p_settings: Json }
@@ -1875,6 +2377,7 @@ export type Database = {
         | "commission_freelancer"
         | "payout"
         | "deposit"
+        | "commission_refund"
       verification_status: "unverified" | "pending" | "verified" | "rejected"
       withdrawal_status: "pending" | "processing" | "completed" | "rejected"
     }
@@ -2079,6 +2582,7 @@ export const Constants = {
         "commission_freelancer",
         "payout",
         "deposit",
+        "commission_refund",
       ],
       verification_status: ["unverified", "pending", "verified", "rejected"],
       withdrawal_status: ["pending", "processing", "completed", "rejected"],
