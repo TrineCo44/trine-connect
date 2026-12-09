@@ -14,6 +14,55 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_deletion_archive: {
+        Row: {
+          archived_at: string
+          contracts: NonNullable<Json>
+          id: string
+          invoices: NonNullable<Json>
+          milestones: NonNullable<Json>
+          original_user_id: string
+          payment_jobs: NonNullable<Json>
+          payment_milestones: NonNullable<Json>
+          payment_transactions: NonNullable<Json>
+          paymob_topups: NonNullable<Json>
+          transactions: NonNullable<Json>
+          wallets: NonNullable<Json>
+          withdrawals: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string
+          contracts?: NonNullable<Json>
+          id?: string
+          invoices?: NonNullable<Json>
+          milestones?: NonNullable<Json>
+          original_user_id: string
+          payment_jobs?: NonNullable<Json>
+          payment_milestones?: NonNullable<Json>
+          payment_transactions?: NonNullable<Json>
+          paymob_topups?: NonNullable<Json>
+          transactions?: NonNullable<Json>
+          wallets?: NonNullable<Json>
+          withdrawals?: NonNullable<Json>
+        }
+        Update: {
+          archived_at?: string
+          contracts?: NonNullable<Json>
+          id?: string
+          invoices?: NonNullable<Json>
+          milestones?: NonNullable<Json>
+          original_user_id?: string
+          payment_jobs?: NonNullable<Json>
+          payment_milestones?: NonNullable<Json>
+          payment_transactions?: NonNullable<Json>
+          paymob_topups?: NonNullable<Json>
+          transactions?: NonNullable<Json>
+          wallets?: NonNullable<Json>
+          withdrawals?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       contract_cancellation_requests: {
         Row: {
           contract_id: string
@@ -1021,6 +1070,7 @@ export type Database = {
         }
         Update: {
           account_frozen?: boolean
+          account_hidden?: boolean
           avatar_url?: string | null
           company_description?: string | null
           company_name?: string | null
@@ -1310,6 +1360,141 @@ export type Database = {
           },
         ]
       }
+      trine_ai_credit_usage: {
+        Row: {
+          credits_used: number
+          month_start: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          credits_used?: number
+          month_start: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          credits_used?: number
+          month_start?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trine_ai_plans: {
+        Row: {
+          display_name: string
+          enabled: boolean
+          monthly_credits: number
+          monthly_price_cents: number
+          plan_key: string
+          sort_order: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          display_name: string
+          enabled?: boolean
+          monthly_credits: number
+          monthly_price_cents?: number
+          plan_key: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Update: {
+          display_name?: string
+          enabled?: boolean
+          monthly_credits?: number
+          monthly_price_cents?: number
+          plan_key?: string
+          sort_order?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      trine_ai_settings: {
+        Row: {
+          enabled: boolean
+          global_instructions: string
+          id: boolean
+          max_output_tokens: number
+          mode_costs: NonNullable<Json>
+          model: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          enabled?: boolean
+          global_instructions?: string
+          id?: boolean
+          max_output_tokens?: number
+          mode_costs?: NonNullable<Json>
+          model?: string
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          global_instructions?: string
+          id?: boolean
+          max_output_tokens?: number
+          mode_costs?: NonNullable<Json>
+          model?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      trine_ai_subscriptions: {
+        Row: {
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          current_period_start: string | null
+          plan_key: string
+          provider: string | null
+          provider_customer_id: string | null
+          provider_subscription_id: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          plan_key: string
+          provider?: string | null
+          provider_customer_id?: string | null
+          provider_subscription_id?: string | null
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          current_period_start?: string | null
+          plan_key?: string
+          provider?: string | null
+          provider_customer_id?: string | null
+          provider_subscription_id?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trine_ai_subscriptions_plan_key_fkey"
+            columns: ["plan_key"]
+            isOneToOne: false
+            referencedRelation: "trine_ai_plans"
+            referencedColumns: ["plan_key"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1440,7 +1625,17 @@ export type Database = {
         Args: { _actor_id: string; _cancellation_id: string }
         Returns: number
       }
+      consume_trine_ai_credits: { Args: { p_credits: number }; Returns: Json }
       get_freelancer_fee_rate: { Args: { _user_id: string }; Returns: number }
+      get_trine_ai_admin_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_trine_ai_runtime_config: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      get_trine_ai_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1457,6 +1652,14 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      refund_trine_ai_credits: {
+        Args: { p_credits: number }
+        Returns: undefined
+      }
+      update_trine_ai_admin_config: {
+        Args: { p_plans: Json; p_settings: Json }
+        Returns: Json
       }
     }
     Enums: {
