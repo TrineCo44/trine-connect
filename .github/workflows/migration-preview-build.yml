@@ -1,0 +1,33 @@
+name: TRINE migration preview build
+
+on:
+  push:
+    branches:
+      - migration/standalone-supabase-clean-start
+  pull_request:
+    branches:
+      - migration/standalone-supabase-clean-start
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out migration branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Build TRINE
+        run: npm run build
