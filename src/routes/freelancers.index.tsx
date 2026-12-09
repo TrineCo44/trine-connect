@@ -98,9 +98,13 @@ function FreelancersPage() {
               ))}
             </div>
             <div className="mt-4 flex items-center justify-between text-xs">
-              <span className="inline-flex items-center gap-1 text-warning">
-                <Star className="h-3.5 w-3.5 fill-current" /> {Number(f.rating_avg).toFixed(1)} · {t("freelancers.reviews", { count: f.rating_count })}
-              </span>
+              {Number(f.rating_count ?? 0) > 0 ? (
+                <span className="inline-flex items-center gap-1 text-warning">
+                  <Star className="h-3.5 w-3.5 fill-current" /> {Number(f.rating_avg ?? 0).toFixed(1)} · {t("freelancers.reviews", { count: f.rating_count })}
+                </span>
+              ) : (
+                <span className="text-muted-foreground">{ui("No reviews yet.")}</span>
+              )}
               {f.hourly_rate && (
                 <span className="font-semibold">{f.hourly_rate_currency} {f.hourly_rate}{ui("/hr")}</span>
               )}
