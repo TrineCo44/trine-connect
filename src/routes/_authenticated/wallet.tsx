@@ -592,11 +592,18 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
     mutationFn: () => {
       const fingerprint = JSON.stringify({ amount: amt, currency: cur, payout_method_id: mid });
       if (!withdrawalKey.current || withdrawalKey.current.fingerprint !== fingerprint) {
-        withdrawalKey.current = { fingerprint, key: crypto.randomUUID() };
+        const saved = sessionStorage.getItem("trine-withdrawal-idempotency");
+        let savedRequest: { fingerprint?: string; key?: string } | null = null;
+        try { savedRequest = saved ? JSON.parse(saved) : null; } catch { savedRequest = null; }
+        const key = savedRequest?.fingerprint === fingerprint && savedRequest.key
+          ? savedRequest.key
+          : crypto.randomUUID();
+        withdrawalKey.current = { fingerprint, key };
+        sessionStorage.setItem("trine-withdrawal-idempotency", JSON.stringify(withdrawalKey.current));
       }
       return requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid, idempotency_key: withdrawalKey.current.key } });
     },
-    onSuccess: (r: any) => { withdrawalKey.current = null; toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); onOpenChange(false); onDone(); },
+    onSuccess: (r: any) => { withdrawalKey.current = null; sessionStorage.removeItem("trine-withdrawal-idempotency"); toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); onOpenChange(false); onDone(); },
     onError: (e: any) => toast.error(e?.message ?? ui("Couldn't request withdrawal")),
   });
 
