@@ -619,7 +619,7 @@ export const getJobFreelancerMatches = createServerFn({ method: "GET" })
     if (profilesError) throw new Error(profilesError.message);
     const profileById = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
 
-    const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9+#. ]/g, " ").replace(/\s+/g, " ").trim();
+    const normalize = (value: string) => value.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}+#. ]/gu, " ").replace(/\s+/g, " ").trim();
     const requiredSkills = [...new Set((job.skills_required ?? []).map((skill: string) => normalize(skill)).filter(Boolean))];
     const jobText = normalize([job.title, job.category, job.description].filter(Boolean).join(" "));
     const jobTerms = [...new Set(jobText.split(" ").filter((word: string) => word.length >= 4))].slice(0, 40);
@@ -639,7 +639,7 @@ export const getJobFreelancerMatches = createServerFn({ method: "GET" })
       const experience = Math.min(Number(freelancer.completed_contracts ?? 0) / 10, 1) * 5;
       const verified = profile.id_verified ? 7 : 0;
       const matchScore = Math.min(100, Math.round(relevance + extraContext + rating + experience + verified));
-      if (matchScore < 15) return [];
+      if (matchScore < 15 || (requiredSkills.length ? matchedSkills.length === 0 : keywordMatches === 0)) return [];
       return [{
         freelancer_id: freelancer.user_id,
         display_name: profile.display_name,
