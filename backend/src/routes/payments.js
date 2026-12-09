@@ -53,6 +53,19 @@ router.post('/charge', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Converted payment amount is too small' });
     }
 
+    const { data: pendingTopup, error: pendingTopupError } = await supabase.from('paymob_topups')
+      .select('merchant_order_id')
+      .eq('user_id', req.user.id)
+      .eq('status', 'pending')
+      .limit(1)
+      .maybeSingle();
+    if (pendingTopupError) throw pendingTopupError;
+    if (pendingTopup) {
+      return res.status(409).json({
+        error: 'You already have a pending top-up. Complete it or contact support before starting another.',
+      });
+    }
+
     merchantOrderId = crypto.randomUUID();
     const { error: insertError } = await supabase.from('paymob_topups').insert({
       user_id: req.user.id,
