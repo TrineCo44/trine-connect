@@ -44,12 +44,38 @@ router.post('/charge', requireAuth, async (req, res) => {
     });
     if (insertError) throw insertError;
 
+    const { data: profile, error: profileError } = await supabase.from('profiles')
+      .select('first_name, last_name, phone_number, country, state_region')
+      .eq('id', req.user.id)
+      .maybeSingle();
+    if (profileError) throw profileError;
+
+    const firstName = String(profile?.first_name || billingData.first_name || '').trim();
+    const lastName = String(profile?.last_name || billingData.last_name || '').trim();
+    const phoneNumber = String(profile?.phone_number || billingData.phone_number || '').trim();
+    const email = String(req.user.email || billingData.email || '').trim();
+    if (!firstName || !lastName || !email || !/^\\+?[0-9][0-9\\s().-]{6,18}$/.test(phoneNumber)) {
+      return res.status(400).json({
+        error: 'Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment.',
+      });
+    }
+
     const intention = await paymob.createIntention({
       amountCents: amountEgpPiasters,
       currency: 'EGP',
       billingData: {
-        ...billingData,
-        email: req.user.email || billingData.email || 'customer@trine.invalid',
+        first_name: firstName,
+        last_name: lastName,
+        email,
+        phone_number: phoneNumber,
+        country: String(profile?.country || billingData.country || 'EG'),
+        city: String(profile?.state_region || billingData.city || 'NA'),
+        state: String(profile?.state_region || billingData.state || 'NA'),
+        street: String(billingData.street || 'NA'),
+        building: String(billingData.building || 'NA'),
+        floor: String(billingData.floor || 'NA'),
+        apartment: String(billingData.apartment || 'NA'),
+        postal_code: String(billingData.postal_code || 'NA'),
       },
       integrationIds: [config.paymob.integrationIdCard],
       merchantOrderId,
