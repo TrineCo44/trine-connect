@@ -7,6 +7,7 @@ function required(name, fallback = undefined) {
 
 module.exports = {
   port: process.env.PORT || 4000,
+  appUrl: required('APP_URL'),
 
   paymob: {
     apiKey: required('PAYMOB_API_KEY'),
