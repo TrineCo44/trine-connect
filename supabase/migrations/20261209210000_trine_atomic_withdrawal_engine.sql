@@ -721,3 +721,69 @@ $$;
 REVOKE ALL ON FUNCTION public.trine_release_milestone(uuid, uuid)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.trine_release_milestone(uuid, uuid) TO service_role;
+
+
+-- Scheduled auto-release must use the same atomic escrow + ledger path as a
+-- manual approval and must preserve the current 0% freelancer platform fee.
+CREATE OR REPLACE FUNCTION public.auto_release_submitted_milestones()
+RETURNS integer
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  candidate record;
+  latest_submission_id uuid;
+  released_count integer := 0;
+BEGIN
+  FOR candidate IN
+    SELECT m.id, m.contract_id, m.title, c.client_id, c.freelancer_id
+      FROM public.milestones m
+      JOIN public.contracts c ON c.id = m.contract_id
+     WHERE m.status = 'submitted'
+       AND m.submitted_at <= now() - interval '14 days'
+     ORDER BY m.submitted_at
+  LOOP
+    BEGIN
+      -- The release RPC owns lock ordering and idempotency for both manual
+      -- and scheduled approvals. It pays the freelancer the full milestone.
+      PERFORM public.trine_release_milestone(candidate.id, candidate.client_id);
+
+      SELECT ms.id INTO latest_submission_id
+        FROM public.milestone_submissions ms
+       WHERE ms.milestone_id = candidate.id
+       ORDER BY ms.created_at DESC
+       LIMIT 1;
+      IF latest_submission_id IS NOT NULL THEN
+        UPDATE public.milestone_submissions
+           SET status = 'approved', reviewed_at = now()
+         WHERE id = latest_submission_id;
+      END IF;
+
+      PERFORM public.notify_user(
+        candidate.freelancer_id, 'milestone_released',
+        'Milestone auto-released — payment released',
+        candidate.title, format('/contracts/%s', candidate.contract_id)
+      );
+      PERFORM public.notify_user(
+        candidate.client_id, 'milestone_released',
+        'Milestone auto-released',
+        format('%s was released after 14 days without a review', candidate.title),
+        format('/contracts/%s', candidate.contract_id)
+      );
+
+      released_count := released_count + 1;
+    EXCEPTION WHEN OTHERS THEN
+      -- Keep the scheduled batch moving; the financial RPC rolls back its own
+      -- transaction if any wallet, status or ledger check fails.
+      RAISE WARNING 'Could not auto-release milestone %: %', candidate.id, SQLERRM;
+    END;
+  END LOOP;
+
+  RETURN released_count;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.auto_release_submitted_milestones()
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.auto_release_submitted_milestones() TO service_role;
