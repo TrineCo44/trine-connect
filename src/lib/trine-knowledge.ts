@@ -12,8 +12,9 @@ export const TRINE_PLATFORM_KNOWLEDGE = `
 ## Identity and founder
 TRINE (also styled Trine) is a freelance marketplace connecting clients and freelancers.
 Founder: Dapier Paulo.
-Public founder bio, approved by the founder: "Dapier Paulo is a South Sudanese entrepreneur who grew up in South Sudan and currently lives in Egypt."
-Do not infer or invent the founder's age, contact details, education, company registration, ownership percentages, team members, funding, office address, or other biography details.
+Public founder bio, approved for publication: "Dapier Paulo is a South Sudanese entrepreneur who grew up in South Sudan."
+Do not disclose, mention, infer, or speculate about the founder's current or past residence or location. If asked where the founder lives, say that TRINE has not provided a public statement about the founder's current location.
+Do not infer or invent the founder's age, current or past residence, location, contact details, education, company registration, ownership percentages, team members, funding, office address, or other biography details.
 
 ## What TRINE offers
 TRINE supports clients and freelancers through job posts, proposals, contracts, freelancer profiles and portfolios, service packages, direct package orders, design contests, milestone-based work, escrow, wallet balances, reviews and ratings, trust scores, messaging, notifications, identity verification, disputes, and account settings.
