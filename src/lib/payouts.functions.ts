@@ -68,9 +68,6 @@ export const addPayoutMethod = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const db = context.supabase as any;
-    if (data.method_type === "card") {
-      throw new Error("Card payout details cannot be stored. Card payouts are unavailable until secure gateway tokenization is implemented.");
-    }
     const ident = validateIdentifier(data.method_type, data.account_identifier);
     if (data.method_type === "bank_account" && !data.holder_name) {
       throw new Error("Account holder name is required");
