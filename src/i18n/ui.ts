@@ -10,7 +10,6 @@ export function ui(text: string, values?: Record<string, string | number>, langu
   const extraArabic: Record<string, string> = {
     "Gender": "الجنس",
     "Select gender": "اختر الجنس",
-    "Prefer not to say": "أفضل عدم الإفصاح",
     "Male": "ذكر",
     "Female": "أنثى",
     "TRINE AI": "ترين للذكاء الاصطناعي",
