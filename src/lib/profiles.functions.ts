@@ -26,7 +26,7 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
         .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts, created_at")
         .eq("user_id", data.id).maybeSingle(),
       sb.from("portfolio_items")
-        .select("id, title, description, image_url, position, created_at")
+        .select("id, title, description, image_url, project_url, position, created_at")
         .eq("freelancer_id", data.id)
         .order("position", { ascending: true }),
       sb.from("reviews")
@@ -84,7 +84,7 @@ export const myPortfolio = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("portfolio_items")
-      .select("id, title, description, image_url, position, created_at")
+      .select("id, title, description, image_url, project_url, position, created_at")
       .eq("freelancer_id", context.userId)
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
@@ -97,6 +97,7 @@ export const addPortfolioItem = createServerFn({ method: "POST" })
     title: z.string().trim().min(2).max(120),
     description: z.string().trim().max(600).optional().nullable(),
     image_url: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
+    project_url: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
   }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: last } = await context.supabase
@@ -108,6 +109,7 @@ export const addPortfolioItem = createServerFn({ method: "POST" })
       title: data.title,
       description: data.description || null,
       image_url: data.image_url || null,
+      project_url: data.project_url || null,
       position: (last?.position ?? 0) + 1,
     });
     if (error) throw new Error(error.message);
