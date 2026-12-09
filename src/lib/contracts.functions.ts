@@ -302,3 +302,163 @@ export const getMyWallet = createServerFn({ method: "GET" })
       transactions: (txs ?? []).map((tx: any) => ({ ...tx, amount: Number(tx.amount) })),
     };
   });
+
+
+// ============ PRIVATE CONTRACT VIDEO MEETINGS (DAILY) ============
+function dailyApiKey() {
+  const key = process.env.DAILY_API_KEY;
+  if (!key) throw new Error("Video meetings are not configured yet. Add the DAILY_API_KEY secret in Lovable Cloud.");
+  return key;
+}
+
+async function dailyRequest(path: string, method: string, body?: Record<string, unknown>) {
+  const response = await fetch(`https://api.daily.co/v1${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${dailyApiKey()}`,
+      "Content-Type": "application/json",
+    },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    console.error("Daily API request failed:", response.status, result);
+    throw new Error("The video meeting service could not complete this request. Please try again.");
+  }
+  return result;
+}
+
+async function requireContractParty(contractId: string, userId: string) {
+  const db = await admin();
+  const { data: contract, error } = await db.from("contracts")
+    .select("id, client_id, freelancer_id, status")
+    .eq("id", contractId).maybeSingle();
+  if (error) throw new Error(error.message);
+  if (!contract || ![contract.client_id, contract.freelancer_id].includes(userId)) {
+    throw new Error("Contract not found or access denied.");
+  }
+  return { db, contract };
+}
+
+export const getActiveContractVideoMeeting = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ contract_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { db } = await requireContractParty(data.contract_id, context.userId);
+    const { data: meeting, error } = await db.from("contract_video_meetings")
+      .select("id, created_by, status, expires_at, created_at")
+      .eq("contract_id", data.contract_id)
+      .eq("status", "active")
+      .maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!meeting) return null;
+    if (new Date(meeting.expires_at).getTime() <= Date.now()) {
+      await db.from("contract_video_meetings").update({ status: "expired", ended_at: new Date().toISOString() }).eq("id", meeting.id);
+      return null;
+    }
+    return meeting;
+  });
+
+export const createContractVideoMeeting = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ contract_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { db, contract } = await requireContractParty(data.contract_id, context.userId);
+    if (contract.status !== "active") throw new Error("Video meetings are available for active contracts only.");
+    const { data: existing, error: existingError } = await db.from("contract_video_meetings")
+      .select("id, expires_at").eq("contract_id", contract.id).eq("status", "active").maybeSingle();
+    if (existingError) throw new Error(existingError.message);
+    if (existing && new Date(existing.expires_at).getTime() > Date.now()) {
+      throw new Error("There is already an active video meeting for this contract.");
+    }
+    if (existing) {
+      await db.from("contract_video_meetings").update({ status: "expired", ended_at: new Date().toISOString() }).eq("id", existing.id);
+    }
+
+    const roomName = `trine-contract-${contract.id.slice(0, 8)}-${crypto.randomUUID().replaceAll("-", "").slice(0, 16)}`;
+    const expiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
+    const room = await dailyRequest("/rooms", "POST", {
+      name: roomName,
+      privacy: "private",
+      properties: {
+        exp: Math.floor(expiresAt.getTime() / 1000),
+        eject_at_room_exp: true,
+        enable_recording: false,
+        enable_prejoin_ui: true,
+        enable_screenshare: true,
+      },
+    });
+    if (!room?.url || !room?.name) throw new Error("The video meeting service returned an invalid room.");
+    const { data: meeting, error: insertError } = await db.from("contract_video_meetings").insert({
+      contract_id: contract.id,
+      created_by: context.userId,
+      daily_room_name: room.name,
+      daily_room_url: room.url,
+      expires_at: expiresAt.toISOString(),
+      status: "active",
+    }).select("id, created_by, status, expires_at, created_at").single();
+    if (insertError) {
+      await dailyRequest(`/rooms/${encodeURIComponent(room.name)}`, "DELETE").catch(() => null);
+      throw new Error(insertError.message);
+    }
+
+    const otherUserId = context.userId === contract.client_id ? contract.freelancer_id : contract.client_id;
+    await db.rpc("notify_user", {
+      _user_id: otherUserId,
+      _kind: "system",
+      _title: "Video meeting started",
+      _body: "Your contract partner has opened a private video meeting. Join from your contract page.",
+      _link: `/contracts/${contract.id}`,
+    }).catch((error: unknown) => console.warn("Could not send video meeting notification:", error));
+    return meeting;
+  });
+
+export const joinContractVideoMeeting = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ meeting_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { data: meeting, error } = await db.from("contract_video_meetings")
+      .select("id, contract_id, created_by, daily_room_name, daily_room_url, status, expires_at")
+      .eq("id", data.meeting_id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!meeting || meeting.status !== "active" || new Date(meeting.expires_at).getTime() <= Date.now()) {
+      throw new Error("This video meeting has ended or expired.");
+    }
+    const { contract } = await requireContractParty(meeting.contract_id, context.userId);
+    if (contract.status !== "active") throw new Error("This contract is no longer active.");
+    const { data: profile } = await db.from("profiles").select("display_name").eq("id", context.userId).maybeSingle();
+    const userName = (profile?.display_name || "TRINE user").slice(0, 80);
+    const token = await dailyRequest("/meeting-tokens", "POST", {
+      properties: {
+        room_name: meeting.daily_room_name,
+        user_id: context.userId,
+        user_name: userName,
+        is_owner: meeting.created_by === context.userId,
+        exp: Math.min(Math.floor(new Date(meeting.expires_at).getTime() / 1000), Math.floor(Date.now() / 1000) + 60 * 60),
+      },
+    });
+    if (!token?.token) throw new Error("The video meeting service did not issue an access token.");
+    return { room_url: meeting.daily_room_url, token: token.token };
+  });
+
+export const endContractVideoMeeting = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ meeting_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { data: meeting, error } = await db.from("contract_video_meetings")
+      .select("id, contract_id, daily_room_name, status")
+      .eq("id", data.meeting_id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!meeting || meeting.status !== "active") throw new Error("This video meeting is no longer active.");
+    await requireContractParty(meeting.contract_id, context.userId);
+    const { error: updateError } = await db.from("contract_video_meetings")
+      .update({ status: "ended", ended_at: new Date().toISOString() })
+      .eq("id", meeting.id).eq("status", "active");
+    if (updateError) throw new Error(updateError.message);
+    await dailyRequest(`/rooms/${encodeURIComponent(meeting.daily_room_name)}`, "DELETE").catch((error: unknown) => {
+      console.warn("Could not delete Daily room after ending meeting:", error);
+    });
+    return { ok: true };
+  });
