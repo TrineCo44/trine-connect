@@ -89,6 +89,13 @@ function FreelancersPage() {
                   </span>}
                 </div>
                 <div className="text-xs text-muted-foreground">{f.profile?.headline || "—"}</div>
+                <div className="mt-1">
+                  <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
+                    {f.availability_status === "busy" ? ui("Busy with projects")
+                      : f.availability_status === "unavailable" ? ui("Not available")
+                        : ui("Available for work")}
+                  </span>
+                </div>
               </div>
             </div>
             <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{f.bio || "—"}</p>

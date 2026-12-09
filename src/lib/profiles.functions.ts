@@ -23,7 +23,7 @@ export const getFreelancerPublicProfile = createServerFn({ method: "GET" })
         .select("id, display_name, avatar_url, cover_url, headline, country, verification, trust_score, id_verified, rating_avg, rating_count, created_at, account_frozen, account_hidden")
         .eq("id", data.id).maybeSingle(),
       sb.from("freelancer_profiles")
-        .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts, created_at")
+        .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, portfolio_urls, years_experience, languages, rating_avg, rating_count, completed_contracts, created_at, availability_status")
         .eq("user_id", data.id).maybeSingle(),
       sb.from("portfolio_items")
         .select("id, title, description, image_url, position, created_at")

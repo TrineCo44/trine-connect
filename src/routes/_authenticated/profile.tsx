@@ -105,6 +105,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
         portfolio_urls: (me.freelancer?.portfolio_urls ?? []).join("\n"),
         years_experience: me.freelancer?.years_experience ?? "",
         languages: (me.freelancer?.languages ?? []).join(", "),
+        availability_status: me.freelancer?.availability_status ?? "available",
       });
     }
   }, [me, form]);
@@ -135,6 +136,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
       portfolio_urls: form.portfolio_urls ? form.portfolio_urls.split("\n").map((s: string) => s.trim()).filter(Boolean) : [],
       years_experience: form.years_experience ? Number(form.years_experience) : null,
       languages: form.languages ? form.languages.split(",").map((s: string) => s.trim()).filter(Boolean) : [],
+      availability_status: form.availability_status,
     } }),
     onSuccess: () => { toast.success(t("profile.saved") ?? ui("Saved")); qc.invalidateQueries({ queryKey: ["me"] }); },
     onError: (e: any) => toast.error(e?.message ?? ui("Error")),
@@ -332,6 +334,16 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                 <div className="border-t border-border/60 pt-5">
                   <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-primary">{ui("Freelancer profile")}</h3>
                   <div className="space-y-3">
+                    <Field label={ui("Availability")}>
+                      <Select value={form.availability_status} onValueChange={(v) => setForm({ ...form, availability_status: v })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="available">{ui("Available for work")}</SelectItem>
+                          <SelectItem value="busy">{ui("Busy with projects")}</SelectItem>
+                          <SelectItem value="unavailable">{ui("Not available")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </Field>
                     <Field label={ui("Bio")}><Textarea rows={4} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} /></Field>
                     <Field label={ui("Skills (comma separated)")}><Input value={form.skills} onChange={(e) => setForm({ ...form, skills: e.target.value })} /></Field>
                     <div className="grid grid-cols-3 gap-3">

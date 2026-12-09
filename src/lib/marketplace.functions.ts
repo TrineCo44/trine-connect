@@ -202,7 +202,7 @@ export const listFreelancers = createServerFn({ method: "GET" })
     const sb = await admin();
     const { data: rows, error } = await sb
       .from("freelancer_profiles")
-      .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts, created_at")
+      .select("user_id, bio, skills, hourly_rate, hourly_rate_currency, rating_avg, rating_count, completed_contracts, created_at, availability_status")
       .order("rating_avg", { ascending: false })
       .limit(60);
     if (error) throw new Error(error.message);
@@ -345,6 +345,7 @@ export const updateProfile = createServerFn({ method: "POST" })
     portfolio_urls: z.array(z.string()).max(20).optional(),
     years_experience: z.number().int().min(0).max(80).optional().nullable(),
     languages: z.array(z.string()).max(10).optional(),
+    availability_status: z.enum(["available", "busy", "unavailable"]).optional(),
   }).parse(i))
   .handler(async ({ data, context }) => {
     const [{ data: authResult }, { data: roleRows }] = await Promise.all([
@@ -378,6 +379,7 @@ export const updateProfile = createServerFn({ method: "POST" })
         portfolio_urls: data.portfolio_urls ?? [],
         years_experience: data.years_experience ?? null,
         languages: data.languages ?? [],
+        availability_status: data.availability_status ?? "available",
       }).eq("user_id", context.userId);
       if (fErr) throw new Error(fErr.message);
     }

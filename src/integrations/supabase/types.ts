@@ -258,6 +258,7 @@ export type Database = {
       }
       freelancer_profiles: {
         Row: {
+          availability_status: string
           bio: string | null
           completed_contracts: number
           created_at: string
@@ -274,6 +275,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          availability_status?: string
           bio?: string | null
           completed_contracts?: number
           created_at?: string
@@ -289,6 +291,7 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
+          availability_status?: string
           bio?: string | null
           completed_contracts?: number
           created_at?: string
