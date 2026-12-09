@@ -32,7 +32,7 @@ function loadDailyScript() {
   if (!dailyScriptPromise) {
     dailyScriptPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      script.src = "https://unpkg.com/@daily-co/daily-js";
+      script.src = "https://unpkg.com/@daily-co/daily-js@0.95.0";
       script.async = true;
       script.onload = () => window.DailyIframe ? resolve() : reject(new Error("Video service did not initialize."));
       script.onerror = () => reject(new Error("Could not load the video meeting interface."));
