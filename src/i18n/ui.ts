@@ -89,6 +89,7 @@ export function ui(text: string, values?: Record<string, string | number>, langu
     "10. TRINE Pay, payment providers and transaction records": "١٠. ترين باي ومزودو الدفع وسجلات المعاملات",
     "TRINE Pay operations": "عمليات ترين باي",
     "Read-only payment, provider, webhook and ledger monitoring.": "مراقبة للمدفوعات ومزودي الخدمة وإشعارات الويب ودفتر الحسابات للعرض فقط.",
+    "Provider registry controls new routing only; existing Paymob checkout keeps its current configuration.": "يتحكم سجل مزودي الخدمة في مسارات الدفع الجديدة فقط؛ وتظل إعدادات الدفع الحالية عبر باي موب كما هي.",
     "No secrets or raw webhook payloads are shown here.": "لا تُعرض المفاتيح السرية أو بيانات إشعارات الويب الخام هنا.",
     "TRINE Pay migrations must be applied before this dashboard is available.": "يجب تطبيق ترحيلات قاعدة بيانات ترين باي قبل إتاحة لوحة المعلومات هذه.",
     "Payment providers": "مزودو الدفع",
