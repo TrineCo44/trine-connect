@@ -619,7 +619,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
           <p className="text-xs leading-5 text-muted-foreground">{t("withdraw.limitsHint", { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</p>
           {!w && <p className="text-xs text-destructive">{t("withdraw.usdOnly")}</p>}
           {w && (
-            <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => setAmount(String(Math.min(Number(w.available), WITHDRAWAL_MAX_USD).toFixed(2)))}>
+            <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => { setAmount(String(Math.min(Number(w.available), WITHDRAWAL_MAX_USD).toFixed(2))); setRequestKey(crypto.randomUUID()); }}>
               {t("withdraw.withdrawAll", { amount: money(w.currency, Math.min(Number(w.available), WITHDRAWAL_MAX_USD)) })}
             </button>
           )}
