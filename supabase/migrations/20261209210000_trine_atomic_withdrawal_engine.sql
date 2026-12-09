@@ -951,3 +951,116 @@ REVOKE ALL ON FUNCTION public.complete_mutual_contract_cancellation(uuid, uuid)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.complete_mutual_contract_cancellation(uuid, uuid)
   TO service_role;
+
+
+-- One-time opening-balance bootstrap for wallets created before the ledger.
+-- The offset is explicitly an unreconciled clearing asset, not proof of custody
+-- or available cash; finance must reconcile it against provider statements.
+CREATE OR REPLACE FUNCTION public.trine_ensure_wallet_opening_balance(
+  _user_id uuid,
+  _currency text,
+  _available numeric,
+  _in_escrow numeric,
+  _created_by uuid
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  wallet_account_id uuid;
+  escrow_account_id uuid;
+  clearing_account_id uuid;
+  journal_id uuid;
+  opening_total numeric(14,2);
+BEGIN
+  IF _user_id IS NULL OR _created_by IS NULL
+     OR _currency !~ '^[A-Z]{3}$'
+     OR COALESCE(_available, 0) < 0
+     OR COALESCE(_in_escrow, 0) < 0 THEN
+    RAISE EXCEPTION 'Invalid wallet opening balance';
+  END IF;
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES
+    ('wallet:' || _user_id::text || ':' || _currency,
+     'User available wallet liability', 'liability', _user_id, _currency, false),
+    ('escrow:' || _user_id::text || ':' || _currency,
+     'User escrow liability', 'liability', _user_id, _currency, false)
+  ON CONFLICT (account_code) DO NOTHING;
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES (
+    'legacy_opening_clearing:' || _currency,
+    'Legacy wallet opening balance clearing — unreconciled',
+    'asset', NULL, _currency, true
+  )
+  ON CONFLICT (account_code) DO NOTHING;
+
+  SELECT id INTO wallet_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'wallet:' || _user_id::text || ':' || _currency
+     AND owner_user_id = _user_id AND currency = _currency;
+  SELECT id INTO escrow_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'escrow:' || _user_id::text || ':' || _currency
+     AND owner_user_id = _user_id AND currency = _currency;
+  SELECT id INTO clearing_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'legacy_opening_clearing:' || _currency
+     AND is_system = true AND currency = _currency;
+
+  IF wallet_account_id IS NULL OR escrow_account_id IS NULL OR clearing_account_id IS NULL THEN
+    RAISE EXCEPTION 'Could not initialize wallet opening ledger accounts';
+  END IF;
+
+  -- Any existing entry means this wallet already has a ledger history. Do not
+  -- add a second opening balance over transactions already recorded.
+  IF EXISTS (
+    SELECT 1 FROM public.trine_ledger_entries
+     WHERE account_id IN (wallet_account_id, escrow_account_id)
+  ) THEN
+    RETURN;
+  END IF;
+
+  opening_total := COALESCE(_available, 0) + COALESCE(_in_escrow, 0);
+  IF opening_total <= 0 THEN
+    RETURN;
+  END IF;
+
+  INSERT INTO public.trine_ledger_journals(
+    journal_reference, source_type, source_id, currency, status, description, created_by
+  ) VALUES (
+    'OB-' || replace(_user_id::text, '-', '') || '-' || _currency,
+    'wallet_opening_balance', _user_id::text || ':' || _currency,
+    _currency, 'draft',
+    'Legacy wallet balance bootstrap; clearing account requires reconciliation',
+    _created_by
+  ) RETURNING id INTO journal_id;
+
+  INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+  VALUES (journal_id, clearing_account_id, _currency, opening_total, 0,
+          'Unreconciled legacy opening balance offset');
+
+  IF COALESCE(_available, 0) > 0 THEN
+    INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+    VALUES (journal_id, wallet_account_id, _currency, 0, _available,
+            'Opening available wallet liability');
+  END IF;
+  IF COALESCE(_in_escrow, 0) > 0 THEN
+    INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+    VALUES (journal_id, escrow_account_id, _currency, 0, _in_escrow,
+            'Opening escrow wallet liability');
+  END IF;
+
+  PERFORM public.trine_post_ledger_journal(journal_id);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.trine_ensure_wallet_opening_balance(uuid, text, numeric, numeric, uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.trine_ensure_wallet_opening_balance(uuid, text, numeric, numeric, uuid)
+  TO service_role;
