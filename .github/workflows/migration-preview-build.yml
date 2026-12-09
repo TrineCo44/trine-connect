@@ -42,6 +42,12 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Report dependency vulnerabilities
+        run: |
+          npm audit --json > /tmp/full-audit.json || true
+          npm audit --omit=dev --json > /tmp/runtime-audit.json || true
+          node -e "for (const [label, file] of [['all', '/tmp/full-audit.json'], ['runtime', '/tmp/runtime-audit.json']]) { const a = require(file); const v = Object.entries(a.vulnerabilities || {}); console.log(label + ' dependency vulnerabilities: ' + v.length); for (const [name, item] of v.filter(([, item]) => item.severity === 'critical' || item.severity === 'high')) console.log(name + ': ' + item.severity + '; direct=' + item.isDirect + '; fix=' + JSON.stringify(item.fixAvailable)); }"
+
       - name: Install backend dependencies
         run: npm install --prefix backend --no-audit --no-fund
 
