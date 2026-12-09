@@ -56,7 +56,7 @@ const METHOD_META: Record<MethodType, { label: string; group: string; icon: type
   paypal: { label: "withdraw.methods.paypal", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.paypalEmail", placeholder: "withdraw.placeholders.paypal" },
   payoneer: { label: "withdraw.methods.payoneer", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.payoneerId", placeholder: "withdraw.placeholders.payoneer" },
 };
-const METHOD_ORDER = (Object.keys(METHOD_META) as MethodType[]).filter((type) => type !== "card");
+const METHOD_ORDER = (Object.keys(METHOD_META) as MethodType[]).filter((type) => type !== "card" && type !== "paypal");
 
 function mask(type: string, v: string | null) {
   if (!v) return "";
@@ -138,7 +138,7 @@ function WalletPage() {
             }}
           />
           </div>
-          <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!identityVerified || !wallets.some((w) => w.currency === "USD") || !methods?.some((m: any) => m.method_type !== "card" && m.account_identifier)}>
+          <Button className="min-h-11 w-full sm:w-auto" onClick={() => setWithdrawOpen(true)} disabled={!identityVerified || !wallets.some((w) => w.currency === "USD") || !methods?.some((m: any) => m.method_type !== "card" && m.method_type !== "paypal" && m.account_identifier)}>
             <ArrowUpRight className="h-4 w-4" /> {t("withdraw.cta")}
           </Button>
           <Button className="min-h-11 w-full sm:w-auto" variant="outline" onClick={() => setSendOpen(true)}><Send className="h-4 w-4" /> {ui("Send")}</Button>
@@ -358,7 +358,7 @@ function WalletPage() {
       </Dialog>
       <AddMethodDialog open={addOpen} onOpenChange={setAddOpen} onDone={invalidate} />
       <WithdrawDialog open={withdrawOpen} onOpenChange={setWithdrawOpen} wallets={wallets}
-        methods={(methods ?? []).filter((m: any) => m.method_type !== "card" && m.account_identifier) as any[]} fees={fees ?? {}} onDone={invalidate} />
+        methods={(methods ?? []).filter((m: any) => m.method_type !== "card" && m.method_type !== "paypal" && m.account_identifier) as any[]} fees={fees ?? {}} onDone={invalidate} />
     </div>
   );
 }
