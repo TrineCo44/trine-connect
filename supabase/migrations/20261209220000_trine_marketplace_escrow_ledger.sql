@@ -404,3 +404,100 @@ REVOKE ALL ON FUNCTION public.choose_design_contest_winner(uuid, uuid, uuid)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.choose_design_contest_winner(uuid, uuid, uuid)
   TO service_role;
+
+
+CREATE OR REPLACE FUNCTION public.cancel_design_contest(
+  _client_id uuid,
+  _contest_id uuid
+)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  contest_row public.design_contests%ROWTYPE;
+  wallet_row public.wallets%ROWTYPE;
+  wallet_account_id uuid;
+  escrow_account_id uuid;
+  journal_id uuid;
+BEGIN
+  SELECT * INTO contest_row
+    FROM public.design_contests
+   WHERE id = _contest_id
+   FOR UPDATE;
+  IF NOT FOUND OR contest_row.client_id <> _client_id OR contest_row.status <> 'open' THEN
+    RAISE EXCEPTION 'Contest not found or no longer open';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.contest_submissions
+     WHERE contest_id = contest_row.id
+  ) THEN
+    RAISE EXCEPTION 'A contest with entries cannot be cancelled. Choose a winner or contact support.';
+  END IF;
+
+  SELECT * INTO wallet_row
+    FROM public.wallets
+   WHERE user_id = _client_id AND currency::text = 'USD'
+   FOR UPDATE;
+  IF NOT FOUND OR wallet_row.in_escrow < contest_row.prize_amount THEN
+    RAISE EXCEPTION 'Contest prize escrow is missing';
+  END IF;
+  PERFORM public.trine_ensure_wallet_opening_balance(
+    _client_id, 'USD', wallet_row.available, wallet_row.in_escrow, _client_id
+  );
+
+  UPDATE public.wallets
+     SET in_escrow = in_escrow - contest_row.prize_amount,
+         available = available + contest_row.prize_amount,
+         updated_at = now()
+   WHERE user_id = _client_id AND currency::text = 'USD';
+  UPDATE public.design_contests
+     SET status = 'cancelled', updated_at = now()
+   WHERE id = contest_row.id;
+
+  INSERT INTO public.transactions(user_id, kind, amount, currency, note)
+  VALUES (
+    _client_id, 'escrow_refund', contest_row.prize_amount,
+    'USD', 'Cancelled design contest prize refund'
+  );
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES
+    ('wallet:' || _client_id::text || ':USD', 'User available wallet liability', 'liability', _client_id, 'USD', false),
+    ('escrow:' || _client_id::text || ':USD', 'Client escrow liability', 'liability', _client_id, 'USD', false)
+  ON CONFLICT (account_code) DO NOTHING;
+
+  SELECT id INTO wallet_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'wallet:' || _client_id::text || ':USD'
+     AND owner_user_id = _client_id AND currency = 'USD';
+  SELECT id INTO escrow_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'escrow:' || _client_id::text || ':USD'
+     AND owner_user_id = _client_id AND currency = 'USD';
+  IF wallet_account_id IS NULL OR escrow_account_id IS NULL THEN
+    RAISE EXCEPTION 'Could not initialize contest cancellation ledger accounts';
+  END IF;
+
+  INSERT INTO public.trine_ledger_journals(
+    journal_reference, source_type, source_id, currency, status, description, created_by
+  ) VALUES (
+    'CX-' || replace(contest_row.id::text, '-', ''),
+    'contest_refund', contest_row.id::text, 'USD', 'draft',
+    'Return contest prize escrow to client wallet', _client_id
+  ) RETURNING id INTO journal_id;
+
+  INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+  VALUES
+    (journal_id, escrow_account_id, 'USD', contest_row.prize_amount, 0, 'Release contest escrow liability'),
+    (journal_id, wallet_account_id, 'USD', 0, contest_row.prize_amount, 'Restore client wallet liability');
+
+  PERFORM public.trine_post_ledger_journal(journal_id);
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.cancel_design_contest(uuid, uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.cancel_design_contest(uuid, uuid) TO service_role;
