@@ -128,7 +128,7 @@ router.post('/charge', requireAuth, async (req, res) => {
 
     return res.json({
       clientSecret: intention.client_secret,
-      paymobIntentionId: intention.id,
+      paymobIntentionId: String(intention.id),
       checkoutUrl,
       amountUsd: amount,
       amountEgp: (amountEgpPiasters / 100).toFixed(2),
