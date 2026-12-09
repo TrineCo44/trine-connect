@@ -80,6 +80,43 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
   const [securityCodeSent, setSecurityCodeSent] = useState(false);
   const [securityBusy, setSecurityBusy] = useState(false);
   const [visibilityBusy, setVisibilityBusy] = useState(false);
+  const [notificationPreferences, setNotificationPreferences] = useState({
+    new_messages: true,
+    proposal_updates: true,
+    milestone_events: true,
+    wallet_activity: true,
+    product_updates: true,
+  });
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [notificationsSaving, setNotificationsSaving] = useState(false);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    let cancelled = false;
+    (async () => {
+      setNotificationsLoading(true);
+      try {
+        const { data, error } = await (supabase as any)
+          .from("notification_preferences")
+          .select("new_messages, proposal_updates, milestone_events, wallet_activity, product_updates")
+          .eq("user_id", user.id)
+          .maybeSingle();
+        if (error) throw error;
+        if (!cancelled && data) setNotificationPreferences({
+          new_messages: data.new_messages,
+          proposal_updates: data.proposal_updates,
+          milestone_events: data.milestone_events,
+          wallet_activity: data.wallet_activity,
+          product_updates: data.product_updates,
+        });
+      } catch (error: any) {
+        if (!cancelled) toast.error(error?.message ?? ui("Could not load notification preferences."));
+      } finally {
+        if (!cancelled) setNotificationsLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [user?.id]);
 
   useEffect(() => {
     if (me && !form) {
@@ -382,19 +419,40 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
 
           {tab === "notifications" && (
             <SectionCard title={ui("Email & Notifications")} desc={ui("Choose what Trine emails you about.")}>
-              {[
-                ui("New messages from clients or freelancers"),
-                ui("Proposal status updates"),
-                ui("Contract milestone events"),
-                ui("Withdrawal & wallet activity"),
-                ui("Product updates and tips"),
-              ].map((l) => (
-                <div key={l} className="flex items-center justify-between border-t border-border/60 py-3 first:border-t-0 first:pt-0">
-                  <span className="text-sm">{l}</span>
-                  <Switch defaultChecked />
+              {([
+                ["new_messages", ui("New messages from clients or freelancers")],
+                ["proposal_updates", ui("Proposal status updates")],
+                ["milestone_events", ui("Contract milestone events")],
+                ["wallet_activity", ui("Withdrawal & wallet activity")],
+                ["product_updates", ui("Product updates and tips")],
+              ] as const).map(([key, label]) => (
+                <div key={key} className="flex items-center justify-between border-t border-border/60 py-3 first:border-t-0 first:pt-0">
+                  <span className="text-sm">{label}</span>
+                  <Switch
+                    checked={notificationPreferences[key]}
+                    disabled={notificationsLoading || notificationsSaving}
+                    onCheckedChange={(checked) => setNotificationPreferences((current) => ({ ...current, [key]: checked }))}
+                  />
                 </div>
               ))}
-              <Button className="mt-4" disabled>{ui("Save preferences")}</Button>
+              <Button className="mt-4" disabled={notificationsLoading || notificationsSaving} onClick={async () => {
+                if (!user?.id) return;
+                setNotificationsSaving(true);
+                try {
+                  const { error } = await (supabase as any).from("notification_preferences").upsert({
+                    user_id: user.id,
+                    ...notificationPreferences,
+                    updated_at: new Date().toISOString(),
+                  }, { onConflict: "user_id" });
+                  if (error) throw error;
+                  toast.success(ui("Notification preferences saved."));
+                } catch (error: any) {
+                  toast.error(error?.message ?? ui("Could not save notification preferences."));
+                } finally {
+                  setNotificationsSaving(false);
+                }
+              }}>{notificationsSaving ? ui("Saving…") : ui("Save preferences")}</Button>
+              {notificationsLoading && <p className="text-xs text-muted-foreground">{ui("Loading…")}</p>}
             </SectionCard>
           )}
 
