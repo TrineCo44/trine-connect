@@ -97,6 +97,7 @@ function JobDetail() {
       <Card className="mt-6 p-6">
         <h2 className="font-display text-lg font-semibold">{ui("Description")}</h2>
         <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-foreground/85">{job.description}</p>
+        {job.attachments?.length > 0 && <div className="mt-6 border-t border-border/60 pt-5"><h3 className="font-semibold">{ui("Reference images and files")}</h3><div className="mt-3 grid gap-3 sm:grid-cols-2">{job.attachments.map((file: any) => <a key={file.path} href={file.url} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg border border-border/70 p-3 text-sm hover:border-primary">{file.content_type?.startsWith("image/") ? <img src={file.url} alt={file.name} className="h-16 w-16 rounded object-cover"/> : <div className="flex h-16 w-16 items-center justify-center rounded bg-muted"><span className="text-xs font-bold">PDF</span></div>}<span className="min-w-0 truncate">{file.name}</span></a>)}</div></div>}
         {job.skills_required?.length > 0 && (
           <div className="mt-5 flex flex-wrap gap-2">
             {job.skills_required.map((s: string) => (
