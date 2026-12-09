@@ -604,12 +604,15 @@ export const withdrawProposal = createServerFn({ method: "POST" })
     if (!["pending", "shortlisted"].includes(proposal.status)) {
       throw new Error("Only pending or shortlisted proposals can be withdrawn.");
     }
-    const { error: updateError } = await db.from("proposals")
+    const { data: updated, error: updateError } = await db.from("proposals")
       .update({ status: "withdrawn" })
       .eq("id", proposal.id)
       .eq("freelancer_id", context.userId)
-      .in("status", ["pending", "shortlisted"]);
+      .in("status", ["pending", "shortlisted"])
+      .select("id")
+      .maybeSingle();
     if (updateError) throw new Error(updateError.message);
+    if (!updated) throw new Error("This proposal has already changed and can no longer be withdrawn.");
 
     const { data: job } = await db.from("jobs").select("client_id, title").eq("id", proposal.job_id).maybeSingle();
     if (job?.client_id) {
