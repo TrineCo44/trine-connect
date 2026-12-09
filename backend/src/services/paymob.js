@@ -29,7 +29,7 @@ async function createIntention({
       currency,
       payment_methods: integrationIds,
       billing_data: billingData,
-      merchant_order_id: merchantOrderId,
+      special_reference: merchantOrderId,
       redirection_url: redirectionUrl,
       extras: {},
     },
