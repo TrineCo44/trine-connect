@@ -630,7 +630,7 @@ export const saveJobAlert = createServerFn({ method: "POST" })
     const db = await admin();
     const { error } = await db.from("job_alerts").upsert({
       user_id: context.userId,
-      query: data.query || null,
+      query: data.query || "",
       category: data.category || "all",
       active: true,
     }, { onConflict: "user_id,query,category" });
