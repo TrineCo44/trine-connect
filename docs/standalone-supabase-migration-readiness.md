@@ -40,7 +40,7 @@ Updated: 2026-12-10
 - Added basic per-user throttling for payment-intention requests.
 - Added admin dispute review and resolution: release escrow or refund escrow, optionally refund the 5% client fee, with a required resolution note and notifications to both parties.
 - Regenerated TypeScript database types and added English/Arabic wallet transaction labels.
-- CI currently reports 0 high/critical runtime dependency vulnerabilities and 0 high/critical backend dependency vulnerabilities; 4 moderate findings remain in the full dependency tree.
+- Latest CI reports 0 high/critical runtime dependency vulnerabilities and 0 high/critical backend dependency vulnerabilities; 4 moderate findings remain in the full dependency tree.
 
 ## Owner actions still required
 
