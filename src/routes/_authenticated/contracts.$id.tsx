@@ -19,6 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
+import { ContractVideoMeeting } from "@/components/contracts/contract-video-meeting";
 import { Plus, Coins, CheckCircle2, AlertTriangle, FileDown, Link2 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/contracts/$id")({
@@ -61,6 +62,8 @@ function ContractDetail() {
       <div className="mb-6 rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 p-6 shadow-soft sm:p-8"><div className="text-[11px] font-bold uppercase tracking-[0.22em] text-primary/70">TRINE WORKSPACE</div><div className="mt-2 text-sm font-medium text-muted-foreground">{t("contract.title")}</div>
       <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{ui("With")} {other?.display_name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span className="rounded-full bg-background/80 px-3 py-1.5 font-semibold text-foreground">{c.currency} {c.total_amount}</span><Badge variant="secondary">{ui(c.status)}</Badge></div></div>
+      {isClientOrFreelancer(user?.id, c.client_id, c.freelancer_id) && c.status === "active" && <ContractVideoMeeting contractId={c.id} />}
+
       {isClientOrFreelancer(user?.id, c.client_id, c.freelancer_id) && c.status === "active" && (
         <div className="mt-4 rounded-2xl border border-border/60 bg-card/80 p-5 shadow-soft">
           {c.cancellationRequest?.status === "pending" ? (

@@ -74,7 +74,14 @@ const SECTIONS: { h: string; p: string[] }[] = [
     ],
   },
   {
-    h: "9. Liability and changes",
+    h: "9. Video meetings",
+    p: [
+      "TRINE may provide private video meetings for the two participants in an active contract through Daily. Only the client and freelancer named on that contract may create, join or end its meeting. Meeting rooms expire automatically, and recording is disabled by TRINE.",
+      "Do not record, redistribute, or share another participant's video, audio, screen content, or personal information without their permission and any consent required by law. Users are responsible for their conduct during calls and must not use meetings for harassment, fraud, illegal activity, or attempts to move protected payments off the platform. Daily provides the underlying video service and its service terms also apply.",
+    ],
+  },
+  {
+    h: "10. Liability and changes",
     p: [
       "Trine provides the platform \"as is\" and is not liable for the quality of work delivered between users. We may update these terms; material changes will be announced in the app.",
     ],

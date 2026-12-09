@@ -21,6 +21,7 @@ TRINE supports clients and freelancers through job posts, proposals, contracts, 
 When a client accepts a freelancer's proposal, a contract is created between those two users. TRINE provides the marketplace and dispute process; TRINE is not a party to the user contract and does not employ freelancers.
 A client can also purchase a freelancer's fixed-price service package directly. The package describes its scope, price, delivery time and included revisions; an order creates a contract and reserves the package amount in escrow from the client's USD wallet.
 Clients can publish design contests by funding the USD prize and the 5% client platform fee in advance. Freelancers submit a link to their work and the client selects one winning entry. The winner receives 100% of the published prize. Refunds are only available where the contest flow permits cancellation.
+Active contracts also support private video meetings through Daily. Only the client and freelancer on that active contract can create, join, or end the meeting. Rooms expire after two hours. Recording is disabled. The Daily API key stays server-side; TRINE issues short-lived meeting tokens only after checking contract membership. Video meetings require the DAILY_API_KEY secret and the contract_video_meetings database migration to be configured.
 
 ## How escrow, milestones and disputes work
 A client funds a milestone before work starts. The amount is held in escrow and released to the freelancer after the client approves the delivery.
@@ -54,6 +55,7 @@ Signing out other devices requires an email verification code. Successful verifi
 2. Use: matching clients and freelancers, direct service orders, funded design contests, escrow holding and release, commission and trust-score calculations, notifications, fraud prevention and legal compliance. Withdrawal eligibility is checked against verified identity status.
 3. Visibility: visible freelancer profiles, published service packages, ratings, reviews and portfolio items may be public. Hidden accounts are excluded from discovery. Client company details are shown in client account mode, not freelancer account mode. Contest entries are visible only to the contest owner and submitting freelancer. Email, wallet details, private messages, invoices and dispute notes are never public.
 4. Sharing: data is shared with payment and hosting providers only as needed to operate the service. Personal data is not sold. Dispute evidence is shared only with the other dispute party and TRINE's review team.
+5. Video meetings: Daily provides the video service. TRINE shares the meeting room identifier and participant display name/account identifier with Daily; audio, video and screen-sharing media are transmitted through Daily. TRINE-created rooms have recording disabled. Daily may process connection information such as IP addresses in service logs. Daily's privacy and data-protection terms also apply.
 5. Retention/deletion: deletion is subject to the blockers described above. Required financial and audit records are retained in a restricted archive; other profile data is removed as part of deletion.
 6. Security: row-level security rules restrict account access to each user's own records. Suspected breaches should be reported through the Help page.
 7. Cookies: essential browser/session technologies are always active for core functionality, security and remembering consent. Optional functional technologies may remember preferences. Analytics and marketing technologies must remain disabled unless the user consents. Cookie choices are stored in the browser and can be changed or withdrawn through Cookie Settings in the site footer.
@@ -70,6 +72,7 @@ Signing out other devices requires an email verification code. Successful verifi
 - Prohibited conduct includes fraud, fake profiles, off-platform payment requests intended to avoid commission, harassment, illegal work and sharing another person's private data. Violations may lead to withheld funds and account termination.
 - Hiding an account does not cancel jobs, contracts, messages, disputes or payment obligations.
 - TRINE provides the platform "as is" and is not liable for the quality of work delivered between users. Material Terms changes are announced in the app.
+- Private Daily video meetings are available only to the two participants in an active contract. Meeting rooms expire automatically and recording is disabled. Users must not record, redistribute, or share another participant's media or personal information without permission and any consent required by law. Daily's service terms also apply.
 
 ## TRINE AI plans and behavior
 The initial configured AI plan catalog is:
