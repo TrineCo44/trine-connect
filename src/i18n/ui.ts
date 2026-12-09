@@ -8,6 +8,9 @@ import phrases from "./ui-ar.json";
 export function ui(text: string, values?: Record<string, string | number>, language = i18n.language): string {
   const key = text.replace(/\s+/g, " ").trim();
   const extraArabic: Record<string, string> = {
+    "Withdraw": "سحب العرض",
+    "Proposal withdrawn.": "تم سحب العرض.",
+    "A freelancer withdrew a proposal": "قام مستقل بسحب عرضه",
     "Gender": "الجنس",
     "Select gender": "اختر الجنس",
     "Male": "ذكر",
