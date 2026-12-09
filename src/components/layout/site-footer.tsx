@@ -37,6 +37,7 @@ export function SiteFooter() {
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
             <li><Link to="/terms" className="transition-colors hover:text-primary hover:underline">{t("footer.terms")}</Link></li>
             <li><Link to="/privacy" className="transition-colors hover:text-primary hover:underline">{t("footer.privacy")}</Link></li>
+            <li><button type="button" onClick={() => window.dispatchEvent(new Event("trine:open-cookie-settings"))} className="text-start transition-colors hover:text-primary hover:underline">{ui("Cookie Settings")}</button></li>
           </ul>
         </div>
       </div>

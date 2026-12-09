@@ -498,6 +498,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
 
           {tab === "account" && (
             <SectionCard title={ui("Account")} desc={ui("Manage your Trine account.")}>
+              <Row label={ui("Cookie Settings")} hint={ui("Review or change the optional cookies and similar technologies you allow TRINE to use.")} action={<Button variant="outline" size="sm" onClick={() => window.dispatchEvent(new Event("trine:open-cookie-settings"))}>{ui("Manage")}</Button>} />
               <Row label={ui("Download my data")} hint={ui("Export a copy of your account data")} action={<Button variant="outline" size="sm" disabled>{ui("Request export")}</Button>} />
               <Row label={ui("Hide account")} hint={ui("Temporarily hide your profile and services from discovery. You can make them visible again at any time.")} action={<Switch checked={accountHidden} disabled={visibilityBusy} onCheckedChange={async (hidden) => {
                 setVisibilityBusy(true);

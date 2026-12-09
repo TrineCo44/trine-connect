@@ -30,6 +30,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Toaster } from "@/components/ui/sonner";
 import { TrineAiAssistant } from "@/components/ai/trine-ai-assistant";
+import { CookieConsent } from "@/components/privacy/cookie-consent";
 
 initI18n();
 
@@ -155,6 +156,7 @@ function RootComponent() {
         <AuthAwareFooter />
         <MobileBottomNav user={user} />
         <TrineAiAssistant hasMobileNav={!!user} />
+        <CookieConsent />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>
