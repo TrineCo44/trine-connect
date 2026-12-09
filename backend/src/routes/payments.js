@@ -6,6 +6,32 @@ const crypto = require('crypto');
 const requireAuth = require('../middleware/require-auth');
 
 const router = express.Router();
+const chargeAttempts = new Map();
+
+function limitPaymentIntentRequests(req, res, next) {
+  const now = Date.now();
+  const windowMs = 60_000;
+  const limit = 8;
+  const current = chargeAttempts.get(req.user.id);
+  const recent = current && now - current.startedAt < windowMs
+    ? current
+    : { startedAt: now, count: 0 };
+
+  if (recent.count >= limit) {
+    res.setHeader('Retry-After', Math.ceil((recent.startedAt + windowMs - now) / 1000));
+    return res.status(429).json({ error: 'Too many payment attempts. Please wait one minute and try again.' });
+  }
+
+  recent.count += 1;
+  chargeAttempts.set(req.user.id, recent);
+
+  if (chargeAttempts.size > 10000) {
+    for (const [userId, entry] of chargeAttempts) {
+      if (now - entry.startedAt >= windowMs) chargeAttempts.delete(userId);
+    }
+  }
+  return next();
+}
 
 function billingField(input, key, fallback = 'NA') {
   const value = input && typeof input[key] === 'string' ? input[key].trim() : '';
@@ -40,7 +66,7 @@ function buildBillingData(input, user) {
  * Frontend takes the returned client_secret and renders Paymob's
  * unified checkout with it.
  */
-router.post('/charge', requireAuth, async (req, res) => {
+router.post('/charge', requireAuth, limitPaymentIntentRequests, async (req, res) => {
   try {
     const { amountUsd, billingData = {}, requestKey } = req.body;
     const amount = Number(amountUsd);
