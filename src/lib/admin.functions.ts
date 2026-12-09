@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export const getAdminOverview = createServerFn({ method: "GET" })
@@ -19,6 +20,8 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       if (t.kind === "escrow_fund") gmv[t.currency] = (gmv[t.currency] ?? 0) + Number(t.amount);
       if (t.kind === "commission_client" || t.kind === "commission_freelancer") {
         commission[t.currency] = (commission[t.currency] ?? 0) + Number(t.amount);
+      } else if (t.kind === "commission_refund") {
+        commission[t.currency] = (commission[t.currency] ?? 0) - Number(t.amount);
       }
     }
     return {
@@ -27,6 +30,34 @@ export const getAdminOverview = createServerFn({ method: "GET" })
       gmv, commission,
       recentTransactions: recentTx ?? [],
     };
+  });
+
+
+export const adminResolveDispute = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    id: z.string().uuid(),
+    decision: z.enum(["release", "refund"]),
+    refund_client_fee: z.boolean().default(false),
+    resolution_note: z.string().trim().min(10).max(2000),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: isAdmin } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (!isAdmin) throw new Error("Forbidden");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await supabaseAdmin.rpc("resolve_milestone_dispute", {
+      _admin_id: context.userId,
+      _dispute_id: data.id,
+      _decision: data.decision,
+      _refund_client_fee: data.refund_client_fee,
+      _resolution_note: data.resolution_note,
+    });
+    if (error) throw new Error(error.message);
+    return result;
   });
 
 
