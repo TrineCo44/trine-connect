@@ -98,3 +98,30 @@ test("TRINE Pay legal disclosures have Arabic translations", () => {
   ];
   for (const copy of legalCopy) assert.notEqual(ui(copy, {}, "ar"), copy, `Missing Arabic legal translation: ${copy.slice(0, 60)}`);
 });
+
+test("TRINE Pay admin dashboard labels have Arabic translations", () => {
+  const labels = [
+    "TRINE Pay operations",
+    "Read-only payment, provider, webhook and ledger monitoring.",
+    "Payment providers",
+    "Payment intents",
+    "Webhook events",
+    "Ledger journals",
+    "No secrets or raw webhook payloads are shown here.",
+    "Provider activation remains disabled until onboarding and legal approval are complete.",
+    "Sandbox / not approved",
+    "Signature verified",
+    "Signature not verified",
+    "card_acquirer",
+    "bank_transfer",
+    "mobile_money",
+    "sandbox",
+    "live",
+    "requires_action",
+    "processed",
+    "refunded"
+  ];
+  for (const label of labels) {
+    assert.notEqual(ui(label, {}, "ar"), label, `Missing Arabic translation: ${label}`);
+  }
+});
