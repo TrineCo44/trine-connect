@@ -63,3 +63,8 @@ test('rejects missing, malformed and wrong-length HMAC values', () => {
   assert.equal(verifyTransactionHmac(transaction, 'not-a-signature'), false);
   assert.equal(verifyTransactionHmac(transaction, 'a'.repeat(127)), false);
 });
+
+test('treats null callback fields as empty strings when signing', () => {
+  const withNull = { ...transaction, source_data: { ...transaction.source_data, pan: null } };
+  assert.equal(verifyTransactionHmac(withNull, sign(withNull)), true);
+});
