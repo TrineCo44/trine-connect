@@ -225,11 +225,12 @@ export const approveMilestone = createServerFn({ method: "POST" })
 
     const { data: latest, error: submissionLookupError } = await db.from("milestone_submissions").select("id")
       .eq("milestone_id", milestone.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
-    if (submissionLookupError) throw new Error(submissionLookupError.message);
-    if (latest) {
+    if (submissionLookupError) {
+      console.error("[TRINE Pay] Could not load the approved submission:", submissionLookupError.message);
+    } else if (latest) {
       const { error: submissionUpdateError } = await db.from("milestone_submissions")
         .update({ status: "approved", reviewed_at: new Date().toISOString() }).eq("id", latest.id);
-      if (submissionUpdateError) throw new Error(submissionUpdateError.message);
+      if (submissionUpdateError) console.error("[TRINE Pay] Could not mark submission approved:", submissionUpdateError.message);
     }
     const { error: notificationError } = await db.rpc("notify_user", {
       _user_id: contract.freelancer_id,
@@ -238,7 +239,7 @@ export const approveMilestone = createServerFn({ method: "POST" })
       _body: milestone.title,
       _link: `/contracts/${milestone.contract_id}`,
     });
-    if (notificationError) throw new Error(notificationError.message);
+    if (notificationError) console.error("[TRINE Pay] Could not send release notification:", notificationError.message);
 
     return { ok: true, payout: Number(payout) };
   });
