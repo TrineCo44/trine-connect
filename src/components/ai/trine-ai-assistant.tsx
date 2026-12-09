@@ -15,6 +15,8 @@ import {
   Copy, RotateCcw, WandSparkles,
 } from "lucide-react";
 
+const TRINE_MARK = "data:image/webp;base64,B64";
+
 type Mode = "chat" | "job" | "proposal" | "profile" | "budget";
 type ChatMessage = { role: "user" | "assistant"; content: string };
 
@@ -95,9 +97,14 @@ export function TrineAiAssistant() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button size="sm" className="h-10 gap-1.5 rounded-full bg-gold-action px-3 text-gold-action-foreground shadow-soft hover:bg-gold-action/90">
-          <Sparkles className="h-4 w-4" />
-          <span className="hidden min-[420px]:inline">{ui("TRINE AI")}</span>
+        <Button
+          type="button"
+          size="icon"
+          aria-label={ui("Open TRINE AI assistant")}
+          title={ui("TRINE AI")}
+          className="fixed bottom-6 right-6 z-[60] h-14 w-14 rounded-full border-2 border-white/90 bg-white p-1.5 text-primary shadow-[0_0_0_4px_rgba(34,197,94,0.16),0_0_24px_rgba(34,197,94,0.72)] transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-[0_0_0_5px_rgba(34,197,94,0.22),0_0_30px_rgba(34,197,94,0.9)] focus-visible:ring-4 focus-visible:ring-green-400/50"
+        >
+          <img src={TRINE_MARK} alt="" className="h-full w-full rounded-full object-cover" />
         </Button>
       </DialogTrigger>
       <DialogContent className="flex h-[min(88vh,760px)] w-[calc(100vw-1rem)] max-w-3xl flex-col gap-0 overflow-hidden rounded-2xl border-border p-0 sm:w-[calc(100vw-3rem)]">
