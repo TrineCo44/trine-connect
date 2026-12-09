@@ -76,3 +76,5 @@ export const getTrinePayAdminOverview = createServerFn({ method: "GET" })
       journals: journals.data ?? [],
     };
   });
+
+// TRINE Pay admin monitoring intentionally exposes only operational metadata.
