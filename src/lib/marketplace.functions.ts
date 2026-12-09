@@ -619,7 +619,7 @@ export const getJobFreelancerMatches = createServerFn({ method: "GET" })
     if (profilesError) throw new Error(profilesError.message);
     const profileById = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
 
-    const normalize = (value: string) => value.toLocaleLowerCase().replace(/[^\\p{L}\\p{N}+#. ]/gu, " ").replace(/\s+/g, " ").trim();
+    const normalize = (value: string) => value.toLocaleLowerCase().replace(/[^\p{L}\p{N}+#. ]/gu, " ").replace(/\s+/g, " ").trim();
     const requiredSkills = [...new Set((job.skills_required ?? []).map((skill: string) => normalize(skill)).filter(Boolean))];
     const jobText = normalize([job.title, job.category, job.description].filter(Boolean).join(" "));
     const jobTerms = [...new Set(jobText.split(" ").filter((word: string) => word.length >= 4))].slice(0, 40);
