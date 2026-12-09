@@ -1,9 +1,46 @@
 const { createClient } = require('@supabase/supabase-js');
 
-// Use the SERVICE ROLE key here, not the anon key — this backend runs
-// server-side and needs to bypass row-level security to credit/debit
-// any freelancer's balance. NEVER ship the service role key to the
-// frontend/Lovable app; it only belongs in this backend's environment.
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY);
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseSecretKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!supabaseUrl || !supabaseSecretKey) {
+  const missing = [
+    ...(!supabaseUrl ? ['SUPABASE_URL'] : []),
+    ...(!supabaseSecretKey ? ['SUPABASE_SERVICE_ROLE_KEY'] : []),
+  ];
+  throw new Error(`Missing required Supabase environment variable(s): ${missing.join(', ')}`);
+}
+
+// Supabase's newer sb_secret_ keys are API keys, not JWTs. Send them via
+// apikey and avoid treating them as a Bearer access token. Legacy service_role
+// JWT keys continue to work with the same client.
+function createSupabaseFetch(apiKey) {
+  return (input, init) => {
+    const headers = new Headers(
+      typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined,
+    );
+
+    if (init?.headers) {
+      new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+    }
+
+    if (apiKey.startsWith('sb_secret_') && headers.get('Authorization') === `Bearer ${apiKey}`) {
+      headers.delete('Authorization');
+    }
+
+    headers.set('apikey', apiKey);
+    return fetch(input, { ...init, headers });
+  };
+}
+
+const supabase = createClient(supabaseUrl, supabaseSecretKey, {
+  global: {
+    fetch: createSupabaseFetch(supabaseSecretKey),
+  },
+  auth: {
+    persistSession: false,
+    autoRefreshToken: false,
+  },
+});
 
 module.exports = supabase;
