@@ -72,7 +72,7 @@ export function CookieConsent() {
       {showBanner && (
         <section
           aria-label={ui("Cookie preferences")}
-          className="fixed inset-x-3 bottom-3 z-[80] mx-auto max-w-2xl rounded-2xl border border-border bg-card p-4 shadow-2xl sm:inset-x-auto sm:bottom-5 sm:right-5 sm:w-[min(42rem,calc(100vw-2.5rem))] sm:p-5"
+          className="fixed inset-x-3 bottom-20 z-[80] mx-auto max-w-2xl rounded-2xl border border-border bg-card p-4 shadow-2xl sm:inset-x-auto sm:bottom-5 sm:left-5 sm:right-auto sm:w-[min(42rem,calc(100vw-2.5rem))] sm:p-5"
           dir="auto"
         >
           <div className="flex items-start gap-3">
