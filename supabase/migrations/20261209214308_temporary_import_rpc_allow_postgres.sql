@@ -1,0 +1,2 @@
+-- Historical permission adjustment for the one-time backup import RPC.
+-- The temporary import RPC is intentionally not recreated on fresh installations.
