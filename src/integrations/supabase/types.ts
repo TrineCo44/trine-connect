@@ -18,6 +18,7 @@ export type Database = {
         Row: {
           archived_at: string
           contracts: NonNullable<Json>
+          contract_invoices: NonNullable<Json>
           id: string
           invoices: NonNullable<Json>
           milestones: NonNullable<Json>
@@ -34,6 +35,7 @@ export type Database = {
         Insert: {
           archived_at?: string
           contracts?: NonNullable<Json>
+          contract_invoices?: NonNullable<Json>
           id?: string
           invoices?: NonNullable<Json>
           milestones?: NonNullable<Json>
@@ -49,6 +51,7 @@ export type Database = {
         Update: {
           archived_at?: string
           contracts?: NonNullable<Json>
+          contract_invoices?: NonNullable<Json>
           id?: string
           invoices?: NonNullable<Json>
           milestones?: NonNullable<Json>
@@ -304,6 +307,89 @@ export type Database = {
           years_experience?: number | null
         }
         Relationships: []
+      }
+      contract_invoices: {
+        Row: {
+          client_id: string
+          client_name: string | null
+          commission_amount: number
+          contract_id: string
+          created_at: string
+          currency: string
+          freelancer_id: string | null
+          freelancer_name: string | null
+          gross_amount: number
+          id: string
+          invoice_number: string
+          issued_at: string
+          job_id: string
+          job_title: string
+          milestone_id: string
+          milestone_title: string
+          net_amount: number
+        }
+        ComputedFields: never
+        Insert: {
+          client_id: string
+          client_name?: string | null
+          commission_amount?: number
+          contract_id: string
+          created_at?: string
+          currency: string
+          freelancer_id?: string | null
+          freelancer_name?: string | null
+          gross_amount: number
+          id?: string
+          invoice_number: string
+          issued_at?: string
+          job_id: string
+          job_title: string
+          milestone_id: string
+          milestone_title: string
+          net_amount: number
+        }
+        Update: {
+          client_id?: string
+          client_name?: string | null
+          commission_amount?: number
+          contract_id?: string
+          created_at?: string
+          currency?: string
+          freelancer_id?: string | null
+          freelancer_name?: string | null
+          gross_amount?: number
+          id?: string
+          invoice_number?: string
+          issued_at?: string
+          job_id?: string
+          job_title?: string
+          milestone_id?: string
+          milestone_title?: string
+          net_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contract_invoices_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_invoices_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contract_invoices_milestone_id_fkey"
+            columns: ["milestone_id"]
+            isOneToOne: true
+            referencedRelation: "milestones"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       invoices: {
         Row: {
