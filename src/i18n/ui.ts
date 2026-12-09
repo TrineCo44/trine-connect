@@ -8,6 +8,11 @@ import phrases from "./ui-ar.json";
 export function ui(text: string, values?: Record<string, string | number>, language = i18n.language): string {
   const key = text.replace(/\s+/g, " ").trim();
   const extraArabic: Record<string, string> = {
+    "Gender": "الجنس",
+    "Select gender": "اختر الجنس",
+    "Prefer not to say": "أفضل عدم الإفصاح",
+    "Male": "ذكر",
+    "Female": "أنثى",
     "TRINE AI": "ترين للذكاء الاصطناعي",
     "TRINE AI control center": "مركز التحكم في ترين للذكاء الاصطناعي",
     "Manage availability, model, instructions, usage costs, and subscription allowances. API keys remain server-side secrets.": "تحكم في التوفر والنموذج والتعليمات وتكاليف الاستخدام وحدود الاشتراكات. تظل مفاتيح API محفوظة بأمان على الخادم.",
