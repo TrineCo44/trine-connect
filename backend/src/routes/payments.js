@@ -83,6 +83,7 @@ router.post('/charge', requireAuth, async (req, res) => {
       integrationIds: [config.paymob.integrationIdCard],
       merchantOrderId,
       redirectionUrl: undefined,
+      notificationUrl: config.paymob.notificationUrl,
     });
 
     const paymobOrderId = Number(intention.intention_order_id);
