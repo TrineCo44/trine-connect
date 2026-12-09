@@ -33,14 +33,40 @@ Current assistant mode: ${mode}.
 Mode guidance: ${MODE_GUIDANCE[mode]}
 `.trim();
 
+const CREDIT_COST: Record<z.infer<typeof requestSchema>["mode"], number> = {
+  chat: 1,
+  job: 2,
+  proposal: 2,
+  profile: 2,
+  budget: 3,
+};
+
 const recentRequests = new Map<string, number[]>();
 function enforceBestEffortRateLimit(userId: string) {
   const now = Date.now();
   const recent = (recentRequests.get(userId) ?? []).filter((time) => now - time < 10 * 60_000);
-  if (recent.length >= 12) throw new Error("You've reached the TRINE AI limit for now. Please try again in a few minutes.");
+  if (recent.length >= 12) throw new Error("You've reached the short-term TRINE AI request limit. Please try again in a few minutes.");
   recent.push(now);
   recentRequests.set(userId, recent);
 }
+
+export const getTrineAiUsage = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await (context.supabase as any).rpc("get_trine_ai_usage");
+    if (error) {
+      console.error("[TRINE AI] Could not load credit balance:", error.message);
+      throw new Error("Could not load your TRINE AI credit balance.");
+    }
+    return data as {
+      plan_key: string;
+      plan_name: string;
+      credits_limit: number;
+      credits_used: number;
+      credits_remaining: number;
+      month_start: string;
+    };
+  });
 
 export const askTrineAi = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -53,6 +79,23 @@ export const askTrineAi = createServerFn({ method: "POST" })
       throw new Error("TRINE AI is not connected yet. An administrator needs to add the OPENAI_API_KEY secret in Lovable Cloud.");
     }
 
+    const cost = CREDIT_COST[data.mode];
+    const { data: reservation, error: reserveError } = await (context.supabase as any)
+      .rpc("consume_trine_ai_credits", { p_credits: cost });
+    if (reserveError) {
+      console.error("[TRINE AI] Credit reservation failed:", reserveError.message);
+      throw new Error("TRINE AI couldn't check your credit balance. Please try again.");
+    }
+    if (!reservation?.ok) {
+      throw new Error("You've used all your monthly TRINE AI credits. Upgrade your plan or wait until your credits renew.");
+    }
+
+    const refundCredits = async () => {
+      const { error } = await (context.supabase as any)
+        .rpc("refund_trine_ai_credits", { p_credits: cost });
+      if (error) console.error("[TRINE AI] Could not refund reserved credits:", error.message);
+    };
+
     const history = data.history.slice(-10).map((item) => ({
       role: item.role,
       content: item.content.slice(0, 4_000),
@@ -62,28 +105,36 @@ export const askTrineAi = createServerFn({ method: "POST" })
       { role: "user", content: data.message },
     ];
 
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model: process.env.TRINE_AI_MODEL || "gpt-6-luna",
-        instructions: instructions(data.mode, data.language),
-        input,
-        max_output_tokens: 1_200,
-        store: false,
-      }),
-      signal: AbortSignal.timeout(45_000),
-    });
+    let response: Response;
+    try {
+      response = await fetch("https://api.openai.com/v1/responses", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: process.env.TRINE_AI_MODEL || "gpt-6-luna",
+          instructions: instructions(data.mode, data.language),
+          input,
+          max_output_tokens: 1_200,
+          store: false,
+        }),
+        signal: AbortSignal.timeout(45_000),
+      });
+    } catch (error) {
+      await refundCredits();
+      console.error("[TRINE AI] Provider request failed:", error);
+      throw new Error("TRINE AI couldn't connect right now. Your credits have been returned.");
+    }
 
     if (!response.ok) {
+      await refundCredits();
       const payload = await response.json().catch(() => null) as { error?: { message?: string } } | null;
       console.error("[TRINE AI] Provider request failed:", response.status, payload?.error?.message ?? "Unknown error");
-      if (response.status === 401) throw new Error("TRINE AI connection failed. Please ask the administrator to check the API key.");
-      if (response.status === 429) throw new Error("TRINE AI is busy or its API usage limit has been reached. Please try again shortly.");
-      throw new Error("TRINE AI couldn't complete that request. Please try again.");
+      if (response.status === 401) throw new Error("TRINE AI connection failed. Please ask the administrator to check the API key. Your credits have been returned.");
+      if (response.status === 429) throw new Error("TRINE AI is busy or its API usage limit has been reached. Your credits have been returned.");
+      throw new Error("TRINE AI couldn't complete that request. Your credits have been returned.");
     }
 
     const payload = await response.json() as {
@@ -93,6 +144,11 @@ export const askTrineAi = createServerFn({ method: "POST" })
     const answer = payload.output_text?.trim()
       || payload.output?.flatMap((item) => item.content ?? []).find((part) => part.type === "output_text")?.text?.trim();
 
-    if (!answer) throw new Error("TRINE AI returned an empty response. Please try again.");
-    return { answer };
+    if (!answer) {
+      await refundCredits();
+      throw new Error("TRINE AI returned an empty response. Your credits have been returned.");
+    }
+
+    const { data: usage } = await (context.supabase as any).rpc("get_trine_ai_usage");
+    return { answer, usage };
   });

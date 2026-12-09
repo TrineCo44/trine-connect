@@ -9,6 +9,12 @@ export function ui(text: string, values?: Record<string, string | number>, langu
   const key = text.replace(/\s+/g, " ").trim();
   const extraArabic: Record<string, string> = {
     "TRINE AI": "ترين للذكاء الاصطناعي",
+    "Free": "مجاني",
+    "Starter": "المبتدئ",
+    "Pro": "احترافي",
+    "Business": "الأعمال",
+    "Monthly AI allowance": "رصيد الذكاء الاصطناعي الشهري",
+    "{{remaining}} AI credits left this month": "متبقي {{remaining}} رصيد ذكاء اصطناعي هذا الشهر",
     "Your freelance assistant, built into TRINE.": "مساعدك للعمل الحر، مدمج داخل ترين.",
     "Work smarter": "اعمل بذكاء أكبر",
     "Ask anything": "اسأل عن أي شيء",
