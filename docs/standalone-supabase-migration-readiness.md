@@ -11,14 +11,14 @@ Updated: 2026-12-10
 - Migration branch: `migration/standalone-supabase-clean-start`.
 - Draft review: [PR #81](https://github.com/TrineCo44/trine-connect/pull/81).
 - Vercel preview: [Open current preview](https://trine-connect-git-migrati-62ee5d-trinecoservices-3098s-projects.vercel.app).
-- Latest verified preview deployment: READY, commit `a3235b8a62690e32f71aeb3e1af06296a4fe4692`.
+- Latest verified preview deployment: READY, commit `a3235b8a62690e32f71aeb3e1af06296a4fe4692`. This preview is behind the newest Paymob concurrency-hardening commits; those latest commits have GitHub CI checks running and need a fresh Vercel preview before browser acceptance testing.
 - Latest GitHub Actions build, backend syntax check, and TypeScript check: SUCCESS.
 
 ## Database verification
 
 - 42 public tables; RLS enabled on all 42.
 - 75 public RLS policies.
-- 82 remote migration versions; all 82 have matching local migration files.
+- 83 remote migration versions; all 83 have matching local migration files.
 - 0 auth users and 0 profiles, consistent with the approved clean-start plan.
 - TRINE AI seed data retained: 4 plans and 1 settings row.
 - Storage buckets created: private chat attachments, private deliverables, public profile covers.
@@ -34,7 +34,7 @@ Updated: 2026-12-10
 - Kept service-role operations server-only; verified no service-role key is committed in the app environment file or example.
 - Protected wallet, escrow, withdrawal, proposal, profile, review, and invoice write paths.
 - Enforced 5% client fee and 0% freelancer commission for milestone, auto-release, contest, and invoice paths.
-- Added atomic/idempotent withdrawal and Paymob top-up handling.
+- Added atomic/idempotent withdrawal and Paymob top-up handling. Paymob checkout claims are serialized with a database advisory lock to prevent concurrent duplicate intention creation.
 - Paymob checkout secrets are not readable by authenticated clients and are cleared after a successful credit.
 - Paymob webhook validates HMAC, configured integration, currency, and exact expected amount.
 - Added basic per-user throttling for payment-intention requests.
