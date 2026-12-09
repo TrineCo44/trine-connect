@@ -42,8 +42,11 @@ function buildBillingData(input, user) {
  */
 router.post('/charge', requireAuth, async (req, res) => {
   try {
-    const { amountUsd, billingData = {} } = req.body;
+    const { amountUsd, billingData = {}, requestKey } = req.body;
     const amount = Number(amountUsd);
+    if (typeof requestKey !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestKey)) {
+      return res.status(400).json({ error: 'A valid payment request key is required' });
+    }
 
     if (!Number.isFinite(amount) || amount < 1 || amount > 10000 || Math.round(amount * 100) !== amount * 100) {
       return res.status(400).json({ error: 'amountUsd must be between 1 and 10000 with at most 2 decimal places' });
@@ -69,19 +72,74 @@ router.post('/charge', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'A verified account email is required for card payments' });
     }
 
+    try {
+      const returnUrl = new URL(config.paymob.redirectionUrl);
+      if (returnUrl.protocol !== 'https:') {
+        return res.status(503).json({ error: 'PAYMOB_REDIRECTION_URL must use HTTPS' });
+      }
+    } catch {
+      return res.status(503).json({ error: 'PAYMOB_REDIRECTION_URL must be a valid HTTPS URL' });
+    }
+
     const amountEgpPiasters = Math.round(amount * config.fx.egpPerUsd * 100);
     if (amountEgpPiasters <= 0) {
       return res.status(400).json({ error: 'Converted payment amount is too small' });
     }
+
+    const { data: existing, error: existingError } = await supabase.from('paymob_topups')
+      .select('merchant_order_id, amount_usd, amount_egp_piasters, status, paymob_intention_id, client_secret')
+      .eq('user_id', req.user.id)
+      .eq('idempotency_key', requestKey)
+      .maybeSingle();
+    if (existingError) throw existingError;
+
+    if (existing) {
+      if (Number(existing.amount_usd) !== amount || Number(existing.amount_egp_piasters) !== amountEgpPiasters) {
+        return res.status(409).json({ error: 'This payment request key was already used for a different amount' });
+      }
+      if (existing.status === 'paid') {
+        return res.status(409).json({ error: 'This payment request has already been completed' });
+      }
+      if (existing.client_secret && existing.paymob_intention_id) {
+        const checkoutUrl = `https://accept.paymob.com/unifiedcheckout/?publicKey=${encodeURIComponent(
+          config.paymob.publicKey
+        )}&clientSecret=${encodeURIComponent(existing.client_secret)}`;
+        return res.json({
+          clientSecret: existing.client_secret,
+          paymobIntentionId: existing.paymob_intention_id,
+          checkoutUrl,
+          amountUsd: amount,
+          amountEgp: (amountEgpPiasters / 100).toFixed(2),
+          egpPerUsd: config.fx.egpPerUsd,
+        });
+      }
+    }
+
     const merchantOrderId = crypto.randomUUID();
-    const { error: insertError } = await supabase.from('paymob_topups').insert({
-      user_id: req.user.id,
-      merchant_order_id: merchantOrderId,
-      amount_usd: amount.toFixed(2),
-      amount_egp_piasters: amountEgpPiasters,
-      status: 'pending',
-    });
-    if (insertError) throw insertError;
+    if (existing) {
+      const { error: resetError } = await supabase.from('paymob_topups')
+        .update({
+          merchant_order_id: merchantOrderId,
+          paymob_intention_id: null,
+          client_secret: null,
+          amount_usd: amount.toFixed(2),
+          amount_egp_piasters: amountEgpPiasters,
+          status: 'pending',
+        })
+        .eq('user_id', req.user.id)
+        .eq('idempotency_key', requestKey);
+      if (resetError) throw resetError;
+    } else {
+      const { error: insertError } = await supabase.from('paymob_topups').insert({
+        user_id: req.user.id,
+        idempotency_key: requestKey,
+        merchant_order_id: merchantOrderId,
+        amount_usd: amount.toFixed(2),
+        amount_egp_piasters: amountEgpPiasters,
+        status: 'pending',
+      });
+      if (insertError) throw insertError;
+    }
 
     const intention = await paymob.createIntention({
       amountCents: amountEgpPiasters,
@@ -94,7 +152,7 @@ router.post('/charge', requireAuth, async (req, res) => {
     });
 
     const { error: updateError } = await supabase.from('paymob_topups')
-      .update({ paymob_intention_id: String(intention.id) })
+      .update({ paymob_intention_id: String(intention.id), client_secret: intention.client_secret })
       .eq('merchant_order_id', merchantOrderId);
     if (updateError) throw updateError;
 
