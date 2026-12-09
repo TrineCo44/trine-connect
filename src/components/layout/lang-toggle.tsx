@@ -7,7 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Check, ChevronDown, Languages } from "lucide-react";
+import { Check, Languages } from "lucide-react";
 
 export function LangToggle() {
   const ui = useUi();
@@ -19,14 +19,13 @@ export function LangToggle() {
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          size="sm"
           variant="ghost"
-          aria-label={ui("Language")}
-          className="flex shrink-0 items-center gap-2 border border-primary-foreground/60 px-3 text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground"
+          size="icon"
+          aria-label={`${ui("Language")}: ${currentLanguage?.label ?? lang}`}
+          title={currentLanguage?.code === "ar" ? "العربية" : "English"}
+          className="relative rounded-full border border-primary-foreground/60 bg-primary-foreground/15 text-primary-foreground shadow-sm hover:bg-primary-foreground/25 hover:text-primary-foreground"
         >
           <Languages className="h-4 w-4" />
-          <span>{currentLanguage?.code === "ar" ? "العربية" : "English"}</span>
-          <ChevronDown className="h-3.5 w-3.5 opacity-75" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-36">
