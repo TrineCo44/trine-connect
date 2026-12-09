@@ -129,10 +129,17 @@ function JobsPage() {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
           <p className="text-xs text-muted-foreground">{ui("Get notified when new jobs match your keyword or category.")}</p>
-          {user && (debouncedQ || category !== "all") && (
-            <Button type="button" size="sm" variant="outline" onClick={() => saveAlert.mutate()} disabled={saveAlert.isPending}>
-              {saveAlert.isPending ? ui("Saving…") : ui("Save job alert")}
-            </Button>
+          {user && (
+            <div className="flex items-center gap-2">
+              <Button asChild type="button" size="sm" variant="ghost">
+                <Link to="/job-alerts">{ui("Manage alerts")}</Link>
+              </Button>
+              {(debouncedQ || category !== "all") && (
+                <Button type="button" size="sm" variant="outline" onClick={() => saveAlert.mutate()} disabled={saveAlert.isPending}>
+                  {saveAlert.isPending ? ui("Saving…") : ui("Save job alert")}
+                </Button>
+              )}
+            </div>
           )}
         </div>
         {budgetError && <p role="alert" className="text-sm font-medium text-destructive">{budgetError}</p>}
