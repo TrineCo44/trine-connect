@@ -58,6 +58,11 @@ test('rejects a tampered Paymob transaction callback', () => {
   assert.equal(verifyTransactionHmac(changed, sign(transaction)), false);
 });
 
+test('rejects a tampered signed Paymob order ID', () => {
+  const changed = { ...transaction, order: { ...transaction.order, id: transaction.order.id + 1 } };
+  assert.equal(verifyTransactionHmac(changed, sign(transaction)), false);
+});
+
 test('rejects missing, malformed and wrong-length HMAC values', () => {
   assert.equal(verifyTransactionHmac(transaction, undefined), false);
   assert.equal(verifyTransactionHmac(transaction, 'not-a-signature'), false);
