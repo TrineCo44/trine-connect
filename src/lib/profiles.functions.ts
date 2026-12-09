@@ -319,6 +319,9 @@ export const getMyFreelancerAnalytics = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const sb = await admin();
+    const { data: freelancerProfile, error: freelancerProfileError } = await sb.from("freelancer_profiles").select("user_id").eq("user_id", context.userId).maybeSingle();
+    if (freelancerProfileError) throw new Error(freelancerProfileError.message);
+    if (!freelancerProfile) throw new Error("A freelancer profile is required to view analytics.");
     const since = new Date(Date.now() - 29 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
     const [{ count: allTimeViews, error: countError }, { data: views, error: viewsError }, { data: proposals, error: proposalsError }, { data: contracts, error: contractsError }] = await Promise.all([
       sb.from("freelancer_profile_views")
