@@ -109,7 +109,7 @@ export const respondMutualCancellation = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
+    const db = supabaseAdmin;
     const { data: request, error } = await db.from("contract_cancellation_requests")
       .select("id, contract_id, requested_by, status, contracts(client_id, freelancer_id)")
       .eq("id", data.cancellation_id).maybeSingle();
@@ -177,7 +177,7 @@ export const fundMilestone = createServerFn({ method: "POST" })
     if (milestone.status !== "pending") throw new Error("Milestone already funded");
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: charged, error } = await (supabaseAdmin as any).rpc("trine_fund_milestone", {
+    const { data: charged, error } = await supabaseAdmin.rpc("trine_fund_milestone", {
       _milestone_id: milestone.id,
       _actor_id: context.userId,
     });
