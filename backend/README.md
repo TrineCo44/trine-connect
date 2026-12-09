@@ -20,6 +20,8 @@ then `curl localhost:4000/health`).
 
 ## Setup
 
+Set `APP_URL` to the frontend's exact origin. If you also use a preview URL, add it to `CORS_ALLOWED_ORIGINS` as a comma-separated exact-origin allow-list. The API rejects browser preflight requests from origins not on that list.
+
 ```bash
 npm install
 cp .env.example .env   # then fill in real keys
