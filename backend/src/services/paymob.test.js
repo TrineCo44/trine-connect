@@ -3,7 +3,17 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
 process.env.PAYMOB_HMAC_SECRET = 'trine-paymob-test-secret';
+// Keep this unit test runnable with Node's built-ins alone; the service's
+// network client and environment loader are irrelevant to HMAC verification.
+const Module = require('node:module');
+const originalLoad = Module._load;
+Module._load = function (request, parent, isMain) {
+  if (request === 'axios') return {};
+  if (request === '../config') return { paymob: { hmacSecret: process.env.PAYMOB_HMAC_SECRET } };
+  return originalLoad.call(this, request, parent, isMain);
+};
 const { verifyTransactionHmac } = require('./paymob');
+Module._load = originalLoad;
 
 const transaction = {
   amount_cents: 12500,
