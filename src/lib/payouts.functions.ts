@@ -148,73 +148,24 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
-    const { data: profile, error: profileError } = await context.supabase
-      .from("profiles").select("id_verified").eq("id", context.userId).maybeSingle();
-    if (profileError) throw new Error(profileError.message);
-    if (profile?.id_verified !== true) {
-      throw new Error("Identity verification is required before you can withdraw");
-    }
-    if (data.currency !== "USD") throw new Error("Withdrawals are currently available in USD only");
-    if (data.amount < WITHDRAWAL_MIN_USD) throw new Error(`The minimum withdrawal is ${WITHDRAWAL_MIN_USD}.`);
-    if (data.amount > WITHDRAWAL_MAX_USD) throw new Error(`The maximum withdrawal is ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.`);
-
-    const { data: method, error: methodError } = await (context.supabase as any)
-      .from("payout_methods").select("*")
-      .eq("id", data.payout_method_id).eq("user_id", context.userId).maybeSingle();
-    if (methodError) throw new Error(methodError.message);
-    if (!method) throw new Error("Payout method not found");
-    if (method.method_type === "card" || !method.account_identifier) {
-      throw new Error("Card withdrawals are unavailable until secure gateway tokenization is connected");
-    }
-    // Wallet and ledger writes are server-only; the caller is verified above.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
-
-    const { data: wallet } = await db
-      .from("wallets").select("available")
-      .eq("user_id", context.userId).eq("currency", data.currency).maybeSingle();
-    const available = Number(wallet?.available ?? 0);
-    if (available < data.amount) throw new Error("Insufficient balance");
-
-    const fee = Math.round(data.amount * (FEE_RATE[method.method_type] ?? 0) * 100) / 100;
-    const reference = `WD-${Date.now().toString(36).toUpperCase()}`;
-
-    const { data: updatedWallet, error: wErr } = await db
-      .from("wallets").update({ available: available - data.amount })
-      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available)
-      .select("available").maybeSingle();
-    if (wErr) throw new Error(wErr.message);
-    if (!updatedWallet) throw new Error("Your wallet balance changed. Refresh and try again.");
-
-    const { data: inserted, error } = await db
-      .from("withdrawal_requests").insert({
-        user_id: context.userId,
-        amount: data.amount,
-        currency: data.currency,
-        method_type: method.method_type,
-        account_identifier: method.account_identifier,
-        holder_name: method.holder_name,
-        bank_name: method.bank_name,
-        fee_amount: fee,
-        reference,
-      }).select().single();
-    if (error) {
-      await db.from("wallets").update({ available })
-        .eq("user_id", context.userId).eq("currency", data.currency)
-        .eq("available", available - data.amount);
-      throw new Error(error.message);
-    }
-
-    await db.from("transactions").insert({
-      user_id: context.userId,
-      kind: "payout",
-      amount: data.amount,
-      currency: data.currency,
-      payment_method: method.method_type,
-      reference,
-      note: `Withdrawal requested ${reference}`,
+    // The database function validates ownership, identity verification,
+    // account restrictions and available balance, then atomically debits
+    // the wallet and creates the withdrawal + transaction records.
+    const { data: result, error } = await context.supabase.rpc("request_withdrawal", {
+      _amount: data.amount,
+      _payout_method_id: data.payout_method_id,
     });
-    return { ok: true, id: inserted.id, reference };
+    if (error) throw new Error(error.message);
+
+    const withdrawal = Array.isArray(result) ? result[0] : result;
+    if (!withdrawal?.withdrawal_id || !withdrawal?.withdrawal_reference) {
+      throw new Error("The withdrawal request could not be confirmed");
+    }
+    return {
+      ok: true,
+      id: withdrawal.withdrawal_id,
+      reference: withdrawal.withdrawal_reference,
+    };
   });
 
 export const getWithdrawalFeeRates = createServerFn({ method: "GET" }).handler(async () => FEE_RATE);
