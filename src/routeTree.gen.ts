@@ -26,6 +26,7 @@ import { Route as AuthenticatedProposalsRouteImport } from './routes/_authentica
 import { Route as AuthenticatedReferralsRouteImport } from './routes/_authenticated/referrals'
 import { Route as AuthenticatedReportsAdminRouteImport } from './routes/_authenticated/reports-admin'
 import { Route as AuthenticatedSavedJobsRouteImport } from './routes/_authenticated/saved-jobs'
+import { Route as AuthenticatedJobAlertsRouteImport } from './routes/_authenticated/job-alerts'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedTrackerRouteImport } from './routes/_authenticated/tracker'
 import { Route as AuthenticatedTrackerAdminRouteImport } from './routes/_authenticated/tracker-admin'
@@ -130,6 +131,11 @@ const AuthenticatedReportsAdminRoute =
 const AuthenticatedSavedJobsRoute = AuthenticatedSavedJobsRouteImport.update({
   id: '/saved-jobs',
   path: '/saved-jobs',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedJobAlertsRoute = AuthenticatedJobAlertsRouteImport.update({
+  id: '/job-alerts',
+  path: '/job-alerts',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
@@ -245,6 +251,7 @@ export interface FileRoutesByFullPath {
   '/referrals': typeof AuthenticatedReferralsRoute
   '/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/saved-jobs': typeof AuthenticatedSavedJobsRoute
+  '/job-alerts': typeof AuthenticatedJobAlertsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/tracker': typeof AuthenticatedTrackerRoute
   '/tracker-admin': typeof AuthenticatedTrackerAdminRoute
@@ -319,6 +326,7 @@ export interface FileRoutesById {
   '/_authenticated/referrals': typeof AuthenticatedReferralsRoute
   '/_authenticated/reports-admin': typeof AuthenticatedReportsAdminRoute
   '/_authenticated/saved-jobs': typeof AuthenticatedSavedJobsRoute
+  '/_authenticated/job-alerts': typeof AuthenticatedJobAlertsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/tracker': typeof AuthenticatedTrackerRoute
   '/_authenticated/tracker-admin': typeof AuthenticatedTrackerAdminRoute
@@ -730,6 +738,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedReferralsRoute: typeof AuthenticatedReferralsRoute
   AuthenticatedReportsAdminRoute: typeof AuthenticatedReportsAdminRoute
   AuthenticatedSavedJobsRoute: typeof AuthenticatedSavedJobsRoute
+  AuthenticatedJobAlertsRoute: typeof AuthenticatedJobAlertsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedTrackerRoute: typeof AuthenticatedTrackerRoute
   AuthenticatedTrackerAdminRoute: typeof AuthenticatedTrackerAdminRoute
@@ -752,6 +761,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedReferralsRoute: AuthenticatedReferralsRoute,
   AuthenticatedReportsAdminRoute: AuthenticatedReportsAdminRoute,
   AuthenticatedSavedJobsRoute: AuthenticatedSavedJobsRoute,
+  AuthenticatedJobAlertsRoute: AuthenticatedJobAlertsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedTrackerRoute: AuthenticatedTrackerRoute,
   AuthenticatedTrackerAdminRoute: AuthenticatedTrackerAdminRoute,
