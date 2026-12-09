@@ -21,6 +21,7 @@ async function createIntention({
   integrationIds,
   merchantOrderId,
   redirectionUrl,
+  notificationUrl,
 }) {
   const response = await axios.post(
     `${BASE_URL}/v1/intention/`,
@@ -31,6 +32,7 @@ async function createIntention({
       billing_data: billingData,
       special_reference: merchantOrderId,
       redirection_url: redirectionUrl,
+      ...(notificationUrl ? { notification_url: notificationUrl } : {}),
       extras: {},
     },
     {
