@@ -424,3 +424,280 @@ REVOKE ALL ON FUNCTION public.complete_paymob_topup(text, text, integer, text)
   FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.complete_paymob_topup(text, text, integer, text)
   TO service_role;
+
+
+-- Atomically fund a milestone from the client's wallet. The client fee is
+-- debited with the principal, and all wallet + transaction + ledger writes
+-- commit or roll back together.
+CREATE OR REPLACE FUNCTION public.trine_fund_milestone(
+  _milestone_id uuid,
+  _actor_id uuid
+)
+RETURNS numeric
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  milestone_row public.milestones%ROWTYPE;
+  contract_row public.contracts%ROWTYPE;
+  wallet_row public.wallets%ROWTYPE;
+  fee_amount numeric(14,2);
+  total_charge numeric(14,2);
+  currency_code text;
+  wallet_account_id uuid;
+  escrow_account_id uuid;
+  fee_account_id uuid;
+  journal_id uuid;
+BEGIN
+  IF _milestone_id IS NULL OR _actor_id IS NULL THEN
+    RAISE EXCEPTION 'Milestone and actor are required';
+  END IF;
+
+  SELECT * INTO milestone_row
+    FROM public.milestones
+   WHERE id = _milestone_id
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Milestone not found';
+  END IF;
+  SELECT * INTO contract_row
+    FROM public.contracts
+   WHERE id = milestone_row.contract_id
+   FOR UPDATE;
+  IF NOT FOUND OR contract_row.status <> 'active' THEN
+    RAISE EXCEPTION 'Only active contracts can be funded';
+  END IF;
+  IF contract_row.client_id <> _actor_id THEN
+    RAISE EXCEPTION 'Only the client can fund this milestone';
+  END IF;
+  IF milestone_row.status <> 'pending' THEN
+    RAISE EXCEPTION 'Milestone is no longer pending';
+  END IF;
+
+  currency_code := milestone_row.currency::text;
+  fee_amount := round(milestone_row.amount * 0.05, 2);
+  total_charge := milestone_row.amount + fee_amount;
+
+  SELECT * INTO wallet_row
+    FROM public.wallets
+   WHERE user_id = contract_row.client_id
+     AND currency::text = currency_code
+   FOR UPDATE;
+  IF NOT FOUND OR wallet_row.available < total_charge THEN
+    RAISE EXCEPTION 'Insufficient wallet balance to fund milestone and client fee';
+  END IF;
+
+  UPDATE public.wallets
+     SET available = available - total_charge,
+         in_escrow = in_escrow + milestone_row.amount,
+         updated_at = now()
+   WHERE user_id = contract_row.client_id
+     AND currency::text = currency_code;
+
+  UPDATE public.milestones
+     SET status = 'funded', updated_at = now()
+   WHERE id = milestone_row.id;
+
+  INSERT INTO public.transactions(user_id, contract_id, milestone_id, kind, amount, currency, note)
+  VALUES
+    (contract_row.client_id, contract_row.id, milestone_row.id, 'escrow_fund',
+      milestone_row.amount, milestone_row.currency, 'Milestone funded into escrow'),
+    (contract_row.client_id, contract_row.id, milestone_row.id, 'commission_client',
+      fee_amount, milestone_row.currency, '5% client platform fee');
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES (
+    'wallet:' || contract_row.client_id::text || ':' || currency_code,
+    'User available wallet liability', 'liability', contract_row.client_id, currency_code, false
+  )
+  ON CONFLICT (account_code) DO NOTHING;
+  SELECT id INTO wallet_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'wallet:' || contract_row.client_id::text || ':' || currency_code
+     AND owner_user_id = contract_row.client_id AND currency = currency_code;
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES (
+    'escrow:' || contract_row.client_id::text || ':' || currency_code,
+    'Client escrow liability', 'liability', contract_row.client_id, currency_code, false
+  )
+  ON CONFLICT (account_code) DO NOTHING;
+  SELECT id INTO escrow_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'escrow:' || contract_row.client_id::text || ':' || currency_code
+     AND owner_user_id = contract_row.client_id AND currency = currency_code;
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES (
+    'platform_fee_revenue:' || currency_code,
+    'TRINE platform fee revenue', 'revenue', NULL, currency_code, true
+  )
+  ON CONFLICT (account_code) DO NOTHING;
+  SELECT id INTO fee_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'platform_fee_revenue:' || currency_code
+     AND is_system = true AND currency = currency_code;
+
+  IF wallet_account_id IS NULL OR escrow_account_id IS NULL OR fee_account_id IS NULL THEN
+    RAISE EXCEPTION 'Could not initialize milestone funding ledger accounts';
+  END IF;
+
+  INSERT INTO public.trine_ledger_journals(
+    journal_reference, source_type, source_id, currency, status, description, created_by
+  ) VALUES (
+    'MF-' || replace(milestone_row.id::text, '-', ''),
+    'milestone_fund', milestone_row.id::text, currency_code, 'draft',
+    'Move client wallet funds into escrow and recognize platform fee', _actor_id
+  ) RETURNING id INTO journal_id;
+
+  INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+  VALUES
+    (journal_id, wallet_account_id, currency_code, total_charge, 0, 'Debit client available wallet'),
+    (journal_id, escrow_account_id, currency_code, 0, milestone_row.amount, 'Recognize funded escrow liability'),
+    (journal_id, fee_account_id, currency_code, 0, fee_amount, 'Recognize 5% client platform fee');
+
+  PERFORM public.trine_post_ledger_journal(journal_id);
+  RETURN total_charge;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.trine_fund_milestone(uuid, uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.trine_fund_milestone(uuid, uuid) TO service_role;
+
+-- Release funded escrow to the freelancer only after the client approves
+-- delivery. Wallet balances, milestone status, transaction history and ledger
+-- are updated atomically and retries cannot pay the milestone twice.
+CREATE OR REPLACE FUNCTION public.trine_release_milestone(
+  _milestone_id uuid,
+  _actor_id uuid
+)
+RETURNS numeric
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
+DECLARE
+  milestone_row public.milestones%ROWTYPE;
+  contract_row public.contracts%ROWTYPE;
+  client_wallet public.wallets%ROWTYPE;
+  currency_code text;
+  escrow_account_id uuid;
+  freelancer_account_id uuid;
+  journal_id uuid;
+BEGIN
+  IF _milestone_id IS NULL OR _actor_id IS NULL THEN
+    RAISE EXCEPTION 'Milestone and actor are required';
+  END IF;
+
+  SELECT * INTO milestone_row
+    FROM public.milestones
+   WHERE id = _milestone_id
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Milestone not found';
+  END IF;
+  SELECT * INTO contract_row
+    FROM public.contracts
+   WHERE id = milestone_row.contract_id
+   FOR UPDATE;
+  IF NOT FOUND OR contract_row.status <> 'active' THEN
+    RAISE EXCEPTION 'Only active contracts can release milestone funds';
+  END IF;
+  IF contract_row.client_id <> _actor_id THEN
+    RAISE EXCEPTION 'Only the client can approve and release this milestone';
+  END IF;
+  IF milestone_row.status <> 'submitted' THEN
+    RAISE EXCEPTION 'Only submitted milestones can be released';
+  END IF;
+
+  currency_code := milestone_row.currency::text;
+  SELECT * INTO client_wallet
+    FROM public.wallets
+   WHERE user_id = contract_row.client_id
+     AND currency::text = currency_code
+   FOR UPDATE;
+  IF NOT FOUND OR client_wallet.in_escrow < milestone_row.amount THEN
+    RAISE EXCEPTION 'Client escrow balance is insufficient for this release';
+  END IF;
+
+  UPDATE public.wallets
+     SET in_escrow = in_escrow - milestone_row.amount,
+         updated_at = now()
+   WHERE user_id = contract_row.client_id
+     AND currency::text = currency_code;
+
+  INSERT INTO public.wallets(user_id, currency, available, in_escrow)
+  VALUES (contract_row.freelancer_id, milestone_row.currency, milestone_row.amount, 0)
+  ON CONFLICT (user_id, currency)
+  DO UPDATE SET
+    available = public.wallets.available + EXCLUDED.available,
+    updated_at = now();
+
+  UPDATE public.milestones
+     SET status = 'released',
+         approved_at = now(),
+         released_at = now(),
+         updated_at = now()
+   WHERE id = milestone_row.id;
+
+  INSERT INTO public.transactions(user_id, contract_id, milestone_id, kind, amount, currency, note)
+  VALUES
+    (contract_row.freelancer_id, contract_row.id, milestone_row.id, 'escrow_release',
+      milestone_row.amount, milestone_row.currency, 'Milestone released to freelancer'),
+    (contract_row.freelancer_id, contract_row.id, milestone_row.id, 'commission_freelancer',
+      0, milestone_row.currency, '0% freelancer platform commission');
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES (
+    'escrow:' || contract_row.client_id::text || ':' || currency_code,
+    'Client escrow liability', 'liability', contract_row.client_id, currency_code, false
+  )
+  ON CONFLICT (account_code) DO NOTHING;
+  SELECT id INTO escrow_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'escrow:' || contract_row.client_id::text || ':' || currency_code
+     AND owner_user_id = contract_row.client_id AND currency = currency_code;
+
+  INSERT INTO public.trine_ledger_accounts(
+    account_code, account_name, account_type, owner_user_id, currency, is_system
+  ) VALUES (
+    'wallet:' || contract_row.freelancer_id::text || ':' || currency_code,
+    'User available wallet liability', 'liability', contract_row.freelancer_id, currency_code, false
+  )
+  ON CONFLICT (account_code) DO NOTHING;
+  SELECT id INTO freelancer_account_id
+    FROM public.trine_ledger_accounts
+   WHERE account_code = 'wallet:' || contract_row.freelancer_id::text || ':' || currency_code
+     AND owner_user_id = contract_row.freelancer_id AND currency = currency_code;
+
+  IF escrow_account_id IS NULL OR freelancer_account_id IS NULL THEN
+    RAISE EXCEPTION 'Could not initialize milestone release ledger accounts';
+  END IF;
+
+  INSERT INTO public.trine_ledger_journals(
+    journal_reference, source_type, source_id, currency, status, description, created_by
+  ) VALUES (
+    'MR-' || replace(milestone_row.id::text, '-', ''),
+    'milestone_release', milestone_row.id::text, currency_code, 'draft',
+    'Transfer escrow liability to freelancer wallet liability', _actor_id
+  ) RETURNING id INTO journal_id;
+
+  INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+  VALUES
+    (journal_id, escrow_account_id, currency_code, milestone_row.amount, 0, 'Release client escrow liability'),
+    (journal_id, freelancer_account_id, currency_code, 0, milestone_row.amount, 'Credit freelancer wallet liability');
+
+  PERFORM public.trine_post_ledger_journal(journal_id);
+  RETURN milestone_row.amount;
+END;
+$$;
+
+REVOKE ALL ON FUNCTION public.trine_release_milestone(uuid, uuid)
+  FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.trine_release_milestone(uuid, uuid) TO service_role;
