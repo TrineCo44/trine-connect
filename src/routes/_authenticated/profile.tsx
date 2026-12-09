@@ -96,7 +96,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
     (async () => {
       setNotificationsLoading(true);
       try {
-        const { data, error } = await supabase
+        const { data, error } = await (supabase as any)
           .from("notification_preferences")
           .select("new_messages, proposal_updates, milestone_events, wallet_activity, product_updates")
           .eq("user_id", user.id)
@@ -439,7 +439,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                 if (!user?.id) return;
                 setNotificationsSaving(true);
                 try {
-                  const { error } = await supabase.from("notification_preferences").upsert({
+                  const { error } = await (supabase as any).from("notification_preferences").upsert({
                     user_id: user.id,
                     ...notificationPreferences,
                     updated_at: new Date().toISOString(),
