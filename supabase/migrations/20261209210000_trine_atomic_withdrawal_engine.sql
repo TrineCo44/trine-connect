@@ -748,7 +748,14 @@ BEGIN
       -- The release RPC owns lock ordering and idempotency for both manual
       -- and scheduled approvals. It pays the freelancer the full milestone.
       PERFORM public.trine_release_milestone(candidate.id, candidate.client_id);
+      released_count := released_count + 1;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'Could not auto-release milestone %: %', candidate.id, SQLERRM;
+      CONTINUE;
+    END;
 
+    -- Non-financial follow-up must never undo a completed release.
+    BEGIN
       SELECT ms.id INTO latest_submission_id
         FROM public.milestone_submissions ms
        WHERE ms.milestone_id = candidate.id
@@ -759,7 +766,11 @@ BEGIN
            SET status = 'approved', reviewed_at = now()
          WHERE id = latest_submission_id;
       END IF;
+    EXCEPTION WHEN OTHERS THEN
+      RAISE WARNING 'Could not update submission for milestone %: %', candidate.id, SQLERRM;
+    END;
 
+    BEGIN
       PERFORM public.notify_user(
         candidate.freelancer_id, 'milestone_released',
         'Milestone auto-released — payment released',
@@ -771,12 +782,8 @@ BEGIN
         format('%s was released after 14 days without a review', candidate.title),
         format('/contracts/%s', candidate.contract_id)
       );
-
-      released_count := released_count + 1;
     EXCEPTION WHEN OTHERS THEN
-      -- Keep the scheduled batch moving; the financial RPC rolls back its own
-      -- transaction if any wallet, status or ledger check fails.
-      RAISE WARNING 'Could not auto-release milestone %: %', candidate.id, SQLERRM;
+      RAISE WARNING 'Could not send auto-release notifications for milestone %: %', candidate.id, SQLERRM;
     END;
   END LOOP;
 
