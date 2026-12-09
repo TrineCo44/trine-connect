@@ -9,6 +9,7 @@ import { getJob, submitProposal } from "@/lib/marketplace.functions";
 import { getOrCreateThread } from "@/lib/messaging.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { ReportButton } from "@/components/reports/report-button";
+import { JobFreelancerMatches } from "@/components/jobs/job-freelancer-matches";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -106,6 +107,8 @@ function JobDetail() {
           </div>
         )}
       </Card>
+
+      {user?.id === job.client_id && <JobFreelancerMatches jobId={job.id} />}
 
       <Card className="mt-4 flex items-center justify-between gap-4 p-5">
         <div>
