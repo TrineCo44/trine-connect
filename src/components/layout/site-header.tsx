@@ -50,6 +50,7 @@ import {
   Settings, 
   LogOut,
   User, 
+  Star,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LangToggle } from "./lang-toggle";
