@@ -42,7 +42,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: "4. Escrow, milestones and commission",
     p: [
       "Work is paid through milestones. A client funds a milestone before work begins and the amount is held in escrow. Funds are released to the freelancer after the client approves the delivery.",
-      "Clients pay a 5% platform fee when funding a milestone. Freelancers pay 0% platform commission on milestone releases. Any withdrawal processing fee is separate, disclosed before a withdrawal is confirmed, and may apply according to the current fee schedule.",
+      "Clients pay a 5% platform fee when funding milestones, direct service-package orders, and design-contest prizes. Freelancers pay 0% platform commission on milestone releases and contest prize payouts. Any withdrawal processing fee is separate, disclosed before a withdrawal is confirmed, and may apply according to the current fee schedule.",
     ],
   },
   {
