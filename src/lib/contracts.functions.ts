@@ -210,14 +210,13 @@ export const openDispute = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ milestone_id: z.string().uuid(), reason: z.string().min(10).max(2000) }).parse(i))
   .handler(async ({ data, context }) => {
-    await context.supabase.from("milestones").update({ status: "disputed" }).eq("id", data.milestone_id);
-    const { error } = await context.supabase.from("disputes").insert({
-      milestone_id: data.milestone_id,
-      opened_by: context.userId,
-      reason: data.reason,
+    const { data: disputeId, error } = await context.supabase.rpc("open_milestone_dispute", {
+      _milestone_id: data.milestone_id,
+      _reason: data.reason,
     });
     if (error) throw new Error(error.message);
-    return { ok: true };
+    if (!disputeId) throw new Error("Dispute could not be confirmed");
+    return { ok: true, dispute_id: disputeId };
   });
 
 export const getMyWallet = createServerFn({ method: "GET" })
