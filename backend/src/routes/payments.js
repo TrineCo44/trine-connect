@@ -56,8 +56,15 @@ router.post('/charge', requireAuth, async (req, res) => {
       redirectionUrl: undefined,
     });
 
+    const paymobOrderId = Number(intention.intention_order_id);
+    if (!Number.isSafeInteger(paymobOrderId) || paymobOrderId <= 0) {
+      throw new Error('Paymob did not return a valid signed order reference');
+    }
     const { error: updateError } = await supabase.from('paymob_topups')
-      .update({ paymob_intention_id: String(intention.id) })
+      .update({
+        paymob_intention_id: String(intention.id),
+        paymob_order_id: paymobOrderId,
+      })
       .eq('merchant_order_id', merchantOrderId);
     if (updateError) throw updateError;
 
@@ -108,31 +115,42 @@ router.post('/webhook', async (req, res) => {
     return res.sendStatus(200);
   }
 
-  const merchantOrderId = transaction.order?.merchant_order_id;
+  // order.id is part of Paymob's signed HMAC field list. Use it as the
+  // authoritative callback lookup key; merchant_order_id is only a secondary
+  // consistency check because it is not part of the HMAC calculation.
+  const paymobOrderId = Number(transaction.order?.id);
+  const callbackMerchantReference = transaction.order?.merchant_order_id;
   const transactionId = transaction.id;
   const amountPiasters = Number(transaction.amount_cents);
   const currency = String(transaction.currency || '').toUpperCase();
 
-  if (typeof merchantOrderId !== 'string' || !merchantOrderId
+  if (!Number.isSafeInteger(paymobOrderId) || paymobOrderId <= 0
     || transactionId === undefined || transactionId === null
     || !Number.isSafeInteger(amountPiasters) || amountPiasters <= 0
     || currency !== 'EGP'
     || String(transaction.integration_id) !== String(config.paymob.integrationIdCard)) {
-    return res.status(400).send('Invalid payment reference, amount, currency or integration');
+    return res.status(400).send('Invalid signed order reference, amount, currency or integration');
   }
 
   const { data: topup, error: lookupError } = await supabase.from('paymob_topups')
-    .select('merchant_order_id')
-    .eq('merchant_order_id', merchantOrderId)
+    .select('merchant_order_id, amount_egp_piasters')
+    .eq('paymob_order_id', paymobOrderId)
     .maybeSingle();
   if (lookupError) {
     console.error('Failed to look up Paymob top-up', lookupError);
     return res.status(500).send('Payment lookup failed');
   }
-  if (!topup) return res.status(404).send('Unknown payment reference');
+  if (!topup) return res.status(404).send('Unknown signed Paymob order reference');
+  if (callbackMerchantReference && callbackMerchantReference !== topup.merchant_order_id) {
+    return res.status(400).send('Merchant reference does not match the signed Paymob order');
+  }
+  if (amountPiasters !== topup.amount_egp_piasters) {
+    return res.status(400).send('Paymob amount does not match the stored top-up');
+  }
 
   const { error: creditError } = await supabase.rpc('complete_paymob_topup', {
-    _merchant_order_id: merchantOrderId,
+    _merchant_order_id: topup.merchant_order_id,
+    _paymob_order_id: paymobOrderId,
     _transaction_id: String(transactionId),
     _amount_egp_piasters: amountPiasters,
     _currency: currency,
