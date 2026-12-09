@@ -170,7 +170,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     // The database function locks the wallet and atomically writes the request,
     // wallet debit, transaction record and balanced ledger journal.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: result, error } = await (supabaseAdmin as any).rpc("trine_request_withdrawal", {
+    const { data: result, error } = await supabaseAdmin.rpc("trine_request_withdrawal", {
       _user_id: context.userId,
       _payout_method_id: data.payout_method_id,
       _amount: data.amount,
