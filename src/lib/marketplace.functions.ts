@@ -330,6 +330,7 @@ export const updateProfile = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({
     display_name: z.string().min(1).max(100),
     headline: z.string().max(200).optional().nullable(),
+    gender: z.enum(["male", "female"]).optional().nullable(),
     cover_url: z.string().trim().url().max(1000).optional().nullable().or(z.literal("")),
     country: z.string().max(80).optional().nullable(),
     company_name: z.string().trim().max(120).optional().nullable(),
@@ -355,6 +356,7 @@ export const updateProfile = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("profiles").update({
       display_name: data.display_name,
       headline: data.headline ?? null,
+      gender: data.gender ?? null,
       cover_url: data.cover_url === undefined ? undefined : (data.cover_url || null),
       country: data.country ?? null,
       ...(canEditCompany ? {
