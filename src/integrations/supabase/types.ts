@@ -1718,6 +1718,7 @@ export type Database = {
           _amount_egp_piasters: number
           _currency: string
           _merchant_order_id: string
+          _paymob_order_id: number
           _transaction_id: string
         }
         Returns: boolean
