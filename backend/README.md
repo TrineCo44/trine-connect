@@ -10,7 +10,7 @@ This is a separate Node/Express service used for Paymob payment-intention creati
 |---|---|
 | Paymob payment intention | Implemented; requires merchant credentials and sandbox verification |
 | Paymob webhook | HMAC verification, integration ID, currency and exact amount checks; credits the USD wallet atomically |
-| Payment retries | Idempotency key prevents repeated clicks/retries from creating duplicate intentions for the same user and amount |
+| Payment retries | Database advisory lock serializes concurrent claims; idempotency key reuses the same checkout or safely reclaims stale setup attempts |
 | Payment refunds / chargebacks | Not yet reconciled back into the wallet; **live payments must remain disabled until reversal handling is implemented and tested** |
 | Wallet withdrawals | Atomic Supabase request, persistent request queue and admin review; no automated provider transfer |
 | Milestone escrow | Atomic wallet debit, 5% client fee, escrow reservation and release |
@@ -48,7 +48,7 @@ Optional provider payout variables are documented in `.env.example`, but they ar
 ## Paymob flow
 
 1. The authenticated frontend calls `POST /api/payments/charge` with the USD amount and a stable UUID `requestKey`.
-2. The backend derives the account from the verified Supabase access token, validates the amount and configuration, and creates or reuses the user's pending payment intention.
+2. The backend derives the account from the verified Supabase access token, validates the amount and configuration, and atomically claims the user's idempotency key under a database advisory lock. Repeated calls reuse the saved checkout, wait while another request is creating it, or safely reclaim a stale attempt.
 3. Paymob returns the customer to the frontend and sends a transaction-processed webhook to `PAYMOB_NOTIFICATION_URL`.
 4. The backend validates the HMAC and configured integration ID. The database function checks the exact expected EGP amount and currency, credits the recorded USD amount once, writes the transaction, and clears the stored checkout secret.
 
