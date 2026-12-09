@@ -96,8 +96,12 @@ export const askTrineAi = createServerFn({ method: "POST" })
     }
 
     const refundCredits = async () => {
-      const { error } = await (context.supabase as any)
-        .rpc("refund_trine_ai_credits", { p_credits: cost });
+      // Refunds require the server-only service role so clients cannot mint credits via direct RPC.
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error } = await (supabaseAdmin as any).rpc("refund_trine_ai_credits_for_user", {
+        p_user_id: context.userId,
+        p_credits: cost,
+      });
       if (error) console.error("[TRINE AI] Could not refund reserved credits:", error.message);
     };
 
