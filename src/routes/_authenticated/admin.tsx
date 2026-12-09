@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { getAdminOverview } from "@/lib/admin.functions";
+import { getAdminOverview, getTrinePayAdminOverview } from "@/lib/admin.functions";
 import { adminListWithdrawals, adminUpdateWithdrawal } from "@/lib/payouts.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,18 @@ function AdminPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const fn = useServerFn(getAdminOverview);
+  const trinePayFn = useServerFn(getTrinePayAdminOverview);
   const listFn = useServerFn(adminListWithdrawals);
   const updateFn = useServerFn(adminUpdateWithdrawal);
   const [filter, setFilter] = useState<Status | "all">("all");
 
   const { data, error, isLoading } = useQuery({ queryKey: ["admin-overview"], queryFn: () => fn(), retry: false });
+  const { data: trinePay } = useQuery({
+    queryKey: ["admin-trine-pay"],
+    queryFn: () => trinePayFn(),
+    retry: false,
+    enabled: !error,
+  });
   const { data: withdrawals } = useQuery({
     queryKey: ["admin-withdrawals", filter],
     queryFn: () => listFn({ data: filter === "all" ? {} : { status: filter } }),
@@ -76,6 +83,103 @@ function AdminPage() {
         ))}
         {!withdrawals?.length && <Card className="p-6 text-muted-foreground">{t("withdraw.noHistory")}</Card>}
       </div>
+
+      <section className="mt-10">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-xl font-semibold">{ui("TRINE Pay operations")}</h2>
+            <p className="mt-1 text-sm text-muted-foreground">{ui("Read-only payment, provider, webhook and ledger monitoring.")}</p>
+          </div>
+          <Badge variant="outline">{ui("No secrets or raw webhook payloads are shown here.")}</Badge>
+        </div>
+        {!trinePay?.available ? (
+          <Card className="mt-3 p-5 text-sm text-muted-foreground">
+            {ui(trinePay?.message ?? "TRINE Pay migrations must be applied before this dashboard is available.")}
+          </Card>
+        ) : (
+          <>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Card className="p-4"><div className="text-xs text-muted-foreground">{ui("Payment providers")}</div><div className="mt-1 font-display text-2xl font-bold">{trinePay.providers.length}</div></Card>
+              <Card className="p-4"><div className="text-xs text-muted-foreground">{ui("Payment intents")}</div><div className="mt-1 font-display text-2xl font-bold">{trinePay.intents.length}</div></Card>
+              <Card className="p-4"><div className="text-xs text-muted-foreground">{ui("Webhook events")}</div><div className="mt-1 font-display text-2xl font-bold">{trinePay.events.length}</div></Card>
+              <Card className="p-4"><div className="text-xs text-muted-foreground">{ui("Ledger journals")}</div><div className="mt-1 font-display text-2xl font-bold">{trinePay.journals.length}</div></Card>
+            </div>
+
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              <Card className="p-4">
+                <h3 className="font-semibold">{ui("Payment providers")}</h3>
+                <div className="mt-3 space-y-3">
+                  {trinePay.providers.map((provider: any) => (
+                    <div key={provider.code} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 last:border-0 last:pb-0">
+                      <div className="min-w-0">
+                        <div className="font-medium">{provider.display_name}</div>
+                        <div className="text-xs text-muted-foreground">{provider.code} · {provider.provider_type} · {provider.environment}</div>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant={provider.enabled ? "default" : "secondary"}>{ui(provider.enabled ? "Enabled" : "Disabled")}</Badge>
+                        <Badge variant={provider.live_approved ? "outline" : "secondary"}>{ui(provider.live_approved ? "Live approved" : "Sandbox / not approved")}</Badge>
+                      </div>
+                    </div>
+                  ))}
+                  {!trinePay.providers.length && <p className="text-sm text-muted-foreground">{ui("No providers registered yet.")}</p>}
+                </div>
+              </Card>
+
+              <Card className="p-4">
+                <h3 className="font-semibold">{ui("Webhook events")}</h3>
+                <div className="mt-3 space-y-3">
+                  {trinePay.events.map((event: any) => (
+                    <div key={event.id} className="border-b border-border/60 pb-3 last:border-0 last:pb-0">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium">{event.provider_code} · {event.event_type}</span>
+                        <Badge variant={event.signature_verified ? "outline" : "destructive"}>{ui(event.signature_verified ? "Signature verified" : "Signature not verified")}</Badge>
+                      </div>
+                      <div className="mt-1 text-xs text-muted-foreground">{event.processing_status} · {new Date(event.received_at).toLocaleString()}</div>
+                    </div>
+                  ))}
+                  {!trinePay.events.length && <p className="text-sm text-muted-foreground">{ui("No webhook events yet.")}</p>}
+                </div>
+              </Card>
+
+              <Card className="p-4">
+                <h3 className="font-semibold">{ui("Payment intents")}</h3>
+                <div className="mt-3 space-y-3">
+                  {trinePay.intents.map((intent: any) => (
+                    <div key={intent.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 last:border-0 last:pb-0">
+                      <div className="min-w-0">
+                        <div className="font-medium">{intent.provider_code} · {intent.client_reference}</div>
+                        <div className="text-xs text-muted-foreground">{new Date(intent.created_at).toLocaleString()}</div>
+                      </div>
+                      <div className="text-end">
+                        <div className="font-mono text-sm">{intent.currency} {Number(intent.amount).toFixed(2)}</div>
+                        <Badge variant="secondary">{intent.status}</Badge>
+                      </div>
+                    </div>
+                  ))}
+                  {!trinePay.intents.length && <p className="text-sm text-muted-foreground">{ui("No payment intents yet.")}</p>}
+                </div>
+              </Card>
+
+              <Card className="p-4">
+                <h3 className="font-semibold">{ui("Ledger journals")}</h3>
+                <div className="mt-3 space-y-3">
+                  {trinePay.journals.map((journal: any) => (
+                    <div key={journal.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 last:border-0 last:pb-0">
+                      <div className="min-w-0">
+                        <div className="font-medium">{journal.journal_reference}</div>
+                        <div className="text-xs text-muted-foreground">{journal.source_type} · {journal.currency}</div>
+                      </div>
+                      <Badge variant={journal.status === "posted" ? "outline" : "secondary"}>{ui(journal.status === "posted" ? "Posted" : "Draft")}</Badge>
+                    </div>
+                  ))}
+                  {!trinePay.journals.length && <p className="text-sm text-muted-foreground">{ui("No ledger journals yet.")}</p>}
+                </div>
+              </Card>
+            </div>
+            <p className="mt-3 text-xs text-muted-foreground">{ui("Provider activation remains disabled until onboarding and legal approval are complete.")}</p>
+          </>
+        )}
+      </section>
 
       <TrineAiAdminPanel />
 
