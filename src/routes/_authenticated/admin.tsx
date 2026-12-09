@@ -89,6 +89,7 @@ function AdminPage() {
           <div>
             <h2 className="font-display text-xl font-semibold">{ui("TRINE Pay operations")}</h2>
             <p className="mt-1 text-sm text-muted-foreground">{ui("Read-only payment, provider, webhook and ledger monitoring.")}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{ui("Provider registry controls new routing only; existing Paymob checkout keeps its current configuration.")}</p>
           </div>
           <Badge variant="outline">{ui("No secrets or raw webhook payloads are shown here.")}</Badge>
         </div>
