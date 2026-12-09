@@ -79,7 +79,10 @@ export const askTrineAi = createServerFn({ method: "POST" })
       throw new Error("TRINE AI is not connected yet. An administrator needs to add the OPENAI_API_KEY secret in Lovable Cloud.");
     }
 
-    const cost = CREDIT_COST[data.mode];
+    const { data: config, error: configError } = await (context.supabase as any).rpc("get_trine_ai_runtime_config");
+    if (configError || !config) throw new Error("TRINE AI settings are unavailable. Please contact support.");
+    if (!config.enabled) throw new Error("TRINE AI is temporarily unavailable.");
+    const cost = Number(config.mode_costs?.[data.mode] ?? CREDIT_COST[data.mode]);
     const { data: reservation, error: reserveError } = await (context.supabase as any)
       .rpc("consume_trine_ai_credits", { p_credits: cost });
     if (reserveError) {
@@ -114,10 +117,10 @@ export const askTrineAi = createServerFn({ method: "POST" })
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: process.env.TRINE_AI_MODEL || "gpt-6-luna",
-          instructions: instructions(data.mode, data.language),
+          model: config.model || process.env.TRINE_AI_MODEL || "gpt-6-luna",
+          instructions: [instructions(data.mode, data.language), config.global_instructions].filter(Boolean).join("\n\n"),
           input,
-          max_output_tokens: 1_200,
+          max_output_tokens: Math.min(4000, Math.max(100, Number(config.max_output_tokens) || 1200)),
           store: false,
         }),
         signal: AbortSignal.timeout(45_000),
