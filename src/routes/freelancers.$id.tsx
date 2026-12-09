@@ -14,6 +14,7 @@ import { FreelancerGigs } from "@/components/gigs/freelancer-gigs";
 import { getFreelancerLevelIndex } from "@/lib/freelancer-levels";
 import { useTranslation } from "@/i18n/use-translation";
 import { useAuth } from "@/hooks/use-auth";
+import { BookmarkFreelancerButton } from "@/components/bookmarks/bookmark-freelancer-button";
 
 import { BadgeCheck, MapPin, Briefcase, ShieldCheck, ImageOff, MessageSquare, ExternalLink } from "lucide-react";
 
@@ -117,6 +118,7 @@ function FreelancerProfilePage() {
             <Button asChild variant="outline" size="sm" className="gap-2">
               <Link to="/messages"><MessageSquare className="h-4 w-4" />  {ui("Contact")}</Link>
             </Button>
+            {user.id !== profile.id && <BookmarkFreelancerButton freelancerId={profile.id} />}
             <HireButtons freelancerId={profile.id} name={profile.display_name} />
             <ReportButton userId={profile.id} />
 
