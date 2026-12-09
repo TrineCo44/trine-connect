@@ -53,23 +53,26 @@ function PostJob() {
     mutationFn: async () => {
       setUploading(true);
       try {
-      const attachments = [];
-      for (const file of files) {
-        const { path, token } = await uploadUrlFn({ data: { name: file.name, content_type: file.type, size: file.size } });
-        const { error } = await supabase.storage.from("deliverables").uploadToSignedUrl(path, token, file, { contentType: file.type });
-        if (error) throw new Error(error.message);
-        attachments.push({ path, name: file.name, size: file.size, content_type: file.type });
-      }
-      return await fn({ data: {
-      title: form.title, description: form.description, category: form.category,
-      skills_required: form.skills_required.split(",").map((s) => s.trim()).filter(Boolean),
-      budget_type: form.budget_type, budget_min: Number(form.budget_min), budget_max: Number(form.budget_max),
-      currency: form.currency, deadline: form.deadline || null,
-      company_name: form.company_name.trim() || null,
-      company_website: form.company_website.trim() || null,
-      company_size: form.company_size.trim() || null,
-      company_description: form.company_description.trim() || null,
-    } }),
+        const attachments: { path: string; name: string; size: number; content_type: string }[] = [];
+        for (const file of files) {
+          const { path, token } = await uploadUrlFn({ data: { name: file.name, content_type: file.type, size: file.size } });
+          const { error } = await supabase.storage.from("deliverables").uploadToSignedUrl(path, token, file, { contentType: file.type });
+          if (error) throw new Error(error.message);
+          attachments.push({ path, name: file.name, size: file.size, content_type: file.type });
+        }
+        return await fn({ data: {
+          title: form.title, description: form.description, category: form.category,
+          skills_required: form.skills_required.split(",").map((s) => s.trim()).filter(Boolean),
+          budget_type: form.budget_type, budget_min: Number(form.budget_min), budget_max: Number(form.budget_max),
+          currency: form.currency, deadline: form.deadline || null,
+          company_name: form.company_name.trim() || null,
+          company_website: form.company_website.trim() || null,
+          company_size: form.company_size.trim() || null,
+          company_description: form.company_description.trim() || null,
+          attachments,
+        } });
+      } finally { setUploading(false); }
+    },
     onSuccess: (r) => { toast.success(t("proposal.success")); navigate({ to: "/jobs/$jobId", params: { jobId: r.id } }); },
     onError: (e: any) => toast.error(e?.message ?? t("common.error")),
   });
