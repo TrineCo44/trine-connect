@@ -50,8 +50,6 @@ import {
   Settings, 
   LogOut,
   User, 
-  Star, 
-  ShieldCheck 
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LangToggle } from "./lang-toggle";
@@ -125,8 +123,6 @@ export function SiteHeader() {
   const currency = primary?.currency ?? "USD";
   const handle = me?.profile?.display_name ?? user?.email?.split("@")[0] ?? "";
   const initials = (handle || "?").slice(0, 2).toUpperCase();
-  const trust = (me?.profile as any)?.trust_score ?? 50;
-  const rating = Math.max(1, Math.min(5, Math.round((trust / 100) * 5 * 10) / 10));
 
   const roles: string[] = (me?.roles as string[] | undefined) ?? [];
   const isFreelancer = activeRole === "freelancer";
@@ -252,14 +248,19 @@ export function SiteHeader() {
         <Link to="/profile" className="text-sm font-semibold text-foreground hover:text-primary hover:underline">
           {handle}
         </Link>
-        <div className="flex items-center gap-1 mt-0.5">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <Star key={i} size={11} className="fill-primary text-primary" />
-          ))}
-          <span className="ml-1 text-[10px] text-muted-foreground">
-            {typeof rating === "number" ? rating.toFixed(1) : "0.0"}
-          </span>
-          <ShieldCheck size={11} className="ml-1 text-success" />
+        <div className="mt-0.5">
+          {Number(me?.profile?.rating_count ?? 0) > 0 ? (
+            <div className="flex items-center gap-1">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Star key={i} size={11} className={i < Math.round(Number(me?.profile?.rating_avg ?? 0)) ? "fill-primary text-primary" : "text-muted-foreground"} />
+              ))}
+              <span className="ml-1 text-[10px] text-muted-foreground">
+                {Number(me?.profile?.rating_avg ?? 0).toFixed(1)} ({Number(me?.profile?.rating_count ?? 0)})
+              </span>
+            </div>
+          ) : (
+            <span className="text-[10px] text-muted-foreground">{ui("No reviews yet.")}</span>
+          )}
         </div>
       </div>
     </div>
