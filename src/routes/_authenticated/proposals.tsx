@@ -3,7 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { myReceivedProposals, myProposals, acceptProposal } from "@/lib/marketplace.functions";
+import { myReceivedProposals, myProposals, acceptProposal, withdrawProposal } from "@/lib/marketplace.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -42,6 +42,7 @@ function ProposalsPage() {
   const receivedFn = useServerFn(myReceivedProposals);
   const mineFn = useServerFn(myProposals);
   const acceptFn = useServerFn(acceptProposal);
+  const withdrawFn = useServerFn(withdrawProposal);
 
   const { data: received, isLoading: loadingReceived } = useQuery({
     queryKey: ["received-proposals"], queryFn: () => receivedFn(), enabled: !!user,
@@ -60,6 +61,16 @@ function ProposalsPage() {
     },
     onError: (e: any) => toast.error(e?.message ?? ui("Something went wrong")),
     onSettled: () => setAcceptingId(null),
+  });
+
+  const withdraw = useMutation({
+    mutationFn: (id: string) => withdrawFn({ data: { proposal_id: id } }),
+    onSuccess: () => {
+      toast.success(ui("Proposal withdrawn."));
+      qc.invalidateQueries({ queryKey: ["my-proposals"] });
+      qc.invalidateQueries({ queryKey: ["received-proposals"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? ui("Something went wrong")),
   });
 
   const totalReceived = (received ?? []).reduce((n, j: any) => n + j.proposals.length, 0);
@@ -159,9 +170,16 @@ function ProposalsPage() {
                     <span>{formatDistanceToNowStrict(new Date(p.created_at))}  {ui("ago")}</span>
                   </div>
                 </div>
-                <div className="text-end">
-                  <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
+                <div className="flex items-center gap-3">
+                  <div className="text-end">
+                    <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
+                  </div>
+                  {["pending", "shortlisted"].includes(p.status) && (
+                    <Button size="sm" variant="outline" onClick={() => withdraw.mutate(p.id)} disabled={withdraw.isPending}>
+                      {ui("Withdraw")}
+                    </Button>
+                  )}
                 </div>
               </Card>
             ))
