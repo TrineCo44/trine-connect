@@ -1,3 +1,5 @@
+ALTER TYPE public.notification_kind ADD VALUE IF NOT EXISTS 'job_alert';
+
 -- Saved job alerts: users can subscribe to a keyword/category combination.
 CREATE TABLE IF NOT EXISTS public.job_alerts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
