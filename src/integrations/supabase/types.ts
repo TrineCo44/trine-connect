@@ -1683,7 +1683,7 @@ export type Database = {
         Returns: undefined
       }
       request_withdrawal: {
-        Args: { _amount: number; _payout_method_id: string }
+        Args: { _amount: number; _idempotency_key: string; _payout_method_id: string }
         Returns: {
           fee: number
           requested_amount: number
