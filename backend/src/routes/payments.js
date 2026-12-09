@@ -54,7 +54,7 @@ router.post('/charge', requireAuth, async (req, res) => {
     const lastName = String(profile?.last_name || billingData.last_name || '').trim();
     const phoneNumber = String(profile?.phone_number || billingData.phone_number || '').trim();
     const email = String(req.user.email || billingData.email || '').trim();
-    if (!firstName || !lastName || !email || !/^\\+?[0-9][0-9\\s().-]{6,18}$/.test(phoneNumber)) {
+    if (!firstName || !lastName || !email || !/^\+?[0-9][0-9\s().-]{6,18}$/.test(phoneNumber)) {
       return res.status(400).json({
         error: 'Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment.',
       });
