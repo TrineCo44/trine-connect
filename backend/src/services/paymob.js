@@ -88,7 +88,13 @@ function verifyTransactionHmac(transactionObj, receivedHmac) {
     .update(concatenated)
     .digest('hex');
 
-  return computedHmac === receivedHmac;
+  if (typeof receivedHmac !== 'string' || !/^[a-f0-9]{128}$/i.test(receivedHmac)) {
+    return false;
+  }
+
+  const expected = Buffer.from(computedHmac, 'hex');
+  const received = Buffer.from(receivedHmac, 'hex');
+  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 }
 
 module.exports = { createIntention, verifyTransactionHmac };
