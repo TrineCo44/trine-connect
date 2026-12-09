@@ -47,12 +47,8 @@ async function createIntention({
 }
 
 /**
- * Verify the HMAC on a transaction processed callback so you know the
- * webhook actually came from Paymob and wasn't spoofed. Paymob computes
- * the HMAC over a specific ordered concatenation of transaction fields —
- * confirm the exact field order/names against your Paymob dashboard's
- * current HMAC spec before relying on this in production, since Paymob
- * has changed the field list across API versions in the past.
+ * Verify Paymob's transaction-processed callback HMAC using the documented
+ * 20-field order. Compare the SHA-512 digest in constant time.
  */
 function verifyTransactionHmac(transactionObj, receivedHmac) {
   const orderedFields = [
