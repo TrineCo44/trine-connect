@@ -93,7 +93,7 @@ export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: bool
           size="icon"
           aria-label={ui("Open TRINE AI assistant")}
           title={ui("TRINE AI")}
-          className={`fixed relative ${hasMobileNav ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6" : "bottom-6"} end-6 z-[60] h-14 w-14 rounded-full border-2 border-primary/30 bg-card p-1.5 text-primary shadow-lg transition-all duration-200 hover:scale-105 hover:bg-card focus-visible:ring-4 focus-visible:ring-ring/50 data-[state=open]:invisible data-[state=open]:pointer-events-none`}
+          className={`fixed ${hasMobileNav ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6" : "bottom-6"} end-6 z-[60] h-14 w-14 rounded-full border-2 border-primary/30 bg-card p-1.5 text-primary shadow-lg transition-all duration-200 hover:scale-105 hover:bg-card focus-visible:ring-4 focus-visible:ring-ring/50 data-[state=open]:invisible data-[state=open]:pointer-events-none`}
         >
           <img src={TRINE_MARK} alt="" className="h-full w-full rounded-full object-cover" />
           {usage && (
