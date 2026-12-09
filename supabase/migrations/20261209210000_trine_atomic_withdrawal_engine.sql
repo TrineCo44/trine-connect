@@ -83,6 +83,22 @@ BEGIN
   IF NOT FOUND THEN
     RAISE EXCEPTION 'USD wallet not found';
   END IF;
+  -- Re-check after acquiring the wallet row lock. This closes the race where
+  -- two identical requests arrive concurrently with the same idempotency key.
+  SELECT * INTO existing
+    FROM public.withdrawal_requests
+   WHERE user_id = _user_id AND idempotency_key = _idempotency_key;
+  IF FOUND THEN
+    IF existing.amount <> _amount
+       OR existing.currency <> _currency
+       OR existing.method_type <> payout_row.method_type
+       OR existing.account_identifier <> payout_row.account_identifier THEN
+      RAISE EXCEPTION 'Idempotency key was already used for a different withdrawal request';
+    END IF;
+    RETURN QUERY SELECT existing.id, existing.reference, true;
+    RETURN;
+  END IF;
+
   IF wallet_row.available < _amount THEN
     RAISE EXCEPTION 'Insufficient balance';
   END IF;
