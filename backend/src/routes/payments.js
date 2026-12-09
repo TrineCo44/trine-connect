@@ -166,16 +166,6 @@ router.post('/webhook', async (req, res) => {
     return res.status(401).send('Invalid HMAC');
   }
 
-  // Only a final successful transaction may credit a wallet. Browser redirects,
-  // pending authorizations, refunds and voids are never treated as payment success.
-  if (transaction.success !== true
-    || transaction.pending !== false
-    || transaction.error_occured !== false
-    || transaction.is_refunded === true
-    || transaction.is_voided === true) {
-    return res.sendStatus(200);
-  }
-
   // order.id is part of Paymob's signed HMAC field list. Use it as the
   // authoritative callback lookup key; merchant_order_id is only a secondary
   // consistency check because it is not part of the HMAC calculation.
@@ -194,7 +184,7 @@ router.post('/webhook', async (req, res) => {
   }
 
   const { data: topup, error: lookupError } = await supabase.from('paymob_topups')
-    .select('merchant_order_id, amount_egp_piasters')
+    .select('merchant_order_id, amount_egp_piasters, payment_intent_id')
     .eq('paymob_order_id', paymobOrderId)
     .maybeSingle();
   if (lookupError) {
@@ -205,19 +195,38 @@ router.post('/webhook', async (req, res) => {
   if (callbackMerchantReference && callbackMerchantReference !== topup.merchant_order_id) {
     return res.status(400).send('Merchant reference does not match the signed Paymob order');
   }
-  if (amountPiasters !== topup.amount_egp_piasters) {
-    return res.status(400).send('Paymob amount does not match the stored top-up');
+  if (amountPiasters !== topup.amount_egp_piasters || !topup.payment_intent_id) {
+    return res.status(400).send('Paymob amount or payment intent does not match the stored top-up');
   }
 
-  const { error: creditError } = await supabase.rpc('complete_paymob_topup', {
+  const finalSuccess = transaction.success === true
+    && transaction.pending === false
+    && transaction.error_occured === false
+    && transaction.is_refunded !== true
+    && transaction.is_voided !== true;
+  const finalFailure = transaction.success === false
+    && transaction.pending === false
+    && transaction.is_refunded !== true
+    && transaction.is_voided !== true;
+
+  // Pending authorizations and refund/void notifications are acknowledged but
+  // never treated as a successful wallet top-up by this handler.
+  if (!finalSuccess && !finalFailure) return res.sendStatus(200);
+
+  const rpcName = finalSuccess ? 'complete_paymob_topup' : 'fail_paymob_topup';
+  const { error: reconciliationError } = await supabase.rpc(rpcName, {
     _merchant_order_id: topup.merchant_order_id,
     _paymob_order_id: paymobOrderId,
     _transaction_id: String(transactionId),
     _amount_egp_piasters: amountPiasters,
     _currency: currency,
   });
-  if (creditError) {
-    console.error('Failed to reconcile Paymob top-up', creditError);
+  if (reconciliationError) {
+    console.error('Failed to reconcile Paymob callback', {
+      outcome: finalSuccess ? 'success' : 'failure',
+      code: reconciliationError.code,
+      message: reconciliationError.message,
+    });
     return res.status(500).send('Payment reconciliation failed');
   }
 
