@@ -107,7 +107,7 @@ router.post('/charge', requireAuth, async (req, res) => {
       egpPerUsd: config.fx.egpPerUsd,
     });
   } catch (err) {
-    console.error('Failed to create Paymob intention', err.response?.data || err.message);
+    console.error('Failed to create Paymob intention', { status: err.response?.status, code: err.code, message: err.message });
     res.status(500).json({ error: 'Failed to create payment intention' });
   }
 });
