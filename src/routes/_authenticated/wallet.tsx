@@ -131,10 +131,18 @@ function WalletPage() {
             presets={[10, 25, 50, 100]}
             onConfirm={async (amount) => {
               if (!user) throw new Error("You must be signed in to add funds");
-              const { checkoutUrl } = await createPaymentIntention({
-                amountUsd: amount, billingData: { email: user.email ?? "" },
-              });
-              window.location.href = checkoutUrl;
+              try {
+                const { checkoutUrl } = await createPaymentIntention({
+                  amountUsd: amount, billingData: { email: user.email ?? "" },
+                });
+                window.location.href = checkoutUrl;
+              } catch (error) {
+                const message = error instanceof Error ? error.message : "";
+                if (message.includes("Complete your first name, last name and a valid phone number")) {
+                  throw new Error(ui("Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment."));
+                }
+                throw error;
+              }
             }}
           />
           </div>
