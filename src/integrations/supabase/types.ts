@@ -291,6 +291,7 @@ export type Database = {
           years_experience?: number | null
         }
         Update: {
+          availability_status?: string
           bio?: string | null
           completed_contracts?: number
           created_at?: string
