@@ -58,7 +58,7 @@ export function TrineAiAssistant() {
     } catch (error) {
       const message = error instanceof Error ? error.message : ui("TRINE AI couldn't complete that request. Please try again.");
       toast.error(message);
-      setMessages((current) => current.filter((item, index) => !(index === current.length - 1 && item.role === "user" && item.content === draft.trim())));
+      setMessages((current) => current.filter((item, index) => !(index === current.length - 1 && item.role === "user" && item.content === message)));
     } finally {
       setLoading(false);
     }
