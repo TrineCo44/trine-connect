@@ -8,7 +8,7 @@ This document is the release checklist for the TRINE Pay hybrid payment and ledg
 2. Reconcile or complete every pre-existing Paymob top-up that is still pending. Top-ups created before the signed-order-ID change do not have a stored `paymob_order_id`; they cannot be auto-credited by the new webhook lookup.
 3. Confirm that the Paymob account, merchant entity and payment activity are approved for the relevant country, currency and transaction type.
 4. Keep the new provider registry disabled until provider onboarding, legal review and production approval are complete.
-5. Confirm that the existing Paymob HMAC secret, card integration ID, public key, secret key and EGP/USD conversion setting are stored as server-side environment secrets. Never put them in frontend variables or source control.
+5. Confirm that the existing Paymob HMAC secret, card integration ID, public key, secret key, notification URL and EGP/USD conversion setting are stored as server-side environment secrets. Set `PAYMOB_NOTIFICATION_URL` to the public HTTPS URL of the backend `/api/payments/webhook` endpoint; also configure the same callback in the Paymob dashboard if your account requires it. Never put them in frontend variables or source control.
 
 ## Migration order
 
