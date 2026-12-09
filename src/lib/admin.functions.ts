@@ -62,7 +62,7 @@ export const getTrinePayAdminOverview = createServerFn({ method: "GET" })
     if (queryError) {
       return {
         available: false,
-        message: "TRINE Pay database migrations must be applied before this dashboard is available.",
+        message: "TRINE Pay migrations must be applied before this dashboard is available.",
         providers: [], intents: [], events: [], journals: [],
       };
     }
