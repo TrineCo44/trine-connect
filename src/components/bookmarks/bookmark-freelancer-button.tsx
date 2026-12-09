@@ -36,7 +36,7 @@ export function BookmarkFreelancerButton({ freelancerId, className = "" }: { fre
     },
     onError: (error: Error) => toast.error(error.message),
   });
-  if (!user) return null;
+  if (!user || user.id === freelancerId) return null;
   return (
     <button
       type="button"
