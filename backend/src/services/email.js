@@ -90,6 +90,7 @@ async function dispatchQueuedEmails() {
 
   let sent = 0;
   let failed = 0;
+  let skipped = 0;
   for (const row of rows || []) {
     try {
       const allowed = await shouldSendNotificationEmail(row);
@@ -98,6 +99,7 @@ async function dispatchQueuedEmails() {
           .update({ status: 'skipped', last_error: null })
           .eq('id', row.id);
         if (skipError) throw skipError;
+        skipped += 1;
         continue;
       }
 
@@ -131,7 +133,7 @@ async function dispatchQueuedEmails() {
       failed += 1;
     }
   }
-  return { sent, failed };
+  return { sent, failed, skipped };
 }
 
 module.exports = { dispatchQueuedEmails };
