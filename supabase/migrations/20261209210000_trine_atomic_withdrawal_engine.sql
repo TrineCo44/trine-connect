@@ -279,6 +279,33 @@ BEGIN
         (reversal_journal_id, wallet_account_id, 'USD', 0, request_row.amount, 'Restore user wallet liability');
 
       PERFORM public.trine_post_ledger_journal(reversal_journal_id);
+    ELSE
+      -- Legacy withdrawals have no payout-payable journal to reverse. Restore
+      -- the wallet liability against the clearly labelled reconciliation
+      -- clearing account rather than silently omitting the ledger movement.
+      SELECT id INTO wallet_account_id
+        FROM public.trine_ledger_accounts
+       WHERE account_code = 'wallet:' || request_row.user_id::text || ':USD'
+         AND owner_user_id = request_row.user_id AND currency = 'USD';
+      SELECT id INTO clearing_account_id
+        FROM public.trine_ledger_accounts
+       WHERE account_code = 'legacy_opening_clearing:USD'
+         AND is_system = true AND currency = 'USD';
+      IF wallet_account_id IS NULL OR clearing_account_id IS NULL THEN
+        RAISE EXCEPTION 'Ledger clearing accounts are missing for legacy withdrawal refund';
+      END IF;
+      INSERT INTO public.trine_ledger_journals(
+        journal_reference, source_type, source_id, currency, status, description, created_by
+      ) VALUES (
+        'WR-' || replace(request_row.id::text, '-', ''),
+        'withdrawal_legacy_refund', request_row.id::text, 'USD', 'draft',
+        'Restore legacy withdrawal to wallet using unreconciled clearing', auth.uid()
+      ) RETURNING id INTO reversal_journal_id;
+      INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+      VALUES
+        (reversal_journal_id, clearing_account_id, 'USD', request_row.amount, 0, 'Legacy withdrawal refund clearing'),
+        (reversal_journal_id, wallet_account_id, 'USD', 0, request_row.amount, 'Restore user wallet liability');
+      PERFORM public.trine_post_ledger_journal(reversal_journal_id);
     END IF;
   END IF;
 
