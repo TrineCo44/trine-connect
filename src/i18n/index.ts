@@ -17,10 +17,6 @@ export function initI18n() {
     supportedLngs: ["en", "ar"],
     interpolation: {
       escapeValue: false,
-      format: (value: unknown, _format: string, lng: string) =>
-        typeof value === "number" && lng?.startsWith("ar")
-          ? new Intl.NumberFormat("ar").format(value)
-          : String(value),
     },
     detection: {
       order: ["localStorage", "navigator"],

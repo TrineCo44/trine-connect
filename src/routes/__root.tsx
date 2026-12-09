@@ -29,6 +29,7 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { Toaster } from "@/components/ui/sonner";
+import { TrineAiAssistant } from "@/components/ai/trine-ai-assistant";
 
 initI18n();
 
@@ -153,6 +154,7 @@ function RootComponent() {
         </main>
         <AuthAwareFooter />
         <MobileBottomNav user={user} />
+        <TrineAiAssistant hasMobileNav={!!user} />
       </div>
       <Toaster richColors position="top-center" />
     </QueryClientProvider>

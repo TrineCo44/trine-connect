@@ -28,7 +28,7 @@ const MODES: { id: Mode; label: string; icon: typeof Sparkles; prompt: string }[
   { id: "budget", label: "Estimate a project", icon: Calculator, prompt: "Describe the project, deliverables, complexity, and deadline..." },
 ];
 
-export function TrineAiAssistant() {
+export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: boolean }) {
   const ui = useUi();
   const { i18n } = useTranslation();
   const askAi = useServerFn(askTrineAi);
@@ -102,7 +102,7 @@ export function TrineAiAssistant() {
           size="icon"
           aria-label={ui("Open TRINE AI assistant")}
           title={ui("TRINE AI")}
-          className="fixed bottom-6 right-6 z-[60] h-14 w-14 rounded-full border-2 border-white/90 bg-white p-1.5 text-primary shadow-[0_0_0_4px_rgba(34,197,94,0.16),0_0_24px_rgba(34,197,94,0.72)] transition-all duration-200 hover:scale-110 hover:bg-white hover:shadow-[0_0_0_5px_rgba(34,197,94,0.22),0_0_30px_rgba(34,197,94,0.9)] focus-visible:ring-4 focus-visible:ring-green-400/50"
+          className={`fixed ${hasMobileNav ? "bottom-[calc(5.5rem+env(safe-area-inset-bottom))] md:bottom-6" : "bottom-6"} end-6 z-[60] h-14 w-14 rounded-full border-2 border-primary/30 bg-card p-1.5 text-primary shadow-lg transition-all duration-200 hover:scale-105 hover:bg-card focus-visible:ring-4 focus-visible:ring-ring/50 data-[state=open]:invisible data-[state=open]:pointer-events-none`}
         >
           <img src={TRINE_MARK} alt="" className="h-full w-full rounded-full object-cover" />
         </Button>
