@@ -99,13 +99,30 @@ router.post('/webhook', express.json(), async (req, res) => {
     return res.status(401).send('Invalid HMAC');
   }
 
-  if (transaction.success) {
-    // Resolve userId from your own order record using
-    // transaction.order.merchant_order_id — not shown here since order
-    // storage isn't part of this scaffold.
+  if (
+    transaction.success === true &&
+    transaction.pending !== true &&
+    transaction.is_refunded !== true &&
+    transaction.is_voided !== true
+  ) {
+    if (!config.paymob.integrationIdCard) {
+      return res.status(503).send('Paymob card integration is not configured');
+    }
+    if (String(transaction.integration_id) !== String(config.paymob.integrationIdCard)) {
+      console.warn('Rejected Paymob callback for an unexpected integration');
+      return res.status(400).send('Unexpected payment integration');
+    }
+
     const merchantOrderId = transaction.order?.merchant_order_id;
-    if (!merchantOrderId || !transaction.id || !transaction.amount_cents || !transaction.currency) {
-      return res.status(400).send('Missing payment reference or amount');
+    const amountCents = Number(transaction.amount_cents);
+    if (
+      !merchantOrderId ||
+      !transaction.id ||
+      !Number.isSafeInteger(amountCents) ||
+      amountCents <= 0 ||
+      String(transaction.currency).toUpperCase() !== 'EGP'
+    ) {
+      return res.status(400).send('Missing or invalid payment reference, amount, or currency');
     }
 
     const { data: topup, error: lookupError } = await supabase.from('paymob_topups')
@@ -121,7 +138,7 @@ router.post('/webhook', express.json(), async (req, res) => {
     const { error: creditError } = await supabase.rpc('complete_paymob_topup', {
       _merchant_order_id: String(merchantOrderId),
       _transaction_id: String(transaction.id),
-      _amount_egp_piasters: Number(transaction.amount_cents),
+      _amount_egp_piasters: amountCents,
       _currency: String(transaction.currency),
     });
     if (creditError) {
