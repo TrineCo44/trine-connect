@@ -267,7 +267,17 @@
     "customAmount": "Enter a custom amount",
     "redirecting": "Redirecting to secure checkout…",
     "creatingCheckout": "Preparing checkout…",
-    "continueCheckout": "Continue to checkout"
+    "continueCheckout": "Continue to checkout",
+    "kind": {
+      "escrow_fund": "Escrow funded",
+      "escrow_release": "Escrow released",
+      "escrow_refund": "Escrow refunded",
+      "commission_client": "Client platform fee",
+      "commission_freelancer": "Freelancer commission",
+      "commission_refund": "Client fee refunded",
+      "payout": "Withdrawal",
+      "deposit": "Deposit"
+    }
   },
   "withdraw": {
     "cta": "Withdraw",
