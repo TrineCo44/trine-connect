@@ -2,13 +2,13 @@
 CREATE TABLE IF NOT EXISTS public.job_alerts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  query text,
+  query text NOT NULL DEFAULT '',
   category text NOT NULL DEFAULT 'all',
   active boolean NOT NULL DEFAULT true,
   created_at timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT job_alerts_query_length CHECK (query IS NULL OR char_length(query) <= 80),
+  CONSTRAINT job_alerts_query_length CHECK (char_length(query) <= 80),
   CONSTRAINT job_alerts_category_length CHECK (char_length(category) <= 80),
-  CONSTRAINT job_alerts_nonempty CHECK (coalesce(nullif(trim(query), ''), nullif(category, 'all')) IS NOT NULL),
+  CONSTRAINT job_alerts_nonempty CHECK ((nullif(trim(query), '') IS NOT NULL OR category <> 'all')),
   CONSTRAINT job_alerts_user_query_category_unique UNIQUE (user_id, query, category)
 );
 
