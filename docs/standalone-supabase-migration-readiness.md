@@ -36,7 +36,7 @@ Updated: 2026-12-10
 - Enforced 5% client fee and 0% freelancer commission for milestone, auto-release, contest, and invoice paths.
 - Added atomic/idempotent withdrawal and Paymob top-up handling. Paymob checkout claims are serialized with a database advisory lock to prevent concurrent duplicate intention creation.
 - Paymob checkout secrets are not readable by authenticated clients and are cleared after a successful credit.
-- Paymob webhook validates HMAC, configured integration, currency, and exact expected amount.
+- Paymob webhook validates HMAC, configured integration, currency, and exact expected amount. Live Paymob key prefixes are explicitly blocked in code until refund/chargeback reconciliation is implemented and verified.
 - Added basic per-user throttling for payment-intention requests.
 - Added admin dispute review and resolution: release escrow or refund escrow, optionally refund the 5% client fee, with a required resolution note and notifications to both parties.
 - Regenerated TypeScript database types and added English/Arabic wallet transaction labels.
@@ -49,7 +49,7 @@ Updated: 2026-12-10
 2. **Secret verification:** confirm in Vercel Preview that `SUPABASE_SERVICE_ROLE_KEY` contains the new project's `sb_secret_...` key. Its value is intentionally hidden from the assistant.
 3. **TRINE AI:** add `OPENAI_API_KEY` as a server-side secret if AI features should be tested; the ChatGPT subscription does not include OpenAI API usage.
 4. **Payment backend:** deploy the separate `backend/` service to Railway/Render (or another Node host), then set its server-only Supabase key, APP_URL/CORS allow-list, and `VITE_PAYMENTS_BACKEND_URL` in Vercel Preview.
-5. **Paymob sandbox:** obtain merchant sandbox credentials, configure EGP-per-USD rate, notification URL and redirect URL, then test successful, failed, duplicate, refund and chargeback events. Refund/chargeback wallet reversal is not implemented, so do not enable live payments.
+5. **Paymob sandbox:** obtain merchant sandbox credentials, configure EGP-per-USD rate, notification URL and redirect URL, then test successful, failed, duplicate, refund and chargeback events. Refund/chargeback wallet reversal is not implemented; live Paymob keys are hard-blocked in the backend until that feature is complete.
 6. **Email and scheduled jobs:** add Resend API/from-email credentials and configure trusted hourly auto-release and email-dispatch scheduler calls. These are not active yet.
 7. **Dispute policy:** decide whether the 5% client platform fee is refunded when a dispute is resolved in the client's favor. The admin UI exposes this as an explicit choice for now.
 8. **End-to-end test pass:** create fresh test client/freelancer accounts and test signup, OAuth, profiles, job posting, proposals, contracts, funding, delivery/revisions, disputes, release/refund, reviews, chat/file access, AI credits, withdrawals, and account deletion.
