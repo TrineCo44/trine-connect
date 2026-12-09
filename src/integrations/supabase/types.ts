@@ -1676,6 +1676,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      open_milestone_dispute: {
+        Args: { _milestone_id: string; _reason: string }
+        Returns: string
+      }
       notify_user: {
         Args: {
           _body: string
