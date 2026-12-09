@@ -80,6 +80,12 @@ router.post('/charge', requireAuth, limitPaymentIntentRequests, async (req, res)
     if (!Number.isFinite(config.fx.egpPerUsd) || config.fx.egpPerUsd <= 0) {
       return res.status(503).json({ error: 'PAYMOB_EGP_PER_USD must be configured before accepting top-ups' });
     }
+    if (/^(pk_live_|sk_live_)/i.test(config.paymob.publicKey || '') ||
+        /^(pk_live_|sk_live_)/i.test(config.paymob.secretKey || '')) {
+      return res.status(503).json({
+        error: 'Live Paymob payments are disabled until refund and chargeback reconciliation is implemented and verified.',
+      });
+    }
     if (!config.paymob.publicKey || !config.paymob.secretKey || !config.paymob.integrationIdCard) {
       return res.status(503).json({ error: 'Paymob card payments are not configured' });
     }
