@@ -100,6 +100,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     const { data: invoices, error: invoiceError } = await db.from("invoices")
       .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
     if (invoiceError) throw new Error(invoiceError.message);
+    const { data: contractInvoices, error: contractInvoiceError } = await db.from("contract_invoices")
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (contractInvoiceError) throw new Error(contractInvoiceError.message);
     const { data: paymentJobs, error: paymentJobsError } = await db.from("payment_jobs")
       .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
     if (paymentJobsError) throw new Error(paymentJobsError.message);
@@ -127,6 +130,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       contracts: contracts ?? [],
       milestones: milestones ?? [],
       invoices: invoices ?? [],
+      contract_invoices: contractInvoices ?? [],
       payment_jobs: paymentJobs ?? [],
       payment_milestones: paymentMilestones ?? [],
       payment_transactions: paymentTransactions ?? [],
