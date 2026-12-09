@@ -228,10 +228,9 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
               </div>
               <Field label={ui("Headline")}><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={ui("e.g. Senior brand designer")} /></Field>
               <Field label={ui("Gender")}>
-                <Select value={form.gender || "not-set"} onValueChange={(value) => setForm({ ...form, gender: value === "not-set" ? "" : value })}>
+                <Select value={form.gender || ""} onValueChange={(value) => setForm({ ...form, gender: value })}>
                   <SelectTrigger><SelectValue placeholder={ui("Select gender")} /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="not-set">{ui("Prefer not to say")}</SelectItem>
                     <SelectItem value="male">{ui("Male")}</SelectItem>
                     <SelectItem value="female">{ui("Female")}</SelectItem>
                   </SelectContent>
