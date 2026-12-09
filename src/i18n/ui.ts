@@ -99,7 +99,6 @@ export function ui(text: string, values?: Record<string, string | number>, langu
     "No payment intents yet.": "لا توجد طلبات دفع بعد.",
     "No webhook events yet.": "لا توجد أحداث إشعارات ويب بعد.",
     "No ledger journals yet.": "لا توجد قيود دفتر حسابات بعد.",
-    "Enabled": "مفعّل",
     "Disabled": "معطّل",
     "Live approved": "معتمد للتشغيل الفعلي",
     "Sandbox / not approved": "بيئة اختبار / غير معتمد",
