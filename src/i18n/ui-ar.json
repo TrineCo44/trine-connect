@@ -1158,6 +1158,6 @@
   "Recommended freelancers": "مستقلون موصى بهم",
   "Matches are ranked using required skills, profile relevance, ratings, experience and verification.": "يتم ترتيب المطابقات حسب المهارات المطلوبة ومدى ملاءمة الملف والتقييمات والخبرة والتحقق.",
   "Could not load freelancer matches right now.": "تعذّر تحميل مطابقات المستقلين حاليًا.",
-  "match": "تطابق",
+  "fit score": "درجة الملاءمة",
   "No strong freelancer matches yet. Add clearer required skills to improve recommendations.": "لا توجد مطابقات قوية مع مستقلين حتى الآن. أضف مهارات مطلوبة أكثر تحديدًا لتحسين التوصيات."
 }
