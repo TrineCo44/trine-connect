@@ -81,7 +81,9 @@ export const askTrineAi = createServerFn({ method: "POST" })
       throw new Error("TRINE AI is not connected yet. An administrator needs to add the OPENAI_API_KEY secret in Lovable Cloud.");
     }
 
-    const { data: config, error: configError } = await (context.supabase as any).rpc("get_trine_ai_runtime_config");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const admin = supabaseAdmin as any;
+    const { data: config, error: configError } = await admin.rpc("get_trine_ai_runtime_config");
     if (configError || !config) throw new Error("TRINE AI settings are unavailable. Please contact support.");
     if (!config.enabled) throw new Error("TRINE AI is temporarily unavailable.");
     const cost = Number(config.mode_costs?.[data.mode] ?? CREDIT_COST[data.mode]);
@@ -96,8 +98,10 @@ export const askTrineAi = createServerFn({ method: "POST" })
     }
 
     const refundCredits = async () => {
-      const { error } = await (context.supabase as any)
-        .rpc("refund_trine_ai_credits", { p_credits: cost });
+      const { error } = await admin.rpc("refund_trine_ai_credits", {
+        _user_id: context.userId,
+        p_credits: cost,
+      });
       if (error) console.error("[TRINE AI] Could not refund reserved credits:", error.message);
     };
 
