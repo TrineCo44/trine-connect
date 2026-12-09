@@ -427,7 +427,9 @@ ON CONFLICT (code) DO NOTHING;
 -- ledger journal in one database transaction. The server calls this only after
 -- validating Paymob's signed transaction-processed callback.
 ALTER TABLE public.paymob_topups
-  ADD COLUMN IF NOT EXISTS paymob_order_id bigint;
+  ADD COLUMN IF NOT EXISTS paymob_order_id bigint,
+  ADD COLUMN IF NOT EXISTS payment_intent_id uuid
+    REFERENCES public.trine_payment_intents(id) ON DELETE RESTRICT;
 CREATE UNIQUE INDEX IF NOT EXISTS paymob_topups_paymob_order_id_uidx
   ON public.paymob_topups(paymob_order_id)
   WHERE paymob_order_id IS NOT NULL;
@@ -476,16 +478,29 @@ BEGIN
     END IF;
     RAISE EXCEPTION 'Top-up was already completed by another transaction';
   END IF;
+  IF topup.payment_intent_id IS NULL THEN
+    RAISE EXCEPTION 'Top-up is missing its TRINE payment intent';
+  END IF;
 
   IF _amount_egp_piasters <> topup.amount_egp_piasters THEN
     RAISE EXCEPTION 'Paymob amount does not match the pending top-up';
   END IF;
 
+  UPDATE public.trine_payment_intents
+     SET status = 'succeeded',
+         provider_metadata = provider_metadata || jsonb_build_object('paymob_transaction_id', _transaction_id),
+         updated_at = now()
+   WHERE id = topup.payment_intent_id
+     AND status IN ('created','requires_action','processing','failed');
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'TRINE payment intent is not eligible for completion';
+  END IF;
+
   INSERT INTO public.trine_payment_events(
-    provider_code, provider_event_id, event_type, signature_verified,
+    provider_code, payment_intent_id, provider_event_id, event_type, signature_verified,
     payload, processing_status, processed_at
   ) VALUES (
-    'paymob', _transaction_id, 'transaction_processed', true,
+    'paymob', topup.payment_intent_id, _transaction_id, 'transaction_processed', true,
     jsonb_build_object(
       'merchant_order_id', _merchant_order_id,
       'paymob_order_id', _paymob_order_id,
@@ -554,10 +569,11 @@ BEGIN
 
   journal_reference := 'PM-' || topup.merchant_order_id;
   INSERT INTO public.trine_ledger_journals(
-    journal_reference, source_type, source_id, currency, status, description, created_by
+    journal_reference, source_type, source_id, payment_intent_id,
+    currency, status, description, created_by
   ) VALUES (
-    journal_reference, 'paymob_topup', topup.id::text, 'USD', 'draft',
-    'Recognize Paymob processor receivable and user wallet liability', topup.user_id
+    journal_reference, 'paymob_topup', topup.id::text, topup.payment_intent_id,
+    'USD', 'draft', 'Recognize Paymob processor receivable and user wallet liability', topup.user_id
   ) RETURNING id INTO journal_id;
 
   INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
