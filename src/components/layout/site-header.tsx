@@ -164,7 +164,7 @@ export function SiteHeader() {
   const nav = [
     ...(isFreelancer
       ? [{ to: "/jobs", label: t("nav.browseJobs") }]
-      : [{ to: "/freelancers", label: t("nav.findFreelancers") }, { to: "/gigs", label: ui("Browse Services") }]),
+      : [{ to: "/gigs", label: ui("Browse Services") }]),
     { to: "/messages", label: ui("Messages"), requiresAuth: true },
   ];
 
