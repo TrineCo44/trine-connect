@@ -7,6 +7,31 @@ const requireAuth = require('../middleware/require-auth');
 
 const router = express.Router();
 
+function billingField(input, key, fallback = 'NA') {
+  const value = input && typeof input[key] === 'string' ? input[key].trim() : '';
+  return (value || fallback).slice(0, 120);
+}
+
+function buildBillingData(input, user) {
+  const source = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
+  const metadata = user.user_metadata || {};
+  return {
+    apartment: billingField(source, 'apartment'),
+    email: user.email,
+    floor: billingField(source, 'floor'),
+    first_name: billingField(source, 'first_name', metadata.first_name || 'TRINE'),
+    street: billingField(source, 'street'),
+    building: billingField(source, 'building'),
+    phone_number: billingField(source, 'phone_number', metadata.phone_number || 'NA'),
+    shipping_method: billingField(source, 'shipping_method', 'UNK'),
+    postal_code: billingField(source, 'postal_code'),
+    city: billingField(source, 'city', metadata.city || 'NA'),
+    country: billingField(source, 'country', metadata.country || 'EG'),
+    last_name: billingField(source, 'last_name', metadata.last_name || 'Customer'),
+    state: billingField(source, 'state', metadata.state_region || 'NA'),
+  };
+}
+
 /**
  * POST /api/payments/charge
  * body: { clientOrderId, amountUsd, freelancerId, jobDescription, billingData }
@@ -29,6 +54,20 @@ router.post('/charge', requireAuth, async (req, res) => {
     if (!config.paymob.publicKey || !config.paymob.secretKey || !config.paymob.integrationIdCard) {
       return res.status(503).json({ error: 'Paymob card payments are not configured' });
     }
+    if (!config.paymob.hmacSecret || !config.paymob.notificationUrl) {
+      return res.status(503).json({ error: 'Paymob webhook URL and HMAC secret must be configured before accepting payments' });
+    }
+    try {
+      const callbackUrl = new URL(config.paymob.notificationUrl);
+      if (callbackUrl.protocol !== 'https:' || callbackUrl.pathname !== '/api/payments/webhook') {
+        return res.status(503).json({ error: 'PAYMOB_NOTIFICATION_URL must be the public HTTPS webhook endpoint' });
+      }
+    } catch {
+      return res.status(503).json({ error: 'PAYMOB_NOTIFICATION_URL must be a valid public HTTPS URL' });
+    }
+    if (!req.user.email) {
+      return res.status(400).json({ error: 'A verified account email is required for card payments' });
+    }
 
     const amountEgpPiasters = Math.round(amount * config.fx.egpPerUsd * 100);
     if (amountEgpPiasters <= 0) {
@@ -47,10 +86,7 @@ router.post('/charge', requireAuth, async (req, res) => {
     const intention = await paymob.createIntention({
       amountCents: amountEgpPiasters,
       currency: 'EGP',
-      billingData: {
-        ...billingData,
-        email: req.user.email || billingData.email || 'customer@trine.invalid',
-      },
+      billingData: buildBillingData(billingData, req.user),
       integrationIds: [config.paymob.integrationIdCard],
       merchantOrderId,
       notificationUrl: config.paymob.notificationUrl,
