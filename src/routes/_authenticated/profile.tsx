@@ -88,6 +88,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
         first_name: first,
         last_name: rest.join(" "),
         headline: me.profile?.headline ?? "",
+        gender: me.profile?.gender ?? "",
         cover_url: me.profile?.cover_url ?? "",
         address: "", city: "", zip: "", state: "",
         country: me.profile?.country ?? "",
@@ -119,6 +120,7 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
     mutationFn: async () => saveFn({ data: {
       display_name: [form.first_name, form.last_name].filter(Boolean).join(" ") || form.first_name || ui("User"),
       headline: form.headline || null,
+      gender: form.gender || null,
       cover_url: form.cover_url || null,
       country: idVerified ? (form.country || null) : (me?.profile?.country ?? null),
       company_name: form.company_name || null,
@@ -225,6 +227,16 @@ export function ProfilePage({ mode = "profile" }: { mode?: "profile" | "settings
                 <Field label={ui("Last name")}><Input value={form.last_name} onChange={(e) => setForm({ ...form, last_name: e.target.value })} /></Field>
               </div>
               <Field label={ui("Headline")}><Input value={form.headline} onChange={(e) => setForm({ ...form, headline: e.target.value })} placeholder={ui("e.g. Senior brand designer")} /></Field>
+              <Field label={ui("Gender")}>
+                <Select value={form.gender || "not-set"} onValueChange={(value) => setForm({ ...form, gender: value === "not-set" ? "" : value })}>
+                  <SelectTrigger><SelectValue placeholder={ui("Select gender")} /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="not-set">{ui("Prefer not to say")}</SelectItem>
+                    <SelectItem value="male">{ui("Male")}</SelectItem>
+                    <SelectItem value="female">{ui("Female")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </Field>
               <Field label={ui("Profile cover image")}>
                 <Input type="file" accept="image/jpeg,image/png,image/webp" disabled={coverUploading} onChange={async (e) => {
                   const file = e.target.files?.[0];
