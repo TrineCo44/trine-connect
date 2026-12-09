@@ -8,7 +8,7 @@ This is a separate Node/Express service used for Paymob payment-intention creati
 
 | Area | Current state |
 |---|---|
-| Paymob payment intention | Implemented; requires merchant credentials and sandbox verification |
+| Paymob payment intention | Sandbox flow implemented; live-key credentials are explicitly rejected in code until refund/chargeback reconciliation is implemented and verified |
 | Paymob webhook | HMAC verification, integration ID, currency and exact amount checks; credits the USD wallet atomically |
 | Payment retries | Database advisory lock serializes concurrent claims; idempotency key reuses the same checkout or safely reclaims stale setup attempts |
 | Payment refunds / chargebacks | Not yet reconciled back into the wallet; **live payments must remain disabled until reversal handling is implemented and tested** |
