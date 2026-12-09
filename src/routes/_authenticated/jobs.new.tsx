@@ -3,8 +3,10 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Paperclip, X, FileImage } from "lucide-react";
 import { useTranslation } from "@/i18n/use-translation";
-import { createJob } from "@/lib/marketplace.functions";
+import { createJob, getJobAttachmentUploadUrl } from "@/lib/marketplace.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,6 +39,9 @@ function PostJob() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const fn = useServerFn(createJob);
+  const uploadUrlFn = useServerFn(getJobAttachmentUploadUrl);
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
     title: "", description: "", category: JOB_CATEGORIES[0] as string,
     skills_required: "", budget_type: "fixed" as "fixed" | "milestone",
@@ -45,7 +50,17 @@ function PostJob() {
   });
 
   const mut = useMutation({
-    mutationFn: async () => fn({ data: {
+    mutationFn: async () => {
+      setUploading(true);
+      try {
+      const attachments = [];
+      for (const file of files) {
+        const { path, token } = await uploadUrlFn({ data: { name: file.name, content_type: file.type, size: file.size } });
+        const { error } = await supabase.storage.from("deliverables").uploadToSignedUrl(path, token, file, { contentType: file.type });
+        if (error) throw new Error(error.message);
+        attachments.push({ path, name: file.name, size: file.size, content_type: file.type });
+      }
+      return await fn({ data: {
       title: form.title, description: form.description, category: form.category,
       skills_required: form.skills_required.split(",").map((s) => s.trim()).filter(Boolean),
       budget_type: form.budget_type, budget_min: Number(form.budget_min), budget_max: Number(form.budget_max),
@@ -119,6 +134,12 @@ function PostJob() {
           <Input id="deadline" type="date" value={form.deadline} onChange={(e) => setForm({ ...form, deadline: e.target.value })} className="mt-1.5" />
         </div>
 
+        <div className="space-y-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 p-4">
+          <div><h2 className="font-semibold">{ui("Reference images and files")}</h2><p className="mt-1 text-xs text-muted-foreground">{ui("Attach logo examples, sketches, brand guides or project documents. Up to 10 files, 10 MB each. PNG, JPG, WEBP and PDF.")}</p></div>
+          <label className="flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-border bg-background px-4 py-3 text-sm font-medium hover:border-primary"><Paperclip className="h-4 w-4" />{ui("Add images or files")}<input type="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple className="hidden" onChange={(e) => { const selected = Array.from(e.target.files ?? []); const valid = selected.filter(f => ["image/png","image/jpeg","image/webp","application/pdf"].includes(f.type) && f.size <= 10*1024*1024); if (valid.length !== selected.length) toast.error(ui("Only PNG, JPG, WEBP and PDF files up to 10 MB are allowed.")); setFiles(current => [...current, ...valid].slice(0,10)); e.currentTarget.value = ""; }} /></label>
+          {files.map((file, index) => <div key={`${file.name}-${index}`} className="flex items-center gap-2 rounded-md bg-background px-3 py-2 text-sm"><FileImage className="h-4 w-4 shrink-0 text-primary"/><span className="min-w-0 flex-1 truncate">{file.name} · {(file.size/1048576).toFixed(1)} MB</span><button type="button" aria-label={ui("Remove file")} onClick={() => setFiles(current => current.filter((_, i) => i !== index))}><X className="h-4 w-4"/></button></div>)}
+        </div>
+
         <div className="space-y-4 rounded-xl border border-border/70 bg-muted/20 p-4">
           <div>
             <h2 className="font-semibold">{ui("Company details (optional)")}</h2>
@@ -144,8 +165,8 @@ function PostJob() {
           </div>
         </div>
 
-        <Button className="w-full shadow-soft" disabled={mut.isPending || !form.title || !form.description} onClick={() => mut.mutate()}>
-          {mut.isPending ? t("jobs.publishing") : t("jobs.publish")}
+        <Button className="w-full shadow-soft" disabled={mut.isPending || uploading || !form.title || !form.description} onClick={() => mut.mutate()}>
+          {mut.isPending || uploading ? ui("Uploading and publishing…") : t("jobs.publish")}
         </Button>
       </Card>
     </div>
