@@ -75,7 +75,9 @@ Use test accounts and test balances only:
 - Complete a withdrawal; the payout payable, provider clearing and processing fee journal must balance.
 - Fund, release, auto-release and mutually cancel a milestone; verify wallet totals, status transitions and balanced journals.
 - Create and cancel a design contest; award a contest; verify the prize and fee journals.
-- Replay a Paymob webhook; verify that the wallet is credited once.
+- Replay a successful Paymob webhook; verify that the wallet is credited once.
+- Send a final failed Paymob callback; verify that the payment intent is marked failed and no wallet balance changes. A later successful attempt on the same intention must still complete correctly.
+- Treat Paymob refund and void notifications as manual reconciliation events until a separately tested reversal workflow is enabled.
 - Tamper with the Paymob signed order ID, amount, currency, integration ID or HMAC; no wallet credit must occur.
 - Confirm that a browser redirect or uploaded receipt alone never marks a payment as paid.
 
