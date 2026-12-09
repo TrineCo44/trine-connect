@@ -50,7 +50,7 @@ export function JobFreelancerMatches({ jobId }: { jobId: string }) {
               <div className="flex items-center gap-3">
                 <span className="text-end">
                   <span className="block text-sm font-bold text-primary">{freelancer.match_score}%</span>
-                  <span className="block text-[10px] text-muted-foreground">{ui("match")}</span>
+                  <span className="block text-[10px] text-muted-foreground">{ui("fit score")}</span>
                 </span>
                 {freelancer.rating_count > 0 && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-current text-warning" />{freelancer.rating_avg.toFixed(1)}</span>}
               </div>
