@@ -360,7 +360,8 @@ export const updateProfile = createServerFn({ method: "POST" })
     ]);
     const canEditCompany = authResult.user?.user_metadata?.active_role === "client" &&
       (roleRows ?? []).some((role: any) => role.role === "client");
-    const { error } = await context.supabase.from("profiles").update({
+    const profileDb = await admin();
+    const { error } = await profileDb.from("profiles").update({
       display_name: data.display_name,
       headline: data.headline ?? null,
       gender: data.gender ?? null,
