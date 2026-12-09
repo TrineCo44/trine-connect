@@ -107,7 +107,7 @@ BEGIN
   END IF;
 
   fee := round(_amount * 0.05, 2);
-  new_reference := 'WD-' || upper(substr(replace(_idempotency_key::text, '-', ''), 1, 20));
+  new_reference := 'WD-' || upper(replace(_idempotency_key::text, '-', ''));
 
   INSERT INTO public.withdrawal_requests(
     user_id, amount, currency, method_type, account_identifier,
@@ -197,6 +197,10 @@ DECLARE
   reversal_journal_id uuid;
   wallet_row public.wallets%ROWTYPE;
   clearing_account_id uuid;
+  payout_clearing_account_id uuid;
+  fee_account_id uuid;
+  settlement_journal_id uuid;
+  net_amount numeric(14,2);
 BEGIN
   IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
     RAISE EXCEPTION 'Administrator access is required';
@@ -307,6 +311,92 @@ BEGIN
         (reversal_journal_id, wallet_account_id, 'USD', 0, request_row.amount, 'Restore user wallet liability');
       PERFORM public.trine_post_ledger_journal(reversal_journal_id);
     END IF;
+  END IF;
+
+  IF request_row.status <> _status AND _status = 'completed' THEN
+    net_amount := request_row.amount - COALESCE(request_row.fee_amount, 0);
+    IF net_amount <= 0 THEN
+      RAISE EXCEPTION 'Withdrawal fee must be less than the requested amount';
+    END IF;
+
+    SELECT id INTO original_journal_id
+      FROM public.trine_ledger_journals
+     WHERE source_type = 'withdrawal'
+       AND source_id = request_row.id::text
+       AND status = 'posted';
+
+    INSERT INTO public.trine_ledger_accounts(
+      account_code, account_name, account_type, owner_user_id, currency, is_system
+    ) VALUES
+      ('payout_clearing:USD', 'Payout provider clearing — reconcile to provider statement', 'asset', NULL, 'USD', true),
+      ('platform_fee_revenue:USD', 'TRINE platform fee revenue', 'revenue', NULL, 'USD', true)
+    ON CONFLICT (account_code) DO NOTHING;
+
+    SELECT id INTO payout_clearing_account_id
+      FROM public.trine_ledger_accounts
+     WHERE account_code = 'payout_clearing:USD' AND is_system = true AND currency = 'USD';
+    SELECT id INTO fee_account_id
+      FROM public.trine_ledger_accounts
+     WHERE account_code = 'platform_fee_revenue:USD' AND is_system = true AND currency = 'USD';
+
+    IF original_journal_id IS NOT NULL THEN
+      SELECT id INTO payout_account_id
+        FROM public.trine_ledger_accounts
+       WHERE account_code = 'payout_payable:USD' AND is_system = true AND currency = 'USD';
+      IF payout_account_id IS NULL THEN
+        RAISE EXCEPTION 'Payout payable ledger account is missing';
+      END IF;
+    ELSE
+      -- Legacy requests were debited before ledger journaling existed. Use the
+      -- unreconciled opening-balance clearing account for this historical payout.
+      INSERT INTO public.trine_ledger_accounts(
+        account_code, account_name, account_type, owner_user_id, currency, is_system
+      ) VALUES (
+        'legacy_opening_clearing:USD',
+        'Legacy wallet opening balance clearing — unreconciled',
+        'asset', NULL, 'USD', true
+      )
+      ON CONFLICT (account_code) DO NOTHING;
+      SELECT id INTO clearing_account_id
+        FROM public.trine_ledger_accounts
+       WHERE account_code = 'legacy_opening_clearing:USD'
+         AND is_system = true AND currency = 'USD';
+    END IF;
+
+    IF payout_clearing_account_id IS NULL OR fee_account_id IS NULL
+       OR (original_journal_id IS NULL AND clearing_account_id IS NULL) THEN
+      RAISE EXCEPTION 'Could not initialize withdrawal settlement ledger accounts';
+    END IF;
+
+    INSERT INTO public.trine_ledger_journals(
+      journal_reference, source_type, source_id, currency, status, description, created_by
+    ) VALUES (
+      'WC-' || replace(request_row.id::text, '-', ''),
+      'withdrawal_completion', request_row.id::text, 'USD', 'draft',
+      'Settle completed payout and recognize the withdrawal processing fee', auth.uid()
+    ) RETURNING id INTO settlement_journal_id;
+
+    IF original_journal_id IS NOT NULL THEN
+      INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+      VALUES (settlement_journal_id, payout_account_id, 'USD', request_row.amount, 0,
+              'Settle reserved payout payable');
+    ELSE
+      INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+      VALUES (settlement_journal_id, clearing_account_id, 'USD', request_row.amount, 0,
+              'Settle legacy withdrawal against unreconciled clearing');
+    END IF;
+
+    INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+    VALUES (settlement_journal_id, payout_clearing_account_id, 'USD', 0, net_amount,
+            'Net amount paid through approved payout provider');
+
+    IF COALESCE(request_row.fee_amount, 0) > 0 THEN
+      INSERT INTO public.trine_ledger_entries(journal_id, account_id, currency, debit, credit, memo)
+      VALUES (settlement_journal_id, fee_account_id, 'USD', 0, request_row.fee_amount,
+              'Recognize 5% withdrawal processing fee');
+    END IF;
+
+    PERFORM public.trine_post_ledger_journal(settlement_journal_id);
   END IF;
 
   UPDATE public.withdrawal_requests
