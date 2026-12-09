@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
-const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "paypal", "payoneer"] as const;
+const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "payoneer"] as const;
 const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
 // One withdrawal processing fee for every payout method.
 const WITHDRAWAL_FEE_RATE = 0.05;
@@ -145,6 +145,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
         .max(WITHDRAWAL_MAX_USD, { message: `The maximum withdrawal is USD ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.` }),
       currency: z.literal("USD"),
       payout_method_id: z.string().uuid(),
+      idempotency_key: z.string().uuid(),
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -166,55 +167,21 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     if (method.method_type === "card" || !method.account_identifier) {
       throw new Error("Card withdrawals are unavailable until secure gateway tokenization is connected");
     }
-    // Wallet and ledger writes are server-only; the caller is verified above.
+    // The database function locks the wallet and atomically writes the request,
+    // wallet debit, transaction record and balanced ledger journal.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const db = supabaseAdmin as any;
-
-    const { data: wallet } = await db
-      .from("wallets").select("available")
-      .eq("user_id", context.userId).eq("currency", data.currency).maybeSingle();
-    const available = Number(wallet?.available ?? 0);
-    if (available < data.amount) throw new Error("Insufficient balance");
-
-    const fee = Math.round(data.amount * (FEE_RATE[method.method_type] ?? 0) * 100) / 100;
-    const reference = `WD-${Date.now().toString(36).toUpperCase()}`;
-
-    const { data: updatedWallet, error: wErr } = await db
-      .from("wallets").update({ available: available - data.amount })
-      .eq("user_id", context.userId).eq("currency", data.currency).eq("available", available)
-      .select("available").maybeSingle();
-    if (wErr) throw new Error(wErr.message);
-    if (!updatedWallet) throw new Error("Your wallet balance changed. Refresh and try again.");
-
-    const { data: inserted, error } = await db
-      .from("withdrawal_requests").insert({
-        user_id: context.userId,
-        amount: data.amount,
-        currency: data.currency,
-        method_type: method.method_type,
-        account_identifier: method.account_identifier,
-        holder_name: method.holder_name,
-        bank_name: method.bank_name,
-        fee_amount: fee,
-        reference,
-      }).select().single();
-    if (error) {
-      await db.from("wallets").update({ available })
-        .eq("user_id", context.userId).eq("currency", data.currency)
-        .eq("available", available - data.amount);
-      throw new Error(error.message);
-    }
-
-    await db.from("transactions").insert({
-      user_id: context.userId,
-      kind: "payout",
-      amount: data.amount,
-      currency: data.currency,
-      payment_method: method.method_type,
-      reference,
-      note: `Withdrawal requested ${reference}`,
+    const { data: result, error } = await (supabaseAdmin as any).rpc("trine_request_withdrawal", {
+      _user_id: context.userId,
+      _payout_method_id: data.payout_method_id,
+      _amount: data.amount,
+      _currency: data.currency,
+      _idempotency_key: data.idempotency_key,
     });
-    return { ok: true, id: inserted.id, reference };
+    if (error) throw new Error(error.message);
+    const row = Array.isArray(result) ? result[0] : result;
+    if (!row?.withdrawal_id) throw new Error("Withdrawal could not be confirmed");
+    return { ok: true, id: row.withdrawal_id, reference: row.withdrawal_reference, replayed: row.was_replayed };
+
   });
 
 export const getWithdrawalFeeRates = createServerFn({ method: "GET" }).handler(async () => FEE_RATE);
