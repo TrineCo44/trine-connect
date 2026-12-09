@@ -2,7 +2,7 @@ import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { format } from "@/i18n/dates";
 import { toast } from "sonner";
@@ -577,6 +577,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const [currency, setCurrency] = useState("USD");
   const [amount, setAmount] = useState("");
   const [methodId, setMethodId] = useState("");
+  const withdrawalKey = useRef<{ fingerprint: string; key: string } | null>(null);
   const cur = currency || "USD";
   const mid = methodId || methods.find((m) => m.is_default)?.id || methods[0]?.id || "";
   const w = wallets.find((x) => x.currency === cur);
@@ -588,8 +589,14 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const tooHigh = amt > WITHDRAWAL_MAX_USD;
 
   const mut = useMutation({
-    mutationFn: () => requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid } }),
-    onSuccess: (r: any) => { toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); onOpenChange(false); onDone(); },
+    mutationFn: () => {
+      const fingerprint = JSON.stringify({ amount: amt, currency: cur, payout_method_id: mid });
+      if (!withdrawalKey.current || withdrawalKey.current.fingerprint !== fingerprint) {
+        withdrawalKey.current = { fingerprint, key: crypto.randomUUID() };
+      }
+      return requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid, idempotency_key: withdrawalKey.current.key } });
+    },
+    onSuccess: (r: any) => { withdrawalKey.current = null; toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); onOpenChange(false); onDone(); },
     onError: (e: any) => toast.error(e?.message ?? ui("Couldn't request withdrawal")),
   });
 
