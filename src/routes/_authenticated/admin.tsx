@@ -113,7 +113,7 @@ function AdminPage() {
                     <div key={provider.code} className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 last:border-0 last:pb-0">
                       <div className="min-w-0">
                         <div className="font-medium">{provider.display_name}</div>
-                        <div className="text-xs text-muted-foreground">{provider.code} · {provider.provider_type} · {provider.environment}</div>
+                        <div className="text-xs text-muted-foreground">{provider.code} · {ui(provider.provider_type)} · {ui(provider.environment)}</div>
                       </div>
                       <div className="flex flex-wrap gap-1">
                         <Badge variant={provider.enabled ? "default" : "secondary"}>{ui(provider.enabled ? "Enabled" : "Disabled")}</Badge>
@@ -134,7 +134,7 @@ function AdminPage() {
                         <span className="font-medium">{event.provider_code} · {event.event_type}</span>
                         <Badge variant={event.signature_verified ? "outline" : "destructive"}>{ui(event.signature_verified ? "Signature verified" : "Signature not verified")}</Badge>
                       </div>
-                      <div className="mt-1 text-xs text-muted-foreground">{event.processing_status} · {new Date(event.received_at).toLocaleString()}</div>
+                      <div className="mt-1 text-xs text-muted-foreground">{ui(event.processing_status)} · {new Date(event.received_at).toLocaleString()}</div>
                     </div>
                   ))}
                   {!trinePay.events.length && <p className="text-sm text-muted-foreground">{ui("No webhook events yet.")}</p>}
@@ -152,7 +152,7 @@ function AdminPage() {
                       </div>
                       <div className="text-end">
                         <div className="font-mono text-sm">{intent.currency} {Number(intent.amount).toFixed(2)}</div>
-                        <Badge variant="secondary">{intent.status}</Badge>
+                        <Badge variant="secondary">{ui(intent.status)}</Badge>
                       </div>
                     </div>
                   ))}
