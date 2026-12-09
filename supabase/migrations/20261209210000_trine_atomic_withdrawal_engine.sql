@@ -426,8 +426,11 @@ ON CONFLICT (code) DO NOTHING;
 -- Credit a Paymob top-up, its wallet transaction, provider event and balanced
 -- ledger journal in one database transaction. The server calls this only after
 -- validating Paymob's signed transaction-processed callback.
+DROP FUNCTION IF EXISTS public.complete_paymob_topup(text, text, integer, text);
+
 CREATE OR REPLACE FUNCTION public.complete_paymob_topup(
   _merchant_order_id text,
+  _paymob_order_id bigint,
   _transaction_id text,
   _amount_egp_piasters integer,
   _currency text
@@ -445,7 +448,8 @@ DECLARE
   journal_reference text;
   wallet_row public.wallets%ROWTYPE;
 BEGIN
-  IF _merchant_order_id IS NULL OR _transaction_id IS NULL OR _transaction_id = ''
+  IF _merchant_order_id IS NULL OR _paymob_order_id IS NULL
+     OR _transaction_id IS NULL OR _transaction_id = ''
      OR _amount_egp_piasters IS NULL OR _amount_egp_piasters <= 0
      OR upper(_currency) <> 'EGP' THEN
     RAISE EXCEPTION 'Invalid Paymob top-up callback data';
@@ -454,9 +458,10 @@ BEGIN
   SELECT * INTO topup
     FROM public.paymob_topups
    WHERE merchant_order_id = _merchant_order_id
+     AND paymob_order_id = _paymob_order_id
    FOR UPDATE;
   IF NOT FOUND THEN
-    RAISE EXCEPTION 'Unknown top-up reference';
+    RAISE EXCEPTION 'Unknown Paymob order reference';
   END IF;
 
   IF topup.status = 'paid' THEN
@@ -477,6 +482,7 @@ BEGIN
     'paymob', _transaction_id, 'transaction_processed', true,
     jsonb_build_object(
       'merchant_order_id', _merchant_order_id,
+      'paymob_order_id', _paymob_order_id,
       'amount_egp_piasters', _amount_egp_piasters,
       'currency', 'EGP',
       'outcome', 'succeeded'
@@ -565,9 +571,9 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.complete_paymob_topup(text, text, integer, text)
+REVOKE ALL ON FUNCTION public.complete_paymob_topup(text, bigint, text, integer, text)
   FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.complete_paymob_topup(text, text, integer, text)
+GRANT EXECUTE ON FUNCTION public.complete_paymob_topup(text, bigint, text, integer, text)
   TO service_role;
 
 
