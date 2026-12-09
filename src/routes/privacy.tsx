@@ -41,6 +41,7 @@ const SECTIONS: { h: string; p: string[] }[] = [
     h: "4. Sharing",
     p: [
       "We share data with payment and hosting providers strictly to run the service. We never sell personal data. Dispute evidence is shared only with the other party in the dispute and our review team.",
+      "Video meetings are provided by Daily. When a contract participant starts or joins a meeting, TRINE shares the meeting room identifier and the participant's display name and account identifier with Daily. Audio, video and screen-sharing media are transmitted through Daily to operate the call. TRINE-created meeting rooms have recording disabled. Daily states that it does not store call media unless a customer explicitly enables its recording features; Daily's own privacy and data-protection terms also apply. Daily may process connection information such as IP addresses in its service logs.",
     ],
   },
   {
