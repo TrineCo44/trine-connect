@@ -39,7 +39,7 @@ function AdminPage() {
   const [filter, setFilter] = useState<Status | "all">("all");
 
   const { data, error, isLoading } = useQuery({ queryKey: ["admin-overview"], queryFn: () => fn(), retry: false });
-  const { data: trinePay } = useQuery({
+  const { data: trinePay, isLoading: trinePayLoading } = useQuery({
     queryKey: ["admin-trine-pay"],
     queryFn: () => trinePayFn(),
     retry: false,
@@ -93,7 +93,9 @@ function AdminPage() {
           </div>
           <Badge variant="outline">{ui("No secrets or raw webhook payloads are shown here.")}</Badge>
         </div>
-        {!trinePay?.available ? (
+        {trinePayLoading ? (
+          <Card className="mt-3 p-5 text-sm text-muted-foreground">{t("common.loading")}</Card>
+        ) : !trinePay?.available ? (
           <Card className="mt-3 p-5 text-sm text-muted-foreground">
             {ui(trinePay?.message ?? "TRINE Pay migrations must be applied before this dashboard is available.")}
           </Card>
