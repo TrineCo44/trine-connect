@@ -99,6 +99,9 @@ BEGIN
     RETURN;
   END IF;
 
+  PERFORM public.trine_ensure_wallet_opening_balance(
+    _user_id, 'USD', wallet_row.available, wallet_row.in_escrow, _user_id
+  );
   IF wallet_row.available < _amount THEN
     RAISE EXCEPTION 'Insufficient balance';
   END IF;
@@ -192,6 +195,8 @@ DECLARE
   wallet_account_id uuid;
   payout_account_id uuid;
   reversal_journal_id uuid;
+  wallet_row public.wallets%ROWTYPE;
+  clearing_account_id uuid;
 BEGIN
   IF auth.uid() IS NULL OR NOT public.has_role(auth.uid(), 'admin'::public.app_role) THEN
     RAISE EXCEPTION 'Administrator access is required';
@@ -213,13 +218,22 @@ BEGIN
   END IF;
 
   IF request_row.status <> _status AND _status = 'rejected' THEN
+    SELECT * INTO wallet_row
+      FROM public.wallets
+     WHERE user_id = request_row.user_id
+       AND currency::text = request_row.currency
+     FOR UPDATE;
+    IF NOT FOUND THEN
+      RAISE EXCEPTION 'Wallet not found for withdrawal refund';
+    END IF;
+    PERFORM public.trine_ensure_wallet_opening_balance(
+      request_row.user_id, request_row.currency,
+      wallet_row.available, wallet_row.in_escrow, request_row.user_id
+    );
     UPDATE public.wallets
        SET available = available + request_row.amount, updated_at = now()
      WHERE user_id = request_row.user_id
        AND currency::text = request_row.currency;
-    IF NOT FOUND THEN
-      RAISE EXCEPTION 'Wallet not found for withdrawal refund';
-    END IF;
 
     INSERT INTO public.transactions(user_id, kind, amount, currency, note)
     VALUES (
@@ -312,6 +326,7 @@ DECLARE
   clearing_account_id uuid;
   journal_id uuid;
   journal_reference text;
+  wallet_row public.wallets%ROWTYPE;
 BEGIN
   IF _merchant_order_id IS NULL OR _transaction_id IS NULL OR _transaction_id = ''
      OR _amount_egp_piasters IS NULL OR _amount_egp_piasters <= 0
@@ -353,12 +368,25 @@ BEGIN
   )
   ON CONFLICT (provider_code, provider_event_id) DO NOTHING;
 
-  INSERT INTO public.wallets(user_id, currency, available, in_escrow)
-  VALUES (topup.user_id, 'USD', topup.amount_usd, 0)
-  ON CONFLICT (user_id, currency)
-  DO UPDATE SET
-    available = public.wallets.available + EXCLUDED.available,
-    updated_at = now();
+  SELECT * INTO wallet_row
+    FROM public.wallets
+   WHERE user_id = topup.user_id AND currency::text = 'USD'
+   FOR UPDATE;
+  IF NOT FOUND THEN
+    INSERT INTO public.wallets(user_id, currency, available, in_escrow)
+    VALUES (topup.user_id, 'USD', 0, 0)
+    ON CONFLICT (user_id, currency) DO NOTHING;
+    SELECT * INTO wallet_row
+      FROM public.wallets
+     WHERE user_id = topup.user_id AND currency::text = 'USD'
+     FOR UPDATE;
+  END IF;
+  PERFORM public.trine_ensure_wallet_opening_balance(
+    topup.user_id, 'USD', wallet_row.available, wallet_row.in_escrow, topup.user_id
+  );
+  UPDATE public.wallets
+     SET available = available + topup.amount_usd, updated_at = now()
+   WHERE user_id = topup.user_id AND currency::text = 'USD';
 
   INSERT INTO public.transactions(user_id, kind, amount, currency, note)
   VALUES (
@@ -491,7 +519,14 @@ BEGIN
    WHERE user_id = contract_row.client_id
      AND currency::text = currency_code
    FOR UPDATE;
-  IF NOT FOUND OR wallet_row.available < total_charge THEN
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Client wallet not found';
+  END IF;
+  PERFORM public.trine_ensure_wallet_opening_balance(
+    contract_row.client_id, currency_code,
+    wallet_row.available, wallet_row.in_escrow, _actor_id
+  );
+  IF wallet_row.available < total_charge THEN
     RAISE EXCEPTION 'Insufficient wallet balance to fund milestone and client fee';
   END IF;
 
@@ -593,6 +628,7 @@ DECLARE
   contract_row public.contracts%ROWTYPE;
   target_contract_id uuid;
   client_wallet public.wallets%ROWTYPE;
+  freelancer_wallet public.wallets%ROWTYPE;
   currency_code text;
   escrow_account_id uuid;
   freelancer_account_id uuid;
@@ -641,7 +677,23 @@ BEGIN
     FROM public.wallets
    WHERE user_id = contract_row.client_id
      AND currency::text = currency_code;
-  IF NOT FOUND OR client_wallet.in_escrow < milestone_row.amount THEN
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'Client wallet not found';
+  END IF;
+  SELECT * INTO freelancer_wallet
+    FROM public.wallets
+   WHERE user_id = contract_row.freelancer_id
+     AND currency::text = currency_code;
+  PERFORM public.trine_ensure_wallet_opening_balance(
+    contract_row.client_id, currency_code,
+    client_wallet.available, client_wallet.in_escrow, _actor_id
+  );
+  PERFORM public.trine_ensure_wallet_opening_balance(
+    contract_row.freelancer_id, currency_code,
+    COALESCE(freelancer_wallet.available, 0),
+    COALESCE(freelancer_wallet.in_escrow, 0), _actor_id
+  );
+  IF client_wallet.in_escrow < milestone_row.amount THEN
     RAISE EXCEPTION 'Client escrow balance is insufficient for this release';
   END IF;
 
@@ -813,6 +865,7 @@ DECLARE
   contract_row public.contracts%ROWTYPE;
   refundable numeric(14,2) := 0;
   milestone_row record;
+  wallet_row public.wallets%ROWTYPE;
   wallet_account_id uuid;
   escrow_account_id uuid;
   journal_id uuid;
@@ -860,16 +913,24 @@ BEGIN
   LOOP
     currency_code := milestone_row.currency::text;
 
+    SELECT * INTO wallet_row
+      FROM public.wallets
+     WHERE user_id = contract_row.client_id
+       AND currency::text = currency_code
+     FOR UPDATE;
+    IF NOT FOUND OR wallet_row.in_escrow < milestone_row.amount THEN
+      RAISE EXCEPTION 'Cannot refund milestone %: client escrow balance is insufficient', milestone_row.id;
+    END IF;
+    PERFORM public.trine_ensure_wallet_opening_balance(
+      contract_row.client_id, currency_code,
+      wallet_row.available, wallet_row.in_escrow, _actor_id
+    );
     UPDATE public.wallets
        SET in_escrow = in_escrow - milestone_row.amount,
            available = available + milestone_row.amount,
            updated_at = now()
      WHERE user_id = contract_row.client_id
-       AND currency::text = currency_code
-       AND in_escrow >= milestone_row.amount;
-    IF NOT FOUND THEN
-      RAISE EXCEPTION 'Cannot refund milestone %: client escrow balance is insufficient', milestone_row.id;
-    END IF;
+       AND currency::text = currency_code;
 
     UPDATE public.milestones
        SET status = 'refunded', updated_at = now()
