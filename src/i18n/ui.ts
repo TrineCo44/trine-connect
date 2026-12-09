@@ -8,6 +8,20 @@ import phrases from "./ui-ar.json";
 export function ui(text: string, values?: Record<string, string | number>, language = i18n.language): string {
   const key = text.replace(/\s+/g, " ").trim();
   const extraArabic: Record<string, string> = {
+    "Job alerts": "تنبيهات الوظائف",
+    "Manage alerts": "إدارة التنبيهات",
+    "Manage the searches you want TRINE to watch for new jobs.": "أدر عمليات البحث التي تريد من ترين متابعتها للعثور على وظائف جديدة.",
+    "No job alerts yet. Save a keyword or category from the jobs page.": "لا توجد تنبيهات بعد. احفظ كلمة مفتاحية أو فئة من صفحة الوظائف.",
+    "Any keyword": "أي كلمة مفتاحية",
+    "All categories": "كل الفئات",
+    "Pause alert": "إيقاف التنبيه مؤقتاً",
+    "Resume alert": "استئناف التنبيه",
+    "Job alert updated.": "تم تحديث تنبيه الوظائف.",
+    "A new job matches your alert": "وظيفة جديدة تطابق تنبيهك",
+    "Save job alert": "حفظ تنبيه الوظائف",
+    "Saving…": "جارٍ الحفظ…",
+    "Job alert saved. We will notify you when a matching job is posted.": "تم حفظ تنبيه الوظائف. سنرسل إليك إشعاراً عند نشر وظيفة مطابقة.",
+    "Get notified when new jobs match your keyword or category.": "احصل على إشعار عند نشر وظائف تطابق الكلمة المفتاحية أو الفئة.",
     "Gender": "الجنس",
     "Select gender": "اختر الجنس",
     "Male": "ذكر",

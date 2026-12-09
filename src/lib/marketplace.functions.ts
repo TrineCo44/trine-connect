@@ -445,6 +445,33 @@ export const createJob = createServerFn({ method: "POST" })
       attachments: data.attachments,
     }).select("id").single();
     if (error) throw new Error(error.message);
+
+    // Notify matching saved-search subscribers. Delivery is best-effort so an
+    // alert failure never rolls back a successfully published job.
+    try {
+      const db = await admin();
+      const { data: alerts } = await db.from("job_alerts")
+        .select("id, user_id, query, category")
+        .eq("active", true)
+        .neq("user_id", context.userId)
+        .limit(500);
+      const searchable = `${data.title} ${data.description} ${data.skills_required.join(" ")}`.toLowerCase();
+      for (const alert of alerts ?? []) {
+        const categoryMatches = !alert.category || alert.category === "all" || alert.category === data.category;
+        const queryMatches = !alert.query || searchable.includes(String(alert.query).toLowerCase());
+        if (categoryMatches && queryMatches) {
+          await db.rpc("notify_user", {
+            _user_id: alert.user_id,
+            _kind: "job_alert",
+            _title: "A new job matches your alert",
+            _body: data.title,
+            _link: `/jobs/${row.id}`,
+          });
+        }
+      }
+    } catch {
+      // Alerts are supplementary; job publishing remains successful.
+    }
     return { id: row.id };
   });
 
@@ -586,4 +613,52 @@ export const myReceivedProposals = createServerFn({ method: "GET" })
           stats: fById.get(p.freelancer_id) ?? null,
         })),
     }));
+  });
+
+
+// ============ SAVED JOB ALERTS ============
+export const saveJobAlert = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({
+    query: z.string().trim().max(80).optional().default(""),
+    category: z.string().trim().max(80).optional().default("all"),
+  }).parse(i))
+  .handler(async ({ data, context }) => {
+    if (!data.query && (!data.category || data.category === "all")) {
+      throw new Error("Add a keyword or choose a category before saving an alert.");
+    }
+    const db = await admin();
+    const { error } = await db.from("job_alerts").upsert({
+      user_id: context.userId,
+      query: data.query || "",
+      category: data.category || "all",
+      active: true,
+    }, { onConflict: "user_id,query,category" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const myJobAlerts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await admin();
+    const { data, error } = await db.from("job_alerts")
+      .select("id, query, category, active, created_at")
+      .eq("user_id", context.userId)
+      .order("created_at", { ascending: false });
+    if (error) throw new Error(error.message);
+    return data ?? [];
+  });
+
+export const setJobAlertActive = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ id: z.string().uuid(), active: z.boolean() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { error } = await db.from("job_alerts")
+      .update({ active: data.active })
+      .eq("id", data.id)
+      .eq("user_id", context.userId);
+    if (error) throw new Error(error.message);
+    return { ok: true };
   });
