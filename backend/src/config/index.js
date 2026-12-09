@@ -13,6 +13,7 @@ module.exports = {
     publicKey: required('PAYMOB_PUBLIC_KEY'),
     secretKey: required('PAYMOB_SECRET_KEY'),
     hmacSecret: required('PAYMOB_HMAC_SECRET'),
+    notificationUrl: required('PAYMOB_NOTIFICATION_URL'),
     integrationIdCard: required('PAYMOB_INTEGRATION_ID_CARD'),
     integrationIdWallet: required('PAYMOB_INTEGRATION_ID_WALLET'),
     payoutApiBase: required('PAYMOB_PAYOUT_API_BASE'),
