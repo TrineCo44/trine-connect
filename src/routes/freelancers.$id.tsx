@@ -103,6 +103,13 @@ function FreelancerProfilePage() {
                 {(levelIndex > 0 || newSellerActive) && <Badge variant={levelIndex >= 3 ? "default" : "secondary"}>{t(`freelancerLevels.${levelKeys[levelIndex]}`)}</Badge>}
               </h1>
               <p className="text-sm text-muted-foreground">{profile.headline || ui("Freelancer on Trine")}</p>
+              {freelancer?.availability_status && (
+                <Badge variant="secondary" className="mt-2">
+                  {freelancer.availability_status === "available" ? ui("Available for work")
+                    : freelancer.availability_status === "busy" ? ui("Busy with projects")
+                      : ui("Not available")}
+                </Badge>
+              )}
               {profile.country && (
                 <p className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
                   <MapPin className="h-3.5 w-3.5" /> {profile.country}
