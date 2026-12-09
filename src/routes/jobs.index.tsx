@@ -1,11 +1,13 @@
 import { appLocale } from "@/i18n/dates";
 import { useUi } from "@/i18n/ui";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
-import { listOpenJobs } from "@/lib/marketplace.functions";
+import { listOpenJobs, saveJobAlert } from "@/lib/marketplace.functions";
+import { useAuth } from "@/hooks/use-auth";
+import { toast } from "sonner";
 import { JOB_CATEGORIES, JOB_SORTS, type JobSort } from "@/lib/categories";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +36,7 @@ export const Route = createFileRoute("/jobs/")({
 function JobsPage() {
   const ui = useUi();
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [q, setQ] = useState("");
   const [debouncedQ, setDebouncedQ] = useState("");
   const [budgetError, setBudgetError] = useState("");
@@ -43,6 +46,12 @@ function JobsPage() {
   const [maxInput, setMaxInput] = useState("");
   const [budget, setBudget] = useState<{ min: number | null; max: number | null }>({ min: null, max: null });
   const fn = useServerFn(listOpenJobs);
+  const saveAlertFn = useServerFn(saveJobAlert);
+  const saveAlert = useMutation({
+    mutationFn: () => saveAlertFn({ data: { query: debouncedQ, category } }),
+    onSuccess: () => toast.success(ui("Job alert saved. We will notify you when a matching job is posted.")),
+    onError: (error: Error) => toast.error(error.message),
+  });
   useEffect(() => {
     const timer = window.setTimeout(() => setDebouncedQ(q.trim()), 300);
     return () => window.clearTimeout(timer);
@@ -117,6 +126,14 @@ function JobsPage() {
           </div>
           <Button variant="secondary" onClick={applyBudget}>{ui("Apply")}</Button>
           <Button variant="ghost" onClick={clearFilters} disabled={!hasActiveFilters && !minInput && !maxInput}>{ui("Clear")}</Button>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3">
+          <p className="text-xs text-muted-foreground">{ui("Get notified when new jobs match your keyword or category.")}</p>
+          {user && (debouncedQ || category !== "all") && (
+            <Button type="button" size="sm" variant="outline" onClick={() => saveAlert.mutate()} disabled={saveAlert.isPending}>
+              {saveAlert.isPending ? ui("Saving…") : ui("Save job alert")}
+            </Button>
+          )}
         </div>
         {budgetError && <p role="alert" className="text-sm font-medium text-destructive">{budgetError}</p>}
       </Card>
