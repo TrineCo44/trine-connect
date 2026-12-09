@@ -82,5 +82,5 @@ returns jsonb language sql security definer set search_path=public,pg_temp as $$
   )
   from public.trine_ai_settings s where s.id=true;
 $$;
-revoke all on function public.get_trine_ai_runtime_config() from public,anon,authenticated;
-grant execute on function public.get_trine_ai_runtime_config() to service_role;
+revoke all on function public.get_trine_ai_runtime_config() from public,anon;
+grant execute on function public.get_trine_ai_runtime_config() to authenticated, service_role;
