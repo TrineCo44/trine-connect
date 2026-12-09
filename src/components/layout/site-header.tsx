@@ -177,6 +177,7 @@ export function SiteHeader() {
         { to: "/proposals", label: "Proposals" },
         { to: "/contracts", label: "Contracts" },
         { to: "/earnings", label: "Earnings" },
+        { to: "/analytics", label: "Analytics" },
       ]
     : [
         { to: "/dashboard", label: "Dashboard" },
