@@ -149,7 +149,7 @@ export const adminFinancials = createServerFn({ method: "GET" })
       .select("direction, amount, currency, kind, confirmed_at");
     let walletTransactionQuery = db.from("transactions")
       .select("kind, amount, currency, created_at")
-      .in("kind", ["deposit", "payout", "commission_client", "commission_freelancer"]);
+      .in("kind", ["deposit", "payout", "commission_client", "commission_freelancer", "commission_refund"]);
     if (from) {
       legacyInvoiceQuery = legacyInvoiceQuery.gte("issued_at", from);
       contractInvoiceQuery = contractInvoiceQuery.gte("issued_at", from);
@@ -231,6 +231,9 @@ export const adminFinancials = createServerFn({ method: "GET" })
       else if (transaction.kind === "commission_client" || transaction.kind === "commission_freelancer") {
         totals.commission += amount;
         commission[currency] = +((commission[currency] ?? 0) + amount).toFixed(2);
+      } else if (transaction.kind === "commission_refund") {
+        totals.commission -= amount;
+        commission[currency] = +((commission[currency] ?? 0) - amount).toFixed(2);
       }
     }
     Object.keys(recon).forEach((currency) => {
