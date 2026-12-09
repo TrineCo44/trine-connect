@@ -79,6 +79,18 @@ const SECTIONS: { h: string; p: string[] }[] = [
       "Trine provides the platform \"as is\" and is not liable for the quality of work delivered between users. We may update these terms; material changes will be announced in the app.",
     ],
   },
+  {
+    h: "10. TRINE Pay, payment providers and transaction records",
+    p: [
+      "TRINE Pay provides payment orchestration, payment-status tracking and internal transaction accounting within TRINE. Its wallet and ledger screens are records of amounts attributed to your account; they are not bank accounts, deposits, stored-value accounts, or a guarantee that funds are held in a segregated account.",
+      "Where available, card acquiring, payment collection, custody, escrow holding, settlement, refunds and payouts are carried out by the third-party payment provider or appropriately licensed financial institution identified during checkout or payout. That provider's own terms, fees, eligibility rules and privacy notice also apply. TRINE does not itself operate as a bank, card issuer or e-money institution.",
+      "Payment methods are offered only where the relevant provider has been onboarded and approved for the applicable country, currency and transaction type. A method may be paused, limited or removed for legal, security, technical or provider reasons. TRINE may request identity or business verification before enabling payment features or processing withdrawals.",
+      "You authorize TRINE to send the transaction details needed to the selected provider and to receive status, reference and reconciliation information. A payment is not considered successful solely because a browser returns to TRINE, a user uploads a receipt, or a checkout page displays a message. TRINE relies on authenticated provider notifications and server-side verification before updating a payment as completed.",
+      "Each payment request may have an idempotency reference to prevent duplicate processing. Do not repeatedly create new payment requests when a transaction is pending; check the transaction history or contact support. If a provider reports a duplicate, reversal, chargeback or failed settlement, TRINE may correct the internal accounting record, pause a related withdrawal, request evidence, or reverse an unsettled credit as permitted by law and the provider's rules.",
+      "Any processing, conversion, withdrawal or provider fee will be shown before you confirm the relevant transaction where the provider supplies that information. Exchange rates, settlement timing, minimums, limits and availability may be set by the provider and can change. The current withdrawal limits and 5% TRINE processing fee stated in these Terms continue to apply unless the checkout or an updated fee schedule expressly says otherwise.",
+      "TRINE's internal ledger is designed to keep balanced, traceable accounting records. It does not independently move money, guarantee provider solvency, insure balances, or replace the provider's official transaction record. If a wallet display and a provider statement conflict, TRINE may temporarily restrict the affected amount while the records are reconciled.",
+    ],
+  },
 ];
 
 function TermsPage() {
@@ -92,7 +104,7 @@ function TermsPage() {
           <section key={ui(s.h)}>
             <h2 className="font-display text-lg font-semibold text-primary">{ui(s.h)}</h2>
             {s.p.map((para) => (
-              <p key={ui(para, { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para)}</p>
+              <p key={ui(para, { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })} className="mt-2 text-sm leading-relaxed text-muted-foreground">{ui(para, { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</p>
             ))}
           </section>
         ))}
