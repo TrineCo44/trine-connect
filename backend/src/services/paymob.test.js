@@ -45,7 +45,7 @@ function sign(payload) {
     payload.source_data.pan, payload.source_data.sub_type, payload.source_data.type, payload.success,
   ];
   return crypto.createHmac('sha512', process.env.PAYMOB_HMAC_SECRET)
-    .update(fields.map(String).join(''))
+    .update(fields.map((value) => value === null || value === undefined ? '' : String(value)).join(''))
     .digest('hex');
 }
 
