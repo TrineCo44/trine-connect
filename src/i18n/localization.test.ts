@@ -103,6 +103,7 @@ test("TRINE Pay admin dashboard labels have Arabic translations", () => {
   const labels = [
     "TRINE Pay operations",
     "Read-only payment, provider, webhook and ledger monitoring.",
+    "Provider registry controls new routing only; existing Paymob checkout keeps its current configuration.",
     "Payment providers",
     "Payment intents",
     "Webhook events",
