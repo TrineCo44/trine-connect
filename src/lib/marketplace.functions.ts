@@ -187,7 +187,12 @@ export const getJob = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!job) return null;
     const { data: client } = await sb.from("profiles").select("id, display_name, avatar_url, country, verification").eq("id", job.client_id).maybeSingle();
-    return { ...job, client };
+    const db = await admin();
+    const attachments = await Promise.all(((job as any).attachments ?? []).filter((file: any) => typeof file.path === "string" && file.path.startsWith(`job-attachments/${job.client_id}/`)).map(async (file: any) => {
+      const { data: signed } = await db.storage.from("deliverables").createSignedUrl(file.path, 60 * 60);
+      return signed?.signedUrl ? { ...file, url: signed.signedUrl } : null;
+    }));
+    return { ...job, attachments: attachments.filter(Boolean), client };
   });
 
 export const listFreelancers = createServerFn({ method: "GET" })
@@ -378,6 +383,21 @@ export const updateProfile = createServerFn({ method: "POST" })
   });
 
 // ============ JOBS ============
+export const getJobAttachmentUploadUrl = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ name: z.string().min(1).max(200), content_type: z.enum(["image/png", "image/jpeg", "image/webp", "application/pdf"]), size: z.number().int().positive().max(10 * 1024 * 1024) }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "client" });
+    if (roleError) throw new Error(roleError.message);
+    if (!allowed) throw new Error("Switch to Client mode before attaching job files.");
+    const safe = data.name.replace(/[^\\w.\\-]+/g, "_").replace(/\\.\\.+/g, ".").slice(-100);
+    const path = `job-attachments/${context.userId}/${crypto.randomUUID()}-${safe}`;
+    const db = await admin();
+    const { data: signed, error } = await db.storage.from("deliverables").createSignedUploadUrl(path);
+    if (error) throw new Error(error.message);
+    return { path, token: signed.token as string };
+  });
+
 export const createJob = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({
@@ -403,6 +423,7 @@ export const createJob = createServerFn({ method: "POST" })
     if (roleError) throw new Error(roleError.message);
     if (!hasClientRole) throw new Error("Switch to Client mode before posting a job.");
 
+    if (data.attachments.some((file) => !file.path.startsWith(`job-attachments/${context.userId}/`))) throw new Error("Invalid job attachment.");
     const { data: row, error } = await context.supabase.from("jobs").insert({
       client_id: context.userId,
       title: data.title,
