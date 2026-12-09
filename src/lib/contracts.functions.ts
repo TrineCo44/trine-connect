@@ -179,20 +179,17 @@ export const fundMilestone = createServerFn({ method: "POST" })
 
 export const submitMilestone = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ milestone_id: z.string().uuid(), note: z.string().max(2000).optional() }).parse(i))
+  .inputValidator((i) => z.object({ milestone_id: z.string().uuid(), submission_note: z.string().trim().min(5).max(4000) }).parse(i))
   .handler(async ({ data, context }) => {
-    const { data: m } = await context.supabase.from("milestones").select("*, contracts(freelancer_id)").eq("id", data.milestone_id).single();
-    if (!m) throw new Error("Not found");
-    const contract = (m as any).contracts as { freelancer_id: string };
-    if (contract.freelancer_id !== context.userId) throw new Error("Only the freelancer can submit");
-    if (m.status !== "funded") throw new Error("Milestone not funded yet");
-    const { error } = await context.supabase.from("milestones").update({
-      status: "submitted",
-      submission_note: data.note || null,
-      submitted_at: new Date().toISOString(),
-    }).eq("id", m.id);
+    const { data: submissionId, error } = await context.supabase.rpc("submit_milestone_work", {
+      _milestone_id: data.milestone_id,
+      _note: data.submission_note,
+      _links: [],
+      _files: [],
+    });
     if (error) throw new Error(error.message);
-    return { ok: true };
+    if (!submissionId) throw new Error("Work submission could not be confirmed");
+    return { ok: true, submission_id: submissionId };
   });
 
 export const approveMilestone = createServerFn({ method: "POST" })
