@@ -3,11 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { myReceivedProposals, myProposals, acceptProposal } from "@/lib/marketplace.functions";
+import { myReceivedProposals, myProposals, acceptProposal, updateMyProposal } from "@/lib/marketplace.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { Star, ShieldCheck, Clock, Inbox } from "lucide-react";
@@ -42,6 +44,7 @@ function ProposalsPage() {
   const receivedFn = useServerFn(myReceivedProposals);
   const mineFn = useServerFn(myProposals);
   const acceptFn = useServerFn(acceptProposal);
+  const updateFn = useServerFn(updateMyProposal);
 
   const { data: received, isLoading: loadingReceived } = useQuery({
     queryKey: ["received-proposals"], queryFn: () => receivedFn(), enabled: !!user,
@@ -51,6 +54,8 @@ function ProposalsPage() {
   });
 
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDraft, setEditDraft] = useState({ cover_letter: "", bid_amount: "", delivery_days: "" });
   const accept = useMutation({
     mutationFn: async (id: string) => { setAcceptingId(id); return acceptFn({ data: { proposal_id: id } }); },
     onSuccess: () => {
@@ -60,6 +65,24 @@ function ProposalsPage() {
     },
     onError: (e: any) => toast.error(e?.message ?? ui("Something went wrong")),
     onSettled: () => setAcceptingId(null),
+  });
+
+  const updateProposal = useMutation({
+    mutationFn: () => {
+      if (!editingId) throw new Error("Choose a proposal to edit.");
+      return updateFn({ data: {
+        proposal_id: editingId,
+        cover_letter: editDraft.cover_letter,
+        bid_amount: Number(editDraft.bid_amount),
+        delivery_days: Number(editDraft.delivery_days),
+      } });
+    },
+    onSuccess: () => {
+      toast.success(ui("Proposal updated successfully."));
+      setEditingId(null);
+      qc.invalidateQueries({ queryKey: ["my-proposals"] });
+    },
+    onError: (e: any) => toast.error(e?.message ?? ui("Something went wrong")),
   });
 
   const totalReceived = (received ?? []).reduce((n, j: any) => n + j.proposals.length, 0);
@@ -149,20 +172,50 @@ function ProposalsPage() {
             <EmptyState label={ui("You haven't submitted any proposals yet.")} cta={{ to: "/jobs", label: ui("Browse jobs") }} />
           ) : (
             mine.map((p: any) => (
-              <Card key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-5">
-                <div className="min-w-0">
-                  <Link to="/jobs/$jobId" params={{ jobId: p.job_id }} className="font-display font-semibold hover:text-primary">
-                    {p.job?.title ?? ui("Job")}
-                  </Link>
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                    <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {p.delivery_days}  {ui("days")}</span>
-                    <span>{formatDistanceToNowStrict(new Date(p.created_at))}  {ui("ago")}</span>
+              <Card key={p.id} className="space-y-4 p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <Link to="/jobs/$jobId" params={{ jobId: p.job_id }} className="font-display font-semibold hover:text-primary">
+                      {p.job?.title ?? ui("Job")}
+                    </Link>
+                    <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                      <span className="inline-flex items-center gap-1"><Clock className="h-3 w-3" /> {p.delivery_days}  {ui("days")}</span>
+                      <span>{formatDistanceToNowStrict(new Date(p.created_at))}  {ui("ago")}</span>
+                    </div>
+                  </div>
+                  <div className="text-end">
+                    <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
+                    <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
                   </div>
                 </div>
-                <div className="text-end">
-                  <div className="font-display text-lg font-bold text-primary">{p.currency} {p.bid_amount}</div>
-                  <span className={`inline-block rounded-full px-2 py-0.5 text-[11px] capitalize ${statusTone[p.status] ?? ""}`}>{ui(p.status)}</span>
-                </div>
+                {p.status === "pending" && p.job?.status === "open" && (
+                  <div className="flex justify-end">
+                    <Button size="sm" variant="outline" onClick={() => {
+                      setEditingId(editingId === p.id ? null : p.id);
+                      setEditDraft({ cover_letter: p.cover_letter ?? "", bid_amount: String(p.bid_amount), delivery_days: String(p.delivery_days) });
+                    }}>{editingId === p.id ? ui("Cancel edit") : ui("Edit proposal")}</Button>
+                  </div>
+                )}
+                {editingId === p.id && (
+                  <div className="space-y-3 rounded-xl border border-border/70 bg-muted/20 p-4">
+                    <label className="block space-y-1 text-sm font-medium">{ui("Cover letter")}
+                      <Textarea value={editDraft.cover_letter} maxLength={4000} onChange={(e) => setEditDraft(v => ({ ...v, cover_letter: e.target.value }))} rows={5} />
+                    </label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <label className="block space-y-1 text-sm font-medium">{ui("Your bid")} ({p.currency})
+                        <Input type="number" min="1" step="0.01" value={editDraft.bid_amount} onChange={(e) => setEditDraft(v => ({ ...v, bid_amount: e.target.value }))} />
+                      </label>
+                      <label className="block space-y-1 text-sm font-medium">{ui("Delivery time (days)")}
+                        <Input type="number" min="1" max="365" step="1" value={editDraft.delivery_days} onChange={(e) => setEditDraft(v => ({ ...v, delivery_days: e.target.value }))} />
+                      </label>
+                    </div>
+                    <div className="flex justify-end">
+                      <Button size="sm" disabled={updateProposal.isPending || editDraft.cover_letter.trim().length < 20 || Number(editDraft.bid_amount) < 1 || !Number.isInteger(Number(editDraft.delivery_days)) || Number(editDraft.delivery_days) < 1 || Number(editDraft.delivery_days) > 365} onClick={() => updateProposal.mutate()}>
+                        {updateProposal.isPending ? ui("Saving...") : ui("Save changes")}
+                      </Button>
+                    </div>
+                  </div>
+                )}
               </Card>
             ))
           )}
