@@ -430,6 +430,11 @@ ALTER TABLE public.paymob_topups
   ADD COLUMN IF NOT EXISTS paymob_order_id bigint,
   ADD COLUMN IF NOT EXISTS payment_intent_id uuid
     REFERENCES public.trine_payment_intents(id) ON DELETE RESTRICT;
+ALTER TABLE public.paymob_topups
+  DROP CONSTRAINT IF EXISTS paymob_topups_status_check;
+ALTER TABLE public.paymob_topups
+  ADD CONSTRAINT paymob_topups_status_check
+  CHECK (status IN ('pending', 'paid', 'failed'));
 CREATE UNIQUE INDEX IF NOT EXISTS paymob_topups_paymob_order_id_uidx
   ON public.paymob_topups(paymob_order_id)
   WHERE paymob_order_id IS NOT NULL;
@@ -1340,6 +1345,10 @@ BEGIN
   IF inserted_event_count <> 1 THEN
     RETURN false;
   END IF;
+
+  UPDATE public.paymob_topups
+     SET status = 'failed'
+   WHERE id = topup.id AND status <> 'paid';
 
   UPDATE public.trine_payment_intents
      SET status = 'failed',
