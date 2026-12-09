@@ -53,7 +53,8 @@ router.post('/charge', requireAuth, async (req, res) => {
       },
       integrationIds: [config.paymob.integrationIdCard],
       merchantOrderId,
-      redirectionUrl: undefined,
+      notificationUrl: config.paymob.notificationUrl,
+      redirectionUrl: config.paymob.redirectionUrl,
     });
 
     const { error: updateError } = await supabase.from('paymob_topups')
