@@ -2,7 +2,7 @@
 create table if not exists public.trine_ai_settings (
   id boolean primary key default true check (id = true),
   enabled boolean not null default true,
-  model text not null default 'gpt-4.1-mini',
+  model text not null default 'gpt-6-luna',
   global_instructions text not null default '',
   max_output_tokens integer not null default 1200 check (max_output_tokens between 100 and 4000),
   mode_costs jsonb not null default '{"chat":1,"job":2,"proposal":2,"profile":2,"budget":3}'::jsonb,
