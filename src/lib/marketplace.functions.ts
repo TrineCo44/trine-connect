@@ -414,6 +414,7 @@ export const createJob = createServerFn({ method: "POST" })
     company_website: z.string().trim().url().max(500).optional().nullable().or(z.literal("")),
     company_size: z.string().trim().max(40).optional().nullable(),
     company_description: z.string().trim().max(1000).optional().nullable(),
+    attachments: z.array(z.object({ path: z.string().min(1).max(500), name: z.string().max(200), size: z.number().int().positive().max(10 * 1024 * 1024), content_type: z.enum(["image/png", "image/jpeg", "image/webp", "application/pdf"]) })).max(10).default([]),
   }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: hasClientRole, error: roleError } = await context.supabase.rpc("has_role", {
@@ -439,6 +440,7 @@ export const createJob = createServerFn({ method: "POST" })
       company_website: data.company_website?.trim() || null,
       company_size: data.company_size?.trim() || null,
       company_description: data.company_description?.trim() || null,
+      attachments: data.attachments,
     }).select("id").single();
     if (error) throw new Error(error.message);
     return { id: row.id };
