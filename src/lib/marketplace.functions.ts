@@ -93,6 +93,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       ? await db.from("milestones").select("*").in("contract_id", contractIds)
       : { data: [], error: null };
     if (milestoneError) throw new Error(milestoneError.message);
+    if ((milestones ?? []).some((item: any) => !["released", "refunded"].includes(item.status))) {
+      throw new Error("Resolve every pending, funded, submitted or disputed milestone before deleting your account.");
+    }
     const { data: transactions, error: transactionError } = await db.from("transactions")
       .select("*").eq("user_id", context.userId);
     if (transactionError) throw new Error(transactionError.message);
