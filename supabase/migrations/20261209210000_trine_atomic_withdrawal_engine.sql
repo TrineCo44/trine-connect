@@ -426,6 +426,12 @@ ON CONFLICT (code) DO NOTHING;
 -- Credit a Paymob top-up, its wallet transaction, provider event and balanced
 -- ledger journal in one database transaction. The server calls this only after
 -- validating Paymob's signed transaction-processed callback.
+ALTER TABLE public.paymob_topups
+  ADD COLUMN IF NOT EXISTS paymob_order_id bigint;
+CREATE UNIQUE INDEX IF NOT EXISTS paymob_topups_paymob_order_id_uidx
+  ON public.paymob_topups(paymob_order_id)
+  WHERE paymob_order_id IS NOT NULL;
+
 DROP FUNCTION IF EXISTS public.complete_paymob_topup(text, text, integer, text);
 
 CREATE OR REPLACE FUNCTION public.complete_paymob_topup(
