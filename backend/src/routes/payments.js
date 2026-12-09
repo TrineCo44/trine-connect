@@ -85,54 +85,64 @@ router.post('/charge', requireAuth, async (req, res) => {
  * HMAC before trusting the payload — never credit a ledger based on
  * an unverified webhook.
  */
-router.post('/webhook', express.json(), async (req, res) => {
+router.post('/webhook', async (req, res) => {
   const receivedHmac = req.query.hmac;
-  const transaction = req.body.obj;
+  const transaction = req.body?.obj;
 
-  if (!transaction || !receivedHmac) {
-    return res.status(400).send('Missing transaction or hmac');
+  if (!transaction || typeof receivedHmac !== 'string') {
+    return res.status(400).send('Missing transaction or HMAC');
   }
 
-  const valid = paymob.verifyTransactionHmac(transaction, receivedHmac);
-  if (!valid) {
+  if (!paymob.verifyTransactionHmac(transaction, receivedHmac)) {
     console.warn('Rejected Paymob webhook with invalid HMAC');
     return res.status(401).send('Invalid HMAC');
   }
 
-  if (transaction.success) {
-    // Resolve userId from your own order record using
-    // transaction.order.merchant_order_id — not shown here since order
-    // storage isn't part of this scaffold.
-    const merchantOrderId = transaction.order?.merchant_order_id;
-    if (!merchantOrderId || !transaction.id || !transaction.amount_cents || !transaction.currency) {
-      return res.status(400).send('Missing payment reference or amount');
-    }
-
-    const { data: topup, error: lookupError } = await supabase.from('paymob_topups')
-      .select('merchant_order_id')
-      .eq('merchant_order_id', String(merchantOrderId))
-      .maybeSingle();
-    if (lookupError) {
-      console.error('Failed to look up Paymob top-up', lookupError);
-      return res.status(500).send('Payment lookup failed');
-    }
-    if (!topup) return res.status(404).send('Unknown payment reference');
-
-    const { error: creditError } = await supabase.rpc('complete_paymob_topup', {
-      _merchant_order_id: String(merchantOrderId),
-      _transaction_id: String(transaction.id),
-      _amount_egp_piasters: Number(transaction.amount_cents),
-      _currency: String(transaction.currency),
-    });
-    if (creditError) {
-      console.error('Failed to reconcile Paymob top-up', creditError);
-      return res.status(500).send('Ledger credit failed');
-    }
-  } else {
-    console.log('Paymob transaction failed or was declined', transaction.id);
+  // Only a final successful transaction may credit a wallet. Browser redirects,
+  // pending authorizations, refunds and voids are never treated as payment success.
+  if (transaction.success !== true
+    || transaction.pending !== false
+    || transaction.error_occured !== false
+    || transaction.is_refunded === true
+    || transaction.is_voided === true) {
+    return res.sendStatus(200);
   }
 
-  res.sendStatus(200);
+  const merchantOrderId = transaction.order?.merchant_order_id;
+  const transactionId = transaction.id;
+  const amountPiasters = Number(transaction.amount_cents);
+  const currency = String(transaction.currency || '').toUpperCase();
+
+  if (typeof merchantOrderId !== 'string' || !merchantOrderId
+    || transactionId === undefined || transactionId === null
+    || !Number.isSafeInteger(amountPiasters) || amountPiasters <= 0
+    || currency !== 'EGP'
+    || String(transaction.integration_id) !== String(config.paymob.integrationIdCard)) {
+    return res.status(400).send('Invalid payment reference, amount, currency or integration');
+  }
+
+  const { data: topup, error: lookupError } = await supabase.from('paymob_topups')
+    .select('merchant_order_id')
+    .eq('merchant_order_id', merchantOrderId)
+    .maybeSingle();
+  if (lookupError) {
+    console.error('Failed to look up Paymob top-up', lookupError);
+    return res.status(500).send('Payment lookup failed');
+  }
+  if (!topup) return res.status(404).send('Unknown payment reference');
+
+  const { error: creditError } = await supabase.rpc('complete_paymob_topup', {
+    _merchant_order_id: merchantOrderId,
+    _transaction_id: String(transactionId),
+    _amount_egp_piasters: amountPiasters,
+    _currency: currency,
+  });
+  if (creditError) {
+    console.error('Failed to reconcile Paymob top-up', creditError);
+    return res.status(500).send('Payment reconciliation failed');
+  }
+
+  return res.sendStatus(200);
 });
 
 module.exports = router;
