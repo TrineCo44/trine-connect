@@ -587,3 +587,72 @@ export const myReceivedProposals = createServerFn({ method: "GET" })
         })),
     }));
   });
+
+
+// ============ JOB-TO-FREELANCER MATCHING ============
+export const getJobFreelancerMatches = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ jobId: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const { data: job, error: jobError } = await context.supabase
+      .from("jobs")
+      .select("id, client_id, title, description, category, skills_required")
+      .eq("id", data.jobId)
+      .maybeSingle();
+    if (jobError) throw new Error(jobError.message);
+    if (!job || job.client_id !== context.userId) throw new Error("Only the job owner can view freelancer matches.");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const { data: freelancers, error: freelancerError } = await db
+      .from("freelancer_profiles")
+      .select("user_id, bio, skills, rating_avg, rating_count, completed_contracts")
+      .limit(100);
+    if (freelancerError) throw new Error(freelancerError.message);
+    const ids = (freelancers ?? []).map((freelancer: any) => freelancer.user_id);
+    if (!ids.length) return [];
+
+    const { data: profiles, error: profilesError } = await db
+      .from("profiles")
+      .select("id, display_name, avatar_url, headline, verification, id_verified, trust_score, account_hidden, account_frozen")
+      .in("id", ids);
+    if (profilesError) throw new Error(profilesError.message);
+    const profileById = new Map((profiles ?? []).map((profile: any) => [profile.id, profile]));
+
+    const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9+#. ]/g, " ").replace(/\s+/g, " ").trim();
+    const requiredSkills = [...new Set((job.skills_required ?? []).map((skill: string) => normalize(skill)).filter(Boolean))];
+    const jobText = normalize([job.title, job.category, job.description].filter(Boolean).join(" "));
+    const jobTerms = [...new Set(jobText.split(" ").filter((word: string) => word.length >= 4))].slice(0, 40);
+
+    return (freelancers ?? []).flatMap((freelancer: any) => {
+      const profile: any = profileById.get(freelancer.user_id);
+      if (!profile || profile.account_hidden || profile.account_frozen || freelancer.user_id === context.userId) return [];
+      const skills = (freelancer.skills ?? []).map((skill: string) => normalize(skill)).filter(Boolean);
+      const matchedSkills = requiredSkills.filter((required: string) => skills.some((skill: string) => skill === required || skill.includes(required) || required.includes(skill)));
+      const skillRatio = requiredSkills.length ? matchedSkills.length / requiredSkills.length : 0;
+      const searchable = normalize([profile.headline, freelancer.bio, ...skills].filter(Boolean).join(" "));
+      const keywordMatches = jobTerms.filter((term: string) => searchable.includes(term)).length;
+      const keywordRatio = jobTerms.length ? keywordMatches / jobTerms.length : 0;
+      const relevance = requiredSkills.length ? skillRatio * 70 : keywordRatio * 65;
+      const extraContext = requiredSkills.length ? Math.min(keywordRatio * 10, 10) : 0;
+      const rating = Math.min(Number(freelancer.rating_avg ?? 0) / 5, 1) * 8;
+      const experience = Math.min(Number(freelancer.completed_contracts ?? 0) / 10, 1) * 5;
+      const verified = profile.id_verified ? 7 : 0;
+      const matchScore = Math.min(100, Math.round(relevance + extraContext + rating + experience + verified));
+      if (matchScore < 15) return [];
+      return [{
+        freelancer_id: freelancer.user_id,
+        display_name: profile.display_name,
+        avatar_url: profile.avatar_url,
+        headline: profile.headline,
+        verification: profile.verification,
+        id_verified: !!profile.id_verified,
+        rating_avg: Number(freelancer.rating_avg ?? 0),
+        rating_count: Number(freelancer.rating_count ?? 0),
+        completed_contracts: Number(freelancer.completed_contracts ?? 0),
+        skills,
+        matched_skills: matchedSkills,
+        match_score: matchScore,
+      }];
+    }).sort((a: any, b: any) => b.match_score - a.match_score || b.rating_avg - a.rating_avg).slice(0, 6);
+  });
