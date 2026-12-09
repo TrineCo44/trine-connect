@@ -10,3 +10,6 @@ ALTER TABLE public.freelancer_profiles
 
 COMMENT ON COLUMN public.freelancer_profiles.availability_status IS
   'Freelancer-controlled public availability indicator; it does not guarantee acceptance or delivery dates.';
+
+-- The freelancer profile table uses column-level UPDATE grants.
+GRANT UPDATE (availability_status) ON public.freelancer_profiles TO authenticated;
