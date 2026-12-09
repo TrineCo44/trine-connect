@@ -29,27 +29,36 @@ jobs:
       - name: Refresh npm lockfile from package.json
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
-      - name: Commit corrected lockfile when needed
+      - name: Refresh and patch root dependencies without major upgrades
+        run: npm audit fix --package-lock-only --ignore-scripts --no-fund
+
+      - name: Prepare and patch backend dependencies
         run: |
-          if ! git diff --quiet -- package-lock.json; then
+          npm install --prefix backend --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit fix --prefix backend --package-lock-only --ignore-scripts --no-fund
+
+      - name: Commit corrected dependency lockfiles when needed
+        run: |
+          if ! git diff --quiet -- package.json package-lock.json backend/package.json backend/package-lock.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "Refresh npm lockfile for migration branch"
+            git add package.json package-lock.json backend/package.json backend/package-lock.json
+            git commit -m "Patch and lock migration dependencies"
             git push
           fi
 
       - name: Install locked dependencies
         run: npm ci
 
+      - name: Install locked backend dependencies
+        run: npm ci --prefix backend
+
       - name: Report dependency vulnerabilities
         run: |
           npm audit --json > /tmp/full-audit.json || true
           npm audit --omit=dev --json > /tmp/runtime-audit.json || true
-          node -e "for (const [label, file] of [['all', '/tmp/full-audit.json'], ['runtime', '/tmp/runtime-audit.json']]) { const a = require(file); const v = Object.entries(a.vulnerabilities || {}); console.log(label + ' dependency vulnerabilities: ' + v.length); for (const [name, item] of v.filter(([, item]) => item.severity === 'critical' || item.severity === 'high')) console.log(name + ': ' + item.severity + '; direct=' + item.isDirect + '; fix=' + JSON.stringify(item.fixAvailable)); }"
-
-      - name: Install backend dependencies
-        run: npm install --prefix backend --no-audit --no-fund
+          npm audit --prefix backend --json > /tmp/backend-audit.json || true
+          node -e "for (const [label, file] of [['all', '/tmp/full-audit.json'], ['runtime', '/tmp/runtime-audit.json'], ['backend', '/tmp/backend-audit.json']]) { const a = require(file); const v = Object.entries(a.vulnerabilities || {}); console.log(label + ' dependency vulnerabilities: ' + v.length); for (const [name, item] of v.filter(([, item]) => item.severity === 'critical' || item.severity === 'high')) console.log(name + ': ' + item.severity + '; direct=' + item.isDirect + '; fix=' + JSON.stringify(item.fixAvailable)); }"
 
       - name: Check backend JavaScript syntax
         run: find backend/src -name '*.js' -print0 | xargs -0 -n1 node --check
