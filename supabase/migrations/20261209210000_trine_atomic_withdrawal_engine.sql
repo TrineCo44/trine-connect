@@ -17,7 +17,7 @@ CREATE OR REPLACE FUNCTION public.trine_request_withdrawal(
 RETURNS TABLE(withdrawal_id uuid, withdrawal_reference text, was_replayed boolean)
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = ''
 AS $$
 DECLARE
   existing public.withdrawal_requests%ROWTYPE;
@@ -184,7 +184,7 @@ CREATE OR REPLACE FUNCTION public.admin_update_withdrawal(
 RETURNS void
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = ''
 AS $$
 DECLARE
   request_row public.withdrawal_requests%ROWTYPE;
@@ -304,7 +304,7 @@ CREATE OR REPLACE FUNCTION public.complete_paymob_topup(
 RETURNS boolean
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public, pg_temp
+SET search_path = ''
 AS $$
 DECLARE
   topup public.paymob_topups%ROWTYPE;
