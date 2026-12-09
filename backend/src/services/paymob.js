@@ -20,6 +20,7 @@ async function createIntention({
   billingData,
   integrationIds,
   merchantOrderId,
+  notificationUrl,
   redirectionUrl,
 }) {
   const response = await axios.post(
@@ -30,6 +31,7 @@ async function createIntention({
       payment_methods: integrationIds,
       billing_data: billingData,
       merchant_order_id: merchantOrderId,
+      notification_url: notificationUrl,
       redirection_url: redirectionUrl,
       extras: {},
     },
