@@ -421,6 +421,7 @@
     "invalidCredentials": "Email or password is incorrect. If you signed up with Google, continue with Google.",
     "resendConfirmation": "Resend confirmation email",
     "resendSent": "Confirmation email sent.",
+    "resendAfterSignup": "Didn’t receive the email? Resend confirmation.",
     "errorGeneric": "Something went wrong. Please try again.",
     "displayName": "Full name",
     "email": "Email address",
