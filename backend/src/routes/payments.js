@@ -16,6 +16,8 @@ const router = express.Router();
  * unified checkout with it.
  */
 router.post('/charge', requireAuth, async (req, res) => {
+  let merchantOrderId = null;
+  let paymentIntentId = null;
   try {
     const { amountUsd, billingData = {} } = req.body;
     const amount = Number(amountUsd);
@@ -29,20 +31,6 @@ router.post('/charge', requireAuth, async (req, res) => {
     if (!config.paymob.publicKey || !config.paymob.secretKey || !config.paymob.integrationIdCard) {
       return res.status(503).json({ error: 'Paymob card payments are not configured' });
     }
-
-    const amountEgpPiasters = Math.round(amount * config.fx.egpPerUsd * 100);
-    if (amountEgpPiasters <= 0) {
-      return res.status(400).json({ error: 'Converted payment amount is too small' });
-    }
-    const merchantOrderId = crypto.randomUUID();
-    const { error: insertError } = await supabase.from('paymob_topups').insert({
-      user_id: req.user.id,
-      merchant_order_id: merchantOrderId,
-      amount_usd: amount.toFixed(2),
-      amount_egp_piasters: amountEgpPiasters,
-      status: 'pending',
-    });
-    if (insertError) throw insertError;
 
     const { data: profile, error: profileError } = await supabase.from('profiles')
       .select('first_name, last_name, phone_number, country, state_region')
@@ -59,6 +47,21 @@ router.post('/charge', requireAuth, async (req, res) => {
         error: 'Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment.',
       });
     }
+
+    const amountEgpPiasters = Math.round(amount * config.fx.egpPerUsd * 100);
+    if (amountEgpPiasters <= 0) {
+      return res.status(400).json({ error: 'Converted payment amount is too small' });
+    }
+
+    merchantOrderId = crypto.randomUUID();
+    const { error: insertError } = await supabase.from('paymob_topups').insert({
+      user_id: req.user.id,
+      merchant_order_id: merchantOrderId,
+      amount_usd: amount.toFixed(2),
+      amount_egp_piasters: amountEgpPiasters,
+      status: 'pending',
+    });
+    if (insertError) throw insertError;
 
     const intention = await paymob.createIntention({
       amountCents: amountEgpPiasters,
@@ -86,10 +89,33 @@ router.post('/charge', requireAuth, async (req, res) => {
     if (!Number.isSafeInteger(paymobOrderId) || paymobOrderId <= 0) {
       throw new Error('Paymob did not return a valid signed order reference');
     }
+
+    const { data: paymentIntent, error: intentError } = await supabase.from('trine_payment_intents')
+      .insert({
+        user_id: req.user.id,
+        provider_code: 'paymob',
+        client_reference: merchantOrderId,
+        provider_reference: String(intention.id),
+        idempotency_key: merchantOrderId,
+        amount: amount.toFixed(2),
+        currency: 'USD',
+        status: 'requires_action',
+        description: 'Paymob wallet top-up',
+        provider_metadata: {
+          paymob_order_id: paymobOrderId,
+          amount_egp_piasters: amountEgpPiasters,
+        },
+      })
+      .select('id')
+      .single();
+    if (intentError) throw intentError;
+    paymentIntentId = paymentIntent.id;
+
     const { error: updateError } = await supabase.from('paymob_topups')
       .update({
         paymob_intention_id: String(intention.id),
         paymob_order_id: paymobOrderId,
+        payment_intent_id: paymentIntent.id,
       })
       .eq('merchant_order_id', merchantOrderId);
     if (updateError) throw updateError;
@@ -98,7 +124,7 @@ router.post('/charge', requireAuth, async (req, res) => {
       config.paymob.publicKey
     )}&clientSecret=${encodeURIComponent(intention.client_secret)}`;
 
-    res.json({
+    return res.json({
       clientSecret: intention.client_secret,
       paymobIntentionId: intention.id,
       checkoutUrl,
@@ -107,8 +133,14 @@ router.post('/charge', requireAuth, async (req, res) => {
       egpPerUsd: config.fx.egpPerUsd,
     });
   } catch (err) {
+    if (paymentIntentId) {
+      await supabase.from('trine_payment_intents').delete().eq('id', paymentIntentId);
+    }
+    if (merchantOrderId) {
+      await supabase.from('paymob_topups').delete().eq('merchant_order_id', merchantOrderId);
+    }
     console.error('Failed to create Paymob intention', { status: err.response?.status, code: err.code, message: err.message });
-    res.status(500).json({ error: 'Failed to create payment intention' });
+    return res.status(500).json({ error: 'Failed to create payment intention' });
   }
 });
 
