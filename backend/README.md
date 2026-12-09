@@ -9,7 +9,7 @@ To run locally, use `npm install && npm start`, then check `curl localhost:4000/
 | Piece | Status |
 |---|---|
 | Paymob intention creation (`src/services/paymob.js`) | Real request shape, matches Paymob's current Intention API. Needs your live API keys to actually charge a card. |
-| Paymob webhook + HMAC verification | Real logic. **Confirm the exact ordered field list against your Paymob dashboard's HMAC spec before going live** — Paymob has changed this list across API versions, and a wrong field order means the check silently always fails or always passes. |
+| Paymob webhook + HMAC verification | Implements Paymob's documented 20-field transaction-processed POST HMAC sequence and constant-time comparison. Still verify against a real dashboard test callback before accepting live payments. |
 | Ledger (`src/services/ledger.js`) | Legacy helper retained for reference; do not use it for live payouts. TRINE wallet withdrawals now use an atomic database function that debits the balance and creates the request and transaction together. |
 | PayPal Payouts (`src/services/payouts/paypal.js`) | Disabled. The provider helper remains in the repository but is not reachable through the payout route. Do not enable until country eligibility, provider onboarding, and payout reconciliation are verified. |
 | Payoneer (`src/services/payouts/payoneer.js`) | Not enabled. Payoneer requires manual partner/program approval and a provider-specific integration. No payout is sent or queued by this backend. |
@@ -25,13 +25,7 @@ cp .env.example .env   # then fill in real keys
 npm start                # or npm run dev for auto-restart
 ```
 
-For Paymob top-ups, apply the Supabase migrations and set `PAYMOB_EGP_PER_USD`
-to the EGP amount charged for one USD credited to the wallet. The client must
-be authenticated; the API derives the account from its verified Supabase
-access token. A verified webhook is matched to the server-created top-up and
-credited atomically in USD, using the USD amount recorded before checkout.
-Never store raw card numbers. Card payout methods remain unavailable until a
-gateway tokenization flow is configured.
+For Paymob top-ups, set `PAYMOB_EGP_PER_USD` to the EGP amount charged for one USD credited to the wallet. Set `PAYMOB_NOTIFICATION_URL` to this backend's public HTTPS `/api/payments/webhook` endpoint and `PAYMOB_REDIRECTION_URL` to the frontend wallet page. The notification URL is sent with each payment intention. The client must be authenticated; the API derives the account from its verified Supabase access token. A verified webhook is matched to the server-created top-up, checks the exact expected EGP amount and currency, and credits the recorded USD amount atomically. Never store raw card numbers. Card payout methods are blocked until secure gateway tokenization is implemented.
 
 For automatic milestone release, configure a random `AUTO_RELEASE_SECRET`
 and schedule an hourly `POST /api/tasks/auto-release` call with
