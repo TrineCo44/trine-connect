@@ -84,7 +84,7 @@ export const myPortfolio = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await context.supabase
       .from("portfolio_items")
-      .select("id, title, description, image_url, position, created_at")
+      .select("id, title, description, image_url, project_url, position, created_at")
       .eq("freelancer_id", context.userId)
       .order("position", { ascending: true });
     if (error) throw new Error(error.message);
