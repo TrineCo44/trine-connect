@@ -183,16 +183,19 @@ AS $$
 DECLARE
   target_journal uuid;
 BEGIN
-  target_journal := CASE WHEN TG_OP = 'DELETE' THEN OLD.journal_id ELSE NEW.journal_id END;
   IF TG_TABLE_NAME = 'trine_ledger_journals' THEN
     target_journal := CASE WHEN TG_OP = 'DELETE' THEN OLD.id ELSE NEW.id END;
+  ELSE
+    target_journal := CASE WHEN TG_OP = 'DELETE' THEN OLD.journal_id ELSE NEW.journal_id END;
   END IF;
+
   IF EXISTS (
     SELECT 1 FROM public.trine_ledger_journals
     WHERE id = target_journal AND status = 'posted'
   ) THEN
     RAISE EXCEPTION 'Posted ledger records are immutable';
   END IF;
+
   RETURN CASE WHEN TG_OP = 'DELETE' THEN OLD ELSE NEW END;
 END;
 $$;
@@ -201,5 +204,5 @@ CREATE TRIGGER trine_guard_posted_journal
   BEFORE UPDATE OR DELETE ON public.trine_ledger_journals
   FOR EACH ROW EXECUTE FUNCTION public.trine_guard_posted_ledger();
 CREATE TRIGGER trine_guard_posted_entry
-  BEFORE UPDATE OR DELETE ON public.trine_ledger_entries
+  BEFORE INSERT OR UPDATE OR DELETE ON public.trine_ledger_entries
   FOR EACH ROW EXECUTE FUNCTION public.trine_guard_posted_ledger();
