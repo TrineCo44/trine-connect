@@ -15,6 +15,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogT
 import { useTranslation } from "@/i18n/use-translation";
 import { toast } from "sonner";
 import { allowedWithdrawalStatuses, type WithdrawalStatus } from "@/lib/withdrawal-state";
+import { TrineAiAdminPanel } from "@/components/admin/trine-ai-admin-panel";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{"title": "Administration — Trine"}, {"name": "description", "content": "Manage platform accounts and payment operations on Trine."}, {"property": "og:title", "content": "Administration — Trine"}, {"property": "og:description", "content": "Manage platform accounts and payment operations on Trine."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
@@ -75,6 +76,8 @@ function AdminPage() {
         ))}
         {!withdrawals?.length && <Card className="p-6 text-muted-foreground">{t("withdraw.noHistory")}</Card>}
       </div>
+
+      <TrineAiAdminPanel />
 
       <h2 className="mt-10 mb-4 font-display text-xl font-semibold">{t("admin.recentTx")}</h2>
       <Card className="divide-y divide-border">
