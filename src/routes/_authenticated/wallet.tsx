@@ -2,7 +2,7 @@ import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { format } from "@/i18n/dates";
 import { toast } from "sonner";
@@ -77,6 +77,7 @@ const STATUS_STYLE: Record<string, { icon: typeof Clock; cls: string; label: str
 const INCOMING = new Set(["deposit", "escrow_release", "escrow_refund"]);
 
 function WalletPage() {
+  const topupRequestRef = useRef<{ amount: number; key: string } | null>(null);
   const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -131,8 +132,13 @@ function WalletPage() {
             presets={[10, 25, 50, 100]}
             onConfirm={async (amount) => {
               if (!user) throw new Error("You must be signed in to add funds");
+              if (!topupRequestRef.current || topupRequestRef.current.amount !== amount) {
+                topupRequestRef.current = { amount, key: crypto.randomUUID() };
+              }
               const { checkoutUrl } = await createPaymentIntention({
-                amountUsd: amount, billingData: { email: user.email ?? "" },
+                amountUsd: amount,
+                requestKey: topupRequestRef.current.key,
+                billingData: { email: user.email ?? "" },
               });
               window.location.href = checkoutUrl;
             }}
