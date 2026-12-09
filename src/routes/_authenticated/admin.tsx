@@ -71,23 +71,18 @@ function AdminPage() {
       <section className="mt-10">
         <h2 className="mb-3 font-display text-xl font-semibold">{ui("Open disputes")}</h2>
         <div className="space-y-2">
-          {(disputes ?? []).map((d: any) => (
-            <Card key={d.id} className="space-y-2 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="font-semibold">{d.contract?.job?.title ?? ui("Contract")} · {d.milestone?.title ?? ui("Milestone")}</div>
-                <Badge variant="destructive">{ui("Open")}</Badge>
-              </div>
-              <div className="text-sm text-muted-foreground">
-                {d.milestone?.currency ?? "USD"} {Number(d.milestone?.amount ?? 0).toFixed(2)}
-                {" · "}{ui("Client")}: {d.contract?.client?.display_name ?? "—"}
-                {" · "}{ui("Freelancer")}: {d.contract?.freelancer?.display_name ?? "—"}
-              </div>
-              <p className="whitespace-pre-wrap text-sm">{d.reason}</p>
-              <p className="text-xs text-muted-foreground">{new Date(d.created_at).toLocaleString()}</p>
-              <p className="text-xs text-muted-foreground">
-                {ui("Resolution actions are disabled until the refund and dispute policy is approved.")}
-              </p>
-            </Card>
+          {(disputes ?? []).map((dispute: any) => (
+            <DisputeRow
+              key={dispute.id}
+              dispute={dispute}
+              resolveFn={resolveDisputeFn}
+              onDone={() => {
+                qc.invalidateQueries({ queryKey: ["admin-disputes"] });
+                qc.invalidateQueries({ queryKey: ["admin-overview"] });
+                qc.invalidateQueries({ queryKey: ["wallet"] });
+                qc.invalidateQueries({ queryKey: ["transactions"] });
+              }}
+            />
           ))}
           {!disputes?.length && <Card className="p-5 text-sm text-muted-foreground">{ui("No open disputes.")}</Card>}
         </div>
