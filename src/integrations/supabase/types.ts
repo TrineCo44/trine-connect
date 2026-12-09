@@ -1651,6 +1651,14 @@ export type Database = {
         Returns: number
       }
       consume_trine_ai_credits: { Args: { p_credits: number }; Returns: Json }
+      fund_milestone_from_wallet: {
+        Args: { _milestone_id: string }
+        Returns: { client_fee: number; escrow_amount: number; total_charge: number }[]
+      }
+      approve_milestone_release: {
+        Args: { _milestone_id: string }
+        Returns: number
+      }
       get_freelancer_fee_rate: { Args: { _user_id: string }; Returns: number }
       get_trine_ai_admin_config: {
         Args: Record<PropertyKey, never>
