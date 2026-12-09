@@ -13,10 +13,10 @@ then `curl localhost:4000/health`).
 |---|---|
 | Paymob intention creation (`src/services/paymob.js`) | Real request shape, matches Paymob's current Intention API. Needs your live API keys to actually charge a card. |
 | Paymob webhook + HMAC verification | Real logic. **Confirm the exact ordered field list against your Paymob dashboard's HMAC spec before going live** — Paymob has changed this list across API versions, and a wrong field order means the check silently always fails or always passes. |
-| Ledger (`src/services/ledger.js`) | Uses Trine's existing wallets/transactions tables. Paymob top-ups and automatic escrow releases use atomic database functions. Payout requests still use a fetch-then-update pattern and must be made atomic before real concurrent payout traffic. |
+| Ledger (`src/services/ledger.js`) | Legacy helper retained for reference; do not use it for live payouts. TRINE wallet withdrawals now use an atomic database function that debits the balance and creates the request and transaction together. |
 | PayPal Payouts (`src/services/payouts/paypal.js`) | Real API call shape. Hard-blocks any country not on the allow-list in `src/config/index.js` — **Egypt is deliberately not on that list**, because Egyptian PayPal accounts can't receive funds. Don't add it without confirming PayPal's behavior has actually changed. |
-| Payoneer (`src/services/payouts/payoneer.js`) | Placeholder — Payoneer requires manual partner/program approval before you get real API credentials. Currently queues requests instead of calling a live API. |
-| Local payout / Paymob Payouts (`src/services/payouts/localPayout.js`) | Placeholder — Paymob's disbursement product needs separate approval from your normal Accept account, and the endpoint shape isn't in their public docs as of this build. Currently queues requests. Get the real endpoint from your Paymob account manager once approved. |
+| Payoneer (`src/services/payouts/payoneer.js`) | Not enabled. Payoneer requires manual partner/program approval and a provider-specific integration. No payout is sent or queued by this backend. |
+| Local payout / Paymob Payouts (`src/services/payouts/localPayout.js`) | Not enabled. Paymob disbursements require separate approval and documented account-specific API details. No payout is sent or queued by this backend. |
 
 ## Setup
 
