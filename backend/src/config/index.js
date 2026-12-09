@@ -16,6 +16,8 @@ module.exports = {
     hmacSecret: required('PAYMOB_HMAC_SECRET'),
     integrationIdCard: required('PAYMOB_INTEGRATION_ID_CARD'),
     integrationIdWallet: required('PAYMOB_INTEGRATION_ID_WALLET'),
+    notificationUrl: required('PAYMOB_NOTIFICATION_URL'),
+    redirectionUrl: required('PAYMOB_REDIRECTION_URL'),
     payoutApiBase: required('PAYMOB_PAYOUT_API_BASE'),
     payoutApiKey: required('PAYMOB_PAYOUT_API_KEY'),
   },
