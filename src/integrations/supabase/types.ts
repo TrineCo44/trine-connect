@@ -1299,6 +1299,8 @@ export type Database = {
           created_at: string
           id: string
           idempotency_key: string | null
+          intention_started_at: string | null
+          intention_token: string | null
           merchant_order_id: string
           paid_at: string | null
           paymob_intention_id: string | null
@@ -1314,6 +1316,8 @@ export type Database = {
           created_at?: string
           id?: string
           idempotency_key?: string | null
+          intention_started_at?: string | null
+          intention_token?: string | null
           merchant_order_id: string
           paid_at?: string | null
           paymob_intention_id?: string | null
@@ -1328,6 +1332,8 @@ export type Database = {
           created_at?: string
           id?: string
           idempotency_key?: string | null
+          intention_started_at?: string | null
+          intention_token?: string | null
           merchant_order_id?: string
           paid_at?: string | null
           paymob_intention_id?: string | null
@@ -2138,6 +2144,15 @@ export type Database = {
           _client_id: string
           _contest_id: string
           _submission_id: string
+        }
+        Returns: Json
+      }
+      claim_paymob_topup_intention: {
+        Args: {
+          _amount_egp_piasters: number
+          _amount_usd: number
+          _idempotency_key: string
+          _user_id: string
         }
         Returns: Json
       }
