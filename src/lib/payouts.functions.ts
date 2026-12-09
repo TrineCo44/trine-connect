@@ -145,6 +145,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
         .max(WITHDRAWAL_MAX_USD, { message: `The maximum withdrawal is USD ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.` }),
       currency: z.literal("USD"),
       payout_method_id: z.string().uuid(),
+      request_key: z.string().uuid(),
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
@@ -154,6 +155,7 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     const { data: result, error } = await context.supabase.rpc("request_withdrawal", {
       _amount: data.amount,
       _payout_method_id: data.payout_method_id,
+      _idempotency_key: data.request_key,
     });
     if (error) throw new Error(error.message);
 
