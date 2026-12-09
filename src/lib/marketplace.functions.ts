@@ -587,3 +587,39 @@ export const myReceivedProposals = createServerFn({ method: "GET" })
         })),
     }));
   });
+
+
+export const withdrawProposal = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ proposal_id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const db = await admin();
+    const { data: proposal, error: lookupError } = await db.from("proposals")
+      .select("id, job_id, freelancer_id, status")
+      .eq("id", data.proposal_id)
+      .eq("freelancer_id", context.userId)
+      .maybeSingle();
+    if (lookupError) throw new Error(lookupError.message);
+    if (!proposal) throw new Error("Proposal not found.");
+    if (!["pending", "shortlisted"].includes(proposal.status)) {
+      throw new Error("Only pending or shortlisted proposals can be withdrawn.");
+    }
+    const { error: updateError } = await db.from("proposals")
+      .update({ status: "withdrawn" })
+      .eq("id", proposal.id)
+      .eq("freelancer_id", context.userId)
+      .in("status", ["pending", "shortlisted"]);
+    if (updateError) throw new Error(updateError.message);
+
+    const { data: job } = await db.from("jobs").select("client_id, title").eq("id", proposal.job_id).maybeSingle();
+    if (job?.client_id) {
+      await db.rpc("notify_user", {
+        _user_id: job.client_id,
+        _kind: "system",
+        _title: "A freelancer withdrew a proposal",
+        _body: job.title ?? "A proposal was withdrawn.",
+        _link: "/proposals",
+      });
+    }
+    return { ok: true };
+  });
