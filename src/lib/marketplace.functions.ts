@@ -390,7 +390,7 @@ export const getJobAttachmentUploadUrl = createServerFn({ method: "POST" })
     const { data: allowed, error: roleError } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "client" });
     if (roleError) throw new Error(roleError.message);
     if (!allowed) throw new Error("Switch to Client mode before attaching job files.");
-    const safe = data.name.replace(/[^\\w.\\-]+/g, "_").replace(/\\.\\.+/g, ".").slice(-100);
+    const safe = data.name.replace(/[^\w.-]+/g, "_").replace(/\.\.+/g, ".").slice(-100);
     const path = `job-attachments/${context.userId}/${crypto.randomUUID()}-${safe}`;
     const db = await admin();
     const { data: signed, error } = await db.storage.from("deliverables").createSignedUploadUrl(path);
@@ -425,7 +425,7 @@ export const createJob = createServerFn({ method: "POST" })
     if (!hasClientRole) throw new Error("Switch to Client mode before posting a job.");
 
     if (data.attachments.some((file) => !file.path.startsWith(`job-attachments/${context.userId}/`))) throw new Error("Invalid job attachment.");
-    const { data: row, error } = await context.supabase.from("jobs").insert({
+    const { data: row, error } = await (context.supabase as any).from("jobs").insert({
       client_id: context.userId,
       title: data.title,
       description: data.description,
