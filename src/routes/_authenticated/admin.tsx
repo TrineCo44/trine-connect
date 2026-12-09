@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
-import { getAdminOverview } from "@/lib/admin.functions";
+import { adminListDisputes, getAdminOverview } from "@/lib/admin.functions";
 import { adminListWithdrawals, adminUpdateWithdrawal } from "@/lib/payouts.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,18 @@ function AdminPage() {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const fn = useServerFn(getAdminOverview);
+  const disputesFn = useServerFn(adminListDisputes);
   const listFn = useServerFn(adminListWithdrawals);
   const updateFn = useServerFn(adminUpdateWithdrawal);
   const [filter, setFilter] = useState<Status | "all">("all");
 
   const { data, error, isLoading } = useQuery({ queryKey: ["admin-overview"], queryFn: () => fn(), retry: false });
+  const { data: disputes } = useQuery({
+    queryKey: ["admin-disputes"],
+    queryFn: () => disputesFn(),
+    retry: false,
+    enabled: !error,
+  });
   const { data: withdrawals } = useQuery({
     queryKey: ["admin-withdrawals", filter],
     queryFn: () => listFn({ data: filter === "all" ? {} : { status: filter } }),
@@ -59,6 +66,31 @@ function AdminPage() {
         <Card className="p-5"><div className="text-xs text-muted-foreground">{t("admin.gmv")}</div><div className="mt-2 space-y-0.5 text-sm">{Object.entries(data?.gmv ?? {}).map(([cur, v]) => <div key={cur}><span className="font-semibold">{cur}</span> {Number(v).toFixed(2)}</div>)}</div></Card>
         <Card className="p-5"><div className="text-xs text-muted-foreground">{t("admin.commission")}</div><div className="mt-2 space-y-0.5 text-sm">{Object.entries(data?.commission ?? {}).map(([cur, v]) => <div key={cur}><span className="font-semibold">{cur}</span> {Number(v).toFixed(2)}</div>)}</div></Card>
       </div>
+
+      <section className="mt-10">
+        <h2 className="mb-3 font-display text-xl font-semibold">{ui("Open disputes")}</h2>
+        <div className="space-y-2">
+          {(disputes ?? []).map((d: any) => (
+            <Card key={d.id} className="space-y-2 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold">{d.contract?.job?.title ?? ui("Contract")} · {d.milestone?.title ?? ui("Milestone")}</div>
+                <Badge variant="destructive">{ui("Open")}</Badge>
+              </div>
+              <div className="text-sm text-muted-foreground">
+                {d.milestone?.currency ?? "USD"} {Number(d.milestone?.amount ?? 0).toFixed(2)}
+                {" · "}{ui("Client")}: {d.contract?.client?.display_name ?? "—"}
+                {" · "}{ui("Freelancer")}: {d.contract?.freelancer?.display_name ?? "—"}
+              </div>
+              <p className="whitespace-pre-wrap text-sm">{d.reason}</p>
+              <p className="text-xs text-muted-foreground">{new Date(d.created_at).toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground">
+                {ui("Resolution actions are disabled until the refund and dispute policy is approved.")}
+              </p>
+            </Card>
+          ))}
+          {!disputes?.length && <Card className="p-5 text-sm text-muted-foreground">{ui("No open disputes.")}</Card>}
+        </div>
+      </section>
 
       <div className="mt-10 flex items-center justify-between gap-3">
         <h2 className="font-display text-xl font-semibold">{t("admin.withdrawals")}</h2>
