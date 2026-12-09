@@ -244,7 +244,7 @@ function AuthPage() {
                 {notice && (
                   <div role="status" aria-live="polite" className={`mb-4 rounded-lg border p-3 text-sm ${notice.kind === "error" || notice.kind === "google" ? "border-destructive/40 bg-destructive/10 text-destructive" : "border-primary/40 bg-primary/10 text-foreground"}`}>
                     <p>{notice.text}</p>
-                    {(notice.kind === "unconfirmed" || notice.kind === "signup-sent") && <button type="button" onClick={handleResend} disabled={busy} className="mt-2 font-semibold underline underline-offset-4 disabled:opacity-50">{t("auth.resendConfirmation")}</button>}
+                    {(notice.kind === "unconfirmed" || notice.kind === "signup-sent") && <button type="button" onClick={handleResend} disabled={busy} className="mt-2 font-semibold underline underline-offset-4 disabled:opacity-50">{notice.kind === "signup-sent" ? t("auth.resendAfterSignup") : t("auth.resendConfirmation")}</button>}
                   </div>
                 )}
 
