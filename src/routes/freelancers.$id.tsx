@@ -175,6 +175,7 @@ function FreelancerProfilePage() {
                     <div className="p-3">
                       <div className="text-sm font-semibold">{p.title}</div>
                       {p.description && <p className="mt-1 text-xs text-muted-foreground">{p.description}</p>}
+                      {p.project_url && <a href={p.project_url} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline">{ui("View project")} <ExternalLink className="h-3 w-3" /></a>}
                     </div>
                   </div>
                 ))}
