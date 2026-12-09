@@ -577,6 +577,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const [currency, setCurrency] = useState("USD");
   const [amount, setAmount] = useState("");
   const [methodId, setMethodId] = useState("");
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const cur = currency || "USD";
   const mid = methodId || methods.find((m) => m.is_default)?.id || methods[0]?.id || "";
   const w = wallets.find((x) => x.currency === cur);
@@ -588,8 +589,8 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const tooHigh = amt > WITHDRAWAL_MAX_USD;
 
   const mut = useMutation({
-    mutationFn: () => requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid } }),
-    onSuccess: (r: any) => { toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); onOpenChange(false); onDone(); },
+    mutationFn: () => requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid, request_key: requestKey } }),
+    onSuccess: (r: any) => { toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); setRequestKey(crypto.randomUUID()); onOpenChange(false); onDone(); },
     onError: (e: any) => toast.error(e?.message ?? ui("Couldn't request withdrawal")),
   });
 
@@ -611,7 +612,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
             </div>
             <div>
               <Label>{t("withdraw.amount")}</Label>
-              <Input type="number" min={WITHDRAWAL_MIN_USD} max={WITHDRAWAL_MAX_USD} step="0.01" className="mt-1.5" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input type="number" min={WITHDRAWAL_MIN_USD} max={WITHDRAWAL_MAX_USD} step="0.01" className="mt-1.5" value={amount} onChange={(e) => { setAmount(e.target.value); setRequestKey(crypto.randomUUID()); }} />
               <p className="mt-1.5 text-xs text-muted-foreground">{t("withdraw.amountRangeHint", { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</p>
             </div>
           </div>
@@ -624,7 +625,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
           )}
           <div>
             <Label>{t("withdraw.sendTo")}</Label>
-            <Select value={mid} onValueChange={setMethodId}>
+            <Select value={mid} onValueChange={(value) => { setMethodId(value); setRequestKey(crypto.randomUUID()); }}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {methods.map((m) => (
