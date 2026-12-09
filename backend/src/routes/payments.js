@@ -86,8 +86,10 @@ router.post('/charge', requireAuth, async (req, res) => {
     });
 
     const paymobOrderId = Number(intention.intention_order_id);
-    if (!Number.isSafeInteger(paymobOrderId) || paymobOrderId <= 0) {
-      throw new Error('Paymob did not return a valid signed order reference');
+    if (intention.id === undefined || intention.id === null
+      || typeof intention.client_secret !== 'string' || !intention.client_secret
+      || !Number.isSafeInteger(paymobOrderId) || paymobOrderId <= 0) {
+      throw new Error('Paymob did not return a complete intention and signed order reference');
     }
 
     const { data: paymentIntent, error: intentError } = await supabase.from('trine_payment_intents')
