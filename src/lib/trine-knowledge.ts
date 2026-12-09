@@ -28,7 +28,7 @@ Either party may raise a dispute on a funded or delivered milestone. Progress is
 Never promise a particular dispute outcome, automatic release time, or refund unless the current app explicitly confirms it.
 
 ## Fees, wallet and withdrawals
-Clients pay a 5% platform fee when funding a milestone. Freelancers pay 0% platform commission on milestone releases and receive 100% of the agreed work amount before any separate withdrawal processing fee.
+Clients pay a 5% platform fee when funding milestones, direct service orders or design-contest prizes. Freelancers pay 0% platform commission on milestone releases and receive 100% of the agreed work amount before any separate withdrawal processing fee.
 Withdrawals are requested in USD only. The minimum is $25 and the maximum is $500 per request; larger amounts must be split into multiple requests. A uniform 5% processing fee applies across payout methods.
 Identity verification is required before a withdrawal can be submitted. Withdrawal requests are reviewed manually, usually within one business day. If a request is rejected because details are invalid, the amount returns to the available balance.
 The Help page lists Vodafone Cash, InstaPay, WE Pay and Fawry as payout options. Available methods can change; users should rely on the methods currently displayed in their Wallet. PayPal is not an available option for new payout/withdrawal selections.
