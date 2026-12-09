@@ -115,20 +115,6 @@ export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: bool
         </DialogHeader>
 
         <div className="border-b border-border px-4 py-3">
-          <Tabs value={mode} onValueChange={(value) => setMode(value as Mode)}>
-            <TabsList className="grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-5">
-              {MODES.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <TabsTrigger key={item.id} value={item.id} className="min-h-10 gap-1.5 px-2 text-xs">
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{ui(item.label)}</span>
-                  </TabsTrigger>
-                );
-              })}
-            </TabsList>
-          </Tabs>
-          <p className="mt-2 text-xs text-muted-foreground">{ui("Choose a tool, describe what you need, and TRINE AI will prepare a draft or practical guidance.")}</p>
           {usage && (
             <div className="mt-3 rounded-xl border border-border bg-muted/30 px-3 py-2.5">
               <div className="flex items-center justify-between gap-3 text-xs">
@@ -139,8 +125,10 @@ export function TrineAiAssistant({ hasMobileNav = false }: { hasMobileNav?: bool
                 <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${usage.credits_limit > 0 ? Math.max(0, Math.min(100, (usage.credits_remaining / usage.credits_limit) * 100)) : 0}%` }} />
               </div>
             </div>
-          )}
+          )
         </div>
+
+
 
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-muted/20 px-4 py-4">
           {messages.map((item, index) => (
