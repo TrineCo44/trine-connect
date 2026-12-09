@@ -48,8 +48,8 @@ jobs:
       - name: Check backend JavaScript syntax
         run: find backend/src -name '*.js' -print0 | xargs -0 -n1 node --check
 
-      - name: Type-check TRINE
-        run: npx tsc --noEmit
-
       - name: Build TRINE
         run: npm run build
+
+      - name: Type-check TRINE after route generation
+        run: npx tsc --noEmit
