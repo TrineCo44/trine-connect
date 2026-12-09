@@ -56,39 +56,28 @@ async function createIntention({
  */
 function verifyTransactionHmac(transactionObj, receivedHmac) {
   const orderedFields = [
-    'amount_cents',
-    'created_at',
-    'currency',
-    'error_occured',
-    'has_parent_transaction',
-    'id',
-    'integration_id',
-    'is_3d_secure',
-    'is_auth',
-    'is_capture',
-    'is_refunded',
-    'is_standalone_payment',
-    'is_voided',
-    'order.id',
-    'owner',
-    'pending',
-    'source_data.pan',
-    'source_data.sub_type',
-    'source_data.type',
-    'success',
+    'amount_cents', 'created_at', 'currency', 'error_occured',
+    'has_parent_transaction', 'id', 'integration_id', 'is_3d_secure',
+    'is_auth', 'is_capture', 'is_refunded', 'is_standalone_payment',
+    'is_voided', 'order.id', 'owner', 'pending',
+    'source_data.pan', 'source_data.sub_type', 'source_data.type', 'success',
   ];
 
+  if (!transactionObj || typeof transactionObj !== 'object'
+    || typeof receivedHmac !== 'string' || !/^[a-f0-9]{128}$/i.test(receivedHmac)
+    || typeof config.paymob.hmacSecret !== 'string' || !config.paymob.hmacSecret) {
+    return false;
+  }
+
   const getNested = (obj, path) =>
-    path.split('.').reduce((acc, key) => (acc == null ? acc : acc[key]), obj);
-
-  const concatenated = orderedFields.map((f) => String(getNested(transactionObj, f))).join('');
-
-  const computedHmac = crypto
-    .createHmac('sha512', config.paymob.hmacSecret)
+    path.split('.').reduce((acc, key) => (acc == null ? undefined : acc[key]), obj);
+  const concatenated = orderedFields.map((field) => String(getNested(transactionObj, field))).join('');
+  const computed = crypto.createHmac('sha512', config.paymob.hmacSecret)
     .update(concatenated)
-    .digest('hex');
+    .digest();
+  const received = Buffer.from(receivedHmac, 'hex');
 
-  return computedHmac === receivedHmac;
+  return computed.length === received.length && crypto.timingSafeEqual(computed, received);
 }
 
 module.exports = { createIntention, verifyTransactionHmac };
