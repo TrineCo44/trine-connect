@@ -557,7 +557,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t("withdraw.cancel")}</Button>
-          <Button disabled={mut.isPending || ident.trim().length < 3 || paypalBlocked || (needsHolder && !holder.trim())}
+          <Button disabled={mut.isPending || ident.trim().length < 3 || (needsHolder && !holder.trim())}
             onClick={() => mut.mutate()}>
             {mut.isPending ? t("withdraw.saving") : t("withdraw.save")}
           </Button>
