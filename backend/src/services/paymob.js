@@ -32,7 +32,6 @@ async function createIntention({
       payment_methods: integrationIds,
       items: [{ name: 'TRINE wallet top-up', amount: amountCents, description: 'Wallet balance top-up', quantity: 1 }],
       billing_data: billingData,
-      special_reference: merchantOrderId,
       special_reference: specialReference || merchantOrderId,
       notification_url: notificationUrl,
       redirection_url: redirectionUrl,
