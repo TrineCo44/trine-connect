@@ -12,14 +12,14 @@ Updated: 2026-12-10
 - Draft review: [PR #81](https://github.com/TrineCo44/trine-connect/pull/81).
 - Separate payment-foundation PR: [PR #79](https://github.com/TrineCo44/trine-connect/pull/79) remains open and unmerged. Its core TRINE Pay schema, ledger, withdrawal, escrow, webhook, legal-copy and admin-monitoring changes have been ported into this migration branch and adapted; do not merge PR #79 separately on top of PR #81.
 - Vercel preview: [Open current preview](https://trine-connect-git-migrati-62ee5d-trinecoservices-3098s-projects.vercel.app).
-- Latest verified Vercel preview is READY but behind the latest payment-ledger integration commits. A fresh preview is required for final browser acceptance testing.
+- Latest verified Vercel preview is READY at commit `350551abdebe6c63367c2cc501407a1bc4a45eb4`. It is behind the latest passing CI commit `8fca1eecbebd6168a10f97b339ccd20475192373`; a fresh preview is required for final browser acceptance testing.
 - GitHub Actions now includes frontend build, TypeScript check, backend JavaScript syntax check, dependency audit, and Paymob HMAC unit tests.
 
 ## Database verification
 
 - 48 public tables; RLS enabled on all 48.
 - 75 public RLS policies.
-- 95 remote migration versions; all 95 have matching local migration files.
+- 98 remote migration versions; all 98 have matching local migration files.
 - 0 auth users and 0 profiles, consistent with the approved clean-start plan.
 - TRINE AI seed data retained: 4 plans and 1 settings row.
 - Storage buckets: private chat attachments (50 MB), private deliverables (50 MB), public profile covers (5 MB).
@@ -27,7 +27,7 @@ Updated: 2026-12-10
 - Critical Supabase issues: none.
 - Health issues: none.
 - Security linter still reports authenticated SECURITY DEFINER RPCs intentionally used by signed-in flows; anonymous execution is denied for the reviewed finance/admin functions. The server-only payment, withdrawal, escrow and dispute resolvers are restricted to service_role.
-- Performance warnings remain for older RLS policy expressions and multiple permissive policies; these are optimization warnings, not critical security findings.
+- RLS `auth.uid()` init-plan warnings and the duplicate withdrawal index were fixed. Remaining performance warnings are for multiple permissive policies on a small set of tables; these are optimization warnings, not critical security findings. Twelve SECURITY DEFINER functions remain callable by authenticated users because their application flows require it; all twelve deny anon execution and enforce user/role checks internally.
 
 ## Code and workflow hardening
 
@@ -45,7 +45,7 @@ Updated: 2026-12-10
 - Admin dashboard now includes read-only TRINE Pay monitoring for providers, payment intents, webhook events and ledger journals, plus the dispute-resolution queue.
 - PayPal and un-tokenized card withdrawals are hidden from the new payout UI.
 - English/Arabic wallet labels, TRINE Pay legal disclosures and TRINE AI payment knowledge are updated.
-- Latest completed CI audit reports 0 high/critical runtime vulnerabilities and 0 high/critical backend vulnerabilities; 4 moderate findings remain in the full dependency tree. The newest payment-ledger integration commits are running through the same CI checks.
+- Latest CI passed on commit `8fca1eecbebd6168a10f97b339ccd20475192373`: frontend build, TypeScript check, backend syntax check and Paymob HMAC unit tests all passed. Dependency audit: 0 high/critical runtime vulnerabilities and 0 high/critical backend vulnerabilities; 4 moderate findings remain in the full dependency tree. A rollback-only SQL integration test also verified one-time Paymob wallet credit, a balanced ledger journal, duplicate-webhook idempotency and checkout-secret clearing; all test rows were rolled back.
 
 ## Owner actions still required
 
