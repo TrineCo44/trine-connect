@@ -2227,6 +2227,14 @@ export type Database = {
           total_charge: number
         }[]
       }
+      trine_fund_milestone: {
+        Args: { _actor_id: string; _milestone_id: string }
+        Returns: number
+      }
+      trine_release_milestone: {
+        Args: { _actor_id: string; _milestone_id: string }
+        Returns: number
+      }
       get_freelancer_fee_rate: { Args: { _user_id: string }; Returns: number }
       get_freelancer_level: { Args: { _user_id: string }; Returns: number }
       get_trine_ai_admin_config: {
