@@ -10,7 +10,6 @@ module.exports = {
   appUrl: required('APP_URL'),
 
   paymob: {
-    apiKey: required('PAYMOB_API_KEY'),
     publicKey: required('PAYMOB_PUBLIC_KEY'),
     secretKey: required('PAYMOB_SECRET_KEY'),
     hmacSecret: required('PAYMOB_HMAC_SECRET'),
