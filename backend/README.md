@@ -9,11 +9,11 @@ This is a separate Node/Express service used for Paymob payment-intention creati
 | Area | Current state |
 |---|---|
 | Paymob payment intention | Sandbox flow implemented; live-key credentials are explicitly rejected in code until refund/chargeback reconciliation is implemented and verified |
-| Paymob webhook | HMAC verification, integration ID, currency and exact amount checks; credits the USD wallet atomically |
-| Payment retries | Database advisory lock serializes concurrent claims; idempotency key reuses the same checkout or safely reclaims stale setup attempts |
+| Paymob webhook | HMAC verification, signed Paymob order ID, integration ID, currency and exact amount checks; records a provider event and posts a balanced double-entry ledger journal before crediting the USD wallet |
+| Payment retries | A per-user database advisory lock permits one pending top-up per user; idempotency keys resume the same checkout or safely reclaim stale setup attempts |
 | Payment refunds / chargebacks | Not yet reconciled back into the wallet; **live payments must remain disabled until reversal handling is implemented and tested** |
 | Wallet withdrawals | Atomic Supabase request, persistent request queue and admin review; no automated provider transfer |
-| Milestone escrow | Atomic wallet debit, 5% client fee, escrow reservation and release |
+| Milestone escrow | Atomic wallet debit, 5% client fee, escrow reservation, release, cancellation and dispute resolution; balanced ledger journals mirror wallet movements |
 | Freelancer commission | 0% |
 | Auto-release | Trusted scheduler calls the protected endpoint; only active, undisputed submitted milestones older than 14 days are released |
 | Email | Outbox and retry worker are implemented; requires Resend credentials and a trusted scheduler |
@@ -50,9 +50,9 @@ Optional provider payout variables are documented in `.env.example`, but they ar
 1. The authenticated frontend calls `POST /api/payments/charge` with the USD amount and a stable UUID `requestKey`.
 2. The backend derives the account from the verified Supabase access token, validates the amount and configuration, and atomically claims the user's idempotency key under a database advisory lock. Repeated calls reuse the saved checkout, wait while another request is creating it, or safely reclaim a stale attempt.
 3. Paymob returns the customer to the frontend and sends a transaction-processed webhook to `PAYMOB_NOTIFICATION_URL`.
-4. The backend validates the HMAC and configured integration ID. The database function checks the exact expected EGP amount and currency, credits the recorded USD amount once, writes the transaction, and clears the stored checkout secret.
+4. The backend validates the HMAC, configured integration ID and signed Paymob `order.id`; the unsigned merchant reference is only a secondary consistency check. The database function verifies the exact expected EGP amount and currency, marks the TRINE payment intent succeeded, records the provider event, posts a balanced processor-clearing-to-wallet journal, credits the recorded USD amount once, writes the transaction, and clears the stored checkout secret.
 
-The current HMAC verifier implements Paymob's documented 20-field transaction-processed sequence and compares signatures in constant time. Verify it with a real sandbox callback from the merchant dashboard before accepting any live payment.
+The current HMAC verifier implements Paymob's documented 20-field transaction-processed sequence and compares signatures in constant time. Each user may have only one pending top-up; repeated requests resume the saved checkout rather than create another. The admin page exposes read-only provider, payment-intent, webhook-event and ledger-journal monitoring. Verify the HMAC sequence and signed order ID with a real sandbox callback from the merchant dashboard before accepting any live payment.
 
 **Do not enable live payments until wallet reversals for refunds and chargebacks are implemented.** The current webhook does not reverse an already-credited top-up when Paymob later reports a refund or chargeback.
 
