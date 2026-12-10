@@ -167,7 +167,7 @@ router.post('/charge', requireAuth, limitPaymentIntentRequests, async (req, res)
       amountCents: amountEgpPiasters,
       currency: 'EGP',
       billingData: buildBillingData(billingData, req.user, profile),
-      integrationIds: [config.paymob.integrationIdCard],
+      integrationIds: [config.paymob.integrationIdCard, config.paymob.integrationIdWallet],
       merchantOrderId,
       specialReference: merchantOrderId,
       notificationUrl: config.paymob.notificationUrl,
@@ -268,8 +268,10 @@ router.post('/webhook', express.json(), async (req, res) => {
     || transactionId === undefined || transactionId === null
     || !Number.isSafeInteger(amountPiasters) || amountPiasters <= 0
     || currency !== 'EGP'
-    || !config.paymob.integrationIdCard
-    || String(transaction.integration_id) !== String(config.paymob.integrationIdCard)) {
+    || ![config.paymob.integrationIdCard, config.paymob.integrationIdWallet]
+      .filter(Boolean)
+      .map(String)
+      .includes(String(transaction.integration_id))) {
     return res.status(400).send('Invalid signed order reference, amount, currency or integration');
   }
 
