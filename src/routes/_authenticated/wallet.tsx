@@ -133,12 +133,23 @@ function WalletPage() {
               if (!topupRequestRef.current || topupRequestRef.current.amount !== amount) {
                 topupRequestRef.current = { amount, key: crypto.randomUUID() };
               }
-              const { checkoutUrl } = await createPaymentIntention({
-                amountUsd: amount,
-                requestKey: topupRequestRef.current.key,
-                billingData: { email: user.email ?? "" },
-              });
-              window.location.href = checkoutUrl;
+              try {
+                const { checkoutUrl } = await createPaymentIntention({
+                  amountUsd: amount,
+                  requestKey: topupRequestRef.current.key,
+                  billingData: { email: user.email ?? "" },
+                });
+                window.location.href = checkoutUrl;
+              } catch (error) {
+                const message = error instanceof Error ? error.message : "";
+                if (message.includes("Complete your first name, last name and a valid phone number")) {
+                  throw new Error(ui("Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment."));
+                }
+                if (message.includes("You already have a pending top-up")) {
+                  throw new Error(ui("You already have a pending top-up. Complete it or contact support before starting another."));
+                }
+                throw error;
+              }
             }}
           />
           </div>
