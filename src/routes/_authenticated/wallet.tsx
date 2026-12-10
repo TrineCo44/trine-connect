@@ -7,7 +7,7 @@ import { useTranslation } from "@/i18n/use-translation";
 import { format } from "@/i18n/dates";
 import { toast } from "sonner";
 import {
-  ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Landmark, Smartphone, Wallet as WalletIcon,
+  ArrowDownLeft, ArrowUpRight, Banknote, Landmark, Smartphone, Wallet as WalletIcon,
   Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock, Send, Search, Download,
 } from "lucide-react";
 import { getMyWallet } from "@/lib/contracts.functions";
