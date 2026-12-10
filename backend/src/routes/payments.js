@@ -37,6 +37,18 @@ function billingField(input, key, fallback = 'NA') {
   return (value || fallback).slice(0, 120);
 }
 
+function countryCode(value) {
+  const raw = String(value || '').trim();
+  if (/^[A-Za-z]{2}$/.test(raw)) return raw.toUpperCase();
+  const known = {
+    egypt: 'EG', 'south sudan': 'SS', sudan: 'SD', kenya: 'KE',
+    nigeria: 'NG', ghana: 'GH', uganda: 'UG', ethiopia: 'ET',
+    'united states': 'US', usa: 'US', 'united kingdom': 'GB', uk: 'GB',
+    'saudi arabia': 'SA', 'united arab emirates': 'AE', canada: 'CA',
+  };
+  return known[raw.toLowerCase()] || 'EG';
+}
+
 function buildBillingData(input, user, profile) {
   const source = input && typeof input === 'object' && !Array.isArray(input) ? input : {};
   return {
@@ -50,7 +62,7 @@ function buildBillingData(input, user, profile) {
     shipping_method: billingField(source, 'shipping_method', 'UNK'),
     postal_code: billingField(source, 'postal_code'),
     city: billingField(source, 'city', profile.state_region || 'NA'),
-    country: billingField(source, 'country', profile.country || 'EG'),
+    country: countryCode(source.country || profile.country || 'EG'),
     last_name: billingField(source, 'last_name', profile.last_name),
     state: billingField(source, 'state', profile.state_region || 'NA'),
   };
