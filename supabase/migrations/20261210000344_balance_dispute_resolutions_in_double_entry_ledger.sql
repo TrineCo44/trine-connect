@@ -67,10 +67,6 @@ BEGIN
   _amount := round(_milestone.amount, 2);
   _fee := round(_amount * 0.05, 2);
   _currency_code := _milestone.currency::text;
-  IF _amount IS NULL OR _amount <= 0 THEN
-    RAISE EXCEPTION 'Disputed milestone amount is invalid';
-  END IF;
-
   _client_refund := CASE WHEN _decision = 'refund' THEN _amount ELSE 0 END;
   IF _decision = 'refund' AND coalesce(_refund_client_fee, false) THEN
     _client_refund := _client_refund + _fee;
