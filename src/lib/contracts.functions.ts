@@ -168,8 +168,10 @@ export const fundMilestone = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ milestone_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    const { data: result, error } = await context.supabase.rpc("fund_milestone_from_wallet", {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await supabaseAdmin.rpc("trine_fund_milestone", {
       _milestone_id: data.milestone_id,
+      _actor_id: context.userId,
     });
     if (error) throw new Error(error.message);
     const funding = Array.isArray(result) ? result[0] : result;
@@ -196,8 +198,10 @@ export const approveMilestone = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => z.object({ milestone_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
-    const { data: payout, error } = await context.supabase.rpc("approve_milestone_release", {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: payout, error } = await supabaseAdmin.rpc("trine_release_milestone", {
       _milestone_id: data.milestone_id,
+      _actor_id: context.userId,
     });
     if (error) throw new Error(error.message);
     return { ok: true, payout: Number(payout) };
