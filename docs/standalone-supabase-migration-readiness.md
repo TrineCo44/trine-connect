@@ -53,12 +53,12 @@ Updated: 2026-12-10
    `https://trine-connect-git-migrati-62ee5d-trinecoservices-3098s-projects.vercel.app/**`.
 2. **Secret verification:** confirm in Vercel Preview that `SUPABASE_SERVICE_ROLE_KEY` contains the new project's `sb_secret_...` key. Its value is intentionally hidden from the assistant.
 3. **TRINE AI:** add `OPENAI_API_KEY` as a server-side secret if AI features should be tested; ChatGPT subscription access does not include OpenAI API usage.
-4. **Payment backend:** deploy the separate `backend/` Node service to Railway/Render (or another host), then set its server-only Supabase key, APP_URL/CORS allow-list, and `VITE_PAYMENTS_BACKEND_URL` in Vercel Preview.
-5. **Paymob sandbox:** obtain merchant sandbox credentials, confirm the EGP-per-USD conversion rate, configure the public notification and redirect URLs, and test successful, failed, duplicate, refund and chargeback events. Live Paymob keys are blocked until reversal handling is implemented.
-6. **Email and scheduled jobs:** add Resend API/from-email credentials and configure trusted hourly auto-release and email-dispatch scheduler calls. These are not active yet.
-7. **Fee-refund policy:** approve whether the 5% client fee is refunded in each case. Current behavior returns unspent escrow/prize on mutual-contract or contest cancellation without refunding the original fee; an admin may optionally refund the 5% fee when resolving a milestone dispute in the client's favor. The Terms should state the final approved policy.
-8. **End-to-end test pass:** create fresh test client/freelancer accounts and test signup, Google OAuth, Turnstile, profiles, jobs, proposals, contracts, funding, delivery/revisions, disputes, releases/refunds, reviews, chat/file access, AI credits, withdrawals and account deletion.
-9. **PR reconciliation:** review draft PR #81. PR #79's core payment foundation has been ported; do not merge both branches independently. Once PR #81 is reviewed and approved, PR #79 can be closed as superseded if no remaining unique changes are needed.
+5. **Payment backend:** deploy the separate `backend/` Node service to Railway/Render (or another host), then set its server-only Supabase key, APP_URL/CORS allow-list, and `VITE_PAYMENTS_BACKEND_URL` in Vercel Preview.
+6. **Paymob sandbox:** obtain merchant sandbox credentials, confirm the EGP-per-USD conversion rate, configure the public notification and redirect URLs, and test successful, failed, duplicate, refund and chargeback events. Live Paymob keys are blocked until reversal handling is implemented.
+7. **Email and scheduled jobs:** add Resend API/from-email credentials and configure trusted hourly auto-release and email-dispatch scheduler calls. These are not active yet.
+8. **Fee-refund policy:** approve whether the 5% client fee is refunded in each case. Current behavior returns unspent escrow/prize on mutual-contract or contest cancellation without refunding the original fee; an admin may optionally refund the 5% fee when resolving a milestone dispute in the client's favor. The Terms should state the final approved policy.
+9. **End-to-end test pass:** create fresh test client/freelancer accounts and test signup, Google OAuth, Turnstile, profiles, jobs, proposals, contracts, funding, delivery/revisions, disputes, releases/refunds, reviews, chat/file access, AI credits, withdrawals and account deletion.
+10. **PR reconciliation:** review draft PR #81. PR #79's core payment foundation has been ported; do not merge both branches independently. Once PR #81 is reviewed and approved, PR #79 can be closed as superseded if no remaining unique changes are needed.
 
 ## Intentionally not done
 
