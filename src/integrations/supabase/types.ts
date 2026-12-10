@@ -2188,6 +2188,17 @@ export type Database = {
           _amount_egp_piasters: number
           _currency: string
           _merchant_order_id: string
+          _paymob_order_id: number
+          _transaction_id: string
+        }
+        Returns: boolean
+      }
+      fail_paymob_topup: {
+        Args: {
+          _amount_egp_piasters: number
+          _currency: string
+          _merchant_order_id: string
+          _paymob_order_id: number
           _transaction_id: string
         }
         Returns: boolean
@@ -2269,6 +2280,20 @@ export type Database = {
         Returns: {
           fee: number
           requested_amount: number
+          withdrawal_id: string
+          withdrawal_reference: string
+        }[]
+      }
+      trine_request_withdrawal: {
+        Args: {
+          _amount: number
+          _currency: string
+          _idempotency_key: string
+          _payout_method_id: string
+          _user_id: string
+        }
+        Returns: {
+          was_replayed: boolean
           withdrawal_id: string
           withdrawal_reference: string
         }[]
