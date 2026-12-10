@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/wallet")({
   component: WalletPage,
 });
 
-type MethodType = "vodafone_cash" | "instapay" | "we_pay" | "fawry" | "bank_account" | "card" | "paypal" | "payoneer";
+type MethodType = "vodafone_cash" | "instapay" | "we_pay" | "fawry" | "bank_account" | "payoneer";
 
 const METHOD_META: Record<MethodType, { label: string; group: string; icon: typeof Smartphone; field: string; placeholder: string }> = {
   vodafone_cash: { label: "withdraw.methods.vodafone_cash", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
@@ -52,8 +52,6 @@ const METHOD_META: Record<MethodType, { label: string; group: string; icon: type
   we_pay: { label: "withdraw.methods.we_pay", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
   fawry: { label: "withdraw.methods.fawry", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
   bank_account: { label: "withdraw.methods.bank_account", group: "withdraw.groups.bank", icon: Landmark, field: "withdraw.fields.bankAccount", placeholder: "withdraw.placeholders.bankAccount" },
-  card: { label: "withdraw.methods.card", group: "withdraw.groups.card", icon: CreditCard, field: "withdraw.fields.cardNumber", placeholder: "" },
-  paypal: { label: "withdraw.methods.paypal", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.paypalEmail", placeholder: "withdraw.placeholders.paypal" },
   payoneer: { label: "withdraw.methods.payoneer", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.payoneerId", placeholder: "withdraw.placeholders.payoneer" },
 };
 const METHOD_ORDER = (Object.keys(METHOD_META) as MethodType[]).filter((type) => type !== "card" && type !== "paypal");
