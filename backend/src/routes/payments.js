@@ -172,7 +172,7 @@ router.post('/charge', requireAuth, limitPaymentIntentRequests, async (req, res)
       amountCents: amountEgpPiasters,
       currency: 'EGP',
       billingData: buildBillingData(billingData, req.user, profile),
-      integrationIds: [config.paymob.integrationIdCard, config.paymob.integrationIdWallet],
+      integrationIds: [config.paymob.integrationIdCard, config.paymob.integrationIdWallet].filter(Boolean),
       merchantOrderId,
       specialReference: merchantOrderId,
       notificationUrl: config.paymob.notificationUrl,
