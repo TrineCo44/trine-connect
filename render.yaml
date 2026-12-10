@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: trine-payments-backend
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: migration/standalone-supabase-clean-start
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeployTrigger: off
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SUPABASE_URL
+        value: https://lnamswpqaihzdhnlyfyw.supabase.co
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: APP_URL
+        value: https://trinework.lovable.app
+      - key: AUTO_RELEASE_SECRET
+        generateValue: true
