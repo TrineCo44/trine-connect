@@ -3,7 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { z } from "zod";
 import { WITHDRAWAL_MIN_USD, WITHDRAWAL_MAX_USD } from "@/lib/finance.constants";
 
-const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "paypal", "payoneer"] as const;
+const METHODS = ["vodafone_cash", "instapay", "we_pay", "fawry", "bank_account", "payoneer"] as const;
 const STATUSES = ["pending", "processing", "completed", "rejected"] as const;
 // One withdrawal processing fee for every payout method.
 const WITHDRAWAL_FEE_RATE = 0.05;
@@ -28,9 +28,6 @@ function validateIdentifier(type: string, raw: string) {
     case "bank_account":
       if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{10,30}$/i.test(v) && !/^[0-9]{8,20}$/.test(v)) throw new Error("Enter a valid IBAN or account number");
       return v.toUpperCase();
-    case "paypal":
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) throw new Error("Enter your PayPal email");
-      return v.toLowerCase();
     case "payoneer":
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && !/^[0-9]{5,15}$/.test(v)) throw new Error("Enter your Payoneer email or customer ID");
       return v;
@@ -73,9 +70,6 @@ export const addPayoutMethod = createServerFn({ method: "POST" })
       throw new Error("Account holder name is required");
     }
     if (data.method_type === "bank_account" && !data.bank_name) throw new Error("Bank name is required");
-    if (data.method_type === "paypal" && (data.country ?? "").toUpperCase() === "EG") {
-      throw new Error("PayPal can't receive money in Egypt. Use Payoneer, a bank account or a local wallet.");
-    }
     const { count } = await db.from("payout_methods").select("id", { count: "exact", head: true }).eq("user_id", context.userId);
     const makeDefault = data.is_default || !count;
     if (makeDefault) {
@@ -149,25 +143,37 @@ export const requestWithdrawal = createServerFn({ method: "POST" })
     }).parse(i),
   )
   .handler(async ({ data, context }) => {
-    // The database function validates ownership, identity verification,
-    // account restrictions and available balance, then atomically debits
-    // the wallet and creates the withdrawal + transaction records.
-    const { data: result, error } = await context.supabase.rpc("request_withdrawal", {
-      _amount: data.amount,
+    const { data: profile, error: profileError } = await context.supabase
+      .from("profiles").select("id_verified").eq("id", context.userId).maybeSingle();
+    if (profileError) throw new Error(profileError.message);
+    if (profile?.id_verified !== true) {
+      throw new Error("Identity verification is required before you can withdraw");
+    }
+    if (data.currency !== "USD") throw new Error("Withdrawals are currently available in USD only");
+    if (data.amount < WITHDRAWAL_MIN_USD) throw new Error(`The minimum withdrawal is ${WITHDRAWAL_MIN_USD}.`);
+    if (data.amount > WITHDRAWAL_MAX_USD) throw new Error(`The maximum withdrawal is ${WITHDRAWAL_MAX_USD} per request. Split larger amounts into smaller requests.`);
+
+    const { data: method, error: methodError } = await (context.supabase as any)
+      .from("payout_methods").select("*")
+      .eq("id", data.payout_method_id).eq("user_id", context.userId).maybeSingle();
+    if (methodError) throw new Error(methodError.message);
+    if (!method) throw new Error("Payout method not found");
+    if (method.method_type === "card" || method.method_type === "paypal" || !method.account_identifier) {
+      throw new Error("This payout method is not currently supported");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: result, error } = await supabaseAdmin.rpc("trine_request_withdrawal", {
+      _user_id: context.userId,
       _payout_method_id: data.payout_method_id,
+      _amount: data.amount,
+      _currency: data.currency,
       _idempotency_key: data.request_key,
     });
     if (error) throw new Error(error.message);
-
-    const withdrawal = Array.isArray(result) ? result[0] : result;
-    if (!withdrawal?.withdrawal_id || !withdrawal?.withdrawal_reference) {
-      throw new Error("The withdrawal request could not be confirmed");
-    }
-    return {
-      ok: true,
-      id: withdrawal.withdrawal_id,
-      reference: withdrawal.withdrawal_reference,
-    };
+    const row = Array.isArray(result) ? result[0] : result;
+    if (!row?.withdrawal_id) throw new Error("Withdrawal could not be confirmed");
+    return { ok: true, id: row.withdrawal_id, reference: row.withdrawal_reference, replayed: row.was_replayed };
   });
 
 export const getWithdrawalFeeRates = createServerFn({ method: "GET" }).handler(async () => FEE_RATE);
