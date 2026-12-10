@@ -121,3 +121,52 @@ export const adminListDisputes = createServerFn({ method: "GET" })
       };
     });
   });
+
+
+// Read-only TRINE Pay operations overview. Provider secrets and raw webhook payloads
+// are intentionally never returned to the browser.
+export const getTrinePayAdminOverview = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data: isAdmin, error: roleError } = await context.supabase.rpc("has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (roleError || !isAdmin) throw new Error("Forbidden — admin only.");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const db = supabaseAdmin as any;
+    const [providers, intents, events, journals] = await Promise.all([
+      db.from("trine_payment_providers")
+        .select("code, display_name, provider_type, environment, enabled, live_approved, created_at")
+        .order("display_name"),
+      db.from("trine_payment_intents")
+        .select("id, user_id, provider_code, amount, currency, status, client_reference, created_at")
+        .order("created_at", { ascending: false }).limit(8),
+      db.from("trine_payment_events")
+        .select("id, provider_code, provider_event_id, event_type, signature_verified, processing_status, received_at, processed_at")
+        .order("received_at", { ascending: false }).limit(8),
+      db.from("trine_ledger_journals")
+        .select("id, journal_reference, source_type, currency, status, created_at, posted_at")
+        .order("created_at", { ascending: false }).limit(8),
+    ]);
+
+    const queryError = providers.error || intents.error || events.error || journals.error;
+    if (queryError) {
+      return {
+        available: false,
+        message: "TRINE Pay migrations must be applied before this dashboard is available.",
+        providers: [], intents: [], events: [], journals: [],
+      };
+    }
+
+    return {
+      available: true,
+      message: null,
+      providers: providers.data ?? [],
+      intents: intents.data ?? [],
+      events: events.data ?? [],
+      journals: journals.data ?? [],
+    };
+  });
+
