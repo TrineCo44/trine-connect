@@ -137,6 +137,11 @@ router.post('/charge', requireAuth, limitPaymentIntentRequests, async (req, res)
     if (claim?.status === 'conflict') {
       return res.status(409).json({ error: 'This payment request key was already used for a different amount' });
     }
+    if (claim?.status === 'pending_existing') {
+      return res.status(409).json({
+        error: 'You already have a pending top-up. Complete it or contact support before starting another.',
+      });
+    }
     if (claim?.status === 'paid') {
       return res.status(409).json({ error: 'This payment request has already been completed' });
     }
