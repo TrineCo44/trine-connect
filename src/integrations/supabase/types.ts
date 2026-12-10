@@ -1303,7 +1303,9 @@ export type Database = {
           intention_token: string | null
           merchant_order_id: string
           paid_at: string | null
+          payment_intent_id: string | null
           paymob_intention_id: string | null
+          paymob_order_id: number | null
           paymob_transaction_id: string | null
           status: string
           user_id: string
@@ -1320,7 +1322,9 @@ export type Database = {
           intention_token?: string | null
           merchant_order_id: string
           paid_at?: string | null
+          payment_intent_id?: string | null
           paymob_intention_id?: string | null
+          paymob_order_id?: number | null
           paymob_transaction_id?: string | null
           status?: string
           user_id: string
@@ -1336,12 +1340,22 @@ export type Database = {
           intention_token?: string | null
           merchant_order_id?: string
           paid_at?: string | null
+          payment_intent_id?: string | null
           paymob_intention_id?: string | null
+          paymob_order_id?: number | null
           paymob_transaction_id?: string | null
           status?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "paymob_topups_payment_intent_id_fkey"
+            columns: ["payment_intent_id"]
+            isOneToOne: false
+            referencedRelation: "trine_payment_intents"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payout_methods: {
         Row: {
@@ -1994,6 +2008,307 @@ export type Database = {
           },
         ]
       }
+      trine_ledger_accounts: {
+        Row: {
+          account_code: string
+          account_name: string
+          account_type: string
+          created_at: string
+          currency: string
+          id: string
+          is_system: boolean
+          owner_user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_code: string
+          account_name: string
+          account_type: string
+          created_at?: string
+          currency: string
+          id?: string
+          is_system?: boolean
+          owner_user_id?: string | null
+        }
+        Update: {
+          account_code?: string
+          account_name?: string
+          account_type?: string
+          created_at?: string
+          currency?: string
+          id?: string
+          is_system?: boolean
+          owner_user_id?: string | null
+        }
+        Relationships: []
+      }
+      trine_ledger_entries: {
+        Row: {
+          account_id: string
+          created_at: string
+          credit: number
+          currency: string
+          debit: number
+          id: number
+          journal_id: string
+          memo: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          created_at?: string
+          credit?: number
+          currency: string
+          debit?: number
+          id?: never
+          journal_id: string
+          memo?: string | null
+        }
+        Update: {
+          account_id?: string
+          created_at?: string
+          credit?: number
+          currency?: string
+          debit?: number
+          id?: never
+          journal_id?: string
+          memo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trine_ledger_entries_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "trine_ledger_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trine_ledger_entries_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "trine_ledger_journals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trine_ledger_journals: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          currency: string
+          description: string | null
+          id: string
+          journal_reference: string
+          payment_intent_id: string | null
+          posted_at: string | null
+          source_id: string | null
+          source_type: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          currency: string
+          description?: string | null
+          id?: string
+          journal_reference: string
+          payment_intent_id?: string | null
+          posted_at?: string | null
+          source_id?: string | null
+          source_type: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          currency?: string
+          description?: string | null
+          id?: string
+          journal_reference?: string
+          payment_intent_id?: string | null
+          posted_at?: string | null
+          source_id?: string | null
+          source_type?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trine_ledger_journals_payment_intent_id_fkey"
+            columns: ["payment_intent_id"]
+            isOneToOne: false
+            referencedRelation: "trine_payment_intents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trine_payment_events: {
+        Row: {
+          event_type: string
+          id: string
+          payload: NonNullable<Json>
+          payment_intent_id: string | null
+          processed_at: string | null
+          processing_error: string | null
+          processing_status: string
+          provider_code: string
+          provider_event_id: string
+          received_at: string
+          signature_verified: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          event_type: string
+          id?: string
+          payload?: NonNullable<Json>
+          payment_intent_id?: string | null
+          processed_at?: string | null
+          processing_error?: string | null
+          processing_status?: string
+          provider_code: string
+          provider_event_id: string
+          received_at?: string
+          signature_verified?: boolean
+        }
+        Update: {
+          event_type?: string
+          id?: string
+          payload?: NonNullable<Json>
+          payment_intent_id?: string | null
+          processed_at?: string | null
+          processing_error?: string | null
+          processing_status?: string
+          provider_code?: string
+          provider_event_id?: string
+          received_at?: string
+          signature_verified?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trine_payment_events_payment_intent_id_fkey"
+            columns: ["payment_intent_id"]
+            isOneToOne: false
+            referencedRelation: "trine_payment_intents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trine_payment_events_provider_code_fkey"
+            columns: ["provider_code"]
+            isOneToOne: false
+            referencedRelation: "trine_payment_providers"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      trine_payment_intents: {
+        Row: {
+          amount: number
+          client_reference: string
+          created_at: string
+          currency: string
+          description: string | null
+          expires_at: string | null
+          failure_code: string | null
+          failure_message: string | null
+          id: string
+          idempotency_key: string
+          provider_code: string
+          provider_metadata: NonNullable<Json>
+          provider_reference: string | null
+          return_url: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          client_reference: string
+          created_at?: string
+          currency: string
+          description?: string | null
+          expires_at?: string | null
+          failure_code?: string | null
+          failure_message?: string | null
+          id?: string
+          idempotency_key: string
+          provider_code: string
+          provider_metadata?: NonNullable<Json>
+          provider_reference?: string | null
+          return_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          client_reference?: string
+          created_at?: string
+          currency?: string
+          description?: string | null
+          expires_at?: string | null
+          failure_code?: string | null
+          failure_message?: string | null
+          id?: string
+          idempotency_key?: string
+          provider_code?: string
+          provider_metadata?: NonNullable<Json>
+          provider_reference?: string | null
+          return_url?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trine_payment_intents_provider_code_fkey"
+            columns: ["provider_code"]
+            isOneToOne: false
+            referencedRelation: "trine_payment_providers"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      trine_payment_providers: {
+        Row: {
+          capabilities: string[]
+          code: string
+          created_at: string
+          display_name: string
+          enabled: boolean
+          environment: string
+          live_approved: boolean
+          provider_type: string
+          public_config: NonNullable<Json>
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          capabilities?: string[]
+          code: string
+          created_at?: string
+          display_name: string
+          enabled?: boolean
+          environment?: string
+          live_approved?: boolean
+          provider_type: string
+          public_config?: NonNullable<Json>
+          updated_at?: string
+        }
+        Update: {
+          capabilities?: string[]
+          code?: string
+          created_at?: string
+          display_name?: string
+          enabled?: boolean
+          environment?: string
+          live_approved?: boolean
+          provider_type?: string
+          public_config?: NonNullable<Json>
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -2193,16 +2508,6 @@ export type Database = {
         }
         Returns: boolean
       }
-      fail_paymob_topup: {
-        Args: {
-          _amount_egp_piasters: number
-          _currency: string
-          _merchant_order_id: string
-          _paymob_order_id: number
-          _transaction_id: string
-        }
-        Returns: boolean
-      }
       consume_trine_ai_credits: { Args: { p_credits: number }; Returns: Json }
       create_design_contest: {
         Args: {
@@ -2219,6 +2524,16 @@ export type Database = {
         Args: { _client_id: string; _gig_id: string; _tier: string }
         Returns: Json
       }
+      fail_paymob_topup: {
+        Args: {
+          _amount_egp_piasters: number
+          _currency: string
+          _merchant_order_id: string
+          _paymob_order_id: number
+          _transaction_id: string
+        }
+        Returns: boolean
+      }
       fund_milestone_from_wallet: {
         Args: { _milestone_id: string }
         Returns: {
@@ -2226,14 +2541,6 @@ export type Database = {
           escrow_amount: number
           total_charge: number
         }[]
-      }
-      trine_fund_milestone: {
-        Args: { _actor_id: string; _milestone_id: string }
-        Returns: number
-      }
-      trine_release_milestone: {
-        Args: { _actor_id: string; _milestone_id: string }
-        Returns: number
       }
       get_freelancer_fee_rate: { Args: { _user_id: string }; Returns: number }
       get_freelancer_level: { Args: { _user_id: string }; Returns: number }
@@ -2292,20 +2599,6 @@ export type Database = {
           withdrawal_reference: string
         }[]
       }
-      trine_request_withdrawal: {
-        Args: {
-          _amount: number
-          _currency: string
-          _idempotency_key: string
-          _payout_method_id: string
-          _user_id: string
-        }
-        Returns: {
-          was_replayed: boolean
-          withdrawal_id: string
-          withdrawal_reference: string
-        }[]
-      }
       resolve_milestone_dispute: {
         Args: {
           _admin_id: string
@@ -2341,6 +2634,42 @@ export type Database = {
           _note: string
         }
         Returns: string
+      }
+      trine_ensure_wallet_opening_balance: {
+        Args: {
+          _available: number
+          _created_by: string
+          _currency: string
+          _in_escrow: number
+          _user_id: string
+        }
+        Returns: undefined
+      }
+      trine_fund_milestone: {
+        Args: { _actor_id: string; _milestone_id: string }
+        Returns: number
+      }
+      trine_post_ledger_journal: {
+        Args: { _journal_id: string }
+        Returns: boolean
+      }
+      trine_release_milestone: {
+        Args: { _actor_id: string; _milestone_id: string }
+        Returns: number
+      }
+      trine_request_withdrawal: {
+        Args: {
+          _amount: number
+          _currency: string
+          _idempotency_key: string
+          _payout_method_id: string
+          _user_id: string
+        }
+        Returns: {
+          was_replayed: boolean
+          withdrawal_id: string
+          withdrawal_reference: string
+        }[]
       }
       update_my_proposal: {
         Args: {
