@@ -36,7 +36,7 @@ Use a server-only Supabase secret key in `SUPABASE_SERVICE_ROLE_KEY`. Never put 
 - `SUPABASE_SERVICE_ROLE_KEY`: server-only Supabase secret key.
 - `APP_URL`: exact frontend origin, without a path.
 - `CORS_ALLOWED_ORIGINS`: comma-separated exact preview origins, if needed.
-- `PAYMOB_PUBLIC_KEY`, `PAYMOB_SECRET_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_INTEGRATION_ID_CARD`.
+- `PAYMOB_PUBLIC_KEY`, `PAYMOB_SECRET_KEY`, `PAYMOB_HMAC_SECRET`, and at least one configured integration ID: `PAYMOB_INTEGRATION_ID_CARD` and/or `PAYMOB_INTEGRATION_ID_WALLET`.
 - `PAYMOB_NOTIFICATION_URL`: public HTTPS URL ending in `/api/payments/webhook`.
 - `PAYMOB_REDIRECTION_URL`: public HTTPS frontend return URL, normally the wallet page.
 - `PAYMOB_EGP_PER_USD`: the configured EGP amount charged for one USD credited.
