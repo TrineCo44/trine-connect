@@ -169,14 +169,13 @@ export const fundMilestone = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({ milestone_id: z.string().uuid() }).parse(i))
   .handler(async ({ data, context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: result, error } = await supabaseAdmin.rpc("trine_fund_milestone", {
+    const { data: charged, error } = await supabaseAdmin.rpc("trine_fund_milestone", {
       _milestone_id: data.milestone_id,
       _actor_id: context.userId,
     });
     if (error) throw new Error(error.message);
-    const funding = Array.isArray(result) ? result[0] : result;
-    if (!funding) throw new Error("Milestone funding could not be confirmed");
-    return { ok: true, charged: Number(funding.total_charge) };
+    if (charged === null || charged === undefined) throw new Error("Milestone funding could not be confirmed");
+    return { ok: true, charged: Number(charged) };
   });
 
 export const submitMilestone = createServerFn({ method: "POST" })
