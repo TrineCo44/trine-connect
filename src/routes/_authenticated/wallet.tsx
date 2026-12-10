@@ -54,7 +54,7 @@ const METHOD_META: Record<MethodType, { label: string; group: string; icon: type
   bank_account: { label: "withdraw.methods.bank_account", group: "withdraw.groups.bank", icon: Landmark, field: "withdraw.fields.bankAccount", placeholder: "withdraw.placeholders.bankAccount" },
   payoneer: { label: "withdraw.methods.payoneer", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.payoneerId", placeholder: "withdraw.placeholders.payoneer" },
 };
-const METHOD_ORDER = (Object.keys(METHOD_META) as MethodType[]).filter((type) => type !== "card" && type !== "paypal");
+const METHOD_ORDER = Object.keys(METHOD_META) as MethodType[];
 
 function mask(type: string, v: string | null) {
   if (!v) return "";
@@ -493,8 +493,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
   const [country, setCountry] = useState("EG");
   const [isDefault, setIsDefault] = useState(false);
   const meta = METHOD_META[type];
-  const needsHolder = type === "bank_account" || type === "card";
-  const paypalBlocked = type === "paypal" && country.toUpperCase() === "EG";
+  const needsHolder = type === "bank_account";
 
   const reset = () => { setIdent(""); setHolder(""); setBank(""); setNickname(""); setIsDefault(false); };
   const mut = useMutation({
@@ -528,11 +527,11 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
           <div>
             <Label>{t(meta.field)}</Label>
             <Input className="mt-1.5 font-mono" value={ident} onChange={(e) => setIdent(e.target.value)} placeholder={t(meta.placeholder)}
-              inputMode={type === "paypal" || type === "payoneer" ? "email" : type === "instapay" ? "text" : "numeric"} />
+              inputMode={type === "payoneer" ? "email" : type === "instapay" ? "text" : "numeric"} />
           </div>
           {needsHolder && (
             <div>
-              <Label>{t(type === "card" ? "withdraw.cardholderName" : "withdraw.holderName")}</Label>
+              <Label>{t("withdraw.holderName")}</Label>
               <Input className="mt-1.5" value={holder} onChange={(e) => setHolder(e.target.value)} />
             </div>
           )}
@@ -542,13 +541,10 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
               <Input className="mt-1.5" value={bank} onChange={(e) => setBank(e.target.value)} placeholder={t("withdraw.bankNamePlaceholder")} />
             </div>
           )}
-          {(type === "paypal" || type === "payoneer") && (
+          {type === "payoneer" && (
             <div>
               <Label>{t("withdraw.countryYouLive")}</Label>
               <Input className="mt-1.5 uppercase" maxLength={2} value={country} onChange={(e) => setCountry(e.target.value)} placeholder="EG" />
-              {paypalBlocked && (
-                <p className="mt-1 text-xs text-destructive">{t("withdraw.paypalEgyptWarning")}</p>
-              )}
             </div>
           )}
           <div>
