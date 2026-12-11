@@ -1,0 +1,56 @@
+name: TRINE build and backend verification
+
+on:
+  push:
+    branches:
+      - main
+      - migration/standalone-supabase-clean-start
+  pull_request:
+    branches:
+      - main
+      - migration/standalone-supabase-clean-start
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install frontend dependencies from lockfile
+        run: npm ci
+
+      - name: Install backend dependencies from lockfile
+        run: npm ci --prefix backend
+
+      - name: Report dependency vulnerabilities
+        run: |
+          npm audit --json > /tmp/full-audit.json || true
+          npm audit --omit=dev --json > /tmp/runtime-audit.json || true
+          npm audit --prefix backend --json > /tmp/backend-audit.json || true
+          node -e "for (const [label, file] of [['all', '/tmp/full-audit.json'], ['runtime', '/tmp/runtime-audit.json'], ['backend', '/tmp/backend-audit.json']]) { const a = require(file); const v = Object.entries(a.vulnerabilities || {}); console.log(label + ' dependency vulnerabilities: ' + v.length); for (const [name, item] of v.filter(([, item]) => item.severity === 'critical' || item.severity === 'high')) console.log(name + ': ' + item.severity + '; direct=' + item.isDirect + '; fix=' + JSON.stringify(item.fixAvailable)); }"
+          npm audit --omit=dev --audit-level=high
+          npm audit --prefix backend --audit-level=high
+
+      - name: Check backend JavaScript syntax
+        run: find backend/src -name '*.js' -print0 | xargs -0 -n1 node --check
+
+      - name: Run backend unit tests
+        run: npm test --prefix backend
+
+      - name: Build TRINE
+        run: npm run build
+
+      - name: Type-check TRINE after route generation
+        run: npx tsc --noEmit

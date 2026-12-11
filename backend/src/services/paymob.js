@@ -20,6 +20,8 @@ async function createIntention({
   billingData,
   integrationIds,
   merchantOrderId,
+  specialReference,
+  notificationUrl,
   redirectionUrl,
 }) {
   const response = await axios.post(
@@ -28,8 +30,10 @@ async function createIntention({
       amount: amountCents,
       currency,
       payment_methods: integrationIds,
+      items: [{ name: 'TRINE wallet top-up', amount: amountCents, description: 'Wallet balance top-up', quantity: 1 }],
       billing_data: billingData,
-      merchant_order_id: merchantOrderId,
+      special_reference: specialReference || merchantOrderId,
+      notification_url: notificationUrl,
       redirection_url: redirectionUrl,
       extras: {},
     },
@@ -47,12 +51,9 @@ async function createIntention({
 }
 
 /**
- * Verify the HMAC on a transaction processed callback so you know the
- * webhook actually came from Paymob and wasn't spoofed. Paymob computes
- * the HMAC over a specific ordered concatenation of transaction fields —
- * confirm the exact field order/names against your Paymob dashboard's
- * current HMAC spec before relying on this in production, since Paymob
- * has changed the field list across API versions in the past.
+ * Verify Paymob's documented 20-field transaction-processed callback HMAC.
+ * The field order must still be confirmed with a real sandbox callback from
+ * the merchant account before live payments are enabled.
  */
 function verifyTransactionHmac(transactionObj, receivedHmac) {
   const orderedFields = [
@@ -81,14 +82,23 @@ function verifyTransactionHmac(transactionObj, receivedHmac) {
   const getNested = (obj, path) =>
     path.split('.').reduce((acc, key) => (acc == null ? acc : acc[key]), obj);
 
-  const concatenated = orderedFields.map((f) => String(getNested(transactionObj, f))).join('');
+  const concatenated = orderedFields.map((f) => {
+    const value = getNested(transactionObj, f);
+    return value === null || value === undefined ? '' : String(value);
+  }).join('');
 
   const computedHmac = crypto
     .createHmac('sha512', config.paymob.hmacSecret)
     .update(concatenated)
     .digest('hex');
 
-  return computedHmac === receivedHmac;
+  if (typeof receivedHmac !== 'string' || !/^[a-f0-9]{128}$/i.test(receivedHmac)) {
+    return false;
+  }
+
+  const expected = Buffer.from(computedHmac, 'hex');
+  const received = Buffer.from(receivedHmac, 'hex');
+  return expected.length === received.length && crypto.timingSafeEqual(expected, received);
 }
 
 module.exports = { createIntention, verifyTransactionHmac };

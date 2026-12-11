@@ -1,0 +1,3 @@
+-- Historical intermediate refund hardening was superseded by
+-- 20261209220428_secure_server_only_trine_ai_refunds_and_runtime_config.sql.
+-- The later migration installs the final service-role-only function and grants.

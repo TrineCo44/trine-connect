@@ -4,6 +4,7 @@ const backendUrl = import.meta.env.VITE_PAYMENTS_BACKEND_URL?.replace(/\/$/, "")
 
 type ChargeInput = {
   amountUsd: number;
+  requestKey: string;
   billingData?: Record<string, unknown>;
 };
 

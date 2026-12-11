@@ -2,12 +2,12 @@ import { useUi } from "@/i18n/ui";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "@/i18n/use-translation";
 import { format } from "@/i18n/dates";
 import { toast } from "sonner";
 import {
-  ArrowDownLeft, ArrowUpRight, Banknote, CreditCard, Landmark, Smartphone, Wallet as WalletIcon,
+  ArrowDownLeft, ArrowUpRight, Banknote, Landmark, Smartphone, Wallet as WalletIcon,
   Globe, Star, Trash2, Plus, Clock, CheckCircle2, XCircle, Loader2, Receipt, Lock, Send, Search, Download,
 } from "lucide-react";
 import { getMyWallet } from "@/lib/contracts.functions";
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/wallet")({
   component: WalletPage,
 });
 
-type MethodType = "vodafone_cash" | "instapay" | "we_pay" | "fawry" | "bank_account" | "card" | "paypal" | "payoneer";
+type MethodType = "vodafone_cash" | "instapay" | "we_pay" | "fawry" | "bank_account" | "payoneer";
 
 const METHOD_META: Record<MethodType, { label: string; group: string; icon: typeof Smartphone; field: string; placeholder: string }> = {
   vodafone_cash: { label: "withdraw.methods.vodafone_cash", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
@@ -52,11 +52,9 @@ const METHOD_META: Record<MethodType, { label: string; group: string; icon: type
   we_pay: { label: "withdraw.methods.we_pay", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
   fawry: { label: "withdraw.methods.fawry", group: "withdraw.groups.mobileWallet", icon: Smartphone, field: "withdraw.fields.phoneNumber", placeholder: "withdraw.placeholders.mobile" },
   bank_account: { label: "withdraw.methods.bank_account", group: "withdraw.groups.bank", icon: Landmark, field: "withdraw.fields.bankAccount", placeholder: "withdraw.placeholders.bankAccount" },
-  card: { label: "withdraw.methods.card", group: "withdraw.groups.card", icon: CreditCard, field: "withdraw.fields.cardNumber", placeholder: "" },
-  paypal: { label: "withdraw.methods.paypal", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.paypalEmail", placeholder: "withdraw.placeholders.paypal" },
   payoneer: { label: "withdraw.methods.payoneer", group: "withdraw.groups.international", icon: Globe, field: "withdraw.fields.payoneerId", placeholder: "withdraw.placeholders.payoneer" },
 };
-const METHOD_ORDER = (Object.keys(METHOD_META) as MethodType[]).filter((type) => type !== "card" && type !== "paypal");
+const METHOD_ORDER = Object.keys(METHOD_META) as MethodType[];
 
 function mask(type: string, v: string | null) {
   if (!v) return "";
@@ -77,6 +75,7 @@ const STATUS_STYLE: Record<string, { icon: typeof Clock; cls: string; label: str
 const INCOMING = new Set(["deposit", "escrow_release", "escrow_refund"]);
 
 function WalletPage() {
+  const topupRequestRef = useRef<{ amount: number; key: string } | null>(null);
   const ui = useUi();
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -131,10 +130,26 @@ function WalletPage() {
             presets={[10, 25, 50, 100]}
             onConfirm={async (amount) => {
               if (!user) throw new Error("You must be signed in to add funds");
-              const { checkoutUrl } = await createPaymentIntention({
-                amountUsd: amount, billingData: { email: user.email ?? "" },
-              });
-              window.location.href = checkoutUrl;
+              if (!topupRequestRef.current || topupRequestRef.current.amount !== amount) {
+                topupRequestRef.current = { amount, key: crypto.randomUUID() };
+              }
+              try {
+                const { checkoutUrl } = await createPaymentIntention({
+                  amountUsd: amount,
+                  requestKey: topupRequestRef.current.key,
+                  billingData: { email: user.email ?? "" },
+                });
+                window.location.href = checkoutUrl;
+              } catch (error) {
+                const message = error instanceof Error ? error.message : "";
+                if (message.includes("Complete your first name, last name and a valid phone number")) {
+                  throw new Error(ui("Complete your first name, last name and a valid phone number in your TRINE profile before starting a payment."));
+                }
+                if (message.includes("You already have a pending top-up")) {
+                  throw new Error(ui("You already have a pending top-up. Complete it or contact support before starting another."));
+                }
+                throw error;
+              }
             }}
           />
           </div>
@@ -489,8 +504,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
   const [country, setCountry] = useState("EG");
   const [isDefault, setIsDefault] = useState(false);
   const meta = METHOD_META[type];
-  const needsHolder = type === "bank_account" || type === "card";
-  const paypalBlocked = type === "paypal" && country.toUpperCase() === "EG";
+  const needsHolder = type === "bank_account";
 
   const reset = () => { setIdent(""); setHolder(""); setBank(""); setNickname(""); setIsDefault(false); };
   const mut = useMutation({
@@ -524,11 +538,11 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
           <div>
             <Label>{t(meta.field)}</Label>
             <Input className="mt-1.5 font-mono" value={ident} onChange={(e) => setIdent(e.target.value)} placeholder={t(meta.placeholder)}
-              inputMode={type === "paypal" || type === "payoneer" ? "email" : type === "instapay" ? "text" : "numeric"} />
+              inputMode={type === "payoneer" ? "email" : type === "instapay" ? "text" : "numeric"} />
           </div>
           {needsHolder && (
             <div>
-              <Label>{t(type === "card" ? "withdraw.cardholderName" : "withdraw.holderName")}</Label>
+              <Label>{t("withdraw.holderName")}</Label>
               <Input className="mt-1.5" value={holder} onChange={(e) => setHolder(e.target.value)} />
             </div>
           )}
@@ -538,13 +552,10 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
               <Input className="mt-1.5" value={bank} onChange={(e) => setBank(e.target.value)} placeholder={t("withdraw.bankNamePlaceholder")} />
             </div>
           )}
-          {(type === "paypal" || type === "payoneer") && (
+          {type === "payoneer" && (
             <div>
               <Label>{t("withdraw.countryYouLive")}</Label>
               <Input className="mt-1.5 uppercase" maxLength={2} value={country} onChange={(e) => setCountry(e.target.value)} placeholder="EG" />
-              {paypalBlocked && (
-                <p className="mt-1 text-xs text-destructive">{t("withdraw.paypalEgyptWarning")}</p>
-              )}
             </div>
           )}
           <div>
@@ -557,7 +568,7 @@ function AddMethodDialog({ open, onOpenChange, onDone }: { open: boolean; onOpen
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>{t("withdraw.cancel")}</Button>
-          <Button disabled={mut.isPending || ident.trim().length < 3 || paypalBlocked || (needsHolder && !holder.trim())}
+          <Button disabled={mut.isPending || ident.trim().length < 3 || (needsHolder && !holder.trim())}
             onClick={() => mut.mutate()}>
             {mut.isPending ? t("withdraw.saving") : t("withdraw.save")}
           </Button>
@@ -577,6 +588,7 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const [currency, setCurrency] = useState("USD");
   const [amount, setAmount] = useState("");
   const [methodId, setMethodId] = useState("");
+  const [requestKey, setRequestKey] = useState(() => crypto.randomUUID());
   const cur = currency || "USD";
   const mid = methodId || methods.find((m) => m.is_default)?.id || methods[0]?.id || "";
   const w = wallets.find((x) => x.currency === cur);
@@ -588,8 +600,8 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
   const tooHigh = amt > WITHDRAWAL_MAX_USD;
 
   const mut = useMutation({
-    mutationFn: () => requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid } }),
-    onSuccess: (r: any) => { toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); onOpenChange(false); onDone(); },
+    mutationFn: () => requestFn({ data: { amount: amt, currency: cur, payout_method_id: mid, request_key: requestKey } }),
+    onSuccess: (r: any) => { toast.success(`Withdrawal requested · Ref ${r.reference}`); setAmount(""); setRequestKey(crypto.randomUUID()); onOpenChange(false); onDone(); },
     onError: (e: any) => toast.error(e?.message ?? ui("Couldn't request withdrawal")),
   });
 
@@ -611,20 +623,20 @@ function WithdrawDialog({ open, onOpenChange, wallets, methods, fees, onDone }: 
             </div>
             <div>
               <Label>{t("withdraw.amount")}</Label>
-              <Input type="number" min={WITHDRAWAL_MIN_USD} max={WITHDRAWAL_MAX_USD} step="0.01" className="mt-1.5" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input type="number" min={WITHDRAWAL_MIN_USD} max={WITHDRAWAL_MAX_USD} step="0.01" className="mt-1.5" value={amount} onChange={(e) => { setAmount(e.target.value); setRequestKey(crypto.randomUUID()); }} />
               <p className="mt-1.5 text-xs text-muted-foreground">{t("withdraw.amountRangeHint", { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</p>
             </div>
           </div>
           <p className="text-xs leading-5 text-muted-foreground">{t("withdraw.limitsHint", { min: WITHDRAWAL_MIN_USD, max: WITHDRAWAL_MAX_USD })}</p>
           {!w && <p className="text-xs text-destructive">{t("withdraw.usdOnly")}</p>}
           {w && (
-            <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => setAmount(String(Math.min(Number(w.available), WITHDRAWAL_MAX_USD).toFixed(2)))}>
+            <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={() => { setAmount(String(Math.min(Number(w.available), WITHDRAWAL_MAX_USD).toFixed(2))); setRequestKey(crypto.randomUUID()); }}>
               {t("withdraw.withdrawAll", { amount: money(w.currency, Math.min(Number(w.available), WITHDRAWAL_MAX_USD)) })}
             </button>
           )}
           <div>
             <Label>{t("withdraw.sendTo")}</Label>
-            <Select value={mid} onValueChange={setMethodId}>
+            <Select value={mid} onValueChange={(value) => { setMethodId(value); setRequestKey(crypto.randomUUID()); }}>
               <SelectTrigger className="mt-1.5"><SelectValue /></SelectTrigger>
               <SelectContent>
                 {methods.map((m) => (

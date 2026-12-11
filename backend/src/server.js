@@ -1,18 +1,10 @@
-const express = require('express');
+const app = require('./app');
 const config = require('./config');
-const paymentsRouter = require('./routes/payments');
-const payoutsRouter = require('./routes/payouts');
-const automationRouter = require('./routes/automation');
 
-const app = express();
-app.use(express.json());
+if (require.main === module) {
+  app.listen(config.port, () => {
+    console.log(`Trine payments backend listening on port ${config.port}`);
+  });
+}
 
-app.get('/health', (req, res) => res.json({ status: 'ok' }));
-
-app.use('/api/payments', paymentsRouter);
-app.use('/api/payouts', payoutsRouter);
-app.use('/api/tasks', automationRouter);
-
-app.listen(config.port, () => {
-  console.log(`Trine payments backend listening on port ${config.port}`);
-});
+module.exports = app;

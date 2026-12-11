@@ -29,10 +29,14 @@ const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = DialogPrimitive.Overlay.displayName;
 
+type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
+  overlayClassName?: string;
+};
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, overlayClassName, children, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { overlayClassName?: string }, ref) => (
+  DialogContentProps
+>(({ className, overlayClassName, children, ...props }: DialogContentProps, ref) => (
   <DialogPortal>
     <DialogOverlay className={overlayClassName} />
     <DialogPrimitive.Content
