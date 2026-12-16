@@ -46,8 +46,8 @@ function Dashboard() {
   if (isNew) return <OnboardingCards />;
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:py-10">
-      <div className="mb-7 rounded-[2rem] border border-primary/15 bg-gradient-to-br from-card via-card to-accent/60 px-6 py-7 shadow-soft sm:px-8">
+    <div className="mx-auto max-w-[1500px] px-4 py-7 sm:px-6 lg:px-8 lg:py-9">
+      <div className="mb-7 rounded-[2rem] border border-white/80 bg-white/75 px-6 py-7 shadow-[0_12px_36px_rgba(40,91,62,0.07)] backdrop-blur-xl sm:px-8">
         <h1 className="font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">
           {me?.profile?.display_name
             ? ui("Welcome back, {{name}}", { name: me.profile.display_name })
@@ -56,15 +56,15 @@ function Dashboard() {
       </div>
       <PromptBanner completion={completion} idVerified={!!me?.profile?.id_verified} />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(300px,0.82fr)]">
         <section className="min-w-0 space-y-5">
           <div className="grid gap-4 min-[480px]:grid-cols-3">
-            <Card className="rounded-2xl border-border/70 bg-card/90 p-5 shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elevated">
+            <Card className="rounded-[1.4rem] border-white/80 bg-white/90 p-5 shadow-[0_8px_28px_rgba(40,91,62,0.07)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-elevated">
               <div className="text-xs font-medium text-muted-foreground">{ui("Complete your profile")}</div>
               <div className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">{completion.percent}%</div>
               <Progress value={completion.percent} className="mt-2 h-1.5" />
             </Card>
-            <Card className="p-4">
+            <Card className="rounded-[1.4rem] border-white/80 bg-white/90 p-5 shadow-[0_8px_28px_rgba(40,91,62,0.07)]">
               <div className="text-xs font-medium text-muted-foreground">{ui("Messages")}</div>
               <div className="mt-1 font-display text-2xl font-bold text-primary tabular-nums">{threads?.length ?? 0}</div>
               <div className="mt-1 text-xs text-muted-foreground">{ui("Open inbox")}</div>
@@ -197,7 +197,7 @@ function SetupAccountCard({ completion }: { completion: ReturnType<typeof profil
   const ui = useUi();
   const next = completion.items.find((i) => !i.done);
   return (
-    <Card className="rounded-2xl border-border/70 bg-card/90 p-5 shadow-soft">
+    <Card className="rounded-[1.4rem] border-white/80 bg-white/90 p-5 shadow-[0_8px_28px_rgba(40,91,62,0.07)]">
       <div className="flex items-center justify-between">
         <h3 className="font-display font-semibold text-primary">{ui("Complete your profile")}</h3>
         <span className="text-sm font-bold tabular-nums text-primary">{completion.percent}%</span>
@@ -230,20 +230,20 @@ function BalanceCard({ balance, currency }: { balance: number; currency: string 
   const ui = useUi();
   const { t } = useTranslation();
   return (
-    <Card className="space-y-4 border-primary bg-primary p-5 text-primary-foreground shadow-soft">
+    <Card className="space-y-4 border border-[#DCEBDD] bg-gradient-to-br from-[#EAF3E8] via-[#F7FAF4] to-white p-5 text-foreground shadow-[0_10px_30px_rgba(40,91,62,0.08)]">
       <div>
-        <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary-foreground/80">
+        <div className="flex items-center gap-2 text-xs uppercase tracking-wide text-primary/75">
           <Wallet className="h-3.5 w-3.5" /> {ui("Balance")}
         </div>
         <div className="mt-2 font-display text-3xl font-bold tabular-nums">
-          {balance.toFixed(2)} <span className="text-sm font-medium text-primary-foreground/85">{currency}</span>
+          {balance.toFixed(2)} <span className="text-sm font-medium text-primary/75">{currency}</span>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <Button asChild size="sm" className="bg-gold-action text-gold-action-foreground hover:bg-gold-action/90">
+        <Button asChild size="sm" className="bg-primary text-primary-foreground hover:bg-primary/90">
           <Link to="/wallet"><Plus className="me-1 h-3.5 w-3.5" />{ui("Add funds")}</Link>
         </Button>
-        <Button asChild size="sm" variant="outline" className="border-primary-foreground/60 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground">
+        <Button asChild size="sm" variant="outline" className="border-primary/25 bg-white/70 text-primary hover:bg-white hover:text-primary">
           <Link to="/wallet">{t("withdraw.cta")}</Link>
         </Button>
       </div>

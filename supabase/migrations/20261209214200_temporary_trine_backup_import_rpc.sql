@@ -1,0 +1,2 @@
+-- Historical migration was used only to import the one-time backup into the clean TRINE project.
+-- The temporary import RPC is intentionally not recreated on fresh installations.

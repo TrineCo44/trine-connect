@@ -70,6 +70,16 @@ const SECTIONS: { h: string; p: string[] }[] = [
       "Your optional choices are stored in this browser so we can respect them on future visits. You can change or withdraw your choices at any time using Cookie Settings in the site footer. Clearing browser storage may cause the consent banner to appear again.",
     ],
   },
+  {
+    h: "9. TRINE Pay and payment information",
+    p: [
+      "TRINE Pay is the payment-orchestration and transaction-record layer within the marketplace. TRINE may record payment requests, provider references, transaction statuses, wallet accounting entries, payout requests, fees, refunds and dispute adjustments so users can view an auditable payment history. These internal records are bookkeeping records; a wallet balance or ledger entry is not a bank deposit, stored-value account, or proof that funds are held in a segregated account.",
+      "Where a payment method is enabled, the actual card processing, custody, settlement, escrow holding or payout is performed by the relevant third-party payment provider or other appropriately licensed financial institution under its own terms and privacy notice. TRINE does not itself issue cards, accept deposits as a bank, or provide regulated e-money services. Payment methods and countries may be unavailable until provider onboarding, legal review and operational approval are complete.",
+      "To initiate and reconcile a payment, TRINE may share the minimum necessary information with the selected provider, including your name, contact details, identity-verification status, transaction amount and currency, payment reference, and payout destination. Providers may independently collect additional information and use it for identity checks, sanctions screening, fraud prevention, payment processing, dispute handling and legal compliance.",
+      "TRINE receives and stores payment status messages, provider transaction identifiers, limited event details, and records needed to reconcile payments and investigate errors, chargebacks or suspected fraud. A browser redirect or screenshot alone is not treated as confirmation that a payment succeeded; payment status must be confirmed through the provider's authenticated server-to-server process.",
+      "Payment and ledger records are access-controlled and retained for accounting, fraud prevention, customer support, dispute resolution and legal compliance. We do not store full card numbers or card security codes in TRINE's application database. Card details, when supported, must be entered through the provider's secure checkout or tokenization flow.",
+    ],
+  },
 ];
 
 function PrivacyPage() {
