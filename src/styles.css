@@ -72,24 +72,24 @@
   --radius: 0.95rem;
   color-scheme: light;
 
-  --background: #EDE6D6;
+  --background: #F6F5EF;
   --foreground: #14291F;
   --ink: #14291F;
-  --sand: #E7DFCB;
-  --card: #F8F4EA;
-  --card-foreground: #14291F;
-  --popover: #FBF8F0;
+  --sand: #EDEFE6;
+  --card: #FFFFFF;
+  --card-foreground: #20352A;
+  --popover: #FFFFFF;
   --popover-foreground: #14291F;
 
-  --primary: #1D4A35;
-  --primary-foreground: #F8F4EA;
-  --primary-glow: #2C684B;
-  --secondary: #E7DFCB;
-  --secondary-foreground: #14291F;
-  --muted: #E7DFCB;
-  --muted-foreground: #58675D;
-  --accent: #DCE8DF;
-  --accent-foreground: #1D4A35;
+  --primary: #285B3E;
+  --primary-foreground: #FFFFFF;
+  --primary-glow: #78A982;
+  --secondary: #EEF1E9;
+  --secondary-foreground: #20352A;
+  --muted: #F0F1EB;
+  --muted-foreground: #68756B;
+  --accent: #E6F0E6;
+  --accent-foreground: #285B3E;
   --coral: #DCE8DF;
   --coral-foreground: #1D4A35;
 
@@ -100,9 +100,9 @@
   --warning: #80602D;
   --warning-foreground: #14291F;
 
-  --border: #D9CEB8;
-  --input: #D6CBB2;
-  --ring: #2C684B;
+  --border: #E3E8DF;
+  --input: #DDE4DA;
+  --ring: #78A982;
   --notice: #F3E3BC;
   --notice-border: #E0C98F;
   --notice-foreground: #14291F;
@@ -111,13 +111,13 @@
   --gold-action: #D9B46D;
   --gold-action-foreground: #14291F;
 
-  --sidebar: #F8F4EA;
+  --sidebar: #FBFCF9;
   --sidebar-foreground: #14291F;
-  --sidebar-primary: #1D4A35;
+  --sidebar-primary: #285B3E;
   --sidebar-primary-foreground: #F8F4EA;
-  --sidebar-accent: #DCE8DF;
+  --sidebar-accent: #E6F0E6;
   --sidebar-accent-foreground: #1D4A35;
-  --sidebar-border: #D9CEB8;
+  --sidebar-border: #E3E8DF;
   --sidebar-ring: #2C684B;
 
   --google-blue: #4285F4;
@@ -125,8 +125,8 @@
   --google-yellow: #FBBC05;
   --google-red: #EA4335;
 
-  --gradient-hero: linear-gradient(135deg, #163D2C 0%, #286044 58%, #397451 100%);
-  --gradient-warm: linear-gradient(180deg, #F5F0E5 0%, var(--background) 100%);
+  --gradient-hero: linear-gradient(135deg, #285B3E 0%, #477B56 58%, #83A987 100%);
+  --gradient-warm: linear-gradient(180deg, #FFFFFF 0%, #F6F7F1 100%);
   --shadow-soft: 0 1px 2px rgb(20 41 31 / 5%), 0 8px 24px -10px rgb(20 41 31 / 14%);
   --shadow-elevated: 0 2px 5px rgb(20 41 31 / 7%), 0 22px 48px -18px rgb(20 41 31 / 22%);
   --shadow-coral: 0 10px 30px -12px rgb(29 74 53 / 34%);
@@ -158,7 +158,7 @@
   }
   body {
     background:
-      radial-gradient(ellipse at 12% 0%, rgb(255 255 255 / 34%), transparent 34rem),
+      radial-gradient(ellipse at 12% 0%, rgb(255 255 255 / 82%), transparent 34rem),
       var(--color-background);
     color: var(--color-foreground);
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
