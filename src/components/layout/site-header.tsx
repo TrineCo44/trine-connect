@@ -141,15 +141,25 @@ export function SiteHeader() {
   }, [user?.id, (user as any)?.user_metadata?.active_role, roles.join(",")]);
 
   const switchRole = async (role: "client" | "freelancer") => {
+    if (role === activeRole) return;
     try {
+      // The server function creates the role if needed and persists active_role
+      // in trusted Supabase user metadata as one operation.
       await addRoleFn({ data: { role } });
-      const { error } = await supabase.auth.updateUser({ data: { active_role: role } });
-      if (error) throw error;
-      if (typeof window !== "undefined" && user) {
-        window.localStorage.setItem(`trine-active-role-${user.id}`, role);
-      }
+
+      // Refresh the browser session so useAuth and all role-aware components
+      // receive the latest user metadata from Supabase.
+      const { error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) throw refreshError;
+
       setActiveRole(role);
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["me"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-wallet"] }),
+      ]);
+      toast.success(role === "freelancer"
+        ? ui("Switched to Freelancer mode")
+        : ui("Switched to Client mode"));
     } catch (error: any) {
       console.error("Could not switch Trine account mode", error);
       toast.error(error?.message ?? ui("Could not switch account mode"));
@@ -197,15 +207,15 @@ export function SiteHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-primary/20 bg-primary text-primary-foreground shadow-soft">
+    <header className="sticky top-0 z-40 w-full border-b border-white/70 bg-white/75 text-foreground shadow-[0_8px_30px_rgba(40,91,62,0.08)] backdrop-blur-2xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-8">
           <Link to="/" className="flex shrink-0 items-center" aria-label={t("brand.name")}>
-            <span className="text-2xl font-extrabold tracking-tight text-primary-foreground">TrineWork</span>
+            <span className="text-2xl font-extrabold tracking-tight text-primary">TrineWork</span>
           </Link>
           <nav className="hidden items-center gap-1 md:flex">
             {nav.filter((n) => !n.requiresAuth || !!user).map((n) => (
-              <Link key={n.to} to={n.to as any} className="relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-foreground/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-foreground/70">
+              <Link key={n.to} to={n.to as any} className="relative inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-foreground/75 transition-colors hover:bg-accent hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
                 {n.label}
                 {n.to === "/messages" && unreadMessages > 0 && (
                   <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground px-1.5 text-[11px] font-bold leading-none text-primary" aria-label={`${unreadMessages} unread messages`}>
@@ -338,7 +348,7 @@ export function SiteHeader() {
             </React.Fragment>
           ) : (
             <React.Fragment>
-              <Button variant="ghost" size="sm" asChild className="text-primary-foreground hover:bg-primary-foreground/15 hover:text-primary-foreground">
+              <Button variant="ghost" size="sm" asChild className="text-foreground hover:bg-accent hover:text-primary">
                 <Link to="/auth">{t("nav.signIn")}</Link>
               </Button>
               <Button size="sm" asChild className="hidden bg-gold-action text-gold-action-foreground shadow-soft hover:bg-gold-action/90 min-[480px]:inline-flex">
@@ -350,7 +360,7 @@ export function SiteHeader() {
       </div>
 
       {user && (
-        <div className="hidden border-t border-border/70 bg-background/85 text-foreground backdrop-blur-md md:block">
+        <div className="hidden border-t border-white/70 bg-white/65 text-foreground backdrop-blur-2xl md:block">
           <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6">
             {secondaryTabs.map((tab) => (
               <Link

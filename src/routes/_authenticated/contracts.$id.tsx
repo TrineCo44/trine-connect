@@ -128,8 +128,7 @@ function ContractDetail() {
       <div className="mt-4 space-y-3">
         {c.milestones.map((m: any) => {
           const clientFee = +(Number(m.amount) * 0.05).toFixed(2);
-          const freelancerFee = +(Number(m.amount) * 0.05).toFixed(2);
-          const receives = +(Number(m.amount) - freelancerFee).toFixed(2);
+          const receives = +Number(m.amount).toFixed(2);
           const pays = +(Number(m.amount) + clientFee).toFixed(2);
           return (
             <Card key={m.id} className="p-5">
@@ -193,8 +192,9 @@ function ContractDetail() {
                 </div>
               )}
               <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-                <div>{t("contract.youPay")}: <span className="font-semibold text-foreground">{c.currency} {pays}</span></div>
-                <div>{t("contract.youReceive")}: <span className="font-semibold text-foreground">{c.currency} {receives}</span></div>
+                <div>{isClient ? t("contract.youPay") : ui("Client pays")}: <span className="font-semibold text-foreground">{c.currency} {pays}</span></div>
+                <div>{isClient ? ui("Freelancer receives") : t("contract.youReceive")}: <span className="font-semibold text-foreground">{c.currency} {receives}</span></div>
+                <div className="col-span-2">{ui("5% client platform fee")}: <span className="font-semibold text-foreground">{c.currency} {clientFee}</span></div>
               </div>
             </Card>
           );

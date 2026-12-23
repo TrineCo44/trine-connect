@@ -1,0 +1,12 @@
+name = "trine-payments-backend"
+main = "worker.mjs"
+compatibility_date = "2026-12-11"
+compatibility_flags = ["nodejs_compat", "nodejs_compat_populate_process_env"]
+workers_dev = true
+
+[vars]
+APP_URL = "https://trinework.lovable.app"
+SUPABASE_URL = "https://lnamswpqaihzdhnlyfyw.supabase.co"
+
+[observability]
+enabled = true

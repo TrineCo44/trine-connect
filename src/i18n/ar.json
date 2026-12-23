@@ -267,7 +267,17 @@
     "customAmount": "أدخل مبلغاً مخصصاً",
     "redirecting": "جارٍ الانتقال إلى الدفع الآمن…",
     "creatingCheckout": "جارٍ تجهيز الدفع…",
-    "continueCheckout": "المتابعة إلى الدفع"
+    "continueCheckout": "المتابعة إلى الدفع",
+    "kind": {
+      "escrow_fund": "تم تمويل الضمان",
+      "escrow_release": "تم تحرير مبلغ الضمان",
+      "escrow_refund": "تم رد مبلغ الضمان",
+      "commission_client": "رسوم المنصة على العميل",
+      "commission_freelancer": "عمولة المستقل",
+      "commission_refund": "تم رد رسوم العميل",
+      "payout": "سحب",
+      "deposit": "إيداع"
+    }
   },
   "withdraw": {
     "cta": "سحب",

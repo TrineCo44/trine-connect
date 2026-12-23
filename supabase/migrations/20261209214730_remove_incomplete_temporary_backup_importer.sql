@@ -1,0 +1,2 @@
+-- Historical cleanup of the one-time backup importer.
+-- No SQL is needed on a clean installation because the temporary importer is never created.

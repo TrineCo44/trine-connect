@@ -93,6 +93,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       ? await db.from("milestones").select("*").in("contract_id", contractIds)
       : { data: [], error: null };
     if (milestoneError) throw new Error(milestoneError.message);
+    if ((milestones ?? []).some((item: any) => !["released", "refunded"].includes(item.status))) {
+      throw new Error("Resolve every pending, funded, submitted or disputed milestone before deleting your account.");
+    }
     const { data: transactions, error: transactionError } = await db.from("transactions")
       .select("*").eq("user_id", context.userId);
     if (transactionError) throw new Error(transactionError.message);
@@ -100,6 +103,9 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
     const { data: invoices, error: invoiceError } = await db.from("invoices")
       .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
     if (invoiceError) throw new Error(invoiceError.message);
+    const { data: contractInvoices, error: contractInvoiceError } = await db.from("contract_invoices")
+      .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
+    if (contractInvoiceError) throw new Error(contractInvoiceError.message);
     const { data: paymentJobs, error: paymentJobsError } = await db.from("payment_jobs")
       .select("*").or(`client_id.eq.${context.userId},freelancer_id.eq.${context.userId}`);
     if (paymentJobsError) throw new Error(paymentJobsError.message);
@@ -127,6 +133,7 @@ export const deleteMyAccount = createServerFn({ method: "POST" })
       contracts: contracts ?? [],
       milestones: milestones ?? [],
       invoices: invoices ?? [],
+      contract_invoices: contractInvoices ?? [],
       payment_jobs: paymentJobs ?? [],
       payment_milestones: paymentMilestones ?? [],
       payment_transactions: paymentTransactions ?? [],
@@ -300,7 +307,23 @@ export const addRole = createServerFn({ method: "POST" })
         .upsert({ user_id: context.userId }, { onConflict: "user_id" });
       if (profileError) throw new Error(profileError.message);
     }
-    return { ok: true };
+
+    // Persist the active mode on the authenticated user's server-side metadata.
+    // Doing this in the same trusted server function avoids a second browser-side
+    // auth mutation racing with the role assignment.
+    const { data: authRecord, error: getUserError } = await db.auth.admin.getUserById(context.userId);
+    if (getUserError || !authRecord.user) {
+      throw new Error(getUserError?.message ?? "Could not load your account.");
+    }
+    const { error: metadataError } = await db.auth.admin.updateUserById(context.userId, {
+      user_metadata: {
+        ...(authRecord.user.user_metadata ?? {}),
+        active_role: data.role,
+      },
+    });
+    if (metadataError) throw new Error(metadataError.message);
+
+    return { ok: true, active_role: data.role };
   });
 
 export const getMyProfile = createServerFn({ method: "GET" })
@@ -353,7 +376,8 @@ export const updateProfile = createServerFn({ method: "POST" })
     ]);
     const canEditCompany = authResult.user?.user_metadata?.active_role === "client" &&
       (roleRows ?? []).some((role: any) => role.role === "client");
-    const { error } = await context.supabase.from("profiles").update({
+    const profileDb = await admin();
+    const { error } = await profileDb.from("profiles").update({
       display_name: data.display_name,
       headline: data.headline ?? null,
       gender: data.gender ?? null,
