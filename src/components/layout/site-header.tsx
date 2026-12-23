@@ -57,8 +57,6 @@ import { LangToggle } from "./lang-toggle";
 import { useAuth } from "@/hooks/use-auth";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
-  DropdownMenuSeparator, DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -83,6 +81,7 @@ export function SiteHeader() {
   const addRoleFn = useServerFn(addRole);
   const [unreadMessages, setUnreadMessages] = React.useState(0);
   const [activeRole, setActiveRole] = React.useState<"client" | "freelancer">("client");
+  const [accountMenuOpen, setAccountMenuOpen] = React.useState(false);
 
   const { data: wallet } = useQuery({
     queryKey: ["my-wallet"], queryFn: () => getMyWallet(), enabled: !!user,
@@ -244,106 +243,55 @@ export function SiteHeader() {
                 <Link to={primaryCta.to as any}><PrimaryCtaIcon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
               </Button>
 
-              <div className="block">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button aria-label={ui("Profile")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-foreground text-sm font-bold text-primary shadow-soft transition hover:opacity-90">
-                    {initials}
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80 overflow-hidden rounded-xl border border-border bg-popover p-0 font-sans">
-  {/* Profile Header */}
-  <div className="bg-gradient-to-br from-sand to-background p-4">
-    <div className="flex items-center gap-3">
-      <Link to="/profile" aria-label={ui("Open profile")} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground transition hover:opacity-90">
-        {initials}
-      </Link>
-      <div>
-        <Link to="/profile" className="text-sm font-semibold text-foreground hover:text-primary hover:underline">
-          {handle}
-        </Link>
-        <div className="mt-0.5">
-          {Number(me?.profile?.rating_count ?? 0) > 0 ? (
-            <div className="flex items-center gap-1">
-              {Array.from({ length: 5 }, (_, i) => (
-                <Star key={i} size={11} className={i < Math.round(Number(me?.profile?.rating_avg ?? 0)) ? "fill-primary text-primary" : "text-muted-foreground"} />
-              ))}
-              <span className="ml-1 text-[10px] text-muted-foreground">
-                {Number(me?.profile?.rating_avg ?? 0).toFixed(1)} ({Number(me?.profile?.rating_count ?? 0)})
-              </span>
-            </div>
-          ) : (
-            <span className="text-[10px] text-muted-foreground">{ui("No reviews yet.")}</span>
-          )}
-        </div>
-      </div>
-    </div>
-    <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
-      <span className="text-xs font-medium text-muted-foreground">{ui("Balance")}</span>
-      <span className="text-sm font-semibold text-primary">
-        {balance} {currency ?? "USD"}
-      </span>
-    </div>
-  </div>
-  
-
-  <div className="border-b border-border px-4 py-3">
-    <DropdownMenuLabel className="px-0 text-xs text-muted-foreground">{ui("Account mode")}</DropdownMenuLabel>
-    <div className="mt-1 grid grid-cols-2 gap-2">
-      <DropdownMenuItem onSelect={() => { void switchRole("client"); }} className={`cursor-pointer justify-center rounded-md ${!isFreelancer ? "bg-primary/10 font-semibold text-primary" : ""}`}>
-        {ui("Client")}
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => { void switchRole("freelancer"); }} className={`cursor-pointer justify-center rounded-md ${isFreelancer ? "bg-primary/10 font-semibold text-primary" : ""}`}>
-        {ui("Freelancer")}
-      </DropdownMenuItem>
-    </div>
-  </div>
-
-  {/* Money Actions */}
-  {/* Financial Options */}
-        <div className="border-b border-border py-1">
-          <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
-            <Link to="/wallet">
-              <ArrowDownToLine size={16} className="text-muted-foreground" />
-               <span>{ui("Financial dashboard")}</span>
-            </Link>
-          </DropdownMenuItem>
-
-        </div>
-
-{/* Support, Settings & Logout Section */}
-        <div className="py-1">
-          <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
-            <Link to="/help">
-              <Headphones size={16} className="text-muted-foreground" />
-              <span>{ui("Support")}</span>
-            </Link>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent" asChild>
-            <Link to="/settings">
-              <Settings size={16} className="text-muted-foreground" />
-              <span>{ui("Settings")}</span>
-            </Link>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem 
-            className="flex cursor-pointer items-center gap-3 px-4 py-2 hover:bg-accent"
-            onClick={async () => {
-              await signOut();
-              window.location.href = "/auth";
-            }}
-          >
-            <LogOut size={16} className="text-muted-foreground" />
-            <span>{ui("Logout")}</span>
-          </DropdownMenuItem>
-        </div>
-
-        <div className="border-t border-border px-4 py-2">
-          <p className="text-[9px] text-muted-foreground">{ui("Trine v1.0 - Pilot build")}</p>
-        </div>
-      </DropdownMenuContent>
-    </DropdownMenu>
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label={ui("Profile")}
+                  aria-haspopup="menu"
+                  aria-expanded={accountMenuOpen}
+                  onClick={() => setAccountMenuOpen((open) => !open)}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-foreground text-sm font-bold text-primary shadow-soft transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  {initials}
+                </button>
+                {accountMenuOpen && (
+                  <div role="menu" aria-label={ui("Account menu")} className="absolute end-0 top-full z-[100] mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl">
+                    <div className="bg-gradient-to-br from-sand to-background p-4">
+                      <a href="/profile" onClick={() => setAccountMenuOpen(false)} className="flex items-center gap-3">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">{initials}</span>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-semibold text-foreground">{handle}</span>
+                          <span className="mt-0.5 block text-[10px] text-muted-foreground">{ui("Open profile")}</span>
+                        </span>
+                      </a>
+                      <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+                        <span className="text-xs font-medium text-muted-foreground">{ui("Balance")}</span>
+                        <span className="text-sm font-semibold text-primary">{balance} {currency}</span>
+                      </div>
+                    </div>
+                    <div className="border-b border-border px-4 py-3">
+                      <div className="mb-2 text-xs font-semibold text-muted-foreground">{ui("Account mode")}</div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); void switchRole("client"); }} className={`min-h-10 rounded-md border px-3 text-sm transition hover:bg-accent ${!isFreelancer ? "border-primary bg-primary/10 font-semibold text-primary" : "border-border"}`}>
+                          {ui("Client")}
+                        </button>
+                        <button type="button" role="menuitem" onClick={() => { setAccountMenuOpen(false); void switchRole("freelancer"); }} className={`min-h-10 rounded-md border px-3 text-sm transition hover:bg-accent ${isFreelancer ? "border-primary bg-primary/10 font-semibold text-primary" : "border-border"}`}>
+                          {ui("Freelancer")}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="border-b border-border py-1">
+                      <a role="menuitem" href="/wallet" onClick={() => setAccountMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-accent">{ui("Financial dashboard")}</a>
+                      <a role="menuitem" href="/help" onClick={() => setAccountMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-accent">{ui("Support")}</a>
+                      <a role="menuitem" href="/profile" onClick={() => setAccountMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-accent">{ui("Profile")}</a>
+                      <a role="menuitem" href="/settings" onClick={() => setAccountMenuOpen(false)} className="block px-4 py-3 text-sm hover:bg-accent">{ui("Settings")}</a>
+                    </div>
+                    <button type="button" role="menuitem" onClick={async () => { setAccountMenuOpen(false); await handleSignOut(); }} className="block w-full px-4 py-3 text-left text-sm hover:bg-accent">
+                      {ui("Logout")}
+                    </button>
+                    <div className="border-t border-border px-4 py-2 text-[9px] text-muted-foreground">{ui("Trine v1.0 - Pilot build")}</div>
+                  </div>
+                )}
               </div>
 
             </React.Fragment>
