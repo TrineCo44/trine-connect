@@ -62,7 +62,7 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: Only Bearer tokens are supported');
     }
 
-    const token = authHeader.replace('Bearer ', '');
+    const token = authHeader.slice('Bearer '.length).trim();
     if (!token) {
       throw new Error('Unauthorized: No token provided');
     }
@@ -89,19 +89,21 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       }
     );
 
-    const { data, error } = await supabase.auth.getClaims(token);
-    if (error || !data?.claims) {
-      throw new Error('Unauthorized: Invalid token');
+    // Validate the bearer token with Supabase Auth itself. getClaims() performs
+    // local JWT/JWKS verification and can reject otherwise valid sessions when
+    // a project's signing-key configuration changes. getUser(token) checks the
+    // presented session against the Auth service and gives us the canonical user.
+    const { data, error } = await supabase.auth.getUser(token);
+    if (error || !data?.user?.id) {
+      console.error('[Supabase Auth] Session validation failed:', error?.message ?? 'No user returned');
+      throw new Error('Unauthorized: Invalid or expired session');
     }
 
-    if (!data.claims.sub) {
-      throw new Error('Unauthorized: No user ID found in token');
-    }
-
+    const userId = data.user.id;
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
       .select('account_frozen')
-      .eq('id', data.claims.sub)
+      .eq('id', userId)
       .maybeSingle();
     if (profileError) {
       console.error('[Supabase] Could not check account status:', profileError.message);
@@ -114,8 +116,8 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
     return next({
       context: {
         supabase,
-        userId: data.claims.sub,
-        claims: data.claims,
+        userId,
+        claims: { sub: userId },
       },
     });
   },
