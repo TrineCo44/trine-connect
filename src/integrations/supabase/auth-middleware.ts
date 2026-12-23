@@ -67,9 +67,8 @@ export const requireSupabaseAuth = createMiddleware({ type: 'function' }).server
       throw new Error('Unauthorized: No token provided');
     }
 
-    if (token.split('.').length !== 3) {
-      throw new Error('Unauthorized: Invalid token');
-    }
+    // Do not pre-validate JWT shape here. Supabase Auth is the authority for
+    // validating access tokens; getUser(token) below returns a clear auth error.
 
     const supabase = createClient<Database>(
       SUPABASE_URL!,
