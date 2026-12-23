@@ -307,7 +307,23 @@ export const addRole = createServerFn({ method: "POST" })
         .upsert({ user_id: context.userId }, { onConflict: "user_id" });
       if (profileError) throw new Error(profileError.message);
     }
-    return { ok: true };
+
+    // Persist the active mode on the authenticated user's server-side metadata.
+    // Doing this in the same trusted server function avoids a second browser-side
+    // auth mutation racing with the role assignment.
+    const { data: authRecord, error: getUserError } = await db.auth.admin.getUserById(context.userId);
+    if (getUserError || !authRecord.user) {
+      throw new Error(getUserError?.message ?? "Could not load your account.");
+    }
+    const { error: metadataError } = await db.auth.admin.updateUserById(context.userId, {
+      user_metadata: {
+        ...(authRecord.user.user_metadata ?? {}),
+        active_role: data.role,
+      },
+    });
+    if (metadataError) throw new Error(metadataError.message);
+
+    return { ok: true, active_role: data.role };
   });
 
 export const getMyProfile = createServerFn({ method: "GET" })
