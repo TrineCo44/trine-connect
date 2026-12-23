@@ -153,6 +153,7 @@ export function SiteHeader() {
       if (refreshError) throw refreshError;
 
       setActiveRole(role);
+      window.localStorage.setItem(`trine-active-role-${user?.id}`, role);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["me"] }),
         queryClient.invalidateQueries({ queryKey: ["my-wallet"] }),
@@ -243,7 +244,7 @@ export function SiteHeader() {
                 <Link to={primaryCta.to as any}><PrimaryCtaIcon className="me-1 h-4 w-4" />{primaryCta.label}</Link>
               </Button>
 
-              <div className="hidden md:block">
+              <div className="block">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button aria-label={ui("Profile")} className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-foreground text-sm font-bold text-primary shadow-soft transition hover:opacity-90">
