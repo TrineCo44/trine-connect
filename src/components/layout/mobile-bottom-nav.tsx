@@ -23,7 +23,10 @@ export function MobileBottomNav({ user }: { user: { id: string; user_metadata?: 
     ? window.localStorage.getItem(`trine-active-role-${user.id}`)
     : null;
   const metadataRole = (user as any)?.user_metadata?.active_role;
-  const role = savedRole ?? metadataRole ?? (roles.includes("freelancer") && !roles.includes("client") ? "freelancer" : "client");
+  // Server-persisted Supabase metadata is authoritative; local storage is only a fallback.
+  const role = (metadataRole === "client" || metadataRole === "freelancer")
+    ? metadataRole
+    : savedRole ?? (roles.includes("freelancer") && !roles.includes("client") ? "freelancer" : "client");
   const isFreelancer = role === "freelancer";
 
   const items: { to: Destination; label: string; icon: typeof LayoutDashboard }[] = [
