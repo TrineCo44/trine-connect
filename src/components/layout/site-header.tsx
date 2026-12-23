@@ -141,15 +141,25 @@ export function SiteHeader() {
   }, [user?.id, (user as any)?.user_metadata?.active_role, roles.join(",")]);
 
   const switchRole = async (role: "client" | "freelancer") => {
+    if (role === activeRole) return;
     try {
+      // The server function creates the role if needed and persists active_role
+      // in trusted Supabase user metadata as one operation.
       await addRoleFn({ data: { role } });
-      const { error } = await supabase.auth.updateUser({ data: { active_role: role } });
-      if (error) throw error;
-      if (typeof window !== "undefined" && user) {
-        window.localStorage.setItem(`trine-active-role-${user.id}`, role);
-      }
+
+      // Refresh the browser session so useAuth and all role-aware components
+      // receive the latest user metadata from Supabase.
+      const { error: refreshError } = await supabase.auth.refreshSession();
+      if (refreshError) throw refreshError;
+
       setActiveRole(role);
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["me"] }),
+        queryClient.invalidateQueries({ queryKey: ["my-wallet"] }),
+      ]);
+      toast.success(role === "freelancer"
+        ? ui("Switched to Freelancer mode")
+        : ui("Switched to Client mode"));
     } catch (error: any) {
       console.error("Could not switch Trine account mode", error);
       toast.error(error?.message ?? ui("Could not switch account mode"));
